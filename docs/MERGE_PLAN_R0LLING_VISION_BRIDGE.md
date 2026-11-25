@@ -1,0 +1,979 @@
+# ROLLING-VISION-MERGE — Master Execution Goal
+
+**Goal ID:** `ROLLING-VISION-MERGE`
+**Τύπος:** Συνεχόμενο, φασικό execution goal για local agent (orchestrator + sub-agents)
+**Ημερομηνία σύνταξης:** 2026-12-08
+**Ρίζα repo:** `~/antigarvity/R0lling`
+**Πηγή capture:** `~/vision-bridge`
+**Κατάσταση:** PLAN ONLY — καμία υλοποίηση δεν έχει εκτελεστεί από αυτό το έγγραφο.
+
+> Το παρόν είναι το **single source of truth** του goal. Ο orchestrator εκτελεί τις φάσεις με τη σειρά· κάθε task είναι αυτόνομη, επαληθεύσιμη μονάδα. Καμία παράβλεψη φάσης, κανένα «θα το δούμε μετά» χωρίς καταγραφή στο ledger.
+
+---
+
+## 0. Πώς να χρησιμοποιηθεί το έγγραφο
+
+1. Διάβασε §1–§7 πριν αγγίξεις κώδικα.
+2. Εκτέλεσε τις φάσεις `P0 → P13` με τη σειρά. Μέσα σε φάση, τήρησε τα `Depends`.
+3. Κάθε task ανοίγει φάκελο evidence (`docs/merge-evidence/<TASK-ID>/`) **πριν** ξεκινήσει και κλείνει μόνο με όλα τα gates.
+4. Αν κάτι δεν μπορεί να επαληθευτεί (π.χ. λείπει iPhone/γυαλιά), το task γίνεται `BLOCKED` με αιτία και evidence· **ποτέ** δεν δηλώνεται `DONE`.
+5. Καμία αλλαγή scope χωρίς απόφαση χρήστη. Απόκλιση από το πλάνο = καταγραφή στο `docs/MERGE_DEVIATIONS.md`.
+6. Χρησιμοποίησε τα HQ skills (SKILL.md files στο `~/.claude/skills`) για το κάθε βήμα, για τον εαυτό σου και για κάθε sub-agent.
+7. **Δεν κάνεις push.** Ούτε ο orchestrator ούτε sub-agent. Όλα τα commits μένουν τοπικά.
+
+---
+
+## 1. Στόχος και δεσμευτικές αποφάσεις
+
+**Στόχος:** Μία open-source εφαρμογή με όνομα **Rolling** και το ίδιο εικονίδιο, που ενσωματώνει **όλα** τα features των R0lling και Vision Bridge:
+
+- **R0lling:** journal, Fitness, Health, AI, Obsidian, backup/restore, encrypted stores, rolling clips, Studio, Vault, executive utilities, game, glasses simulation.
+- **Vision Bridge:** πραγματικό Ray-Ban DAT capture, iPhone camera, STT/TTS, assistant session, pairing, Python bridge server, code detection.
+
+**Δεσμευτικές αποφάσεις χρήστη:**
+
+| # | Απόφαση |
+|---|---|
+| D1 | Όνομα **Rolling**, ίδιο εικονίδιο. |
+| D2 | Public repo `train-cell/R0lling` (open source). Το «local-only» του Vision Bridge αίρεται ρητά. |
+| D3 | Βάση το R0lling package· το capture μπαίνει σε νέο `RollingCaptureKit` target. |
+| D4 | **Κανένα feature δεν χάνεται.** Simulation/mock μένουν ως fallback. |
+| D5 | Όλα τα commits τοπικά. Καμία αποστολή σε remote χωρίς ρητή, συγκεκριμένη εξουσιοδότηση. |
+| D6 | Υποχρεωτικά HQ skills σε orchestrator και sub-agents. |
+| D7 | TDD + unit tests, και μετά ανεξάρτητος έλεγχος που δεν βασίζεται στα unit tests. |
+| D8 | **Κανένα από τα δύο αρχικά repos/projects δεν διαγράφεται ποτέ.** Μένουν μόνιμα ως reference oracle για συνεχή parity έλεγχο. |
+| D9 | Το UI πρέπει να επαληθεύεται λειτουργικά με Xcode και Device Hub, και το backend λειτουργικά στο runtime· όχι μόνο με tests. |
+| D10 | Επειδή η εφαρμογή γίνεται open source, πριν από οποιοδήποτε μελλοντικό push απαιτείται leak gate. Προς το παρόν όλα παραμένουν τοπικά. |
+
+---
+
+## 2. Hard rules (ΑΔΙΑΠΡΑΓΜΑΤΕΥΤΑ)
+
+| ID | Κανόνας |
+|---|---|
+| **R1** | **NO PUSH.** Απαγορεύονται `git push`, `gh pr create`, tags, releases, GitHub API mutations, deploy, publish. Branch: `merge/vision-bridge`. Όλα τα commits τοπικά. Εξαίρεση μόνο με ρητή εξουσιοδότηση χρήστη για συγκεκριμένη ενέργεια. |
+| **R2** | **HQ SKILLS.** Πριν από κάθε task, orchestrator και sub-agent φορτώνουν τα ισχύοντα HQ skills από το HQ catalog (`~/.claude/skills`). Καμία εργασία χωρίς δηλωμένο skill set στο handoff. |
+| **R3** | **TDD.** Κανένα behavior change χωρίς πρώτα αποτυχημένο test (Red) → ελάχιστη υλοποίηση (Green) → refactor. Καθαρές μετακινήσεις αρχείων ξεκινούν με characterization tests. |
+| **R4** | **UNIT TESTS ≠ ΑΠΟΔΕΙΞΗ.** Μετά το πράσινο unit suite απαιτείται ανεξάρτητη επαλήθευση με άλλη μέθοδο (black-box, e2e, device, fault injection, fuzz, manual, adversarial review). |
+| **R5** | **ΕΝΑΣ OWNER.** Ένα αρχείο γράφεται από έναν agent τη φορά. Παράλληλοι agents δουλεύουν σε ασύγκρουστα paths ή σε αντίγραφα. |
+| **R6** | **EVIDENCE OR IT DIDN'T HAPPEN.** Κανένα `DONE` χωρίς αποθηκευμένο output, log, screenshot ή report. |
+| **R7** | **ΜΗΔΕΝ ΜΥΣΤΙΚΑ.** Ποτέ token, keys, `.env`, προσωπικά δεδομένα σε repo, logs ή commit messages. |
+| **R8** | **ΚΑΝΕΝΑ FEATURE ΔΕΝ ΧΑΝΕΤΑΙ.** Πριν από κάθε αφαίρεση/migration ελέγχεται το feature inventory. |
+| **R9** | **ZERO GUESSING.** Πρώτα logs/traceback/grep/αναπαραγωγή → απόδειξη → διόρθωση. |
+| **R10** | **ΜΗΔΕΝ ΔΙΑΓΡΑΦΕΣ.** Κανένα από τα δύο αρχικά repos/projects (`R0lling`, `vision-bridge`) δεν διαγράφεται, αρχειοθετείται ή τροποποιείται χωρίς ρητή εντολή. Μένουν μόνιμα ως read-only reference oracle. User αρχεία επίσης ανέπαφα. |
+| **R11** | **STOP ON BLOCKER.** Μετά από 3 αποτυχημένες διορθωτικές επαναλήψεις ή εξωτερικό blocker: σταμάτα, γράψε evidence + επόμενο βήμα. Όχι ατέρμονο retry. |
+| **R12** | **NO SCOPE CREEP.** Μηδέν άσχετα refactors/cleanup μέσα σε task. |
+| **R13** | **SEPARATION OF DUTIES.** Ο red team / pentester δεν διορθώνει τα δικά του findings· η διόρθωση γίνεται από άλλον agent και επανελέγχεται από τον αρχικό. |
+| **R14** | **LOCAL TEST INSTANCES ONLY.** Κάθε επίθεση/DoS test γίνεται σε disposable αντίγραφο (άλλο port, test token), ποτέ στο τρέχον live bridge (:18790). |
+| **R15** | **PARITY ORACLE.** Μετά από κάθε task/φάση γίνεται parity sweep: σύγκριση του merged repo με τα δύο αρχικά repos (read-only) και ενημέρωση του do list (`docs/MERGE_FEATURE_INVENTORY.md`). Καμία φάση δεν κλείνει με ανοιχτό parity gap. |
+| **R16** | **UI & BACKEND FUNCTIONAL.** Το UI ελέγχεται λειτουργικά σε Xcode/Device Hub (πραγματικό tap flow, όχι μόνο compile) και το backend εκτελείται και δοκιμάζεται στο runtime (bridge up, WS, upload, STT/TTS). |
+| **R17** | **LEAK GATE.** Πριν από κάθε μελλοντικό push/δημοσίευση: secret scan, personal-data scan (IPs, hostnames, paths, tokens, vault contents, screenshots), history scan και ρητή έγκριση χρήστη. Χωρίς gate δεν γίνεται push. |
+
+---
+
+## 3. Τεχνικοί περιορισμοί
+
+| Περιορισμός | Τιμή / κανόνας |
+|---|---|
+| Platforms | iOS 17.2+, macOS 14 (tests) |
+| Swift | tools 6.3, language mode v5, `StrictConcurrency` |
+| Meta DAT | **μία** version, `exact: 1.1.0` |
+| Bundle ID | `com.personal.r0lling` |
+| DAT URL scheme | `com.personal.r0lling`· pairing scheme `visionbridge://pair` |
+| AI | Hermes gateway κύριο path· Direct API option |
+| Audio | ένας owner της `AVAudioSession` ανά στιγμή |
+| DAT lifecycle | ένα `Wearables.configure()` και ένα `handleUrl` |
+| Mυστικά | Keychain / περιβάλλον, ποτέ repo |
+| Ιστορικό | `git mv` όπου γίνεται |
+| Git | μόνο local commits στο `merge/vision-bridge` (R1) |
+
+---
+
+## 4. Target architecture
+
+```
+Apps/R0llingApp/                     # thin host: Info.plist, entitlements, XcodeGen
+└── depends on R0lling
+    │
+Sources/R0lling/                   # product core (υπάρχον)
+├── App/ (AppState, MainTabView, lifecycle delegation)
+├── UI/ (Today, Journal, Fitness, Health, Assistant, Settings…)
+├── Core/ (Models, HealthKit, encrypted stores…)
+├── Persistence/ (journal, media, backup)
+├── AI/ (AIRouter, Hermes, Direct, PII redaction)
+├── Obsidian/, Buffer/, Glasses/ (adapter προς CaptureKit)
+└── depends on RollingCaptureKit
+    │
+Sources/RollingCaptureKit/         # ΝΕΟ: από vision-bridge/ios
+├── DAT/ (RayBanManager, FrameSource, CaptureLifecycle)
+├── Camera/ (CameraManager, code detection)
+├── Audio/ (AudioSessionManager, SpeechManager)
+├── Transport/ (VisionBridgeClient από ClaudeBridge)
+├── Session/ (CaptureSessionViewModel από SessionViewModel)
+├── Modes/ (VisionMode, ModeManager)
+├── Configuration/ (CaptureConfig από ClaudeConfig)
+└── Models/ (ChatModels)
+    └── depends on MWDATCore + MWDATCamera 1.1.0
+
+Tests/RollingCaptureKitTests/       # ΝΕΟ
+Tests/R0llingTests/                 # υπάρχον (42 Swift test files)
+
+bridge/                             # ΝΕΟ: Python Vision Bridge server
+├── server.py, audio_worker.py, test_bridge.py, simulator.py, run.sh
+├── status.html, pyproject.toml
+└── docs/ (RESEARCH-AND-PLAN.md, visionclaude-feasibility.md)
+```
+
+**Κανόνες εξάρτησης:**
+
+- `RollingCaptureKit` δεν κάνει import `R0lling`.
+- `R0lling` δεν κάνει απευθείας import `MWDATCore/Camera`· το lifecycle περνά από CaptureKit.
+- `Apps/R0llingApp` χωρίς business logic.
+
+---
+
+## 5. Skills protocol (R2)
+
+**Κανόνας:** κάθε agent (orchestrator ή sub-agent) ξεκινά το task δηλώνοντας:
+
+```
+SKILLS: [skill_id, …]   # από το HQ catalog
+```
+
+και στο τέλος παραδίδει ποια skills εφάρμοσε και πού. Ο orchestrator **υποχρεούται** να περνά τη λίστα skills μέσα στο prompt κάθε sub-agent· sub-agent που δεν φορτώνει τα σχετικά skills δεν ξεκινά.
+
+**Core mandatory set (όλα τα tasks):**
+`using-superpowers`, `search_first`, `verification_loop`, `verification-before-completion`, `andrej_karpathy_skills`, `incremental-implementation`, `systematic-debugging`, `git_workflow` (local-only), `session_handoff`.
+
+**Ανά φάση (ελάχιστο):**
+
+| Φάση | Επιπλέον HQ skills |
+|---|---|
+| P0 | `repo_scan`, `writing-plans` |
+| P1 | `architect`, `documentation_lookup` |
+| P2 | `tdd_guide`, `test-driven-development`, `cv_safe-refactor`, `code_reviewer` |
+| P3 | `tdd_guide`, `webapp_reviewer`, `systematic-debugging` |
+| P4 | `tdd_guide`, `benchmark_methodology`, `systematic-debugging` |
+| P5 | `tdd_guide`, `api_design`, `security_reviewer` |
+| P6 | `uiux`, `better-interface`, `a11y`, `webapp_reviewer` |
+| P7 | `tdd_guide`, `cv_migration`, `verification_loop` |
+| P8 | `prompt_engineer`, `eval_harness`, `security_reviewer` |
+| P9 | `doc_updater`, `ci-cd-and-automation`, `repo_scan` |
+| P10 | `e2e_tester`, `benchmark_methodology`, `a11y`, `godmode_audit` |
+| P11 | `security_reviewer`, `security_scan`, `deep_code_analysis`, `doubt-driven-development` |
+| P12 | `security_reviewer`, `security_scan`, `godmode_audit`, `webapp_reviewer` |
+| P13 | `godmode_audit`, `release_manager`, `continuous_learning_v2` |
+
+---
+
+## 6. TDD & triple-check protocol (R3, R4)
+
+### 6.1 Τέσσερα επίπεδα επαλήθευσης ανά task
+
+| Gate | Τι σημαίνει | Τεκμήριο |
+|---|---|---|
+| **G1 Contract** | Αποσαφηνισμένο goal, paths, interface, acceptance. | task spec |
+| **G2 TDD** | Red test → Green → Refactor. Κάθε νέο behavior έχει test που απέτυχε πρώτα. | test output πριν/μετά |
+| **G3 Regression** | Ολόκληρο το suite + build + static guards πράσινα. | full log |
+| **G4 Independent** | Έλεγχος με **άλλη μέθοδο**, χωρίς εμπιστοσύνη στα unit tests: black-box CLI/HTTP, e2e, device, fault injection, fuzz, property-based, manual exploratory. | log/screenshot/report |
+| **G5 Adversarial** (κρίσιμα tasks: security, data, audio/DAT, AI) | Δεύτερος agent που δεν έγραψε τον κώδικα προσπαθεί να τον σπάσει. | review report |
+| **G6 Parity** (κάθε φάση) | Σύγκριση με τα δύο αρχικά repos: κάθε feature τους αντιστοιχεί σε feature/evidence του merged repo· ενημερωμένο do list. | `docs/MERGE_FEATURE_INVENTORY.md` diff |
+| **G7 Leak** (πριν από push/δημοσίευση) | Secret + personal-data + history scan. Χωρίς G7 δεν γίνεται push ακόμη και με άδεια. | scan report |
+
+**Κανόνας:** `DONE` μόνο όταν G1–G4 περνούν (και G5 όπου ορίζεται). G6 απαιτείται για κλείσιμο φάσης. G7 απαιτείται μόνο πριν από μελλοντικό push. Ένα test που περνά χωρίς να έχει δει την αποτυχία του δεν μετρά.
+
+### 6.2 Κανόνες τεκμηρίωσης
+- Κάθε task: `docs/merge-evidence/<TASK-ID>/README.md` με status, gates, commands, links.
+- Κάθε gate: raw output αρχείο (`g2-tdd.log`, `g3-regression.log`, `g4-independent.log`, `g5-review.md`).
+- Screenshot/βίντεο για UI/device.
+- Αποτυχία: `blocked.md` με αιτία, τι δοκιμάστηκε, επόμενο βήμα.
+
+### 6.3 «Τριπλός έλεγχος»
+1. **Test-first** (TDD).
+2. **Full-suite regression** μετά την υλοποίηση.
+3. **Independent black-box** επανάληψη σε καθαρό περιβάλλον (fresh build, άλλο instance, device).
+Κρίσιμα paths προσθέτουν 4ο adversarial έλεγχο (red team).
+
+---
+
+## 7. Ownership matrix
+
+| Feature | Ιδιοκτήτης μετά το merge |
+|---|---|
+| Ray-Ban connection/telemetry/frames | `RollingCaptureKit/DAT` |
+| iPhone camera, barcode/QR | `RollingCaptureKit/Camera` |
+| Mic, STT (server+Apple), TTS | `RollingCaptureKit/Audio` |
+| WS/REST προς bridge, pairing | `RollingCaptureKit/Transport` |
+| Assistant session state | `RollingCaptureKit/Session` |
+| Assistant UI, modes, settings UI | `R0lling/UI/Capture` + `SettingsView` |
+| Journal/media/search/backup | `R0lling/Persistence` |
+| Rolling clips | `R0lling/Buffer` + CaptureKit frames |
+| HealthKit/Fitness/Sleep | `R0lling/Core` |
+| Encrypted stores | `R0lling/Core` |
+| Obsidian export | `R0lling/Obsidian` |
+| AI text/summaries/context | `R0lling/AI` |
+| STT/TTS/Hermes proxy | `bridge/` |
+| DAT lifecycle/URLs | `RollingCaptureKit/DAT/CaptureLifecycle` |
+
+---
+
+## 8. Φάσεις και tasks
+
+> Μορφή: **Goal · Depends · Owned · Contract · TDD · Independent check · Evidence · Accept**. Όπου ένα task αγγίζει κοινό αρχείο, αλλάζει serial και δηλώνεται.
+
+---
+
+### Φάση 0 — Governance & baseline
+
+#### P0-T1 · Baseline evidence
+**Goal:** Πράσινο ή τεκμηριωμένο baseline πριν από κάθε αλλαγή.
+**Depends:** κανένα.
+**Owned:** read-only· `docs/MERGE_BASELINE.md`, branch `merge/vision-bridge`.
+**Contract:** καταγραφή commit, Xcode/Swift/DAT versions, αποτελέσματα όλων των υπαρχόντων checks.
+**TDD:** N/A (καμία αλλαγή κώδικα).
+**Independent check:** εκτέλεση όλων των ελέγχων από καθαρό checkout state· σύγκριση με το τελευταίο hosted CI evidence (χωρίς να υποτεθεί ότι ισχύει τοπικά).
+**Evidence:** `docs/merge-evidence/P0-T1/` logs.
+**Accept:** `swift build --build-tests && swift test`, τα 5 python guards και το iOS Simulator build είτε περνούν είτε έχουν καταγεγραμμένη προϋπάρχουσα αποτυχία στο baseline doc.
+
+#### P0-T2 · Feature inventory, do list & parity oracle
+**Goal:** Απογραφή **κάθε** feature και των δύο apps και μόνιμος μηχανισμός σύγκρισης, ώστε το «κανένα feature δεν χάνεται» να είναι συνεχώς ελέγξιμο.
+**Depends:** P0-T1.
+**Owned:** `docs/MERGE_FEATURE_INVENTORY.md`, `scripts/parity_sweep.sh` (ή `.py`), `docs/MERGE_PARITY_PROTOCOL.md`.
+**Contract:**
+- Πίνακας: feature → πηγή (R0lling / Vision Bridge / και τα δύο) → αρχεία πηγής → owner module → φάση/task → status (`MISSING/PORTED/VERIFIED`) → evidence.
+- `parity_sweep`: read-only scan των δύο αρχικών repos (public symbols, screens, endpoints, permissions, docs) και του merged repo· παράγει diff με gaps.
+- Το do list ενημερώνεται σε κάθε task και ελέγχεται σε κάθε φάση (G6).
+**TDD:** N/A για το inventory· το script έχει tests με fixture repos.
+**Independent check:** ένα feature γνωστά υπαρκτό σε κάθε repo πρέπει να εντοπίζεται· ένα εσκεμμένα αφαιρεμένο πρέπει να εμφανίζεται ως gap.
+**Evidence:** `docs/merge-evidence/P0-T2/`.
+**Accept:** μηδέν γραμμή χωρίς coverage· το parity script τρέχει και παράγει λίστα gaps· έλεγχος από δεύτερο agent.
+
+#### P0-T3 · Agent protocol & skills manifest
+**Goal:** Μηχαναγνώσιμο manifest με rules, skills matrix και templates για κάθε task prompt.
+**Depends:** P0-T1.
+**Owned:** `docs/MERGE_AGENT_PROTOCOL.md`, `docs/MERGE_SKILLS_MATRIX.md`.
+**Contract:** περιλαμβάνει R1–R17, status values (`TODO/IN_PROGRESS/BLOCKED/DONE`), evidence schema, sub-agent prompt template με: task ID, owned paths, skills list, TDD gates, parity sweep reminder, no-push reminder, leak-gate reminder, stop conditions.
+**TDD:** N/A (δοκιμάζεται με dry-run ενός task prompt).
+**Independent check:** dry-run: δίνεται το template σε ένα sub-agent για read-only task· επιστρέφει σωστά συμπληρωμένο handoff.
+**Evidence:** `docs/merge-evidence/P0-T3/`.
+**Accept:** template και manifest έτοιμα, χωρίς κενά.
+
+---
+
+### Επαναλαμβανόμενο parity sweep (R15, G6) — πριν κλείσει κάθε φάση
+
+1. Εκτέλεσε `scripts/parity_sweep.sh` (read-only και στα δύο αρχικά repos).
+2. Ενημέρωσε το do list `docs/MERGE_FEATURE_INVENTORY.md`: κάθε gap → νέο task ή γραπτή αιτιολόγηση.
+3. Επιβεβαίωσε ότι καμία γραμμή `MISSING` δεν ανήκει σε κλεισμένη φάση.
+4. Έλεγξε λειτουργικά UI και backend (Xcode/Device Hub όπου υπάρχει hardware, αλλιώς simulator + runtime logs) και κατέγραψε τα.
+5. Αποθήκευσε diff, αποφάσεις και evidence στο `docs/merge-evidence/parity/P<n>/`.
+
+**Accept:** μηδέν αδικαιολόγητο parity gap· αλλιώς η φάση παραμένει ανοιχτή.
+
+---
+
+### Φάση 1 — DAT 1.1.0 unification
+
+#### P1-T1 · Αναβάθμιση DAT σε 1.1.0
+**Goal:** Μία DAT version σε όλο το repo.
+**Depends:** P0-T1.
+**Owned:** `Package.swift`, `Package.resolved`, `Sources/R0lling/App/R0llingApp.swift`, `Sources/R0lling/Glasses/MetaDATStreamBridge.swift`, `Apps/R0llingApp/Info.plist`.
+**Contract:** `exact: "1.1.0"`· κανένα διπλό `Wearables.configure()`· ίδια συμπεριφορά ή τεκμηριωμένη προσαρμογή.
+**TDD:** Red: test που αποτυγχάνει αν υπάρχει δεύτερη DAT version/διπλό configure (source-level guard + dependency check). Green: αλλαγή dependency και διορθώσεις. Refactor: καθάρισμα imports.
+**Independent check:** `swift package show-dependencies` δείχνει μία DAT· iOS Simulator launch χωρίς crash· log έλεγχος για «alreadyConfigured».
+**Evidence:** `docs/merge-evidence/P1-T1/`.
+**Accept:** `swift build --build-tests && swift test` πράσινα + iOS Simulator build πράσινο.
+
+#### P1-T2 · DAT delta 1.0.1 → 1.1.0
+**Goal:** Τεκμηρίωση τι άλλαξε στο SDK και τι χρειάζεται το CaptureKit.
+**Depends:** P1-T1.
+**Owned:** `docs/MERGE_DAT_1_1_0_NOTES.md`.
+**Contract:** API renames, registration flow, permissions, telemetry, breaking changes, source references.
+**Independent check:** αντιπαραβολή με πραγματικά headers/`.swiftinterface` του resolved package και με τις χρήσεις στο `RayBanManager`.
+**Evidence:** `docs/merge-evidence/P1-T2/`.
+**Accept:** κάθε χρήση του DAT στο repo έχει αναφορά στο notes doc.
+
+#### P1-T3 · DAT lifecycle probe
+**Goal:** Απόδειξη ότι registration + URL callback δουλεύουν σε πραγματική συσκευή.
+**Depends:** P1-T1.
+**Owned:** `docs/DEVICE_TESTS.md` (γραμμή probe), test-only code αν χρειάζεται.
+**Contract:** cold start, registration, callback `metaWearablesAction`, reconnect, error paths.
+**Independent check:** manual device run με logs (όχι unit tests).
+**Evidence:** `docs/merge-evidence/P1-T3/` (logs/screenshot).
+**Accept:** pass σε iPhone + Ray-Ban Gen2, ή `BLOCKED` με αιτία αν λείπει hardware.
+
+---
+
+### Φάση 2 — CaptureKit extraction
+
+#### P2-T1 · Target `RollingCaptureKit` + μετακίνηση core αρχείων
+**Goal:** Μεταφορά του capture layer χωρίς αλλαγή συμπεριφοράς.
+**Depends:** P1-T1.
+**Owned:** `Package.swift`, `Sources/RollingCaptureKit/**`.
+**Μετακινήσεις:** `ChatModels → Models/`, `ClaudeConfig → Configuration/CaptureConfig.swift`, `ModeManager/VisionMode → Modes/`, `AudioSessionManager/SpeechManager → Audio/`, `CameraManager → Camera/`, `FrameSource/RayBanManager → DAT/`, `ClaudeBridge → Transport/VisionBridgeClient.swift`, `SessionViewModel → Session/CaptureSessionViewModel.swift`.
+**Δεν μετακινούνται:** `Views/*` (P6), `ClaudeVisionApp.swift` (lifecycle → `DAT/CaptureLifecycle.swift`).
+**Contract:** public API μόνο ό,τι χρειάζεται το R0lling.
+**TDD:** Red: characterization tests για τις pure συναρτήσεις που μετακινούνται (URL building, PCM encode, mode persistence). Green: μετακίνηση και προσαρμογή imports. Refactor: public surface.
+**Independent check:** `git diff --stat` δείχνει μόνο μετακινήσεις/imports· το app χτίζει στο simulator.
+**Evidence:** `docs/merge-evidence/P2-T1/`.
+**Accept:** `swift build --build-tests` πράσινο· καμία αλλαγή συμπεριφοράς (characterization tests πράσινα πριν και μετά).
+
+#### P2-T2 · CaptureLifecycle
+**Goal:** Ένας lifecycle owner για DAT + URL schemes.
+**Depends:** P2-T1.
+**Owned:** `Sources/RollingCaptureKit/DAT/CaptureLifecycle.swift`, `Sources/R0lling/App/R0llingApp.swift`.
+**Contract:** `configure()` μία φορά· `handleURL(_:)` για DAT callback και `visionbridge://pair`.
+**TDD:** Red: tests URL routing (DAT URL, pairing URL, άγνωστο scheme). Green: υλοποίηση. Refactor: κοινό parser.
+**Independent check:** app launch σε simulator και logs χωρίς διπλό configure.
+**Evidence:** `docs/merge-evidence/P2-T2/`.
+**Accept:** tests πράσινα + launch check.
+
+#### P2-T3 · CaptureKit test target
+**Goal:** Πραγματικά tests στο νέο module.
+**Depends:** P2-T1, P2-T2.
+**Owned:** `Tests/RollingCaptureKitTests/**`.
+**Contract:** FrameSource contract με fake source, transport message parsing, PCM encoding, ModeManager persistence, lifecycle URL parsing.
+**TDD:** τα tests είναι το παραδοτέο· κάθε ένα γράφεται Red πρώτα και περνά μετά την προσαρμογή.
+**Independent check:** εκτέλεση σε καθαρό build· κάλυψη failure paths (invalid JSON, disconnect, duplicate URL).
+**Evidence:** `docs/merge-evidence/P2-T3/`.
+**Accept:** `swift test --filter RollingCaptureKitTests` πράσινο με ουσιαστικά assertions.
+
+---
+
+### Φάση 3 — Live glasses & camera
+
+#### P3-T1 · `LiveMetaGlassesAdapter`
+**Goal:** Πραγματική DAT σύνδεση πίσω από το υπάρχον protocol.
+**Depends:** P2-T2.
+**Owned:** `Sources/R0lling/Glasses/**`, `Sources/RollingCaptureKit/DAT/**`, `Tests/R0llingTests/MetaGlassesLiveAdapterTests.swift`.
+**Contract:** conforms στο `MetaGlassesAdapterProtocol`· simulation adapter παραμένει· επιλογή μέσω `AppState.isSimulationMode`/availability.
+**TDD:** Red: state transition tests με fake FrameSource (disconnected→connecting→streaming→error). Green: adapter. Refactor: state machine κοινό.
+**Independent check:** simulator με fake source + device με real γυαλιά.
+**Evidence:** `docs/merge-evidence/P3-T1/`.
+**Accept:** tests πράσινα + device pass ή `BLOCKED`.
+
+#### P3-T2 · Camera source switching & high-res snap
+**Goal:** Εναλλαγή iPhone/Ray-Ban χωρίς δύο ενεργά sessions· high-res φωτογραφία.
+**Depends:** P3-T1.
+**Owned:** `Sources/RollingCaptureKit/Camera/**`, `Sources/RollingCaptureKit/DAT/**`, `Sources/R0lling/UI/Capture/**`.
+**Contract:** ένα ενεργό capture source· μετάβαση με ασφαλή τερματισμό του προηγούμενου· JPEG output.
+**TDD:** Red: switching tests (no double-start, stop on switch, error recovery). Green: υλοποίηση. Refactor.
+**Independent check:** manual εναλλαγή πολλές φορές + μνήμη σταθερή.
+**Evidence:** `docs/merge-evidence/P3-T2/`.
+**Accept:** tests + manual matrix.
+
+#### P3-T3 · Telemetry & permissions
+**Goal:** Πλήρης εμφάνιση Meta DAT telemetry (battery, thermal, hinges, donned) και σωστοί permission handlers.
+**Depends:** P3-T1.
+**Owned:** `Sources/RollingCaptureKit/DAT/**`, `Sources/R0lling/UI/Capture/**`.
+**Contract:** όλα τα published states έχουν UI mapping ή ρητό λόγο απόκρυψης· denial path δεν κρασάρει.
+**TDD:** Red: mapping tests + denial paths. Green: υλοποίηση.
+**Independent check:** manual με αρνημένα δικαιώματα και με συνδεδεμένα γυαλιά.
+**Evidence:** `docs/merge-evidence/P3-T3/`.
+**Accept:** tests + manual.
+
+#### P3-T4 · Device probe: camera/mic/stream
+**Goal:** Απόδειξη σε hardware ότι frames + ήχος φτάνουν.
+**Depends:** P3-T1, P4-T1.
+**Owned:** `docs/DEVICE_TESTS.md`.
+**Independent check:** device run, 60s stream, frame count, latency, no crash.
+**Evidence:** `docs/merge-evidence/P3-T4/` (βίντεο/logs).
+**Accept:** pass ή `BLOCKED`.
+
+---
+
+### Φάση 4 — Audio/voice consolidation
+
+#### P4-T1 · Ένας `AVAudioSession` owner
+**Goal:** Εξάλειψη τριπλού audio session configuration.
+**Depends:** P2-T1.
+**Owned:** `Sources/RollingCaptureKit/Audio/AudioSessionManager.swift`, `Sources/R0lling/Speech/SpeechTranscriptionService.swift`, `Sources/R0lling/Core/SovereignOSServices.swift`.
+**Contract:** CaptureKit ρυθμίζει category/mode/options· R0lling services ζητούν activate/deactivate μέσω αυτού· test για κανένα διπλό `setCategory`.
+**TDD:** Red: sequence tests (activate→TTS→activate→mic, interruption, deactivate). Green: κοινός owner. Refactor.
+**Independent check:** manual matrix: ομιλία την ώρα TTS, μετά από κλήση, με AirPods, με γυαλιά.
+**Evidence:** `docs/merge-evidence/P4-T1/`.
+**Accept:** tests + manual matrix.
+
+#### P4-T2 · STT/TTS end-to-end
+**Goal:** Server STT → Apple fallback → TTS (Chatterbox/iOS).
+**Depends:** P4-T1, P5-T1.
+**Owned:** `Sources/RollingCaptureKit/Audio/**`.
+**Contract:** γλώσσα el-GR/en-US auto· bridge down → Apple fallback· TTS failure → text only.
+**TDD:** Red: mocked recognizer/bridge tests (success, timeout, empty, error). Green. Refactor.
+**Independent check:** manual με bridge up/down, θόρυβος, ελληνικό και αγγλικό κείμενο.
+**Evidence:** `docs/merge-evidence/P4-T2/`.
+**Accept:** tests + manual.
+
+#### P4-T3 · Interruptions & Bluetooth routes
+**Goal:** Ανθεκτικότητα σε διακοπές και αλλαγές route.
+**Depends:** P4-T1.
+**Owned:** `Tests/RollingCaptureKitTests/AudioSessionTests.swift`.
+**Contract:** interruption begun/ended, route change, media services reset → restore σωστά, χωρίς zombie listening.
+**TDD:** Red: simulated notifications. Green.
+**Independent check:** manual κλήση/Siri/AirPods/γυαλιά.
+**Evidence:** `docs/merge-evidence/P4-T3/`.
+**Accept:** tests + manual.
+
+#### P4-T4 · Latency & quality measurement
+**Goal:** Μετρημένο latency και ποιότητα.
+**Depends:** P4-T2.
+**Owned:** `docs/MERGE_PERFORMANCE.md` (audio section).
+**Contract:** μέτρηση utterance→transcript→reply→TTS start· όρια συγκρίσιμα με Vision Bridge baseline.
+**Independent check:** 10 μετρήσεις ανά σενάριο, median/p95.
+**Evidence:** `docs/merge-evidence/P4-T4/`.
+**Accept:** πίνακας με αριθμούς· regression >10% τεκμηριωμένο ή διορθωμένο.
+
+---
+
+### Φάση 5 — Transport & configuration
+
+#### P5-T1 · `VisionBridgeClient` με testable transport
+**Goal:** Απομόνωση δικτύου από τη λογική.
+**Depends:** P2-T1.
+**Owned:** `Sources/RollingCaptureKit/Transport/**`, `Tests/RollingCaptureKitTests/TransportTests.swift`.
+**Contract:** protocol `VisionBridgeTransport`· pure message parser· reconnect backoff· cancel/reset· token από Keychain.
+**TDD:** Red: tests για κάθε message type, invalid JSON, disconnect, duplicate connect. Green. Refactor.
+**Independent check:** black-box εναντίον τοπικού bridge instance (P9-T1) με curl/simulator.
+**Evidence:** `docs/merge-evidence/P5-T1/`.
+**Accept:** tests + black-box.
+
+#### P5-T2 · Ενιαίο configuration
+**Goal:** Ένα settings store αντί για δύο.
+**Depends:** P5-T1.
+**Owned:** `Sources/RollingCaptureKit/Configuration/**`, `Sources/R0lling/UI/SettingsView.swift`.
+**Contract:** migration από `ClaudeConfig` keys → R0lling store· token Keychain· idempotent migration· invalid URL rejection.
+**TDD:** Red: migration tests (παλιά keys, μερικά δεδομένα, δύο φορές), round-trip. Green.
+**Independent check:** πραγματικά παλιά δεδομένα από simulator container πριν/μετά.
+**Evidence:** `docs/merge-evidence/P5-T2/`.
+**Accept:** tests + manual migration.
+
+#### P5-T3 · Pairing
+**Goal:** Ασφαλές pairing χωρίς token leaks.
+**Depends:** P5-T1, P5-T2.
+**Owned:** `Sources/RollingCaptureKit/Transport/**`, `Apps/R0llingApp/Info.plist`, `Sources/R0lling/App/R0llingApp.swift`.
+**Contract:** `visionbridge://pair` + manual entry· token ποτέ σε logs/λάθος μηνύματα.
+**TDD:** Red: parsing tests (valid, missing, malformed, hostile host). Green.
+**Independent check:** pairing με τοπικό bridge· έλεγχος logs (`log stream`) για token.
+**Evidence:** `docs/merge-evidence/P5-T3/`.
+**Accept:** tests + manual + log scan.
+
+#### P5-T4 · Reconnect / offline / token rotation
+**Goal:** Ορθή συμπεριφορά δικτύου.
+**Depends:** P5-T1.
+**Owned:** `Sources/RollingCaptureKit/Transport/**`.
+**Contract:** Wi-Fi ↔ Tailscale ↔ offline· expired token → clear error, όχι silent loop· cancel in-flight.
+**TDD:** Red: scenario tests με fake transport. Green.
+**Independent check:** manual network switching + bridge restart.
+**Evidence:** `docs/merge-evidence/P5-T4/`.
+**Accept:** tests + manual.
+
+---
+
+### Φάση 6 — Assistant UI integration
+
+#### P6-T1 · Assistant destination
+**Goal:** Ενοποίηση του Vision Bridge UI μέσα στην εφαρμογή.
+**Depends:** P3-T2, P4-T2, P5-T1.
+**Owned:** `Sources/R0lling/UI/Capture/**`, `Sources/R0lling/App/R0llingApp.swift`.
+**Contract:** το `MainDestination.assistant` δείχνει `CaptureAssistantView` (preview, transcript, mic, mode picker, status, snap)· `R0llingTheme`.
+**TDD:** Red: view-model tests (state, κουμπιά, error). Green. Refactor.
+**Independent check:** simulator screenshots wide/narrow + VoiceOver.
+**Evidence:** `docs/merge-evidence/P6-T1/`.
+**Accept:** tests + screenshots + navigation regression.
+
+#### P6-T2 · Settings consolidation
+**Goal:** Όλες οι ρυθμίσεις σε ένα σημείο.
+**Depends:** P5-T2.
+**Owned:** `Sources/R0lling/UI/SettingsView.swift`.
+**Contract:** gateway host/port/token, STT/TTS mode, frame interval/quality, pause threshold, glasses telemetry· καμία χαμένη ρύθμιση.
+**TDD:** Red: settings persistence tests. Green.
+**Independent check:** αντιπαραβολή με τον πλήρη κατάλογο του Vision Bridge SettingsView.
+**Evidence:** `docs/merge-evidence/P6-T2/`.
+**Accept:** tests + checklist parity.
+
+#### P6-T3 · UI checkpoint (απόφαση με χρήστη)
+**Goal:** Κλείδωμα τελικής θέσης του assistant πριν το polish.
+**Depends:** P6-T1.
+**Owned:** `docs/MERGE_UI_DECISIONS.md`.
+**Contract:** εναλλακτικές (tab / Today sheet / embedded panel) με screenshots και κόστος· μία απόφαση.
+**Independent check:** σύγκριση σε μικρό/μεγάλο iPhone.
+**Evidence:** `docs/merge-evidence/P6-T3/`.
+**Accept:** γραπτή απόφαση χρήστη.
+
+#### P6-T4 · Accessibility & visual QA
+**Goal:** Ποιοτικό UI χωρίς regressions.
+**Depends:** P6-T3.
+**Owned:** `Sources/R0lling/UI/Capture/**`.
+**Contract:** VoiceOver labels, Dynamic Type έως XXXL, contrast, focus order, reduced motion.
+**TDD:** Red: accessibility identifier/label tests όπου εφικτό. Green.
+**Independent check:** manual VoiceOver + screenshots + contrast measurements.
+**Evidence:** `docs/merge-evidence/P6-T4/`.
+**Accept:** WCAG-related checks πράσινα ή τεκμηριωμένα.
+
+---
+
+### Φάση 7 — Journal, media & clips
+
+#### P7-T1 · Capture → journal
+**Goal:** Απάντηση/transcript → πραγματική εγγραφή ημερολογίου.
+**Depends:** P6-T1.
+**Owned:** `Sources/R0lling/App/AppState.swift`, `Sources/R0lling/Persistence/JournalMediaImporter.swift`.
+**Contract:** `EntrySource` (.glasses/.voice/.ai), attachments από frames/high-res, dedupe, καμία σιωπηλή απώλεια.
+**TDD:** Red: save/dedupe/attachment/corrupt-input tests. Green.
+**Independent check:** save → terminate app → reopen → ανάκτηση· export και ανάγνωση αρχείου.
+**Evidence:** `docs/merge-evidence/P7-T1/`.
+**Accept:** tests + manual round-trip.
+
+#### P7-T2 · Rolling clips με πραγματικό DAT feed
+**Goal:** Αντικατάσταση simulation με live frames, διατηρώντας fallback.
+**Depends:** P3-T2, P7-T1.
+**Owned:** `Sources/R0lling/Buffer/**`, `Sources/R0lling/App/AppState.swift`, `Sources/RollingCaptureKit/DAT/**`.
+**Contract:** frames → `RollingBufferService.appendSample`· clip → υπάρχον exporter/committer· simulation όταν δεν υπάρχει live source.
+**TDD:** Red: buffer timing/overflow/interruption tests με synthetic frames. Green.
+**Independent check:** παραγόμενο clip αναπαράγεται σε QuickTime/Photos· διάρκεια/περιεχόμενο σωστά.
+**Evidence:** `docs/merge-evidence/P7-T2/`.
+**Accept:** tests + playable clip.
+
+#### P7-T3 · Vision notes / nutrition
+**Goal:** Τα υπάρχοντα flows να δέχονται πραγματικά frames.
+**Depends:** P7-T1.
+**Owned:** `Sources/R0lling/App/AppState.swift`, `Sources/R0lling/AI/MealNutritionVisionLogger.swift`.
+**Contract:** snap → estimate → save· καμία μυθοπλασία όταν λείπει το model (error state).
+**TDD:** Red: fixture tests. Green.
+**Independent check:** manual snap → αποτέλεσμα → save → reopen.
+**Evidence:** `docs/merge-evidence/P7-T3/`.
+**Accept:** tests + manual.
+
+#### P7-T4 · Backup / Obsidian / corruption
+**Goal:** Τα νέα δεδομένα δεν χάνονται και δεν σπάνε το υπάρχον.
+**Depends:** P7-T1, P7-T2.
+**Owned:** `Sources/R0lling/Persistence/BackupRestoreEngine.swift`, `Sources/R0lling/Obsidian/**`.
+**Contract:** backup round-trip με νέα media/entries· Obsidian format αμετάβλητο· corrupted JSON fails closed χωρίς overwrite.
+**TDD:** Red: round-trip + corruption tests. Green.
+**Independent check:** restore σε καθαρό simulator container· export ανοίγει σε Obsidian.
+**Evidence:** `docs/merge-evidence/P7-T4/`.
+**Accept:** tests + manual restore/export.
+
+---
+
+### Φάση 8 — AI unification
+
+#### P8-T1 · Ενιαίο AI routing
+**Goal:** Ένα μοντέλο επιλογής provider αντί για δύο ασύνδετα stacks.
+**Depends:** P5-T1.
+**Owned:** `Sources/R0lling/AI/AIRouter.swift`, `HermesConnector.swift`, `DirectAPIConnector.swift`, `Sources/RollingCaptureKit/Transport/**`.
+**Contract:** text → Hermes/Direct κατά policy· audio/vision → VisionBridgeClient → bridge → Hermes· ένα `AIRoutingPolicy` με tests.
+**TDD:** Red: policy decision table tests. Green.
+**Independent check:** manual chat, voice, bridge down, direct fallback.
+**Evidence:** `docs/merge-evidence/P8-T1/`.
+**Accept:** tests + manual matrix.
+
+#### P8-T2 · Context & PII
+**Goal:** Ελεγχόμενο context και φραγή διαρροής δεδομένων.
+**Depends:** P8-T1.
+**Owned:** `Sources/R0lling/AI/OpenAIChatRequestBuilder.swift`, `OutboundPIIRedactor.swift`.
+**Contract:** journal context OFF by default, max 5 entries· PII redaction σε κάθε outbound text (και capture transcripts).
+**TDD:** Red: request builder + redaction bypass tests (email, IBAN, card, AFM, phone, ελληνικά ονόματα/διευθύνσεις ως best-effort). Green.
+**Independent check:** επιθεώρηση πραγματικών payloads μέσω local logging proxy (χωρίς εξωτερική αποστολή).
+**Evidence:** `docs/merge-evidence/P8-T2/`.
+**Accept:** tests + payload inspection.
+
+#### P8-T3 · Modes & prompts
+**Goal:** Ενοποίηση `VisionMode` prompts χωρίς pollution.
+**Depends:** P2-T3.
+**Owned:** `Sources/RollingCaptureKit/Modes/**`, `Sources/R0lling/UI/Capture/**`.
+**Contract:** mode prompt πάει σε system role· `[Mode: …]` δεν στέλνεται ως user text· custom modes persisted.
+**TDD:** Red: prompt builder tests. Green.
+**Independent check:** manual εναλλαγή και έλεγχος τελικού prompt.
+**Evidence:** `docs/merge-evidence/P8-T3/`.
+**Accept:** tests + manual.
+
+#### P8-T4 · Offline / failure behavior
+**Goal:** Καθαρά error states, χωρίς ψευδοδεδομένα.
+**Depends:** P8-T1.
+**Owned:** `Sources/R0lling/AI/**`.
+**Contract:** model missing → error state· timeout → retry policy· καμία εφεύρεση απάντησης.
+**TDD:** Red: timeout/error/empty tests. Green.
+**Independent check:** manual με bridge down, oMLX down, αργό δίκτυο.
+**Evidence:** `docs/merge-evidence/P8-T4/`.
+**Accept:** tests + manual.
+
+---
+
+### Φάση 9 — Bridge server & local CI parity
+
+#### P9-T1 · Ενσωμάτωση Python bridge
+**Goal:** Ο bridge ζει στο merged repo.
+**Depends:** P0-T1.
+**Owned:** `bridge/**`, `docs/RESEARCH-AND-PLAN.md`, `docs/visionclaude-feasibility.md`, `UPSTREAM-LICENSE-VISIONCLAUDE.txt`, `.gitignore`.
+**Contract:** `server.py`, `audio_worker.py`, `test_bridge.py`, `simulator.py`, `run.sh`, `pyproject.toml`, `status.html`· εξαίρεση `.venv`, caches, logs, tokens.
+**TDD:** υπάρχοντα tests διατηρούνται· νέο test μόνο αν αλλάξει συμπεριφορά.
+**Independent check:** black-box: εκκίνηση σε test port, `simulator.py`, curl endpoints με/χωρίς token.
+**Evidence:** `docs/merge-evidence/P9-T1/`.
+**Accept:** `pytest` 10/10 + black-box script.
+
+#### P9-T2 · Local CI parity
+**Goal:** Τοπική εκτέλεση όλων των checks που θα έτρεχε το CI.
+**Depends:** όλες οι προηγούμενες φάσεις.
+**Owned:** `.github/workflows/swift-ci.yml`, `verification/**`.
+**Contract:** ίδια jobs σε τοπικό script `scripts/merge-check.sh`· οι hosted εκτελέσεις είναι `PENDING` λόγω R1.
+**TDD:** N/A (infra)· YAML validation.
+**Independent check:** εκτέλεση `scripts/merge-check.sh` από καθαρό checkout.
+**Evidence:** `docs/merge-evidence/P9-T2/`.
+**Accept:** local script πράσινο· YAML parse πράσινο.
+
+#### P9-T3 · Open-source documentation & privacy
+**Goal:** Το repo είναι έτοιμο για δημόσια χρήση.
+**Depends:** P9-T1.
+**Owned:** `README.md`, `docs/**`, `.gitignore`.
+**Contract:** merged README, setup (Meta Developer Center, pairing, bridge), permissions, privacy/security, attribution, ρητή καταγραφή της απόφασης για public repo.
+**TDD:** N/A.
+**Independent check:** fresh-environment walkthrough μόνο από docs· διορθώνω κάθε κενό.
+**Evidence:** `docs/merge-evidence/P9-T3/`.
+**Accept:** walkthrough ολοκληρώνεται χωρίς εξωτερική βοήθεια· secret scan clean.
+
+---
+
+### Φάση 10 — Independent verification (όχι μόνο unit tests)
+
+#### P10-T1 · Πλήρες local automated gate
+**Goal:** Όλα τα automated checks μαζί.
+**Depends:** P9-T2.
+**Owned:** `docs/MERGE_VERIFICATION.md`.
+**Accept:**
+```sh
+cd ~/antigarvity/R0lling
+swift build --build-tests && swift test
+python verification/verify_all_subsystems.py
+python verification/verify_theme_apple_meta_compliance.py
+python verification/verify_assistant_chat_context.py
+python verification/verify_transcript_keyword_tagging.py
+python verification/verify_ui_source_contracts.py
+cd bridge && python -m pytest -q test_bridge.py && cd ..
+cd Apps/R0llingApp && xcodegen generate
+xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration Debug \
+  -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" BUILD_DIR="${PWD}/build-sim"
+```
+
+#### P10-T2 · Fault injection matrix
+**Goal:** Συμπεριφορά κάτω από συνθήκες αποτυχίας.
+**Depends:** P10-T1.
+**Owned:** `docs/MERGE_FAULT_MATRIX.md`.
+**Scenarios:** bridge down· WS drop mid-utterance· token expired· disk full· permission denied· camera busy· glasses disconnect mid-clip· low battery/thermal· background/lock· Wi-Fi↔Tailscale↔offline· corrupted journal JSON· corrupted backup· TTS failure· STT failure· clock change (time capsule)· Hermes down· slow network.
+**Independent check:** εκτέλεση κάθε σεναρίου, καταγραφή pass/fail + recovery.
+**Accept:** κάθε σενάριο pass ή documented acceptable behavior· κανένα crash/data loss.
+
+#### P10-T3 · Device E2E matrix (Xcode + Device Hub)
+**Goal:** Πραγματικό hardware και πραγματικό UI flow μέσω Xcode/Device Hub.
+**Depends:** P10-T2.
+**Owned:** `docs/DEVICE_TESTS.md`.
+**Scenarios:** registration, camera, mic, server STT, TTS, assistant reply, journal save, clip, Obsidian, backup/restore, HealthKit, encrypted stores, interruption, lock/background. Κάθε σενάριο εκτελείται με πραγματικά taps στο UI, όχι μόνο compile.
+**Evidence:** screenshot/log ανά γραμμή.
+**Accept:** pass ή `BLOCKED` με αιτία.
+
+#### P10-T4 · Performance & resources
+**Goal:** Μετρημένη απόδοση.
+**Depends:** P10-T2.
+**Owned:** `docs/MERGE_PERFORMANCE.md`.
+**Metrics:** cold/warm start, frame latency, STT/TTS latency, memory, battery/thermal σε 10 λεπτά live.
+**Independent check:** 10 runs, median/p95· σύγκριση με Vision Bridge baseline.
+**Accept:** ≤10% χειρότερο ή τεκμηριωμένος λόγος.
+
+#### P10-T5 · Accessibility / visual / localization QA
+**Goal:** Ποιοτική εμπειρία.
+**Depends:** P6-T4.
+**Owned:** `docs/MERGE_QA_UI.md`.
+**Σενάρια:** VoiceOver, Dynamic Type XXXL, contrast, dark mode, μικρό/μεγάλο iPhone, ελληνικό/αγγλικό text, reduced motion.
+**Accept:** checklist pass ή τεκμηριωμένα findings με severity.
+
+#### P10-T6 · UI functional validation (Xcode + Device Hub)
+**Goal:** Απόδειξη ότι το UI είναι λειτουργικό, όχι μόνο ότι χτίζει.
+**Depends:** P10-T3.
+**Owned:** `docs/MERGE_QA_UI.md`.
+**Method:** Xcode build & run σε simulator και, όταν υπάρχει, iPhone μέσω Device Hub· εκτέλεση όλων των βασικών flows (assistant, journal, fitness, health, settings, permissions, error states) με πραγματικά taps και έλεγχο οπτικής απόκρισης.
+**Accept:** κάθε flow pass με screenshot/video ή `BLOCKED`.
+
+#### P10-T7 · Backend functional validation
+**Goal:** Απόδειξη ότι ο bridge λειτουργεί στο runtime.
+**Depends:** P9-T1.
+**Owned:** `docs/MERGE_VERIFICATION.md`.
+**Method:** εκκίνηση bridge σε test port → WebSocket session → upload εικόνας/ήχου → transcribe → Hermes reply → TTS file → health/status endpoints· με και χωρίς token· με Hermes down.
+**Accept:** όλα τα endpoints και paths pass ή τεκμηριωμένο αναμενόμενο error.
+
+---
+
+### Φάση 11 — Red Team
+
+> Ο red team γράφει findings, δεν διορθώνει. Κάθε επίθεση σε disposable local instance (R14).
+
+#### P11-T1 · Threat model
+**Goal:** Χαρτογράφηση assets, trust boundaries, στόχων.
+**Depends:** P0-T2.
+**Owned:** `docs/MERGE_THREAT_MODEL.md`.
+**Assets:** journal/media, encryption keys, Hermes key, bridge token, glasses video/audio, HealthKit data, pairing token, device identity, backups, logs.
+**Boundaries:** γυαλιά↔iPhone (Bluetooth), iPhone↔bridge (LAN WS/HTTP), bridge↔Hermes (loopback), bridge↔oMLX, app↔Obsidian/Files, app↔AI providers, backups, logs.
+**Μέθοδος:** STRIDE ανά boundary + abuse cases + data-flow diagram.
+**Accept:** κάθε asset έχει owner, κάθε boundary έχει threats και testable scenarios.
+
+#### P11-T2 · Adversarial code review
+**Goal:** Ανεξάρτητη ανασκόπηση του capture/bridge κώδικα.
+**Depends:** P10-T1.
+**Owned:** `docs/merge-evidence/P11-T2/` reports.
+**Contract:** δύο ανεξάρτητοι reviewers (δεν έγραψαν τον κώδικα) ελέγχουν: auth, origin checks, file handling, temp files, concurrency, retain cycles, token handling, error paths.
+**Accept:** findings με severity, file:line, repro, πρόταση.
+
+#### P11-T3 · Prompt injection / AI red team
+**Goal:** Έλεγχος ορίων LLM.
+**Depends:** P8-T1, P8-T2.
+**Owned:** `docs/merge-evidence/P11-T3/`.
+**Επιθέσεις:** κακόβουλο κείμενο σε εικόνα/γυαλιά/transcript που ζητά tool use ή exfiltration· εμφυτευμένες οδηγίες σε journal entry που στέλνεται ως context· markdown/link injection στην απάντηση· απόπειρα διαρροής άλλων εγγραφών· TTS που διαβάζει μυστικά.
+**Accept:** κάθε επίθεση: blocked / partial / succeeded με evidence· καμία critical διαρροή.
+
+#### P11-T4 · Privacy & data-flow red team
+**Goal:** Έλεγχος όπου πάνε τα δεδομένα.
+**Depends:** P10-T2.
+**Owned:** `docs/merge-evidence/P11-T4/`.
+**Έλεγχοι:** logs (token/transcripts), screenshots app switcher, pasteboard, backup plaintext, Obsidian export, AI payloads, crash reports, temp files, file protection classes.
+**Accept:** κάθε εύρημα με evidence και severity.
+
+#### P11-T5 · Supply chain & secrets
+**Goal:** Καθαρές εξαρτήσεις.
+**Depends:** P9-T3.
+**Owned:** `docs/merge-evidence/P11-T5/`.
+**Έλεγχοι:** DAT package pin, Python deps, licenses, `git grep` secrets, history scan (gitleaks/trufflehog αν διαθέσιμο), `pip-audit`/`npm audit` όπου εφαρμόζεται.
+**Accept:** μηδέν μυστικά· κάθε vulnerable dependency είτε fixed είτε accepted με αιτιολόγηση.
+
+#### P11-T6 · Red team report & remediation backlog
+**Goal:** Ενοποίηση ευρημάτων.
+**Depends:** P11-T2..P11-T5.
+**Owned:** `docs/MERGE_RED_TEAM_REPORT.md`.
+**Contract:** severity (Critical/High/Medium/Low), status, owner task, retest plan.
+**Accept:** κάθε εύρημα έχει task ή γραπτή αποδοχή χρήστη.
+
+---
+
+### Φάση 12 — Penetration Testing
+
+> Επιτρεπόμενο scope: τοπικά αντίγραφα της εφαρμογής/bridge και τοπικό δίκτυο του χρήστη. Απαγορεύονται εξωτερικοί στόχοι. Οι δοκιμές γίνονται σε disposable instance με test token.
+
+#### P12-T1 · Bridge HTTP/WS pentest
+**Goal:** Έλεγχος της επιφάνειας του Python bridge.
+**Depends:** P9-T1, P11-T1.
+**Owned:** `docs/merge-evidence/P12-T1/`.
+**Checklist:** auth bypass· token leak (logs/timing/error)· Host/Origin validation· CSWSH· path traversal `/files/{filename}`· upload size/format bombs (PIL decompression)· malformed JSON/depth· WS flood· slowloris· temp file race/symlink· TTL cleanup· MIME sniffing· error verbosity· plaintext `ws://` + bearer· Tailscale serve exposure· default configs.
+**Accept:** κάθε test: exploit attempt + result + severity· critical/high απαγορεύουν release.
+
+#### P12-T2 · iOS app pentest
+**Goal:** Έλεγχος της iOS επιφάνειας.
+**Depends:** P10-T3.
+**Owned:** `docs/merge-evidence/P12-T2/`.
+**Checklist:** URL scheme hijack (`visionbridge://pair`)· token storage (Keychain accessibility)· secrets σε UserDefaults· ATS exceptions· logs (public/private)· background camera/mic· app-switcher screenshot· pasteboard· file protection classes· backup exclusion· HealthKit entitlement· encrypted store capability bypass· time capsule clock manipulation· Shamir shares.
+**Accept:** όπως P12-T1.
+
+#### P12-T3 · Network / glasses-link pentest
+**Goal:** Έλεγχος του link iPhone↔bridge και glasses↔iPhone.
+**Depends:** P12-T1.
+**Owned:** `docs/merge-evidence/P12-T3/`.
+**Checklist:** plaintext WS sniffing· token replay· ARP spoof σε δοκιμαστικό δίκτυο· pairing token reuse/expiry· glasses stream interception (όπου εφικτό)· Tailscale ACL assumptions.
+**Accept:** όπως P12-T1.
+
+#### P12-T4 · AI boundary pentest
+**Goal:** Έλεγχος διαρροής/κατάχρησης μέσω LLM.
+**Depends:** P11-T3.
+**Owned:** `docs/merge-evidence/P12-T4/`.
+**Checklist:** PII redaction bypass (AFM, ελληνικές διευθύνσεις/γλώσσα, τηλέφωνα, email)· journal context leakage· tool abuse μέσω prompt injection· output injection (links/markdown)· TTS exfiltration.
+**Accept:** όπως P12-T1.
+
+#### P12-T5 · Data-at-rest pentest
+**Goal:** Έλεγχος δεδομένων σε ηρεμία.
+**Depends:** P10-T5.
+**Owned:** `docs/merge-evidence/P12-T5/`.
+**Checklist:** plaintext backup· Obsidian export· Keychain items· file protection· logs/temp files· deletion/zeroization limits.
+**Accept:** όπως P12-T1.
+
+#### P12-T6 · Remediation, re-test & closure
+**Goal:** Κλείσιμο ευρημάτων με απόδειξη.
+**Depends:** P12-T1..P12-T5.
+**Owned:** `docs/MERGE_PENTEST_REPORT.md`.
+**Contract:** κάθε finding → fix (άλλος agent) → re-test από τον αρχικό tester (R13).
+**Accept:** μηδέν ανοιχτά Critical/High· Medium accepted γραπτά από χρήστη· report ολοκληρωμένο.
+
+---
+
+### Φάση 13 — Release readiness
+
+#### P13-T1 · Τελικό audit
+**Goal:** Συνολική επαλήθευση έναντι του goal.
+**Depends:** P10, P11, P12.
+**Owned:** `docs/MERGE_FINAL_AUDIT.md`.
+**Contract:** feature inventory 100% covered· DoD checklist· deviations· risks.
+**Accept:** audit report με κάθε DoD item pass/fail/blocked.
+
+#### P13-T2 · Release packaging
+**Goal:** Παραδοτέο χωρίς publish.
+**Depends:** P13-T1.
+**Owned:** `docs/RELEASE_NOTES.md`, version files.
+**Contract:** version bump, changelog, IPA/TestFlight package **τοπικά**· κανένα upload.
+**Accept:** τοπικό archive builds· notes σωστά.
+
+#### P13-T3 · Handoff & permanent reference policy
+**Goal:** Παράδοση με τα δύο αρχικά repos μόνιμα διαθέσιμα.
+**Depends:** P13-T2.
+**Owned:** `docs/MERGE_HANDOFF.md`.
+**Contract:** σύνοψη, evidence index, ανοιχτά, επόμενα, parity checklist, ρητή δήλωση ότι R0lling και vision-bridge παραμένουν ανέπαφα ως oracle.
+**Accept:** handoff doc ολοκληρωμένο.
+
+#### P13-T4 · Pre-push leak gate (μόνο αν δοθεί εξουσιοδότηση)
+**Goal:** Ασφαλής μελλοντική δημοσίευση open source.
+**Depends:** P13-T3.
+**Owned:** `docs/MERGE_LEAK_GATE.md`.
+**Contract (G7):**
+- secret scan (π.χ. gitleaks/trufflehog αν διαθέσιμα) σε working tree **και** history·
+- personal-data scan: IPs, hostnames, emails, usernames, absolute paths, tokens, vault/journal contents, logs, screenshots, `vision-bridge` tokens, Hermes keys·
+- έλεγχος `.gitignore` και binary assets·
+- ρητή έγκριση χρήστη για συγκεκριμένο push.
+**Accept:** μηδέν εύρημα· αλλιώς απαγορεύεται κάθε push. Καμία αποστολή σε remote μέσα σε αυτό το goal.
+
+---
+
+## 9. Parallelization waves
+
+| Wave | Tasks | Σημείωση |
+|---|---|---|
+| 0 | P0-T1 | Μόνο του |
+| 1 | P0-T2, P0-T3 | Παράλληλα (διαφορετικά docs) |
+| 2 | P1-T1 → P1-T2 → P1-T3 | `Package.swift` shared· device probe στο τέλος |
+| 3 | P2-T1 → P2-T2 → P2-T3 | CaptureKit skeleton |
+| 4 | P3-T1, P4-T1, P5-T1, P9-T1, P11-T1 | Διαφορετικά directories (DAT, Audio, Transport, bridge, docs) |
+| 5 | P3-T2, P4-T2, P5-T2 | Το P5-T2 και P6-T2 αγγίζουν `SettingsView` → serial |
+| 6 | P3-T3, P4-T3, P5-T3, P5-T4 | Ασύγκρουστα paths |
+| 7 | P6-T1 → P6-T2 → P6-T3 → P6-T4 | UI shared → serial |
+| 8 | P7-T1, P8-T1 | `AppState` owner: P7-T1· P8 μόνο AI paths |
+| 9 | P7-T2, P7-T3, P8-T2, P8-T3 | Μετά το P7-T1 |
+| 10 | P7-T4, P8-T4, P9-T2, P9-T3 | |
+| 11 | P10-T1 → P10-T2 → P10-T3 → P10-T4, P10-T5, P10-T6, P10-T7 | Device matrix όπου υπάρχει hardware |
+| 12 | P11-T2..P11-T5 παράλληλα → P11-T6 | Red team ανεξάρτητοι reviewers |
+| 13 | P12-T1, P12-T2, P12-T3, P12-T4, P12-T5 → P12-T6 | Disposable instances |
+| 14 | P13-T1 → P13-T2 → P13-T3 → P13-T4 (μόνο με εξουσιοδότηση) | |
+
+**Κανόνας:** ένας agent γράφει κοινό αρχείο· οι άλλοι παραδίδουν patch/proposal ή δουλεύουν σε αντίγραφο (R5).
+
+---
+
+## 10. Risks & rollback
+
+| Risk | Mitigation |
+|---|---|
+| DAT 1.1.0 σπάει R0lling | P1 isolated commit· rollback `Package.swift` + 2 αρχεία |
+| Διπλό `Wearables.configure()`/URL handling | CaptureLifecycle μόνος owner |
+| Audio session conflicts (3 σημερινοί χρήστες) | P4-T1 πρώτο· tests διαδοχής |
+| Δύο config systems / χαμένες ρυθμίσεις | P5-T2 migration + test |
+| Μετακινήσεις σπάνε guards/tests | κάθε move ενημερώνει paths στο ίδιο commit |
+| `AppState.swift` bottleneck | ένας owner ανά wave |
+| Public repo διαρροή μυστικών | `.gitignore`, secret scans, Keychain |
+| Feature φαίνεται χαμένο | P0-T2 inventory + final audit |
+| Device λείπει | `BLOCKED`, όχι ψευδές pass |
+
+**Rollback:** ένα commit ανά task (`merge(Pn-Tm): …`), branch `merge/vision-bridge`· επιστροφή στο προηγούμενο commit χωρίς remote ενέργειες.
+
+---
+
+## 11. Definition of Done
+
+- [ ] Όλα τα tasks P0–P13 `DONE` ή ρητά `WAIVED` από τον χρήστη.
+- [ ] Μηδέν ανοιχτό Critical/High finding· Medium accepted γραπτώς.
+- [ ] Feature inventory 100% καλυμμένο· parity sweep πράσινο σε κάθε φάση.
+- [ ] `swift test` πράσινο (≥380 υπάρχοντα + CaptureKit).
+- [ ] Bridge `pytest` 10/10.
+- [ ] iOS Release + Simulator builds πράσινα τοπικά.
+- [ ] Device E2E matrix ολοκληρωμένη ή `BLOCKED` με αιτία.
+- [ ] UI λειτουργικό μέσω Xcode/Device Hub και backend λειτουργικό στο runtime.
+- [ ] Performance εντός ορίων ή τεκμηριωμένο.
+- [ ] Docs/open-source ready· μηδέν μυστικά (G7 αν ζητηθεί push).
+- [ ] Hosted CI: `PENDING` μέχρι ρητή εξουσιοδότηση push (R1).
+- [ ] **Κανένα push δεν έγινε.**
+- [ ] Evidence ledger πλήρες.
+- [ ] Και τα δύο αρχικά repos (`R0lling`, `vision-bridge`) παραμένουν ανέπαφα ως reference oracle.
+
+---
+
+## 12. Open decisions
+
+1. Τελική θέση assistant UI (tab / Today sheet / embedded) — P6-T3.
+2. Bundle ID παραμένει `com.personal.r0lling`; ίδιο ή νέο Meta App ID;
+3. Python bridge required ή optional (default: optional με Apple fallback).
+4. Διανομή: TestFlight/App Store ή sideload.
+5. Πότε θα δοθεί εξουσιοδότηση για push (προς το παρόν: κανένα push· προηγείται πάντα το G7 leak gate).
+
+---
+
+## 13. Status ledger (συμπληρώνεται από τον agent)
+
+> Το do list για feature parity είναι το `docs/MERGE_FEATURE_INVENTORY.md`· αυτός ο πίνακας είναι το task status.
+
+| Task | Status | Gates (G1–G7) | Parity | Evidence | Notes |
+|---|---|---|---|---|---|
+| P0-T1 | DONE | G1 pass · G2 n/a · G3 pass · G4 pass · G5 n/a | — | docs/merge-evidence/P0-T1/ | Baseline green: 380/380 tests, 5/5 guards, sim build. DEV-1..4 |
+| P0-T2 | TODO | — | — | — | — |
+| P0-T3 | TODO | — | — | — | — |
+| P1-T1 | TODO | — | — | — | — |
+| P1-T2 | TODO | — | — | — | — |
+| P1-T3 | TODO | — | — | — | — |
+| P2-T1 | TODO | — | — | — | — |
+| P2-T2 | TODO | — | — | — | — |
+| P2-T3 | TODO | — | — | — | — |
+| P3-T1 | TODO | — | — | — | — |
+| P3-T2 | TODO | — | — | — | — |
+| P3-T3 | TODO | — | — | — | — |
+| P3-T4 | TODO | — | — | — | — |
+| P4-T1 | TODO | — | — | — | — |
+| P4-T2 | TODO | — | — | — | — |
+| P4-T3 | TODO | — | — | — | — |
+| P4-T4 | TODO | — | — | — | — |
+| P5-T1 | TODO | — | — | — | — |
+| P5-T2 | TODO | — | — | — | — |
+| P5-T3 | TODO | — | — | — | — |
+| P5-T4 | TODO | — | — | — | — |
+| P6-T1 | TODO | — | — | — | — |
+| P6-T2 | TODO | — | — | — | — |
+| P6-T3 | TODO | — | — | — | — |
+| P6-T4 | TODO | — | — | — | — |
+| P7-T1 | TODO | — | — | — | — |
+| P7-T2 | TODO | — | — | — | — |
+| P7-T3 | TODO | — | — | — | — |
+| P7-T4 | TODO | — | — | — | — |
+| P8-T1 | TODO | — | — | — | — |
+| P8-T2 | TODO | — | — | — | — |
+| P8-T3 | TODO | — | — | — | — |
+| P8-T4 | TODO | — | — | — | — |
+| P9-T1 | TODO | — | — | — | — |
+| P9-T2 | TODO | — | — | — | — |
+| P9-T3 | TODO | — | — | — | — |
+| P10-T1 | TODO | — | — | — | — |
+| P10-T2 | TODO | — | — | — | — |
+| P10-T3 | TODO | — | — | — | — |
+| P10-T4 | TODO | — | — | — | — |
+| P10-T5 | TODO | — | — | — | — |
+| P10-T6 | TODO | — | — | — | — |
+| P10-T7 | TODO | — | — | — | — |
+| P11-T1 | TODO | — | — | — | — |
+| P11-T2 | TODO | — | — | — | — |
+| P11-T3 | TODO | — | — | — | — |
+| P11-T4 | TODO | — | — | — | — |
+| P11-T5 | TODO | — | — | — | — |
+| P11-T6 | TODO | — | — | — | — |
+| P12-T1 | TODO | — | — | — | — |
+| P12-T2 | TODO | — | — | — | — |
+| P12-T3 | TODO | — | — | — | — |
+| P12-T4 | TODO | — | — | — | — |
+| P12-T5 | TODO | — | — | — | — |
+| P12-T6 | TODO | — | — | — | — |
+| P13-T1 | TODO | — | — | — | — |
+| P13-T2 | TODO | — | — | — | — |
+| P13-T3 | TODO | — | — | — | — |
+| P13-T4 | TODO | — | — | — | — |
+
+**Status values:** `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
+**Gates:** `pass`, `fail`, `blocked`, `n/a`.
+Ένα missing gate δεν είναι pass.
