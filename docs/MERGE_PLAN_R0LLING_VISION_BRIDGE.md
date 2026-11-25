@@ -917,7 +917,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P0-T1 | DONE | G1 pass · G2 n/a · G3 pass · G4 pass · G5 n/a | — | docs/merge-evidence/P0-T1/ | Baseline green: 380/380 tests, 5/5 guards, sim build. DEV-1..4 |
 | P0-T2 | DONE | G1 pass · G2 pass (2 red→green iterations) · G3 pass · G4 pass (58 real gaps) · G5 n/a | 58 gaps = all VB features (do list) | docs/merge-evidence/P0-T2/ | Inventory 103 features (82 R0lling VERIFIED / 21 VB MISSING) + parity oracle. DEV-5/6 |
 | P0-T3 | DONE | G1 pass · G2 n/a · G3 pass · G4 pass · G5 n/a | — | docs/merge-evidence/P0-T3/ | Protocol 9 sections (R1–R17 verbatim, §9 waves, prompt template) + matrix 36/36 paths verified; G4 dry-run P1-T2 |
-| P1-T1 | TODO | — | — | — | — |
+| P1-T1 | DONE | G1 pass · G2 pass (RED 6 failures → GREEN) · G3 pass (385/385 + 5 guards + sim build) · G4 pass (show-deps single 1.1.0 + sim launch no-crash + screenshot) · G5 n/a | — | docs/merge-evidence/P1-T1/ | DAT 1.1.0 unified· CrashReporting removed· FLAG: swift-ci.yml «DAT 1.0.1» messages → P9-T2 |
 | P1-T2 | TODO | — | — | — | — |
 | P1-T3 | TODO | — | — | — | — |
 | P2-T1 | TODO | — | — | — | — |
