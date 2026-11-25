@@ -919,7 +919,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P0-T3 | DONE | G1 pass · G2 n/a · G3 pass · G4 pass · G5 n/a | — | docs/merge-evidence/P0-T3/ | Protocol 9 sections (R1–R17 verbatim, §9 waves, prompt template) + matrix 36/36 paths verified; G4 dry-run P1-T2 |
 | P1-T1 | DONE | G1 pass · G2 pass (RED 6 failures → GREEN) · G3 pass (385/385 + 5 guards + sim build) · G4 pass (show-deps single 1.1.0 + sim launch no-crash + screenshot) · G5 n/a | — | docs/merge-evidence/P1-T1/ | DAT 1.1.0 unified· CrashReporting removed· FLAG: swift-ci.yml «DAT 1.0.1» messages → P9-T2 |
 | P1-T2 | TODO | — | — | — | — |
-| P1-T3 | TODO | — | — | — | — |
+| P1-T3 | BLOCKED | G1 pass · G2 n/a · G3 n/a · G4 pass (VM-only probe) · G5 n/a | — | docs/merge-evidence/P1-T3/blocked.md | DEV-3 VM-only policy· physical Ray-Ban+iPhone probe αδύνατο· simulator URL-callback evidence (0 crashes)· MockDevice MCP → P3-T4/P10 |
 | P2-T1 | TODO | — | — | — | — |
 | P2-T2 | TODO | — | — | — | — |
 | P2-T3 | TODO | — | — | — | — |
