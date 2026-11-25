@@ -1,0 +1,81 @@
+=== P1-T1 · G2 TDD LOG — DAT unification 1.0.1 → 1.1.0 ===
+Generated (local): 2026-12-08 22:10:10 EET
+Toolchain: swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1: CLT swift-package broken, exit 134)
+
+--- RED · pre-change state (Package.swift exact 1.0.1, Package.resolved 1.0.1, Info.plist has MWDAT>CrashReporting) ---
+$ swift test --filter DATVersionUnificationTests
+Building for debugging...
+[2 / 11] R0llingTests-product
+[4 / 13] R0llingTests-product
+[11 / 13] R0llingTests-product
+Build complete! (1,02 sec)
+Test Suite 'Selected tests' started at 2026-12-08 22:10:12.442.
+Test Suite 'R0llingTests.xctest' started at 2026-12-08 22:10:12.447.
+Test Suite 'DATVersionUnificationTests' started at 2026-12-08 22:10:12.447.
+Test Case '-[R0llingTests.DATVersionUnificationTests testExactlyOneWearablesConfigureCallSiteAcrossSources]' started.
+Test Case '-[R0llingTests.DATVersionUnificationTests testExactlyOneWearablesConfigureCallSiteAcrossSources]' passed (0.038 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testInfoPlistRemovesCrashReportingAndKeepsAnalyticsOptOut]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/DATVersionUnificationTests.swift:133: error: -[R0llingTests.DATVersionUnificationTests testInfoPlistRemovesCrashReportingAndKeepsAnalyticsOptOut] : XCTAssertNil failed: "{
+    OptOut = 1;
+}" - DAT 1.1.0 removed `MWDAT > CrashReporting`; `MWDAT > Analytics > OptOut` covers both (upstream CHANGELOG 1.0.1→1.1.0)
+Test Case '-[R0llingTests.DATVersionUnificationTests testInfoPlistRemovesCrashReportingAndKeepsAnalyticsOptOut]' failed (0.312 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testManifestDeclaresExactlyOneDATDependencyAtUnifiedVersion]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/DATVersionUnificationTests.swift:60: error: -[R0llingTests.DATVersionUnificationTests testManifestDeclaresExactlyOneDATDependencyAtUnifiedVersion] : XCTAssertTrue failed - DAT dependency must be pinned exact: "1.1.0"; declaration block was:
+.package(
+            url: "https://github.com/facebook/meta-wearables-dat-ios",
+            exact: "1.0.1"
+        )
+    ],
+    targets: [
+        .target(
+            name: "R0lling",
+            dependencies: [
+                .product(name: "MWDATCore", package: "meta-wearables-dat-ios", condition: .when(platforms: [.iOS])),
+                .product(name: "MWDATCamera", package: "meta-wearables-dat-ios", condition: .when(platforms: [.iOS]))
+            ],
+            pat
+~/antigarvity/R0lling/Tests/R0llingTests/DATVersionUnificationTests.swift:64: error: -[R0llingTests.DATVersionUnificationTests testManifestDeclaresExactlyOneDATDependencyAtUnifiedVersion] : XCTAssertFalse failed - DAT dependency must not keep the old version 1.0.1
+Test Case '-[R0llingTests.DATVersionUnificationTests testManifestDeclaresExactlyOneDATDependencyAtUnifiedVersion]' failed (0.001 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testNoSecondDATVersionInManifestOrResolved]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/DATVersionUnificationTests.swift:148: error: -[R0llingTests.DATVersionUnificationTests testNoSecondDATVersionInManifestOrResolved] : XCTAssertFalse failed - Package.swift still references the old DAT version 1.0.1
+~/antigarvity/R0lling/Tests/R0llingTests/DATVersionUnificationTests.swift:156: error: -[R0llingTests.DATVersionUnificationTests testNoSecondDATVersionInManifestOrResolved] : XCTAssertFalse failed - Package.resolved still pins the old DAT version 1.0.1
+Test Case '-[R0llingTests.DATVersionUnificationTests testNoSecondDATVersionInManifestOrResolved]' failed (0.000 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testResolvedFilePinsSingleDATAtUnifiedVersion]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/DATVersionUnificationTests.swift:85: error: -[R0llingTests.DATVersionUnificationTests testResolvedFilePinsSingleDATAtUnifiedVersion] : XCTAssertEqual failed: ("Optional("1.0.1")") is not equal to ("Optional("1.1.0")")
+Test Case '-[R0llingTests.DATVersionUnificationTests testResolvedFilePinsSingleDATAtUnifiedVersion]' failed (0.000 seconds).
+Test Suite 'DATVersionUnificationTests' failed at 2026-12-08 22:10:12.799.
+	 Executed 5 tests, with 6 failures (0 unexpected) in 0.351 (0.351) seconds
+Test Suite 'R0llingTests.xctest' failed at 2026-12-08 22:10:12.799.
+	 Executed 5 tests, with 6 failures (0 unexpected) in 0.351 (0.351) seconds
+Test Suite 'Selected tests' failed at 2026-12-08 22:10:12.799.
+	 Executed 5 tests, with 6 failures (0 unexpected) in 0.351 (0.357) seconds
+Note: Some test targets reported failures:
+  - R0llingTests (XCTest)
+EXIT:1
+
+--- GREEN · post-change state (Package.swift exact 1.1.0, Package.resolved 2c772e0… @ 1.1.0, Info.plist CrashReporting removed) ---
+$ swift test --filter DATVersionUnificationTests
+Building for debugging...
+[Planning deferred tasks]
+Build complete! (0,29 sec)
+Test Suite 'Selected tests' started at 2026-12-08 22:10:56.465.
+Test Suite 'R0llingTests.xctest' started at 2026-12-08 22:10:56.470.
+Test Suite 'DATVersionUnificationTests' started at 2026-12-08 22:10:56.470.
+Test Case '-[R0llingTests.DATVersionUnificationTests testExactlyOneWearablesConfigureCallSiteAcrossSources]' started.
+Test Case '-[R0llingTests.DATVersionUnificationTests testExactlyOneWearablesConfigureCallSiteAcrossSources]' passed (0.038 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testInfoPlistRemovesCrashReportingAndKeepsAnalyticsOptOut]' started.
+Test Case '-[R0llingTests.DATVersionUnificationTests testInfoPlistRemovesCrashReportingAndKeepsAnalyticsOptOut]' passed (0.000 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testManifestDeclaresExactlyOneDATDependencyAtUnifiedVersion]' started.
+Test Case '-[R0llingTests.DATVersionUnificationTests testManifestDeclaresExactlyOneDATDependencyAtUnifiedVersion]' passed (0.001 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testNoSecondDATVersionInManifestOrResolved]' started.
+Test Case '-[R0llingTests.DATVersionUnificationTests testNoSecondDATVersionInManifestOrResolved]' passed (0.000 seconds).
+Test Case '-[R0llingTests.DATVersionUnificationTests testResolvedFilePinsSingleDATAtUnifiedVersion]' started.
+Test Case '-[R0llingTests.DATVersionUnificationTests testResolvedFilePinsSingleDATAtUnifiedVersion]' passed (0.000 seconds).
+Test Suite 'DATVersionUnificationTests' passed at 2026-12-08 22:10:56.510.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.040 (0.040) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-08 22:10:56.510.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.040 (0.040) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 22:10:56.510.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.040 (0.045) seconds
+EXIT:0
