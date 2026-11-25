@@ -1,54 +1,14 @@
 import Foundation
 import SwiftUI
-#if canImport(MWDATCore)
-import MWDATCore
-import OSLog
-
-private enum MetaDATApplicationLifecycle {
-    private static let logger = Logger(subsystem: "com.personal.r0lling", category: "MetaDAT")
-    private static let appLinkScheme = "com.personal.r0lling"
-
-    // A host `App` may construct `R0llingApp` more than once; a second `Wearables.configure()`
-    // only throws `.alreadyConfigured`, so run the SDK setup exactly once per process.
-    private static let configuration: Void = {
-        do {
-            try Wearables.configure()
-        } catch {
-            // Keep the app usable in its explicitly labeled simulation mode if SDK setup fails.
-            MetaDATApplicationLifecycle.logger.error("DAT SDK configuration failed: \(String(describing: error), privacy: .private)")
-        }
-    }()
-
-    static func configure() {
-        _ = configuration
-    }
-
-    static func handleURL(_ url: URL) {
-        guard url.scheme?.caseInsensitiveCompare(appLinkScheme) == .orderedSame,
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              components.queryItems?.contains(where: { $0.name == "metaWearablesAction" }) == true else {
-            return
-        }
-
-        Task {
-            do {
-                _ = try await Wearables.shared.handleUrl(url)
-            } catch {
-                logger.error("DAT callback handling failed: \(String(describing: error), privacy: .private)")
-            }
-        }
-    }
-}
-#endif
+import RollingCaptureKit
 
 #if !SWIFT_PACKAGE
 @main
 #endif
 public struct R0llingApp: App {
     public init() {
-        #if canImport(MWDATCore)
-        MetaDATApplicationLifecycle.configure()
-        #endif
+        // P2-T2: single lifecycle owner for the DAT SDK + URL schemes (plan §8).
+        CaptureLifecycle.configure()
     }
 
     public var body: some Scene {
@@ -71,11 +31,9 @@ struct R0llingRootView: View {
             .task {
                 await appState.loadInitialData()
             }
-            #if canImport(MWDATCore)
             .onOpenURL { url in
-                MetaDATApplicationLifecycle.handleURL(url)
+                CaptureLifecycle.handleURL(url)
             }
-            #endif
     }
 }
 

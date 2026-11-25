@@ -31,6 +31,11 @@ let package = Package(
         .target(
             name: "R0lling",
             dependencies: [
+                // P2-T2: R0lling delegates the DAT lifecycle + URL routing to
+                // RollingCaptureKit (plan §4 boundary: no direct MWDAT imports
+                // in R0lling App code; MetaDATStreamBridge keeps its imports
+                // until P3-T1 rewires Glasses).
+                "RollingCaptureKit",
                 .product(name: "MWDATCore", package: "meta-wearables-dat-ios", condition: .when(platforms: [.iOS])),
                 .product(name: "MWDATCamera", package: "meta-wearables-dat-ios", condition: .when(platforms: [.iOS]))
             ],
