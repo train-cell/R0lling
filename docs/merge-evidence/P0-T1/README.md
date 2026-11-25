@@ -41,7 +41,7 @@ Acceptance: `swift build --build-tests && swift test`, τα 5 python guards κα
 
 ## User decisions captured (γκριλ 2026-12-08)
 - Baseline από τοπικό main `2d15951`, ΧΩΡΙΣ fast-forward (DEV-2).
-- Testing μόνο με simulator/VM· física device probes → BLOCKED policy (DEV-3).
+- Testing μόνο με simulator/VM· φυσικά device probes → BLOCKED policy (DEV-3).
 - Sub-agents υποχρεωτικά, κανόνες κατά γράμμα.
 
 ## Notes / Deviations
