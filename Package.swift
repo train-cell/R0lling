@@ -15,6 +15,10 @@ let package = Package(
         .library(
             name: "R0lling",
             targets: ["R0lling"]
+        ),
+        .library(
+            name: "RollingCaptureKit",
+            targets: ["RollingCaptureKit"]
         )
     ],
     dependencies: [
@@ -41,6 +45,27 @@ let package = Package(
             name: "R0llingTests",
             dependencies: ["R0lling"],
             path: "Tests/R0llingTests",
+            swiftSettings: [
+                .enableUpcomingFeature("StrictConcurrency")
+            ]
+        ),
+        // P2-T1: capture layer extracted from vision-bridge/ios (pure move + platform guards).
+        // DAT products are iOS-conditioned exactly like the R0lling target; macOS builds skip them.
+        .target(
+            name: "RollingCaptureKit",
+            dependencies: [
+                .product(name: "MWDATCore", package: "meta-wearables-dat-ios", condition: .when(platforms: [.iOS])),
+                .product(name: "MWDATCamera", package: "meta-wearables-dat-ios", condition: .when(platforms: [.iOS]))
+            ],
+            path: "Sources/RollingCaptureKit",
+            swiftSettings: [
+                .enableUpcomingFeature("StrictConcurrency")
+            ]
+        ),
+        .testTarget(
+            name: "RollingCaptureKitTests",
+            dependencies: ["RollingCaptureKit"],
+            path: "Tests/RollingCaptureKitTests",
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency")
             ]
