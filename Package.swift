@@ -7,7 +7,7 @@ let package = Package(
     name: "R0lling",
     defaultLocalization: "el",
     platforms: [
-        // PackageDescription has no `.v17_2` case; the DAT 1.0.1 binaries target iOS 17.2.
+        // PackageDescription has no `.v17_2` case; the DAT 1.1.0 binaries target iOS 17.2 (floor unchanged since DAT 0.9.0).
         .iOS("17.2"),
         .macOS(.v14)
     ],
@@ -20,7 +20,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/facebook/meta-wearables-dat-ios",
-            exact: "1.0.1"
+            exact: "1.1.0"
         )
     ],
     targets: [

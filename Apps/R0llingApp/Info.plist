@@ -69,11 +69,6 @@
 			<key>OptOut</key>
 			<true/>
 		</dict>
-		<key>CrashReporting</key>
-		<dict>
-			<key>OptOut</key>
-			<true/>
-		</dict>
 	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
