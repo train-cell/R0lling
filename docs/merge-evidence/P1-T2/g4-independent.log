@@ -1,0 +1,218 @@
+# P1-T2 · G4 Independent Check Log
+# Date: 2026-12-08 · Agent: sub-agent (general, local-qwen/qwen4-35b-a3b)
+# Method: every claim below re-verified against the REAL resolved 1.1.0 checkout
+#         (.build/checkouts/meta-wearables-dat-ios @ 2c772e03 = tag 1.1.0), the R0lling
+#         repo, and the READ-ONLY vision-bridge tree (@ 777c6b8). 12 spot-checks (min required: 5).
+
+==================================================================
+## S1. Claim: RegistrationState cases = unavailable/available/registering/registered (1.1.0, MWDATCore swiftinterface:181-185)
+$ grep -n public enum RegistrationState -A 5 ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface
+181:@objc(MWDATRegistrationState) @frozen public enum RegistrationState : Swift::Int {
+182-  case unavailable
+183-  case available
+184-  case registering
+185-  case registered
+186-  public var description: Swift::String {
+--> exit code: 0
+
+==================================================================
+## S2. Claim: CHANGELOG 1.1.0 Removed section = CrashReporting OptOut key, replaced by Analytics OptOut
+$ grep -n CrashReporting\|Analytics > OptOut ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/CHANGELOG.md
+38:- [API] The `MWDAT > CrashReporting > OptOut` setting has been removed. Use `MWDAT > Analytics > OptOut` to control both analytics and crash reporting.
+85:- [API] Crash-reporting opt-out via the app's `Info.plist` key `MWDAT > CrashReporting > OptOut` (Bool, default `false`).
+--> exit code: 0
+
+==================================================================
+## S3. Claim: RayBanManager cited lines (125 startRegistration, 126 RegistrationError catch, 216 createSession, 221 DeviceSessionError listener, 369 StreamError listener, 468 capturePhoto, 506 openDATGlassesAppUpdate, 516 startUnregistration)
+$ sed -n 125p;126p;216p;221p;369p;468p;506p;516p ~/vision-bridge/ios/ClaudeVision/Services/RayBanManager.swift
+            try await Wearables.shared.startRegistration()
+        } catch let regErr as RegistrationError {
+                let session = try wearables.createSession(deviceSelector: selector)
+                self.sessionErrorToken = session.errorPublisher.listen { [weak self] (err: DeviceSessionError) in
+                self.errorToken = stream.errorPublisher.listen { [weak self] (error: StreamError) in
+        let accepted = stream.capturePhoto(format: .jpeg)
+            try await Wearables.shared.openDATGlassesAppUpdate()
+            try await Wearables.shared.startUnregistration()
+--> exit code: 0
+
+==================================================================
+## S4. Claim: DeviceSessionError.notRegistered present in 1.1.0 (line 393) and ABSENT from the 1.0.1 DeviceSessionError enum
+$ sh -c grep -n 'case notRegistered' '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface'; echo '--- 1.0.1 DeviceSessionError enum:'; cd ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios && git show 1.0.1:MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface | sed -n '374,390p'
+120:  case notRegistered
+393:  case notRegistered
+--- 1.0.1 DeviceSessionError enum:
+public enum DeviceSessionError : MWDATCore.DatError, Swift.Equatable {
+  case noEligibleDevice
+  case sessionAlreadyStopped
+  case sessionAlreadyExists
+  case sessionIdle
+  case capabilityAlreadyActive
+  case capabilityNotFound
+  case unexpectedError(description: Swift.String)
+  case thermalCritical
+  case thermalEmergency
+  case peakPowerShutdown
+  case batteryCritical
+  case datAppOnTheGlassesUpdateRequired
+  case dwaUnavailable
+  case insufficientSDKVersion
+  case dwaOutOfStuRange
+  public var description: Swift.String {
+--> exit code: 0
+
+==================================================================
+## S5. Claim: RegistrationError.unauthorized present in 1.1.0 (line 201), absent in 1.0.1
+$ sh -c grep -n 'case unauthorized' '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface'; echo '--- 1.0.1 hits:'; cd ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios && git show 1.0.1:MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface | grep -c 'case unauthorized'; true
+201:  case unauthorized
+--- 1.0.1 hits:
+0
+--> exit code: 0
+
+==================================================================
+## S6. Claim: StreamError case list IDENTICAL 1.0.1 <-> 1.1.0 (thermalHot/batteryLow/peakPowerLimit/photoCaptureFailed pre-existed; 1.1.0 changed the reporting CONDITION, not the enum)
+$ sh -c echo '--- 1.1.0 StreamError:'; grep -n 'public enum StreamError' -A 13 '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework/Modules/MWDATCamera.swiftmodule/arm64-apple-ios.swiftinterface'; echo '--- 1.0.1 StreamError:'; cd ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios && git show 1.0.1:MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework/Modules/MWDATCamera.swiftmodule/arm64-apple-ios.swiftinterface | grep -n 'public enum StreamError' -A 13
+--- 1.1.0 StreamError:
+458:public enum StreamError : MWDATCore::DatError, Swift::Equatable {
+459-  case internalError
+460-  case deviceNotFound(MWDATCore::DeviceIdentifier)
+461-  case deviceNotConnected(MWDATCore::DeviceIdentifier)
+462-  case timeout
+463-  case videoStreamingError
+464-  case audioStreamingError
+465-  case permissionDenied
+466-  case hingesClosed
+467-  case thermalHot
+468-  case batteryLow
+469-  case peakPowerLimit
+470-  case photoCaptureFailed
+471-  public var description: Swift::String {
+--- 1.0.1 StreamError:
+363:public enum StreamError : MWDATCore.DatError, Swift.Equatable {
+364-  case internalError
+365-  case deviceNotFound(MWDATCore.DeviceIdentifier)
+366-  case deviceNotConnected(MWDATCore.DeviceIdentifier)
+367-  case timeout
+368-  case videoStreamingError
+369-  case audioStreamingError
+370-  case permissionDenied
+371-  case hingesClosed
+372-  case thermalHot
+373-  case batteryLow
+374-  case peakPowerLimit
+375-  case photoCaptureFailed
+376-  public var description: Swift.String {
+--> exit code: 0
+
+==================================================================
+## S7. Claim: DeviceSession.pause()/resume() ABSENT in 1.0.1, PRESENT in 1.1.0 (lines 371-372)
+$ sh -c echo '--- 1.0.1 pause/resume method hits:'; cd ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios && git show 1.0.1:MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface | grep -c 'func pause()\|func resume()'; echo '--- 1.1.0:'; grep -n 'final public func pause()\|final public func resume()' '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface'
+--- 1.0.1 pause/resume method hits:
+0
+--- 1.1.0:
+371:  final public func pause()
+372:  final public func resume()
+521:  @objc final public func pause()
+522:  @objc final public func resume()
+--> exit code: 0
+
+==================================================================
+## S8. Claim: iOS floor 17.2 unchanged (MinimumOSVersion in device + simulator slice Info.plists)
+$ sh -c plutil -p ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Info.plist | grep MinimumOSVersion; plutil -p ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64_x86_64-simulator/MWDATCore.framework/Info.plist | grep MinimumOSVersion
+  "MinimumOSVersion" => "17.2"
+  "MinimumOSVersion" => "17.2"
+--> exit code: 0
+
+==================================================================
+## S9. Claim: tag revisions 1.0.1=0bd3692..., 1.1.0=2c772e0... (= Package.resolved revision)
+$ sh -c cd ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios && git rev-parse 1.0.1 1.1.0 && git describe --tags && grep -A2 'revision' ~/antigarvity/R0lling/Package.resolved | head -3
+0bd369298eef6a980ad0bdb6c8a5502f2c02a08c
+2c772e03e6a2e74282ac6564c2424acf6e58d8f0
+1.1.0
+        "revision" : "2c772e03e6a2e74282ac6564c2424acf6e58d8f0",
+        "version" : "1.1.0"
+      }
+--> exit code: 0
+
+==================================================================
+## S10. Claim: MockDeviceTestClient.kit (line 15) + deprecated flat methods with kit migration messages
+$ sh -c grep -n 'var kit' '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATMockDeviceTestClient.xcframework/ios-arm64/MWDATMockDeviceTestClient.framework/Modules/MWDATMockDeviceTestClient.swiftmodule/arm64-apple-ios.swiftinterface'; grep -n 'deprecated' '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATMockDeviceTestClient.xcframework/ios-arm64/MWDATMockDeviceTestClient.framework/Modules/MWDATMockDeviceTestClient.swiftmodule/arm64-apple-ios.swiftinterface' | head -6
+15:  final public var kit: MWDATMockDeviceTestClient::MockDeviceTestKit {
+20:  @available(*, deprecated, message: "Use kit.pairGlasses(model:), which only pairs like MockDeviceKit.pairGlasses(model:), then powerOn() and don() on the glasses it returns")
+23:  @available(*, deprecated, message: "Use kit.unpairDevice(_:)")
+26:  @available(*, deprecated, message: "Use powerOn() on the glasses kit.pairGlasses(model:) returns")
+29:  @available(*, deprecated, message: "Use powerOff() on the glasses kit.pairGlasses(model:) returns")
+32:  @available(*, deprecated, message: "Use don() on the glasses kit.pairGlasses(model:) returns")
+35:  @available(*, deprecated, message: "Use doff() on the glasses kit.pairGlasses(model:) returns")
+--> exit code: 0
+
+==================================================================
+## S11. Claim: capturePhoto(format:) -> Bool signature identical 1.0.1 <-> 1.1.0 (only the timeout behavior changed)
+$ sh -c echo '--- 1.1.0:'; grep -n 'capturePhoto(format' '~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework/Modules/MWDATCamera.swiftmodule/arm64-apple-ios.swiftinterface'; echo '--- 1.0.1:'; cd ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios && git show 1.0.1:MWDATCamera.xcframework/ios-arm64/MWDATCamera.framework/Modules/MWDATCamera.swiftmodule/arm64-apple-ios.swiftinterface | grep -n 'capturePhoto(format'
+--- 1.1.0:
+181:  @objc final public func capturePhoto(format: MWDATCamera::ObjC_PhotoCaptureFormat) -> Swift::Bool
+447:  final public func capturePhoto(format: MWDATCamera::PhotoCaptureFormat) -> Swift::Bool
+--- 1.0.1:
+86:  @objc final public func capturePhoto(format: MWDATCamera.ObjC_PhotoCaptureFormat) -> Swift.Bool
+352:  final public func capturePhoto(format: MWDATCamera.PhotoCaptureFormat) -> Swift.Bool
+--> exit code: 0
+
+==================================================================
+## S12. Claim: DeviceSessionError KEEPS thermalCritical/thermalEmergency/peakPowerShutdown/batteryCritical in 1.1.0 (enum divergence vs StreamError — telemetry warning)
+$ grep -n thermalCritical\|thermalEmergency\|peakPowerShutdown\|batteryCritical ~/antigarvity/R0lling/.build/checkouts/meta-wearables-dat-ios/MWDATCore.xcframework/ios-arm64/MWDATCore.framework/Modules/MWDATCore.swiftmodule/arm64-apple-ios.swiftinterface
+385:  case thermalCritical
+386:  case thermalEmergency
+387:  case peakPowerShutdown
+388:  case batteryCritical
+--> exit code: 0
+
+==================================================================
+## S13. Claim: MockGlassesServices update-requirement switches + MockVoiceInvocationKit deprecations (1.1.0)
+$ grep -n 'setDATAppUpdateRequirementEnabled\|simulateLaunchAppAction\|hasConnectedApps' $MOCK; grep -n 'sendLaunchAppAction' $MOCK
+125:  func setDATAppUpdateRequirementEnabled(_ enabled: Swift::Bool)
+188:  func simulateLaunchAppAction() -> Swift::String?
+190:  var hasConnectedApps: Swift::Bool { get }
+193:  @available(*, deprecated, renamed: "simulateLaunchAppAction()", message: "Use simulateLaunchAppAction(), which matches Android")
+197:  @available(*, deprecated, renamed: "hasConnectedApps", message: "Use hasConnectedApps, which matches Android")
+259:  @objc final public func setDATAppUpdateRequirementEnabled(_ enabled: Swift::Bool)
+297:  @objc final public func simulateLaunchAppAction() -> Swift::String?
+298:  @available(*, deprecated, renamed: "simulateLaunchAppAction()")
+303:  @objc final public var hasConnectedApps: Swift::Bool {
+306:  @available(*, deprecated, renamed: "hasConnectedApps")
+194:  public func sendLaunchAppAction() -> Swift::String?
+299:  @objc final public func sendLaunchAppAction() -> Swift::String?
+--> exit code: 0
+
+==================================================================
+## S14. Claim: R0lling precondition pattern — MetaDATStreamBridge.swift:208-227 (registrationState switch -> createSession)
+$ sed -n '208,227p' Sources/R0lling/Glasses/MetaDATStreamBridge.swift
+        let wearables = Wearables.shared
+        switch wearables.registrationState {
+        case .registered:
+            break
+        case .registering:
+            throw failure(
+                code: MetaDATStreamBridge.kodikosRegistrationRequired,
+                message: "Ολοκλήρωσε τη σύνδεση της εφαρμογής στο Meta AI και πάτησε ξανά Σύνδεση."
+            )
+        case .available, .unavailable:
+            try await wearables.startRegistration()
+            throw failure(
+                code: MetaDATStreamBridge.kodikosRegistrationRequired,
+                message: "Άνοιξε το Meta AI για να εγκρίνεις το R0lling και μετά πάτησε ξανά Σύνδεση."
+            )
+        }
+
+        try Task.checkCancellation()
+        let deviceSelector = AutoDeviceSelector(wearables: wearables)
+        let newSession = try wearables.createSession(deviceSelector: deviceSelector)
+--> exit code: 0
+
+==================================================================
+## S15. Claim: canonical grep count == Table A row count (81 == 81)
+$ grep -rn 'MWDAT\|Wearables\|DATCamera\|CameraStream\|meta-wearables' Sources/ Tests/ Apps/R0llingApp/Info.plist --include='*.swift' --include='*.plist' | grep -v build-sim | wc -l
+      81
+--> exit code: 0
+Table A rows in docs/MERGE_DAT_1_1_0_NOTES.md:
+81
+
+## RESULT: all spot-checks executed; outputs above match the claims in docs/MERGE_DAT_1_1_0_NOTES.md.
