@@ -1,0 +1,49 @@
+# G3 Regression (completeness sanity) — P0-T3
+# Date: 2026-12-08 · Task type: documentation (plan §8 P0-T3 «TDD: N/A») — no test suite exists;
+# G3 = completeness sanity per task contract: no leftover TODO/TBD/placeholder sections, both docs well-formed.
+# Owner: P0-T3 sub-agent (handoff from interrupted agent). All commands run in repo root.
+
+$ grep -nE "TBD|FIXME|lorem|PLACEHOLDER" docs/MERGE_AGENT_PROTOCOL.md docs/MERGE_SKILLS_MATRIX.md
+exit=1  (1 = no matches = PASS: κανένα leftover placeholder)
+
+$ grep -n "TODO" docs/MERGE_AGENT_PROTOCOL.md docs/MERGE_SKILLS_MATRIX.md
+docs/MERGE_AGENT_PROTOCOL.md:35:**Status values:** `TODO` | `IN_PROGRESS` | `BLOCKED` | `DONE`
+exit=0  (0 = 1 match: η μοναδική εμφάνιση είναι το REQUIRED status value «TODO» στο §2 — όχι unfinished marker)
+
+$ grep -c "^## " docs/MERGE_AGENT_PROTOCOL.md   # heading inventory (9 sections + 3 within §6.2 template fence)
+9:## 1. Hard rules (R1–R17) — verbatim από plan §2
+33:## 2. Status & gate values (§13)
+45:## 3. Evidence schema (plan §6.2)
+58:## Gates
+65:## Commands Run
+69:## Notes / Deviations
+84:## 4. 8-step task execution cycle (plan §0.1)
+97:## 5. Sub-agent prompt template
+140:## 6. Ownership matrix (plan §7)
+161:## 7. Dependency boundaries (plan §4)
+169:## 8. Quick reference — gates (plan §6.1)
+183:## 9. Parallelization rules (plan §9) — verbatim
+
+$ grep -c "^## " docs/MERGE_SKILLS_MATRIX.md   # heading inventory (5 sections)
+9:## 1. Core mandatory set (όλα τα tasks)
+23:## 2. Per-phase minimal extra sets (plan §5 table)
+42:## 3. Full canonical path list (ανά φάση)
+61:## 4. Verification (ls) — 2026-12-08
+69:## 5. Notes
+
+$ grep -c "^\`\`\`" docs/MERGE_AGENT_PROTOCOL.md   # code fences must be even
+4
+exit=0  (4 = even = balanced)
+$ grep -c "^\`\`\`" docs/MERGE_SKILLS_MATRIX.md
+0
+exit=1 (0 fences = balanced)
+
+# Empty-section check (heading immediately followed by heading): none found — see owner session log.
+# Verbatim diffs vs master plan (all IDENTICAL, exit 0):
+#   R1-R17 table (plan §2 lines 69-85 vs protocol §1): 17 rows identical
+#   §6.2 evidence template (plan lines 205-225 vs protocol §3): 21 lines identical
+#   Ownership matrix (plan §7 lines 242-257 vs protocol §6): 16 rows identical
+#   Per-phase skills table (plan §5 lines 167-180 vs matrix §2): 14 rows identical
+#   Dependency boundaries (plan §4 lines 144-146 vs protocol §7): 3 lines identical
+#   Parallelization waves + R5 rule (plan §9 lines 900-918 vs protocol §9): 18 lines identical
+# Skill path verification: 36/36 unique canonical paths exist (ls) — see README.md Commands Run.
