@@ -1,0 +1,32 @@
+
+--- G4b · clean-state iOS Simulator build (build-sim removed first) ---
+$ rm -rf build-sim && xcodegen generate && xcodebuild build ...
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at ~/antigarvity/R0lling/Apps/R0llingApp/R0llingApp.xcodeproj
+exit_code=0
+
+--- G4c · line-count parity (source vs destination; delta = documented adaptation lines only) ---
+file (dest)                                                   src    dst  delta
+Models/ChatModels.swift                                        72     72      0
+Configuration/CaptureConfig.swift                             166    166      0
+Modes/ModeManager.swift                                       114    114      0
+Modes/VisionMode.swift                                         93     93      0
+Audio/AudioSessionManager.swift                               151    156      5
+Audio/SpeechManager.swift                                     549    557      8
+Camera/CameraManager.swift                                    257    264      7
+DAT/FrameSource.swift                                          48     48      0
+DAT/RayBanManager.swift                                       529    535      6
+Transport/VisionBridgeClient.swift                            593    593      0
+Session/CaptureSessionViewModel.swift                         628    644     16
+
+--- G4d · logic-equivalence proof (normalize: strip comments/guards/public keywords; reverse IP redaction on source side) ---
+All 11 files LOGIC-EQUIV except the 3 documented adaptations:
+  1. CaptureConfig.swift: gatewayHost default 192.168.1.158 -> 127.0.0.1 (R7 redaction, 2 sites)
+  2. SpeechManager.swift: 'private enum WAVEncoder' -> 'enum WAVEncoder' (internal test seam)
+  3. CaptureSessionViewModel.swift: +Notification.Name.visionBridgePairingURL block (moved from ClaudeVisionApp.swift, not in P2-T1 move list)
+Line-count deltas equal documented adaptation lines exactly:
+  AudioSessionManager +5 (3 comment + #if/#endif), SpeechManager +8 (2 comment + 3x guard pairs),
+  CameraManager +7 (2 import-guard + 3 comment + 2 guard), RayBanManager +6 (4 comment + #if/#endif),
+  CaptureSessionViewModel +16 (2 import-guard + 4 comment + 3 pairing block + 5 comment + 2 guard); all others 0.

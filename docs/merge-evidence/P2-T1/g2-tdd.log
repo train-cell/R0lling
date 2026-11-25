@@ -1,0 +1,696 @@
+=== P2-T1 · G2 TDD LOG ===
+Generated (local): 2026-12-08 22:44:40 EET
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+
+--- RED: swift build --build-tests (characterization tests vs empty RollingCaptureKit module) ---
+$ swift build --build-tests
+Building for debugging...
+[Planning deferred tasks]
+[17 / 45] R0llingTests-product
+[36 / 47] RollingCaptureKitTests-product
+[39 / 50] RollingCaptureKitTests-product
+error: SwiftCompile normal arm64 ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift failed with a nonzero exit code. Command line:     cd ~/antigarvity
+    builtin-SwiftPerFileCompile CharacterizationTests.swift
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:39:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m37 |[0;0m     /// were already loopback). See evidence README for the full rationale.
+ [0;36m38 |[0;0m     func testDefaultConfigPointsAtLoopback() {
+ [0;36m39 |[0;0m         let config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m40 |[0;0m         XCTAssertEqual(config.gatewayHost, "127.0.0.1")
+ [0;36m41 |[0;0m         XCTAssertEqual(config.baseURL.absoluteString, "http://127.0.0.1:18790")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:47:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m45 |[0;0m     /// Pins every non-secret default of the moved config (feeds P5-T2 migration).
+ [0;36m46 |[0;0m     func testDefaultConfigFieldValues() {
+ [0;36m47 |[0;0m         let config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m48 |[0;0m         XCTAssertEqual(config.gatewayPort, 18790)
+ [0;36m49 |[0;0m         XCTAssertFalse(config.useHTTPS)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:61:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m59 |[0;0m 
+ [0;36m60 |[0;0m     func testBaseURLAndWsURLBuildFromExplicitHostAndPort() {
+ [0;36m61 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m62 |[0;0m         config.gatewayHost = "gateway.example.com"
+ [0;36m63 |[0;0m         config.gatewayPort = 8080
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:70:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m68 |[0;0m     /// sanitizedHost strips scheme, port and path from a URL-ish host string.
+ [0;36m69 |[0;0m     func testSanitizedHostStripsSchemePortAndPath() {
+ [0;36m70 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m71 |[0;0m         config.gatewayHost = "http://10.0.0.5:9000/base"
+ [0;36m72 |[0;0m         config.gatewayPort = 18790
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:79:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m77 |[0;0m     /// Tailscale MagicDNS hosts auto-enable TLS (effectiveUseTLS rule).
+ [0;36m78 |[0;0m     func testTLSAutoEnabledForTsNetHost() {
+ [0;36m79 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m80 |[0;0m         config.gatewayHost = "myhost.ts.net"
+ [0;36m81 |[0;0m         config.gatewayPort = 18790
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:89:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m87 |[0;0m     /// Port 443 auto-enables TLS and the explicit port is omitted from the URL.
+ [0;36m88 |[0;0m     func testTLSAutoEnabledForPort443OmitsExplicitPort() {
+ [0;36m89 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m90 |[0;0m         config.gatewayHost = "secure.example.com"
+ [0;36m91 |[0;0m         config.gatewayPort = 443
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:99:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+ [0;36m97 |[0;0m     /// Plain HTTP on port 80 omits the explicit port.
+ [0;36m98 |[0;0m     func testPlainHTTPOnPort80OmitsExplicitPort() {
+ [0;36m99 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m100 |[0;0m         config.gatewayHost = "plain.example.com"
+[0;36m101 |[0;0m         config.gatewayPort = 80
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:108:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m106 |[0;0m 
+[0;36m107 |[0;0m     func testExplicitUseHTTPToggleForcesTLS() {
+[0;36m108 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m109 |[0;0m         config.gatewayHost = "h.example.com"
+[0;36m110 |[0;0m         config.gatewayPort = 18790
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:118:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m116 |[0;0m     /// Blank/whitespace host sanitizes to the loopback fallback.
+[0;36m117 |[0;0m     func testEmptyHostSanitizesToLoopback() {
+[0;36m118 |[0;0m         var config = [4;39mClaudeConfig[0;0m()
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m119 |[0;0m         config.gatewayHost = "   "
+[0;36m120 |[0;0m         XCTAssertEqual(config.baseURL.absoluteString, "http://127.0.0.1:18790")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:125:22: [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m123 |[0;0m     /// All endpoint URLs append the expected paths to baseURL.
+[0;36m124 |[0;0m     func testEndpointURLsAppendExpectedPaths() {
+[0;36m125 |[0;0m         let config = [4;39mClaudeConfig[0;0m() // loopback:18790 defaults
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'ClaudeConfig' in scope[0;0m
+[0;36m126 |[0;0m         let base = "http://127.0.0.1:18790"
+[0;36m127 |[0;0m         XCTAssertEqual(config.chatURL.absoluteString, base + "/chat")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:181:19: [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m179 |[0;0m     func testEncodePCM16MonoWritesCanonicalRIFFHeader() {
+[0;36m180 |[0;0m         let samples: [Int16] = [0, 1, -1, 32767, -32768]
+[0;36m181 |[0;0m         let wav = [4;39mWAVEncoder[0;0m.encodePCM16Mono(samples: samples, sampleRate: 16000)
+    [0;36m|[0;0m                   `- [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m182 |[0;0m 
+[0;36m183 |[0;0m         XCTAssertEqual(wav.count, 44 + samples.count * 2)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:202:19: [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m200 |[0;0m     func testEncodePCM16MonoEncodesSamplesLittleEndian() {
+[0;36m201 |[0;0m         let samples: [Int16] = [0, 1, -1, 32767, -32768]
+[0;36m202 |[0;0m         let wav = [4;39mWAVEncoder[0;0m.encodePCM16Mono(samples: samples, sampleRate: 16000)
+    [0;36m|[0;0m                   `- [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m203 |[0;0m         let expectedPayload: [UInt8] = [
+[0;36m204 |[0;0m             0x00, 0x00, //      0
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:214:19: [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m212 |[0;0m 
+[0;36m213 |[0;0m     func testEncodePCM16MonoEmptySamplesProduces44ByteHeader() {
+[0;36m214 |[0;0m         let wav = [4;39mWAVEncoder[0;0m.encodePCM16Mono(samples: [], sampleRate: 16000)
+    [0;36m|[0;0m                   `- [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m215 |[0;0m         XCTAssertEqual(wav.count, 44)
+[0;36m216 |[0;0m         XCTAssertEqual(leUInt32(wav, 4), 36)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:222:19: [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m220 |[0;0m 
+[0;36m221 |[0;0m     func testEncodePCM16MonoHonorsCustomSampleRate() {
+[0;36m222 |[0;0m         let wav = [4;39mWAVEncoder[0;0m.encodePCM16Mono(samples: [42], sampleRate: 44100)
+    [0;36m|[0;0m                   `- [1;31merror: [1;39mcannot find 'WAVEncoder' in scope[0;0m
+[0;36m223 |[0;0m         XCTAssertEqual(leUInt32(wav, 24), 44100)
+[0;36m224 |[0;0m         XCTAssertEqual(leUInt32(wav, 28), 88200)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:253:23: [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m251 |[0;0m     @MainActor
+[0;36m252 |[0;0m     func testModeManagerPersistsCustomModeActiveAndHiddenRoundTrip() throws {
+[0;36m253 |[0;0m         let manager = [4;39mModeManager[0;0m()
+    [0;36m|[0;0m                       `- [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m254 |[0;0m         XCTAssertEqual(manager.allModes, VisionMode.builtInModes)
+[0;36m255 |[0;0m         XCTAssertEqual(manager.activeMode.id, "general")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:254:42: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m252 |[0;0m     func testModeManagerPersistsCustomModeActiveAndHiddenRoundTrip() throws {
+[0;36m253 |[0;0m         let manager = ModeManager()
+[0;36m254 |[0;0m         XCTAssertEqual(manager.allModes, [4;39mVisionMode[0;0m.builtInModes)
+    [0;36m|[0;0m                                          `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m255 |[0;0m         XCTAssertEqual(manager.activeMode.id, "general")
+[0;36m256 |[0;0m         XCTAssertEqual(manager.visibleModes.count, 6)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:260:26: [1;31merror: [1;39mgeneric parameter 'T' could not be inferred[0;0m
+[0;36m258 |[0;0m         manager.addCustomMode(name: "Test", icon: "star.fill", color: "#123456", prompt: "test prompt", quickActions: ["go"])
+[0;36m259 |[0;0m         XCTAssertEqual(manager.allModes.count, 7)
+[0;36m260 |[0;0m         let custom = try XCTUnwrap(manager.allModes.last)
+    [0;36m|[0;0m                          `- [1;31merror: [1;39mgeneric parameter 'T' could not be inferred[0;0m
+[0;36m261 |[0;0m         XCTAssertFalse(custom.isBuiltIn)
+[0;36m262 |[0;0m 
+
+XCTest.XCTUnwrap:1:13: [1;39mnote: [1;39min call to function 'XCTUnwrap(_:_:file:line:)'[0;0m
+[0;36m1 |[0;0m public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  [0;36m|[0;0m             `- [1;39mnote: [1;39min call to function 'XCTUnwrap(_:_:file:line:)'[0;0m
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:264:49: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m262 |[0;0m 
+[0;36m263 |[0;0m         let stored = try XCTUnwrap(UserDefaults.standard.data(forKey: "VisionClaude_CustomModes"))
+[0;36m264 |[0;0m         let decoded = try JSONDecoder().decode([[4;39mVisionMode[0;0m].self, from: stored)
+    [0;36m|[0;0m                                                 `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m265 |[0;0m         XCTAssertEqual(decoded.count, 1)
+[0;36m266 |[0;0m         XCTAssertEqual(decoded.first?.name, "Test")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:264:41: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m262 |[0;0m 
+[0;36m263 |[0;0m         let stored = try XCTUnwrap(UserDefaults.standard.data(forKey: "VisionClaude_CustomModes"))
+[0;36m264 |[0;0m         let decoded = [4;39mtry JSONDecoder().decode([VisionMode].self, from: stored)[0;0m
+    [0;36m|[0;0m                                         `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m265 |[0;0m         XCTAssertEqual(decoded.count, 1)
+[0;36m266 |[0;0m         XCTAssertEqual(decoded.first?.name, "Test")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:278:24: [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m276 |[0;0m 
+[0;36m277 |[0;0m         // A fresh instance reloads custom modes, active selection and hidden IDs.
+[0;36m278 |[0;0m         let reloaded = [4;39mModeManager[0;0m()
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m279 |[0;0m         XCTAssertEqual(reloaded.allModes.count, 7)
+[0;36m280 |[0;0m         XCTAssertEqual(reloaded.activeMode.id, custom.id)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:288:23: [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m286 |[0;0m     @MainActor
+[0;36m287 |[0;0m     func testModeManagerDeleteCustomModeFallsBackToGeneral() throws {
+[0;36m288 |[0;0m         let manager = [4;39mModeManager[0;0m()
+    [0;36m|[0;0m                       `- [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m289 |[0;0m         manager.addCustomMode(name: "Temp", icon: "star", color: "#000000", prompt: "p", quickActions: [])
+[0;36m290 |[0;0m         let customId = try XCTUnwrap(manager.allModes.last?.id)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:290:28: [1;31merror: [1;39mgeneric parameter 'T' could not be inferred[0;0m
+[0;36m288 |[0;0m         let manager = ModeManager()
+[0;36m289 |[0;0m         manager.addCustomMode(name: "Temp", icon: "star", color: "#000000", prompt: "p", quickActions: [])
+[0;36m290 |[0;0m         let customId = try XCTUnwrap(manager.allModes.last?.id)
+    [0;36m|[0;0m                            `- [1;31merror: [1;39mgeneric parameter 'T' could not be inferred[0;0m
+[0;36m291 |[0;0m         manager.setActiveMode(try XCTUnwrap(manager.allModes.last))
+[0;36m292 |[0;0m         XCTAssertEqual(manager.activeMode.id, customId)
+
+XCTest.XCTUnwrap:1:13: [1;39mnote: [1;39min call to function 'XCTUnwrap(_:_:file:line:)'[0;0m
+[0;36m1 |[0;0m public func XCTUnwrap<T>(_ expression: @autoclosure () throws -> T?, _ message: @autoclosure () -> String = "", file: StaticString = #filePath, line: UInt = #line) throws -> T
+  [0;36m|[0;0m             `- [1;39mnote: [1;39min call to function 'XCTUnwrap(_:_:file:line:)'[0;0m
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:300:49: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m298 |[0;0m 
+[0;36m299 |[0;0m         let stored = try XCTUnwrap(UserDefaults.standard.data(forKey: "VisionClaude_CustomModes"))
+[0;36m300 |[0;0m         let decoded = try JSONDecoder().decode([[4;39mVisionMode[0;0m].self, from: stored)
+    [0;36m|[0;0m                                                 `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m301 |[0;0m         XCTAssertEqual(decoded.count, 0)
+[0;36m302 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:300:41: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m298 |[0;0m 
+[0;36m299 |[0;0m         let stored = try XCTUnwrap(UserDefaults.standard.data(forKey: "VisionClaude_CustomModes"))
+[0;36m300 |[0;0m         let decoded = [4;39mtry JSONDecoder().decode([VisionMode].self, from: stored)[0;0m
+    [0;36m|[0;0m                                         `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m301 |[0;0m         XCTAssertEqual(decoded.count, 0)
+[0;36m302 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:303:24: [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m301 |[0;0m         XCTAssertEqual(decoded.count, 0)
+[0;36m302 |[0;0m 
+[0;36m303 |[0;0m         let reloaded = [4;39mModeManager[0;0m()
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'ModeManager' in scope[0;0m
+[0;36m304 |[0;0m         XCTAssertEqual(reloaded.allModes.count, 6)
+[0;36m305 |[0;0m         XCTAssertEqual(reloaded.activeMode.id, "general")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:314:23: [1;31merror: [1;39mcannot find 'ChatRequest' in scope[0;0m
+[0;36m312 |[0;0m 
+[0;36m313 |[0;0m     func testChatRequestEncodesSnakeCaseFields() throws {
+[0;36m314 |[0;0m         let request = [4;39mChatRequest[0;0m(text: "hi", images: ["abc"], conversation_id: "c1")
+    [0;36m|[0;0m                       `- [1;31merror: [1;39mcannot find 'ChatRequest' in scope[0;0m
+[0;36m315 |[0;0m         let data = try JSONEncoder().encode(request)
+[0;36m316 |[0;0m         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:324:23: [1;31merror: [1;39mcannot find 'ChatRequest' in scope[0;0m
+[0;36m322 |[0;0m     /// nil optionals are omitted by JSONEncoder (synthesized encodeIfPresent).
+[0;36m323 |[0;0m     func testChatRequestOmitsNilConversationID() throws {
+[0;36m324 |[0;0m         let request = [4;39mChatRequest[0;0m(text: "hi", images: [], conversation_id: nil)
+    [0;36m|[0;0m                       `- [1;31merror: [1;39mcannot find 'ChatRequest' in scope[0;0m
+[0;36m325 |[0;0m         let data = try JSONEncoder().encode(request)
+[0;36m326 |[0;0m         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:334:49: [1;31merror: [1;39mcannot find 'ChatResponse' in scope[0;0m
+[0;36m332 |[0;0m         {"text":"reply","tool_calls":[{"name":"vault","result":{"k":1}}],"conversation_id":"c2"}
+[0;36m333 |[0;0m         """
+[0;36m334 |[0;0m         let response = try JSONDecoder().decode([4;39mChatResponse[0;0m.self, from: Data(json.utf8))
+    [0;36m|[0;0m                                                 `- [1;31merror: [1;39mcannot find 'ChatResponse' in scope[0;0m
+[0;36m335 |[0;0m         XCTAssertEqual(response.text, "reply")
+[0;36m336 |[0;0m         XCTAssertEqual(response.conversation_id, "c2")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:334:42: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m332 |[0;0m         {"text":"reply","tool_calls":[{"name":"vault","result":{"k":1}}],"conversation_id":"c2"}
+[0;36m333 |[0;0m         """
+[0;36m334 |[0;0m         let response = [4;39mtry JSONDecoder().decode(ChatResponse.self, from: Data(json.utf8))[0;0m
+    [0;36m|[0;0m                                          `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m335 |[0;0m         XCTAssertEqual(response.text, "reply")
+[0;36m336 |[0;0m         XCTAssertEqual(response.conversation_id, "c2")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:339:62: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m337 |[0;0m         XCTAssertEqual(response.tool_calls.count, 1)
+[0;36m338 |[0;0m         XCTAssertEqual(response.tool_calls.first?.name, "vault")
+[0;36m339 |[0;0m         let result = [4;39mresponse.tool_calls.first?.result.value as? [String: Any][0;0m
+    [0;36m|[0;0m                                                              `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m340 |[0;0m         XCTAssertEqual(result?["k"] as? Int, 1)
+[0;36m341 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:340:9: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m338 |[0;0m         XCTAssertEqual(response.tool_calls.first?.name, "vault")
+[0;36m339 |[0;0m         let result = response.tool_calls.first?.result.value as? [String: Any]
+[0;36m340 |[0;0m         [4;39mXCTAssertEqual(result?["k"] as? Int, 1)[0;0m
+    [0;36m|[0;0m         `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m341 |[0;0m     }
+[0;36m342 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:345:53: [1;31merror: [1;39mcannot find 'HealthResponse' in scope[0;0m
+[0;36m343 |[0;0m     func testHealthResponseDecodesFullAndMinimalPayloads() throws {
+[0;36m344 |[0;0m         let full = #"{"status":"ok","uptime":12.5,"mode":"channel","clients":2,"tts":true}"#
+[0;36m345 |[0;0m         let fullResponse = try JSONDecoder().decode([4;39mHealthResponse[0;0m.self, from: Data(full.utf8))
+    [0;36m|[0;0m                                                     `- [1;31merror: [1;39mcannot find 'HealthResponse' in scope[0;0m
+[0;36m346 |[0;0m         XCTAssertEqual(fullResponse.status, "ok")
+[0;36m347 |[0;0m         XCTAssertEqual(fullResponse.uptime, 12.5)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:345:46: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m343 |[0;0m     func testHealthResponseDecodesFullAndMinimalPayloads() throws {
+[0;36m344 |[0;0m         let full = #"{"status":"ok","uptime":12.5,"mode":"channel","clients":2,"tts":true}"#
+[0;36m345 |[0;0m         let fullResponse = [4;39mtry JSONDecoder().decode(HealthResponse.self, from: Data(full.utf8))[0;0m
+    [0;36m|[0;0m                                              `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m346 |[0;0m         XCTAssertEqual(fullResponse.status, "ok")
+[0;36m347 |[0;0m         XCTAssertEqual(fullResponse.uptime, 12.5)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:353:56: [1;31merror: [1;39mcannot find 'HealthResponse' in scope[0;0m
+[0;36m351 |[0;0m 
+[0;36m352 |[0;0m         let minimal = #"{"status":"ok"}"#
+[0;36m353 |[0;0m         let minimalResponse = try JSONDecoder().decode([4;39mHealthResponse[0;0m.self, from: Data(minimal.utf8))
+    [0;36m|[0;0m                                                        `- [1;31merror: [1;39mcannot find 'HealthResponse' in scope[0;0m
+[0;36m354 |[0;0m         XCTAssertEqual(minimalResponse.status, "ok")
+[0;36m355 |[0;0m         XCTAssertNil(minimalResponse.uptime)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:353:49: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m351 |[0;0m 
+[0;36m352 |[0;0m         let minimal = #"{"status":"ok"}"#
+[0;36m353 |[0;0m         let minimalResponse = [4;39mtry JSONDecoder().decode(HealthResponse.self, from: Data(minimal.utf8))[0;0m
+    [0;36m|[0;0m                                                 `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m354 |[0;0m         XCTAssertEqual(minimalResponse.status, "ok")
+[0;36m355 |[0;0m         XCTAssertNil(minimalResponse.uptime)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:363:48: [1;31merror: [1;39mcannot find 'AnyCodable' in scope[0;0m
+[0;36m361 |[0;0m     func testAnyCodableDecodesNestedScalarsArraysAndNull() throws {
+[0;36m362 |[0;0m         let json = #"[1, 2.5, "s", true, null, {"a":[1]}]"#
+[0;36m363 |[0;0m         let values = try JSONDecoder().decode([[4;39mAnyCodable[0;0m].self, from: Data(json.utf8)).map { $0.value }
+    [0;36m|[0;0m                                                `- [1;31merror: [1;39mcannot find 'AnyCodable' in scope[0;0m
+[0;36m364 |[0;0m         XCTAssertEqual(values.count, 6)
+[0;36m365 |[0;0m         XCTAssertEqual(values[0] as? Int, 1)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:363:89: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m361 |[0;0m     func testAnyCodableDecodesNestedScalarsArraysAndNull() throws {
+[0;36m362 |[0;0m         let json = #"[1, 2.5, "s", true, null, {"a":[1]}]"#
+[0;36m363 |[0;0m         let values = [4;39mtry JSONDecoder().decode([AnyCodable].self, from: Data(json.utf8)).map { $0.value }[0;0m
+    [0;36m|[0;0m                                                                                         `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m364 |[0;0m         XCTAssertEqual(values.count, 6)
+[0;36m365 |[0;0m         XCTAssertEqual(values[0] as? Int, 1)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:376:21: [1;31merror: [1;39mcannot find 'TranscriptMessage' in scope[0;0m
+[0;36m374 |[0;0m 
+[0;36m375 |[0;0m     func testTranscriptMessageDefaultsAndUniqueIDs() {
+[0;36m376 |[0;0m         let first = [4;39mTranscriptMessage[0;0m(role: .user, text: "x")
+    [0;36m|[0;0m                     `- [1;31merror: [1;39mcannot find 'TranscriptMessage' in scope[0;0m
+[0;36m377 |[0;0m         let second = TranscriptMessage(role: .assistant, text: "y", toolCalls: [])
+[0;36m378 |[0;0m         XCTAssertNotEqual(first.id, second.id)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:377:22: [1;31merror: [1;39mcannot find 'TranscriptMessage' in scope[0;0m
+[0;36m375 |[0;0m     func testTranscriptMessageDefaultsAndUniqueIDs() {
+[0;36m376 |[0;0m         let first = TranscriptMessage(role: .user, text: "x")
+[0;36m377 |[0;0m         let second = [4;39mTranscriptMessage[0;0m(role: .assistant, text: "y", toolCalls: [])
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'TranscriptMessage' in scope[0;0m
+[0;36m378 |[0;0m         XCTAssertNotEqual(first.id, second.id)
+[0;36m379 |[0;0m         XCTAssertEqual(first.role, .user)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:379:37: [1;31merror: [1;39mtype 'Equatable' has no member 'user'[0;0m
+[0;36m377 |[0;0m         let second = TranscriptMessage(role: .assistant, text: "y", toolCalls: [])
+[0;36m378 |[0;0m         XCTAssertNotEqual(first.id, second.id)
+[0;36m379 |[0;0m         XCTAssertEqual(first.role, [4;39m.user[0;0m)
+    [0;36m|[0;0m                                     `- [1;31merror: [1;39mtype 'Equatable' has no member 'user'[0;0m
+[0;36m380 |[0;0m         XCTAssertEqual(second.role, .assistant)
+[0;36m381 |[0;0m         XCTAssertTrue(first.toolCalls.isEmpty)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:380:38: [1;31merror: [1;39mtype 'Equatable' has no member 'assistant'[0;0m
+[0;36m378 |[0;0m         XCTAssertNotEqual(first.id, second.id)
+[0;36m379 |[0;0m         XCTAssertEqual(first.role, .user)
+[0;36m380 |[0;0m         XCTAssertEqual(second.role, [4;39m.assistant[0;0m)
+    [0;36m|[0;0m                                      `- [1;31merror: [1;39mtype 'Equatable' has no member 'assistant'[0;0m
+[0;36m381 |[0;0m         XCTAssertTrue(first.toolCalls.isEmpty)
+[0;36m382 |[0;0m         XCTAssertLessThan(abs(first.timestamp.timeIntervalSinceNow), 5)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:391:45: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m389 |[0;0m 
+[0;36m390 |[0;0m     func testVisionModeCodableRoundTripAndBuiltInCatalog() throws {
+[0;36m391 |[0;0m         let data = try JSONEncoder().encode([4;39mVisionMode[0;0m.general)
+    [0;36m|[0;0m                                             `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m392 |[0;0m         let decoded = try JSONDecoder().decode(VisionMode.self, from: data)
+[0;36m393 |[0;0m         XCTAssertEqual(decoded, VisionMode.general) // Equatable pins identity by id
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:392:48: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m390 |[0;0m     func testVisionModeCodableRoundTripAndBuiltInCatalog() throws {
+[0;36m391 |[0;0m         let data = try JSONEncoder().encode(VisionMode.general)
+[0;36m392 |[0;0m         let decoded = try JSONDecoder().decode([4;39mVisionMode[0;0m.self, from: data)
+    [0;36m|[0;0m                                                `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m393 |[0;0m         XCTAssertEqual(decoded, VisionMode.general) // Equatable pins identity by id
+[0;36m394 |[0;0m         XCTAssertEqual(decoded.quickActions, VisionMode.general.quickActions)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:392:41: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m390 |[0;0m     func testVisionModeCodableRoundTripAndBuiltInCatalog() throws {
+[0;36m391 |[0;0m         let data = try JSONEncoder().encode(VisionMode.general)
+[0;36m392 |[0;0m         let decoded = [4;39mtry JSONDecoder().decode(VisionMode.self, from: data)[0;0m
+    [0;36m|[0;0m                                         `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+[0;36m393 |[0;0m         XCTAssertEqual(decoded, VisionMode.general) // Equatable pins identity by id
+[0;36m394 |[0;0m         XCTAssertEqual(decoded.quickActions, VisionMode.general.quickActions)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:393:33: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m391 |[0;0m         let data = try JSONEncoder().encode(VisionMode.general)
+[0;36m392 |[0;0m         let decoded = try JSONDecoder().decode(VisionMode.self, from: data)
+[0;36m393 |[0;0m         XCTAssertEqual(decoded, [4;39mVisionMode[0;0m.general) // Equatable pins identity by id
+    [0;36m|[0;0m                                 `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m394 |[0;0m         XCTAssertEqual(decoded.quickActions, VisionMode.general.quickActions)
+[0;36m395 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:394:46: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m392 |[0;0m         let decoded = try JSONDecoder().decode(VisionMode.self, from: data)
+[0;36m393 |[0;0m         XCTAssertEqual(decoded, VisionMode.general) // Equatable pins identity by id
+[0;36m394 |[0;0m         XCTAssertEqual(decoded.quickActions, [4;39mVisionMode[0;0m.general.quickActions)
+    [0;36m|[0;0m                                              `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m395 |[0;0m 
+[0;36m396 |[0;0m         let ids = VisionMode.builtInModes.map { $0.id }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:396:19: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m394 |[0;0m         XCTAssertEqual(decoded.quickActions, VisionMode.general.quickActions)
+[0;36m395 |[0;0m 
+[0;36m396 |[0;0m         let ids = [4;39mVisionMode[0;0m.builtInModes.map { $0.id }
+    [0;36m|[0;0m                   `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m397 |[0;0m         XCTAssertEqual(ids, ["general", "vault", "code_screen", "translate", "web_research", "qr_scanner"])
+[0;36m398 |[0;0m         XCTAssertTrue(VisionMode.builtInModes.allSatisfy { $0.isBuiltIn })
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:398:23: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m396 |[0;0m         let ids = VisionMode.builtInModes.map { $0.id }
+[0;36m397 |[0;0m         XCTAssertEqual(ids, ["general", "vault", "code_screen", "translate", "web_research", "qr_scanner"])
+[0;36m398 |[0;0m         XCTAssertTrue([4;39mVisionMode[0;0m.builtInModes.allSatisfy { $0.isBuiltIn })
+    [0;36m|[0;0m                       `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m399 |[0;0m         XCTAssertEqual(VisionMode.general.name, "Cyclops")
+[0;36m400 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:399:24: [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m397 |[0;0m         XCTAssertEqual(ids, ["general", "vault", "code_screen", "translate", "web_research", "qr_scanner"])
+[0;36m398 |[0;0m         XCTAssertTrue(VisionMode.builtInModes.allSatisfy { $0.isBuiltIn })
+[0;36m399 |[0;0m         XCTAssertEqual([4;39mVisionMode[0;0m.general.name, "Cyclops")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'VisionMode' in scope[0;0m
+[0;36m400 |[0;0m     }
+[0;36m401 |[0;0m }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:408:24: [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m406 |[0;0m 
+[0;36m407 |[0;0m     func testFrameSourceTypePinsRawValuesAndIcons() {
+[0;36m408 |[0;0m         XCTAssertEqual([4;39mFrameSourceType[0;0m.iPhone.rawValue, "iPhone Camera")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m409 |[0;0m         XCTAssertEqual(FrameSourceType.rayBan.rawValue, "Meta Ray-Ban")
+[0;36m410 |[0;0m         XCTAssertEqual(FrameSourceType.iPhone.icon, "camera.fill")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:409:24: [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m407 |[0;0m     func testFrameSourceTypePinsRawValuesAndIcons() {
+[0;36m408 |[0;0m         XCTAssertEqual(FrameSourceType.iPhone.rawValue, "iPhone Camera")
+[0;36m409 |[0;0m         XCTAssertEqual([4;39mFrameSourceType[0;0m.rayBan.rawValue, "Meta Ray-Ban")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m410 |[0;0m         XCTAssertEqual(FrameSourceType.iPhone.icon, "camera.fill")
+[0;36m411 |[0;0m         XCTAssertEqual(FrameSourceType.rayBan.icon, "eyeglasses")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:410:24: [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m408 |[0;0m         XCTAssertEqual(FrameSourceType.iPhone.rawValue, "iPhone Camera")
+[0;36m409 |[0;0m         XCTAssertEqual(FrameSourceType.rayBan.rawValue, "Meta Ray-Ban")
+[0;36m410 |[0;0m         XCTAssertEqual([4;39mFrameSourceType[0;0m.iPhone.icon, "camera.fill")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m411 |[0;0m         XCTAssertEqual(FrameSourceType.rayBan.icon, "eyeglasses")
+[0;36m412 |[0;0m         XCTAssertEqual(FrameSourceType.allCases.count, 2)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:411:24: [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m409 |[0;0m         XCTAssertEqual(FrameSourceType.rayBan.rawValue, "Meta Ray-Ban")
+[0;36m410 |[0;0m         XCTAssertEqual(FrameSourceType.iPhone.icon, "camera.fill")
+[0;36m411 |[0;0m         XCTAssertEqual([4;39mFrameSourceType[0;0m.rayBan.icon, "eyeglasses")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m412 |[0;0m         XCTAssertEqual(FrameSourceType.allCases.count, 2)
+[0;36m413 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:412:24: [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m410 |[0;0m         XCTAssertEqual(FrameSourceType.iPhone.icon, "camera.fill")
+[0;36m411 |[0;0m         XCTAssertEqual(FrameSourceType.rayBan.icon, "eyeglasses")
+[0;36m412 |[0;0m         XCTAssertEqual([4;39mFrameSourceType[0;0m.allCases.count, 2)
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceType' in scope[0;0m
+[0;36m413 |[0;0m     }
+[0;36m414 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:416:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m414 |[0;0m 
+[0;36m415 |[0;0m     func testFrameSourceStatusPinsLabelsAndConnectedLogic() {
+[0;36m416 |[0;0m         XCTAssertEqual([4;39mFrameSourceStatus[0;0m.disconnected.label, "Disconnected")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m417 |[0;0m         XCTAssertEqual(FrameSourceStatus.connecting.label, "Connecting...")
+[0;36m418 |[0;0m         XCTAssertEqual(FrameSourceStatus.connected.label, "Connected")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:417:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m415 |[0;0m     func testFrameSourceStatusPinsLabelsAndConnectedLogic() {
+[0;36m416 |[0;0m         XCTAssertEqual(FrameSourceStatus.disconnected.label, "Disconnected")
+[0;36m417 |[0;0m         XCTAssertEqual([4;39mFrameSourceStatus[0;0m.connecting.label, "Connecting...")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m418 |[0;0m         XCTAssertEqual(FrameSourceStatus.connected.label, "Connected")
+[0;36m419 |[0;0m         XCTAssertEqual(FrameSourceStatus.error("boom").label, "Error: boom")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:418:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m416 |[0;0m         XCTAssertEqual(FrameSourceStatus.disconnected.label, "Disconnected")
+[0;36m417 |[0;0m         XCTAssertEqual(FrameSourceStatus.connecting.label, "Connecting...")
+[0;36m418 |[0;0m         XCTAssertEqual([4;39mFrameSourceStatus[0;0m.connected.label, "Connected")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m419 |[0;0m         XCTAssertEqual(FrameSourceStatus.error("boom").label, "Error: boom")
+[0;36m420 |[0;0m         XCTAssertFalse(FrameSourceStatus.disconnected.isConnected)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:419:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m417 |[0;0m         XCTAssertEqual(FrameSourceStatus.connecting.label, "Connecting...")
+[0;36m418 |[0;0m         XCTAssertEqual(FrameSourceStatus.connected.label, "Connected")
+[0;36m419 |[0;0m         XCTAssertEqual([4;39mFrameSourceStatus[0;0m.error("boom").label, "Error: boom")
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m420 |[0;0m         XCTAssertFalse(FrameSourceStatus.disconnected.isConnected)
+[0;36m421 |[0;0m         XCTAssertFalse(FrameSourceStatus.connecting.isConnected)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:420:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m418 |[0;0m         XCTAssertEqual(FrameSourceStatus.connected.label, "Connected")
+[0;36m419 |[0;0m         XCTAssertEqual(FrameSourceStatus.error("boom").label, "Error: boom")
+[0;36m420 |[0;0m         XCTAssertFalse([4;39mFrameSourceStatus[0;0m.disconnected.isConnected)
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m421 |[0;0m         XCTAssertFalse(FrameSourceStatus.connecting.isConnected)
+[0;36m422 |[0;0m         XCTAssertTrue(FrameSourceStatus.connected.isConnected)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:421:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m419 |[0;0m         XCTAssertEqual(FrameSourceStatus.error("boom").label, "Error: boom")
+[0;36m420 |[0;0m         XCTAssertFalse(FrameSourceStatus.disconnected.isConnected)
+[0;36m421 |[0;0m         XCTAssertFalse([4;39mFrameSourceStatus[0;0m.connecting.isConnected)
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m422 |[0;0m         XCTAssertTrue(FrameSourceStatus.connected.isConnected)
+[0;36m423 |[0;0m         XCTAssertFalse(FrameSourceStatus.error("boom").isConnected)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:422:23: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m420 |[0;0m         XCTAssertFalse(FrameSourceStatus.disconnected.isConnected)
+[0;36m421 |[0;0m         XCTAssertFalse(FrameSourceStatus.connecting.isConnected)
+[0;36m422 |[0;0m         XCTAssertTrue([4;39mFrameSourceStatus[0;0m.connected.isConnected)
+    [0;36m|[0;0m                       `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m423 |[0;0m         XCTAssertFalse(FrameSourceStatus.error("boom").isConnected)
+[0;36m424 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift:423:24: [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m421 |[0;0m         XCTAssertFalse(FrameSourceStatus.connecting.isConnected)
+[0;36m422 |[0;0m         XCTAssertTrue(FrameSourceStatus.connected.isConnected)
+[0;36m423 |[0;0m         XCTAssertFalse([4;39mFrameSourceStatus[0;0m.error("boom").isConnected)
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'FrameSourceStatus' in scope[0;0m
+[0;36m424 |[0;0m     }
+[0;36m425 |[0;0m }
+Failed frontend command:
+~/Downloads/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources/test_entry_point.swift -primary-file ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift -emit-dependencies-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/CharacterizationTests.d -emit-const-values-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/CharacterizationTests.swiftconstvalues -emit-reference-dependencies-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/CharacterizationTests.swiftdeps -serialize-diagnostics-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/CharacterizationTests.dia -emit-localized-strings -emit-localized-strings-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64 -target arm64-apple-macos14.0 -module-can-import-version Testing 2403 0 -module-can-import-version XCTest 25435 0 -disable-cross-import-overlay-search -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/AppKit.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreGraphics.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreImage.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreTransferable.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/Foundation.swiftoverlay -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib\#\#TestingMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -I ~/antigarvity/R0lling/.build/out/Products/Debug -Isystem ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F ~/antigarvity/R0lling/.build/out/Products/Debug/PackageFrameworks -F ~/antigarvity/R0lling/.build/out/Products/Debug -F ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -module-cache-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/SwiftExplicitPrecompiledModules -color-diagnostics -Xcc -fcolor-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 5 -Onone -D SWIFT_PACKAGE -D DEBUG -D Xcode -serialize-debugging-options -enable-upcoming-feature StrictConcurrency -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file ~/antigarvity/R0lling/.build/out/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc ~/antigarvity -enable-anonymous-context-mangled-names -file-compilation-dir ~/antigarvity -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc ~/antigarvity/R0lling/.build/out/SDKStatCaches.noindex/macosx27.2-26B118-a0facfad118c1a7a18f0aad9463f654908c0123ae69f134f64b1bd4a078c7bdf.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -I~/antigarvity/R0lling/.build/out/Products/Debug/include -Xcc -I~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources-normal/arm64 -Xcc -I~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources/arm64 -Xcc -I~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name RollingCaptureKitTests -package-name r0lling -const-gather-protocols-file ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-macos27.2 -target-sdk-version 27.2 -target-sdk-name macosx27.2 -in-process-plugin-server-path ~/Downloads/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -parse-as-library -o ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/CharacterizationTests.o -debug-module-path ~/antigarvity/R0lling/.build/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests.swiftmodule -index-unit-output-path /R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/CharacterizationTests.o -index-store-path ~/antigarvity/R0lling/.build/out -index-system-modules
+error: Build failed
+exit_code=1
+
+--- GREEN: swift test --filter RollingCaptureKitTests (after copy + platform guards + R7 redaction) ---
+$ swift test --filter RollingCaptureKitTests
+Building for debugging...
+[1 / 15] R0lling
+[3 / 8] RollingCaptureKitTests-product
+[6 / 7] RollingCaptureKitTests-product
+Build complete! (0,72 sec)
+Test Suite 'Selected tests' started at 2026-12-08 22:47:42.698.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-08 22:47:42.704.
+Test Suite 'CaptureConfigCharacterizationTests' started at 2026-12-08 22:47:42.704.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testBaseURLAndWsURLBuildFromExplicitHostAndPort]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testBaseURLAndWsURLBuildFromExplicitHostAndPort]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigFieldValues]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigFieldValues]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigPointsAtLoopback]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigPointsAtLoopback]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEmptyHostSanitizesToLoopback]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEmptyHostSanitizesToLoopback]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEndpointURLsAppendExpectedPaths]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEndpointURLsAppendExpectedPaths]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testExplicitUseHTTPToggleForcesTLS]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testExplicitUseHTTPToggleForcesTLS]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testPlainHTTPOnPort80OmitsExplicitPort]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testPlainHTTPOnPort80OmitsExplicitPort]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testSanitizedHostStripsSchemePortAndPath]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testSanitizedHostStripsSchemePortAndPath]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForPort443OmitsExplicitPort]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForPort443OmitsExplicitPort]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForTsNetHost]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForTsNetHost]' passed (0.000 seconds).
+Test Suite 'CaptureConfigCharacterizationTests' passed at 2026-12-08 22:47:42.705.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ChatModelsCharacterizationTests' started at 2026-12-08 22:47:42.705.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testAnyCodableDecodesNestedScalarsArraysAndNull]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testAnyCodableDecodesNestedScalarsArraysAndNull]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestEncodesSnakeCaseFields]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestEncodesSnakeCaseFields]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestOmitsNilConversationID]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestOmitsNilConversationID]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatResponseDecodesToolCallsAndConversationID]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatResponseDecodesToolCallsAndConversationID]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testHealthResponseDecodesFullAndMinimalPayloads]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testHealthResponseDecodesFullAndMinimalPayloads]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testTranscriptMessageDefaultsAndUniqueIDs]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testTranscriptMessageDefaultsAndUniqueIDs]' passed (0.000 seconds).
+Test Suite 'ChatModelsCharacterizationTests' passed at 2026-12-08 22:47:42.706.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'FrameSourceEnumTests' started at 2026-12-08 22:47:42.706.
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceStatusPinsLabelsAndConnectedLogic]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceStatusPinsLabelsAndConnectedLogic]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceTypePinsRawValuesAndIcons]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceTypePinsRawValuesAndIcons]' passed (0.000 seconds).
+Test Suite 'FrameSourceEnumTests' passed at 2026-12-08 22:47:42.706.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ModeManagerPersistenceTests' started at 2026-12-08 22:47:42.706.
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerDeleteCustomModeFallsBackToGeneral]' started.
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerDeleteCustomModeFallsBackToGeneral]' passed (0.001 seconds).
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerPersistsCustomModeActiveAndHiddenRoundTrip]' started.
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerPersistsCustomModeActiveAndHiddenRoundTrip]' passed (0.001 seconds).
+Test Suite 'ModeManagerPersistenceTests' passed at 2026-12-08 22:47:42.708.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'VisionModeCharacterizationTests' started at 2026-12-08 22:47:42.708.
+Test Case '-[RollingCaptureKitTests.VisionModeCharacterizationTests testVisionModeCodableRoundTripAndBuiltInCatalog]' started.
+Test Case '-[RollingCaptureKitTests.VisionModeCharacterizationTests testVisionModeCodableRoundTripAndBuiltInCatalog]' passed (0.000 seconds).
+Test Suite 'VisionModeCharacterizationTests' passed at 2026-12-08 22:47:42.708.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'WAVEncoderCharacterizationTests' started at 2026-12-08 22:47:42.708.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEmptySamplesProduces44ByteHeader]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEmptySamplesProduces44ByteHeader]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEncodesSamplesLittleEndian]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEncodesSamplesLittleEndian]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoHonorsCustomSampleRate]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoHonorsCustomSampleRate]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoWritesCanonicalRIFFHeader]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoWritesCanonicalRIFFHeader]' passed (0.000 seconds).
+Test Suite 'WAVEncoderCharacterizationTests' passed at 2026-12-08 22:47:42.708.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-08 22:47:42.708.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 22:47:42.708.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.004 (0.010) seconds
+Test Suite 'Selected tests' started at 2026-12-08 22:47:42.769.
+Test Suite 'R0llingTests.xctest' started at 2026-12-08 22:47:42.774.
+Test Suite 'R0llingTests.xctest' passed at 2026-12-08 22:47:42.774.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 22:47:42.774.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+exit_code=0
+
+--- REFACTOR: public surface promotion (mechanical; 265 declarations) — tests must stay green ---
+$ swift test --filter RollingCaptureKitTests
+Building for debugging...
+[4 / 6] RollingCaptureKitTests-product
+Build complete! (0,21 sec)
+Test Suite 'Selected tests' started at 2026-12-08 22:51:00.639.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-08 22:51:00.644.
+Test Suite 'CaptureConfigCharacterizationTests' started at 2026-12-08 22:51:00.644.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testBaseURLAndWsURLBuildFromExplicitHostAndPort]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testBaseURLAndWsURLBuildFromExplicitHostAndPort]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigFieldValues]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigFieldValues]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigPointsAtLoopback]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testDefaultConfigPointsAtLoopback]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEmptyHostSanitizesToLoopback]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEmptyHostSanitizesToLoopback]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEndpointURLsAppendExpectedPaths]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testEndpointURLsAppendExpectedPaths]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testExplicitUseHTTPToggleForcesTLS]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testExplicitUseHTTPToggleForcesTLS]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testPlainHTTPOnPort80OmitsExplicitPort]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testPlainHTTPOnPort80OmitsExplicitPort]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testSanitizedHostStripsSchemePortAndPath]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testSanitizedHostStripsSchemePortAndPath]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForPort443OmitsExplicitPort]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForPort443OmitsExplicitPort]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForTsNetHost]' started.
+Test Case '-[RollingCaptureKitTests.CaptureConfigCharacterizationTests testTLSAutoEnabledForTsNetHost]' passed (0.000 seconds).
+Test Suite 'CaptureConfigCharacterizationTests' passed at 2026-12-08 22:51:00.645.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ChatModelsCharacterizationTests' started at 2026-12-08 22:51:00.645.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testAnyCodableDecodesNestedScalarsArraysAndNull]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testAnyCodableDecodesNestedScalarsArraysAndNull]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestEncodesSnakeCaseFields]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestEncodesSnakeCaseFields]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestOmitsNilConversationID]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatRequestOmitsNilConversationID]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatResponseDecodesToolCallsAndConversationID]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testChatResponseDecodesToolCallsAndConversationID]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testHealthResponseDecodesFullAndMinimalPayloads]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testHealthResponseDecodesFullAndMinimalPayloads]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testTranscriptMessageDefaultsAndUniqueIDs]' started.
+Test Case '-[RollingCaptureKitTests.ChatModelsCharacterizationTests testTranscriptMessageDefaultsAndUniqueIDs]' passed (0.000 seconds).
+Test Suite 'ChatModelsCharacterizationTests' passed at 2026-12-08 22:51:00.646.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'FrameSourceEnumTests' started at 2026-12-08 22:51:00.646.
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceStatusPinsLabelsAndConnectedLogic]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceStatusPinsLabelsAndConnectedLogic]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceTypePinsRawValuesAndIcons]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceEnumTests testFrameSourceTypePinsRawValuesAndIcons]' passed (0.000 seconds).
+Test Suite 'FrameSourceEnumTests' passed at 2026-12-08 22:51:00.646.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ModeManagerPersistenceTests' started at 2026-12-08 22:51:00.646.
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerDeleteCustomModeFallsBackToGeneral]' started.
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerDeleteCustomModeFallsBackToGeneral]' passed (0.002 seconds).
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerPersistsCustomModeActiveAndHiddenRoundTrip]' started.
+Test Case '-[RollingCaptureKitTests.ModeManagerPersistenceTests testModeManagerPersistsCustomModeActiveAndHiddenRoundTrip]' passed (0.001 seconds).
+Test Suite 'ModeManagerPersistenceTests' passed at 2026-12-08 22:51:00.649.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'VisionModeCharacterizationTests' started at 2026-12-08 22:51:00.649.
+Test Case '-[RollingCaptureKitTests.VisionModeCharacterizationTests testVisionModeCodableRoundTripAndBuiltInCatalog]' started.
+Test Case '-[RollingCaptureKitTests.VisionModeCharacterizationTests testVisionModeCodableRoundTripAndBuiltInCatalog]' passed (0.000 seconds).
+Test Suite 'VisionModeCharacterizationTests' passed at 2026-12-08 22:51:00.649.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'WAVEncoderCharacterizationTests' started at 2026-12-08 22:51:00.649.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEmptySamplesProduces44ByteHeader]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEmptySamplesProduces44ByteHeader]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEncodesSamplesLittleEndian]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoEncodesSamplesLittleEndian]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoHonorsCustomSampleRate]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoHonorsCustomSampleRate]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoWritesCanonicalRIFFHeader]' started.
+Test Case '-[RollingCaptureKitTests.WAVEncoderCharacterizationTests testEncodePCM16MonoWritesCanonicalRIFFHeader]' passed (0.000 seconds).
+Test Suite 'WAVEncoderCharacterizationTests' passed at 2026-12-08 22:51:00.649.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-08 22:51:00.649.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 22:51:00.649.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.005 (0.010) seconds
+Test Suite 'Selected tests' started at 2026-12-08 22:51:00.709.
+Test Suite 'R0llingTests.xctest' started at 2026-12-08 22:51:00.714.
+Test Suite 'R0llingTests.xctest' passed at 2026-12-08 22:51:00.714.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-08 22:51:00.714.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+exit_code=0
