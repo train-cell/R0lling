@@ -947,7 +947,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P8-T2 | TODO | — | — | — | — |
 | P8-T3 | TODO | — | — | — | — |
 | P8-T4 | TODO | — | — | — | — |
-| P9-T1 | TODO | — | — | — | — |
+| P9-T1 | DONE | G1 pass · G2 n/a (pure copy; existing 10 tests = suite) · G3 pass (pytest 10/10 orchestrator-self-verified, guards 5/5) · G4 pass (black-box :18799 curl+WS+simulator, R14 honored) · G5 n/a (→P12-T1) | — | docs/merge-evidence/P9-T1/ | bridge 8 files byte-identical + R7 redactions in copied docs; venv py3.12+mlx-audio; `pip -e ".[dev]"` upstream packaging gap → P9-T2 fix |
 | P9-T2 | TODO | — | — | — | — |
 | P9-T3 | TODO | — | — | — | — |
 | P10-T1 | TODO | — | — | — | — |
@@ -957,7 +957,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P10-T5 | TODO | — | — | — | — |
 | P10-T6 | TODO | — | — | — | — |
 | P10-T7 | TODO | — | — | — | — |
-| P11-T1 | TODO | — | — | — | — |
+| P11-T1 | DONE | G1 pass · G2 n/a (docs) · G3 pass (10 assets/8 boundaries/35 scenarios counted; orchestrator spot-checked asset table) · G4 pass (12/12 spot-checks; orchestrator re-verified CaptureConfig:5 + server.py:137-138) · G5 n/a (modeling; execution → P11-T2..T5/P12) | — | docs/merge-evidence/P11-T1/ | Threat model 389 lines; F-KN-1..9 carried forward; P12 handoff index (35 scenarios, 32 VM-executable) |
 | P11-T2 | TODO | — | — | — | — |
 | P11-T3 | TODO | — | — | — | — |
 | P11-T4 | TODO | — | — | — | — |
