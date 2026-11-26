@@ -921,7 +921,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P1-T2 | DONE | G1 pass · G2 n/a (docs) · G3 pass (81==81 usage index, no placeholders) · G4 pass (15 spot-checks vs real checkout; StreamError refinement re-verified by orchestrator) · G5 n/a | — | docs/merge-evidence/P1-T2/ | MERGE_DAT_1_1_0_NOTES.md 376 lines §1-8; feeds P2-T1/P3-T3 |
 | P1-T3 | BLOCKED | G1 pass · G2 n/a · G3 n/a · G4 pass (VM-only probe) · G5 n/a | — | docs/merge-evidence/P1-T3/blocked.md | DEV-3 VM-only policy· physical Ray-Ban+iPhone probe αδύνατο· simulator URL-callback evidence (0 crashes)· MockDevice MCP → P3-T4/P10 |
 | P2-T1 | DONE | G1 pass · G2 pass (RED compile-fail → GREEN 25/25) · G3 pass (410/410 = 385+25 both bundles, 5 guards, clean sim build) · G4 pass (R0lling untouched, iOS cross-compile exit 0, line-parity table) · G5 n/a (pure move; adversarial → P11-T2) | — | docs/merge-evidence/P2-T1/ | RollingCaptureKit 3,242 lines/11 files + 25 characterization tests; R7: LAN-IP redacted→loopback; KEYCHAIN SVC NAME com.johnak.visionbridge → P5-T2 + leak gate |
-| P2-T2 | TODO | — | — | — | — |
+| P2-T2 | DONE | G1 pass · G2 pass (RED 30× cannot-find → GREEN 37/37) · G3 pass (422/422 both bundles self-verified, guards 5/5, clean sim build) · G4 pass (launch: 1 configure, 0 alreadyConfigured, 0 crashes; boundary grep 0 hits; openurl probe no token leak) · G5 n/a (token-redaction → P5-T3/P11 handoff) | — | docs/merge-evidence/P2-T2/ | CaptureLifecycle single owner (configure/handleURL/redactedLogString + pure CaptureURLRoute parser); DEV-7; visionbridge scheme → P5-T3 |
 | P2-T3 | TODO | — | — | — | — |
 | P3-T1 | TODO | — | — | — | — |
 | P3-T2 | TODO | — | — | — | — |
