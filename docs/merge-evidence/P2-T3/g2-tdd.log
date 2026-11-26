@@ -1,0 +1,79 @@
+=== P2-T3 · G2 TDD LOG (first-run results per batch) ===
+Generated (local): 2026-12-08 EET
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Command per batch: swift test --filter RollingCaptureKitTests
+
+Honest G2 accounting (plan §8 P2-T3 TDD, line 390: tests are the deliverable;
+each is written Red first and passes after adaptation): this task makes NO product
+source changes (R12 forbids Sources edits), so there is no "adaptation" step —
+tests are authored against already-moved code. First-run results below are the
+record; immediate-green tests are CHARACTERIZATION (they pin existing behavior),
+not red→green improvements. Batch 1 saw genuine RED twice (test-side bugs,
+diagnosed and fixed within the R11 budget of 3 iterations — both were MY test
+assumptions, not product findings).
+
+--- R9 probe (before authoring route tests): Foundation URL edge behavior ---
+$ xcrun swift docs/merge-evidence/P2-T3/probe-url-behavior.swift
+EXIT:0 — key probed facts (script kept in this folder for reproducibility):
+  - visionbridge://pair?            → host=pair, query="" (empty string, NOT nil)
+  - visionbridge://%70air           → host=pair (Foundation percent-DECODES host)
+  - visionbridge://pair@evil.com/   → host=evil.com, user=pair (userinfo split)
+  - visionbridge://pair.evil.com    → host=pair.evil.com (exact-match required)
+  - ...open?metaWearablesAction=    → queryItems=["metaWearablesAction="] (key present, value empty)
+  - ...open?metaweareablesaction=…  → query key stays lowercase (case-SENSITIVE match in router)
+  - ...open?metaWearablesAction=register#frag → fragment kept separate from query
+
+--- Batch 1 · FrameSourceContractTests.swift (9 tests on macOS) ---
+FIRST RUN #1 → EXIT:1 (RED — test bug, iteration 1/3):
+  error: global function 'XCTAssertEqual(_:_:_:file:line:)' requires that
+  'FrameSourceStatus' conform to 'Equatable' (FrameSourceContractTests.swift:165)
+  Diagnosis: FrameSourceStatus has no Equatable conformance (product type; R12
+  forbids adding it). Fix: test-local statusKey(_:) case-key oracle. NOT a product finding.
+FIRST RUN #2 → EXIT:1 (RED — test bug, iteration 2/3):
+  error: cannot find 'CameraManager' in scope (:202) / 'RayBanManager' in scope (:203)
+  Diagnosis (R9): both conformers are platform-guarded — CameraManager under
+  #if canImport(UIKit), RayBanManager under #if canImport(MWDATCore) &&
+  canImport(MWDATCamera) (P2-T1 adaptations); neither symbol exists on macOS test
+  builds. Fix: conformance check compiled under the same guards (compiles away on
+  macOS; real-conformer proof runs on iOS builds). NOT a product finding.
+FIRST RUN #3 → EXIT:0 (GREEN):
+  Test Suite 'FrameSourceContractTests' passed — Executed 9 tests, with 0 failures
+  (10th test, testRealConformersSatisfyFrameSourceContract, compiles out on macOS by design)
+  Suite total: Executed 46 tests, with 0 failures (37 existing + 9 new)
+
+--- Batch 2 · TransportMessageParsingTests.swift (14 tests) ---
+FIRST RUN → EXIT:0 (GREEN, immediate — CHARACTERIZATION):
+  Test Suite 'TransportMessageParsingTests' passed — Executed 14 tests, with 0 failures
+  Suite total: Executed 60 tests, with 0 failures
+  Note: invalid-JSON/truncated/typeMismatch failure paths all behaved as the source
+  implies (strict Codable throws; no silent defaults) — no product finding.
+
+--- Batch 3 · WAVEncoderGapTests.swift (3 tests) ---
+FIRST RUN → EXIT:0 (GREEN, immediate — CHARACTERIZATION):
+  Test Suite 'WAVEncoderGapTests' passed — Executed 3 tests, with 0 failures
+  Suite total: Executed 63 tests, with 0 failures
+
+--- Batch 4 · ModeManagerPersistenceGapTests.swift (7 tests) ---
+FIRST RUN → EXIT:0 (GREEN, immediate — CHARACTERIZATION):
+  Test Suite 'ModeManagerPersistenceGapTests' passed — Executed 7 tests, with 0 failures
+  Suite total: Executed 70 tests, with 0 failures
+  Contract FINDING (characterized, not fixed — R12): hiding a CUSTOM mode id has no
+  visual effect (visibleModes filters built-ins only, ModeManager.swift:20-27) while
+  isBuiltInModeVisible(customId) reports false (:68-70) — inconsistent API surface,
+  survives persistence. Recorded in evidence README for P5 review.
+
+--- Batch 5 · CaptureURLRouteFailurePathTests.swift (8 tests) ---
+FIRST RUN → EXIT:0 (GREEN, immediate — CHARACTERIZATION):
+  Test Suite 'CaptureURLRouteFailurePathTests' passed — Executed 8 tests, with 0 failures
+  Suite total: Executed 78 tests, with 0 failures
+
+--- Final filtered run (all batches in place) ---
+$ swift test --filter RollingCaptureKitTests
+Executed 78 tests, with 0 failures (0 unexpected) — EXIT:0
+
+SUMMARY: 41 new tests (9+14+3+7+8; +1 iOS-only conformance check compiles out on
+macOS). RED seen: 2 compile-level test bugs in batch 1 (fixed, iterations 1-2/3 of
+R11 budget); ZERO product findings from red. Batches 2-5 immediate-green =
+characterization (honest note: no behavior change in this task; the plan's TDD
+"red first, green after adaptation" has no adaptation step because R12 forbids
+source edits — recorded here per plan §8).
