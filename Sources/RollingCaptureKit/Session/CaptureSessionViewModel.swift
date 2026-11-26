@@ -4,13 +4,9 @@ import Combine
 import UIKit
 #endif
 
-// P2-T1 adaptation: this Notification.Name was defined in ClaudeVisionApp.swift,
-// which is NOT part of P2-T1 (it becomes DAT/CaptureLifecycle.swift in P2-T2).
-// The pairing sink below references it, so the definition moves here to keep the
-// module self-contained and compilable. P2-T2 may relocate it into CaptureLifecycle.
-public extension Notification.Name {
-    static let visionBridgePairingURL = Notification.Name("VisionBridgePairingURL")
-}
+// P2-T2: `Notification.Name.visionBridgePairingURL` moved to DAT/CaptureLifecycle.swift
+// — the lifecycle owner that posts it owns its name now (raw value unchanged).
+// The pairing sink in `setupBindings()` below consumes it.
 
 public enum SessionState: String {
     case disconnected = "Disconnected"
