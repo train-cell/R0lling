@@ -1,0 +1,81 @@
+=== P3-T1 · G3 REGRESSION LOG ===
+Generated (local): 2026-12-09 (EET evening session)
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Own scratch path: .build-p3t1 (never .build / .build-p4t1 / .build-p5t1 — parallel agents)
+Own sim BUILD_DIR: Apps/R0llingApp/build-sim-p3t1
+
+Baseline context: P2 closed at 463/463 (78 CaptureKit + 385 R0lling). During this task
+P4-T1 committed (d997da4, +10 audio sequence tests) and P5-T1 landed transport tests
+(+~60). Final-state totals therefore exceed the 463 baseline; the P3-T1-relevant invariant
+is: R0lling bundle = 385 baseline + 17 new = 402, 0 failures, MetaGlassesComplianceTests green.
+
+--- 1/4 · Full suite attempt #1 (mid-task, P5-T1 in-flight) ---
+$ swift test --scratch-path .build-p3t1
+→ EXIT: 1
+- ALL failures confined to Tests/RollingCaptureKitTests/TransportTests.swift (P5-T1's own
+  in-flight red phase: "no connect request reached the transport", unfulfilled expectations —
+  their owned path, never touched by P3-T1; R12).
+- R0llingTests.xctest: Executed 402 tests, with 0 failures (385 baseline + 17 P3-T1).
+- MetaGlassesComplianceTests: passed (fail-closed DAT hooks + honest battery pins intact).
+- MetaGlassesLiveAdapterTests: passed (17/17).
+
+--- 2/4 · Scratch-clone verification (diff self-containment proof) ---
+Method: `git clone . <scratch>` at committed HEAD d997da4 (P4-T1; P5-T1 in-flight work
+excluded by definition) + ONLY the 5 P3-T1 files copied in; isolated scratch path
+.build-scratch (fresh DAT 1.1.0 resolve).
+$ swift test --scratch-path .build-scratch
+→ EXIT: 0
+- RollingCaptureKitTests.xctest: Executed 88 tests, with 0 failures (78 baseline + 10 P4-T1)
+- R0llingTests.xctest: Executed 402 tests, with 0 failures (385 + 17 P3-T1)
+- Total: 490/490 green — proves the P3-T1 diff is self-contained against the committed
+  baseline, independent of any parallel agent's in-flight state.
+
+--- 3/4 · Full suite FINAL (main tree, after P5-T1's source fix landed) ---
+$ swift test --scratch-path .build-p3t1
+→ EXIT: 0 (FULLSUITE-EXIT:0)
+- RollingCaptureKitTests.xctest: passed — Executed 148 tests, with 0 failures
+- R0llingTests.xctest: passed — Executed 402 tests, with 0 failures
+- Total: 550/550 green (both bundles).
+- Test Suite 'MetaGlassesComplianceTests' passed  (read-only pins intact — D4)
+- Test Suite 'MetaGlassesLiveAdapterTests' passed  (17/17 new)
+
+--- 4/4 · Static guards (5 python guards, each separately; final state) ---
+$ python3 verification/verify_all_subsystems.py            → exit 0
+$ python3 verification/verify_assistant_chat_context.py    → exit 0
+$ python3 verification/verify_theme_apple_meta_compliance.py → exit 0
+$ python3 verification/verify_transcript_keyword_tagging.py  → exit 0
+$ python3 verification/verify_ui_source_contracts.py       → exit 0
+(All 5 also passed at the mid-task state; verify_ui_source_contracts scans UI files, not
+Glasses — unaffected by this task. No guard or guard-scanned file was edited.)
+
+--- iOS Simulator build (own BUILD_DIR) ---
+$ cd Apps/R0llingApp && xcodegen generate                 → exit 0 (XCODEGEN-EXIT:0)
+$ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration Debug \
+    -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO \
+    CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" BUILD_DIR=${PWD}/build-sim-p3t1
+Attempt #1 → exit 65 (** BUILD FAILED **, 5 failures):
+  GlassesAdapterFactory.swift:49:30: error: call to main actor-isolated initializer 'init()'
+  in a synchronous nonisolated context [#ActorIsolatedCall]
+  — MY bug: RayBanManager() (a @MainActor ObservableObject) constructed from the nonisolated
+  factory. Invisible on macOS (the #if canImport(MWDATCore) branch excludes it); caught by
+  the iOS gate exactly as designed. Fix: @MainActor on GlassesAdapterFactory.makeAdapter
+  (selection call sites — AppState, P7-T1 — are MainActor anyway) + the factory test method
+  marked @MainActor. Correction iterations used: 1 of 3 (R11).
+Attempt #2 (final) → ** BUILD SUCCEEDED **, exit 0 (XCODEBUILD-EXIT:0)
+  Product: Apps/R0llingApp/build-sim-p3t1/Debug-iphonesimulator/R0llingApp.app
+  (DAT 1.1.0 resolved; RayBanManager LiveGlassesTransport conformance + LiveGlassesAvailability
+  MWDAT branch compile on iOS.)
+
+--- Compiler warnings note ---
+New seam files produce StrictConcurrency upcoming-feature WARNINGS under the package's Swift 5
+language mode (non-Sendable `any LiveGlassesTransport` MainActor existential crossing actor
+boundaries). Warnings do not fail any gate; they are honest Swift-6 migration signals confined
+to the new files (see README "Compiler warnings"). The simulation adapter and all existing
+files are unchanged.
+
+--- Parallel-agent coordination (R5) ---
+- P4-T1: committed d997da4 mid-task; no P3-T1 file overlap.
+- P5-T1: in-flight throughout (TransportTests red phase → source fix landed before the final
+  run). P3-T1 never touched Sources/RollingCaptureKit/Transport/** or their test files.
+- Final git state check: P3-T1 diff = 4 new source/test files + 1 additive RayBanManager edit
+  (+6 lines) + this evidence directory. No commits made by P3-T1 (R1; orchestrator commits).
