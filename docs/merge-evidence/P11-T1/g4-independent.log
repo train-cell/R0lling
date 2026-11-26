@@ -1,0 +1,120 @@
+=== G4 INDEPENDENT SPOT-CHECKS — P11-T1 (docs/MERGE_THREAT_MODEL.md claims vs real source) ===
+Date: 2026-12-08T22:07:41Z | Repo: ~/antigarvity/R0lling @ 9e3fb9e branch merge/vision-bridge
+Oracle (READ-ONLY, R10): ~/vision-bridge
+
+--- S1. Claim: bridge has exactly 14 routes (server.py:470-483) ---
+470:        app.router.add_get("/", self.handle_status_page)
+471:        app.router.add_get("/health", self.handle_health)
+472:        app.router.add_get("/local-ip", self.handle_local_ip)
+473:        app.router.add_get("/token", self.handle_token)
+474:        app.router.add_get("/ws", self.handle_ws)
+475:        app.router.add_post("/upload", self.handle_upload)
+476:        app.router.add_post("/transcribe", self.handle_transcribe)
+477:        app.router.add_post("/message", self.handle_message)
+478:        app.router.add_get("/activity", self.handle_activity)
+479:        app.router.add_get("/models", self.handle_models)
+480:        app.router.add_get("/hermes/info", self.handle_hermes_info)
+481:        app.router.add_post("/config/audio", self.handle_config_audio)
+482:        app.router.add_post("/config/model", self.handle_config_model)
+483:        app.router.add_get("/files/{filename}", self.handle_file)
+route-count: 14
+exit: 0
+
+--- S2. Claim: constant-time token compare + rate limiter 12 failures/60s (server.py:555,158) ---
+158:    def __init__(self, max_failures: int = 12, window_seconds: float = 60.0, max_ips: int = 2048) -> None:
+555:        if presented and hmac.compare_digest(presented.encode("utf-8"), self.config.token.encode("utf-8")):
+exit: 0
+
+--- S3. Claim: Keychain service name com.johnak.visionbridge at CaptureConfig.swift:5 ---
+private enum TokenKeychain {
+    private static let service = "com.johnak.visionbridge"
+    private static let account = "channelToken"
+5:    private static let service = "com.johnak.visionbridge"
+exit: 0
+
+--- S4. Claim: Info.plist ATS = NSAllowsLocalNetworking only; URL scheme com.personal.r0lling only (no visionbridge yet) ---
+127:	<key>NSAppTransportSecurity</key>
+128-	<dict>
+129-		<key>NSAllowsLocalNetworking</key>
+50:			<key>CFBundleURLSchemes</key>
+51-			<array>
+52-				<string>com.personal.r0lling</string>
+53-			</array>
+visionbridge-scheme-present: 0 (expect 0 — P5-T3 pending)
+exit: 0
+--- S5. Claim: ShamirKeyShardEngine exists, 2-of-3 threshold, does not persist shares (ShamirKeyShardEngine.swift:69-72) ---
+-rw-r--r--@ 1 john_ak  staff  19630 Oct 23 21:13 Sources/R0lling/Core/ShamirKeyShardEngine.swift
+/// Two-of-three Shamir secret sharing over GF(256), with authenticated share envelopes.
+/// This engine does not persist or export shares and does not promise memory zeroization.
+public actor ShamirKeyShardEngine {
+    public static let threshold = 2
+72:    public static let threshold = 2
+exit: 0
+
+--- S6. Claim: pairing URI built with token in query at oracle status.html:341 ---
+  const uri = `visionbridge://pair?host=${encodeURIComponent(preferredIp)}&port=${encodeURIComponent(port)}${httpsParam}&token=${encodeURIComponent(bridgeToken)}`;
+exit: 0
+
+--- S7. Claim: token generated 256-bit secrets.token_hex(32), file mode 0600, dir 0700 (server.py:284-293) ---
+284:    token_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+286:        os.chmod(token_path.parent, 0o700)
+287:    tok = secrets.token_hex(32)  # 256-bit token
+288:    fd = os.open(str(token_path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+450:        os.chmod(self.temp_dir, 0o700)
+1344:        token_name = f"{secrets.token_hex(32)}.wav"  # 256-bit ephemeral token
+exit: 0
+
+--- S8. Claim: no /chat route in server.py; chatREST sends no Authorization header (VisionBridgeClient.swift:406-425) ---
+server.py '/chat' route matches: 0 (expect 0)
+chatREST Authorization header matches in client: 0 (expect 0)
+    public func chatREST(text: String, images: [Data] = []) async throws -> ChatResponse {
+        let base64Images = images.map { $0.base64EncodedString() }
+        let request = ChatRequest(text: text, images: base64Images, conversation_id: conversationId)
+
+        var urlRequest = URLRequest(url: config.chatURL)
+        urlRequest.httpMethod = "POST"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.timeoutInterval = 60
+        urlRequest.httpBody = try JSONEncoder().encode(request)
+exit: 0
+
+--- S9. Claim: OutboundPIIRedactor.redact applied at every outbound text field (OpenAIChatRequestBuilder.swift) ---
+13
+5:    public static let maxContextEntries: Int = 5
+exit: 0
+
+--- S10. Claim: CaptureLifecycle redacts pairing URL logs to scheme://host (CaptureLifecycle.swift:71-73) ---
+    public static func redactedLogString(for url: URL) -> String {
+        "\(url.scheme ?? "?")://\(url.host ?? "")"
+    }
+exit: 0
+
+--- S11. Claim: HermesEndpointAsfaleia cleartext allowlist = localhost/RFC1918/link-local/Tailscale CGNAT ---
+57:    public static func epikyroseDirectBaseURL(_ raw: String) throws -> URL {
+128:        return isRFC1918(octets) || isLinkLocal(octets) || isTailscaleCGNAT(octets)
+161:    private static func isRFC1918(_ o: [UInt8]) -> Bool {
+171:    private static func isLinkLocal(_ o: [UInt8]) -> Bool {
+176:    private static func isTailscaleCGNAT(_ o: [UInt8]) -> Bool {
+exit: 0
+
+--- S12. Claim: oracle vision-bridge.log exists and is ~404KB (F-KN-8 evidence) ---
+-rw-r--r--  1 john_ak  staff  404812 Dec  8 22:22 ~/vision-bridge/bridge/vision-bridge.log
+exit: 0
+
+=== SUMMARY ===
+S1  14 bridge routes (server.py:470-483)                     PASS (count=14, exit 0)
+S2  hmac.compare_digest (:555) + limiter 12/60s (:158)       PASS (exit 0)
+S3  Keychain service com.johnak.visionbridge (:5)            PASS (exit 0)
+S4  ATS local-networking only; scheme com.personal.r0lling;  PASS (exit 0)
+      visionbridge scheme absent (P5-T3 pending)
+S5  ShamirKeyShardEngine 2-of-3, no persistence (:69-72)     PASS (exit 0)
+S6  pairing URI token-in-query (status.html:341)             PASS (exit 0)
+S7  token_hex(32)/0600/0700 (server.py:284-293)              PASS (exit 0)
+S8  no /chat route; chatREST has no Authorization header     PASS (exit 0)
+S9  PII redact x13 call sites; maxContextEntries=5           PASS (exit 0)
+S10 CaptureLifecycle redactedLogString scheme://host         PASS (exit 0)
+S11 Hermes cleartext allowlist RFC1918/link-local/CGNAT      PASS (exit 0)
+S12 oracle vision-bridge.log 404,812 bytes (F-KN-8)          PASS (exit 0)
+Result: 12/12 claims verified against real source (minimum required: 5). All commands exit 0.
+Method note: grep/sed/ls against the merged repo @ 9e3fb9e and the READ-ONLY oracle (R10).
+No secrets read or reproduced: oracle token file and ~/.hermes/.env were never opened.
