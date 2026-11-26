@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Bridge — Cyclops Local Status</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --border: #232c3d;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Mono", Menlo, monospace;
+    line-height: 1.5;
+    padding: 24px;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  @media (max-width: 520px) {
+    body { padding: 14px; }
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.03em; }
+  h2.label { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); }
+  .dot.err { background: var(--err); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .val { font-size: 0.95rem; font-weight: 600; word-break: break-word; }
+  .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  button {
+    background: #1b2436;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #tokenBox { font-size: 0.85rem; letter-spacing: 0.04em; }
+  .blur { filter: blur(5px); user-select: none; }
+  .activity {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #0e131d;
+    font-size: 0.82rem;
+  }
+  .item-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.74rem; margin-bottom: 4px; }
+  .notice { color: var(--muted); font-size: 0.78rem; margin-top: 8px; min-height: 1.2em; }
+  .notice.ok { color: var(--ok); }
+  .notice.err { color: var(--err); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>VISION BRIDGE // CYCLOPS LOCAL</h1>
+    <span class="pill" role="status" aria-live="polite"><span id="statusDot" class="dot"></span><span id="statusText">Checking...</span></span>
+  </header>
+
+  <main>
+    <section class="grid" aria-label="System overview">
+      <div class="card">
+        <h2 class="label">Model (Hermes + oMLX)</h2>
+        <div class="val" id="modelVal">—</div>
+        <div class="sub" id="hermesVal">Hermes API: —</div>
+      </div>
+      <div class="card">
+        <h2 class="label">Local Audio Pipeline</h2>
+        <div class="val" id="sttVal">STT: —</div>
+        <div class="sub" id="ttsVal">TTS: —</div>
+      </div>
+      <div class="card">
+        <h2 class="label">Connected Devices</h2>
+        <div class="val" id="clientsVal">0</div>
+        <div class="sub" id="uptimeVal">Uptime: —</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;" aria-label="Live AI and Audio controls">
+      <h2 class="label">Live Local Model &amp; Audio Controls (Hermes + oMLX)</h2>
+      <div class="sub" id="hermesInfoVal">Hermes Gateway: loading...</div>
+      <div class="sub" id="hermesPlatVal"></div>
+      <div class="row" id="modelBtns" role="group" aria-label="Local model profile">
+        <button type="button" data-profile="qwen4-fast" aria-pressed="false">Qwen4 Fast</button>
+        <button type="button" data-profile="qwen4" aria-pressed="false">Qwen4 Deep (1M)</button>
+        <button type="button" data-profile="sage-fast" aria-pressed="false">Sage Q8 Fast (80t/s)</button>
+        <button type="button" data-profile="sage" aria-pressed="false">Sage Q8 Think</button>
+        <button type="button" data-profile="daisyrose-fast" aria-pressed="false">DaisyRose 27B Fast</button>
+      </div>
+      <div class="row" id="ttsBtns" role="group" aria-label="TTS Engine">
+        <button type="button" data-tts="chatterbox" aria-pressed="false">TTS: Chatterbox (EL+EN)</button>
+        <button type="button" data-tts="ios" aria-pressed="false">TTS: Apple Instant</button>
+      </div>
+      <p class="notice" id="ctrlNotice" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;" aria-label="iOS pairing">
+      <h2 class="label">iOS App Connection (LAN Wi-Fi &amp; Private Tailscale HTTPS)</h2>
+      <div class="val" id="lanVal">Detecting LAN IP...</div>
+      <div class="sub">Token (shown on direct Mac localhost only): <span id="tokenBox" class="blur">loading...</span></div>
+      <div class="row">
+        <button type="button" id="toggleBtn">Show / Hide Token</button>
+        <button type="button" id="copyHostBtn">Copy Host</button>
+        <button type="button" id="copyTokenBtn">Copy Token</button>
+        <button type="button" id="copyUriBtn">Copy Pairing URI</button>
+      </div>
+      <p class="notice" id="copyNotice" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-label="Recent turns">
+      <h2 class="label">Recent Activity (Authenticated Local View)</h2>
+      <div id="activity" class="activity">
+        <p class="notice">No turns yet. Connect iPhone / Meta Ray-Ban to start.</p>
+      </div>
+    </section>
+  </main>
+
+<script>
+let bridgeToken = "";
+let preferredIp = location.hostname;
+const port = location.port || (location.protocol === "https:" ? "443" : "18790");
+
+function formatUptime(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${h}h ${m}m ${rem}s`;
+  if (m > 0) return `${m}m ${rem}s`;
+  return `${rem}s`;
+}
+
+function setCtrlNotice(msg, kind = "") {
+  const el = document.getElementById("ctrlNotice");
+  el.textContent = msg;
+  el.className = kind ? `notice ${kind}` : "notice";
+}
+
+function updateActiveButtons(profile, ttsMode) {
+  document.querySelectorAll("button[data-profile]").forEach((btn) => {
+    const active = btn.getAttribute("data-profile") === profile;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.querySelectorAll("button[data-tts]").forEach((btn) => {
+    const active = btn.getAttribute("data-tts") === ttsMode;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function setControlsEnabled(enabled) {
+  document.querySelectorAll("button[data-profile], button[data-tts]").forEach((btn) => {
+    btn.disabled = !enabled;
+  });
+  if (!enabled) {
+    setCtrlNotice("Open http://127.0.0.1:18790 on your Mac to change live model/TTS controls.");
+  }
+}
+
+async function loadLocalInfo() {
+  try {
+    const tokRes = await fetch("/token");
+    if (tokRes.ok) {
+      const tokData = await tokRes.json();
+      bridgeToken = tokData.token || "";
+      document.getElementById("tokenBox").textContent = bridgeToken;
+      setControlsEnabled(true);
+    } else {
+      document.getElementById("tokenBox").textContent = "(direct Mac localhost only)";
+      document.getElementById("tokenBox").classList.remove("blur");
+      setControlsEnabled(false);
+    }
+  } catch {
+    document.getElementById("tokenBox").textContent = "(unavailable)";
+    setControlsEnabled(false);
+  }
+
+  try {
+    const headers = bridgeToken ? { Authorization: `Bearer ${bridgeToken}` } : {};
+    const ipRes = await fetch("/local-ip", { headers });
+    if (ipRes.ok) {
+      const ipData = await ipRes.json();
+      if (ipData.preferred) preferredIp = ipData.preferred;
+    }
+    document.getElementById("lanVal").textContent = `${preferredIp}:${port}`;
+  } catch {
+    document.getElementById("lanVal").textContent = `${location.hostname}:${port}`;
+  }
+}
+
+async function pollHealth() {
+  if (document.hidden) return;
+  const dot = document.getElementById("statusDot");
+  const text = document.getElementById("statusText");
+  try {
+    const r = await fetch("/health");
+    const d = await r.json();
+    dot.className = "dot ok";
+    text.textContent = `ONLINE · ${d.clients} client(s)`;
+    document.getElementById("modelVal").textContent = `${d.model_profile || "—"} (${d.model || "—"})`;
+    document.getElementById("hermesVal").textContent = `Hermes API: ${d.hermes || "—"}`;
+    document.getElementById("sttVal").textContent = `STT: ${d.stt_engine || "—"}`;
+    document.getElementById("ttsVal").textContent = `TTS: ${d.tts_engine || "—"} (${d.tts ? "server audio" : "iOS voice"})`;
+    document.getElementById("clientsVal").textContent = String(d.clients ?? 0);
+    document.getElementById("uptimeVal").textContent = `Uptime: ${formatUptime(d.uptime)}`;
+    updateActiveButtons(d.model_profile, d.tts_engine);
+  } catch {
+    dot.className = "dot err";
+    text.textContent = "OFFLINE";
+  }
+}
+
+async function pollActivity() {
+  if (document.hidden || !bridgeToken) return;
+  try {
+    const r = await fetch("/activity", { headers: { Authorization: `Bearer ${bridgeToken}` } });
+    if (!r.ok) return;
+    const d = await r.json();
+    const list = d.activity || [];
+    const container = document.getElementById("activity");
+    container.textContent = "";
+    if (!list.length) {
+      const p = document.createElement("p");
+      p.className = "notice";
+      p.textContent = "No turns yet. Connect iPhone / Meta Ray-Ban to start.";
+      container.appendChild(p);
+      return;
+    }
+    for (const item of list.slice().reverse()) {
+      const el = document.createElement("div");
+      el.className = "item";
+      const head = document.createElement("div");
+      head.className = "item-head";
+      head.textContent = `${item.ts} · ${item.source} · ${item.has_image ? "frame" : "voice-only"} · ${item.total_ms}ms (hermes ${item.hermes_ms}ms${item.tts_ms ? `, tts ${item.tts_ms}ms` : ""})`;
+      const userLine = document.createElement("div");
+      userLine.textContent = `You: ${item.user_text}`;
+      const botLine = document.createElement("div");
+      botLine.style.color = "#93c5fd";
+      botLine.style.marginTop = "4px";
+      botLine.textContent = `Cyclops: ${item.reply_text}`;
+      el.append(head, userLine, botLine);
+      container.appendChild(el);
+    }
+  } catch {}
+}
+
+function flash(msg) {
+  const el = document.getElementById("copyNotice");
+  el.textContent = msg;
+  setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 2500);
+}
+
+async function safeCopy(text, okMsg) {
+  try {
+    if (!navigator.clipboard) throw new Error("Clipboard requires localhost/HTTPS");
+    await navigator.clipboard.writeText(text);
+    flash(okMsg);
+  } catch {
+    flash("Copy failed (open on http://127.0.0.1:18790 on Mac)");
+  }
+}
+
+document.getElementById("toggleBtn").addEventListener("click", () => {
+  document.getElementById("tokenBox").classList.toggle("blur");
+});
+document.getElementById("copyHostBtn").addEventListener("click", () => {
+  safeCopy(preferredIp, `Copied host: ${preferredIp}`);
+});
+document.getElementById("copyTokenBtn").addEventListener("click", () => {
+  if (!bridgeToken) return flash("Open http://127.0.0.1:18790 on your Mac to copy the token.");
+  safeCopy(bridgeToken, "Copied Bearer token");
+});
+document.getElementById("copyUriBtn").addEventListener("click", () => {
+  if (!bridgeToken) return flash("Open http://127.0.0.1:18790 on your Mac to copy pairing URI.");
+  const httpsParam = location.protocol === "https:" ? "&https=1" : "";
+  const uri = `visionbridge://pair?host=${encodeURIComponent(preferredIp)}&port=${encodeURIComponent(port)}${httpsParam}&token=${encodeURIComponent(bridgeToken)}`;
+  safeCopy(uri, "Copied pairing URI");
+});
+
+async function loadHermesInfo() {
+  if (!bridgeToken) {
+    document.getElementById("hermesInfoVal").textContent = "Hermes Gateway: open on Mac localhost for full diagnostics";
+    return;
+  }
+  try {
+    const r = await fetch("/hermes/info", { headers: { Authorization: `Bearer ${bridgeToken}` } });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.hermes_reachable) {
+      document.getElementById("hermesInfoVal").textContent = "Hermes Gateway: unreachable on 127.0.0.1:8642";
+      return;
+    }
+    const ver = d.version ? `v${d.version} · ` : "";
+    const disk = typeof d.disk_free_gb === "number" ? ` · Disk free: ${d.disk_free_gb} GB` : "";
+    document.getElementById("hermesInfoVal").textContent =
+      `Hermes ${ver}Tools (${d.toolsets_count}): ${(d.toolsets || []).join(", ")} · Skills: ${d.skills_count}${disk}`;
+    const plats = Object.entries(d.platforms || {}).map(([k, v]) => `${k}: ${v}`);
+    if (plats.length) {
+      document.getElementById("hermesPlatVal").textContent =
+        `Platforms: ${plats.join(" · ")}${typeof d.jobs_count === "number" ? ` · Jobs: ${d.jobs_count}` : ""}`;
+    }
+  } catch {
+    document.getElementById("hermesInfoVal").textContent = "Hermes Gateway: diagnostics error";
+  }
+}
+
+document.querySelectorAll("button[data-profile]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    if (!bridgeToken) return setCtrlNotice("Open on Mac localhost (127.0.0.1) to switch models.", "err");
+    const profile = btn.getAttribute("data-profile");
+    try {
+      const r = await fetch("/config/model", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${bridgeToken}` },
+        body: JSON.stringify({ profile }),
+      });
+      if (r.ok) {
+        setCtrlNotice(`Switched active model to ${profile}`, "ok");
+        pollHealth();
+      } else {
+        setCtrlNotice(`Failed to switch model (HTTP ${r.status})`, "err");
+      }
+    } catch {
+      setCtrlNotice("Network error switching model", "err");
+    }
+  });
+});
+
+document.querySelectorAll("button[data-tts]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    if (!bridgeToken) return setCtrlNotice("Open on Mac localhost (127.0.0.1) to switch TTS.", "err");
+    const tts_mode = btn.getAttribute("data-tts");
+    try {
+      const r = await fetch("/config/audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${bridgeToken}` },
+        body: JSON.stringify({ tts_mode }),
+      });
+      if (r.ok) {
+        setCtrlNotice(`Switched TTS mode to ${tts_mode}`, "ok");
+        pollHealth();
+      } else {
+        setCtrlNotice(`Failed to switch TTS (HTTP ${r.status})`, "err");
+      }
+    } catch {
+      setCtrlNotice("Network error switching TTS", "err");
+    }
+  });
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    pollHealth();
+    pollActivity();
+  }
+});
+
+loadLocalInfo().then(() => {
+  pollHealth();
+  pollActivity();
+  loadHermesInfo();
+  setInterval(pollHealth, 3000);
+  setInterval(pollActivity, 4000);
+});
+</script>
+</body>
+</html>
