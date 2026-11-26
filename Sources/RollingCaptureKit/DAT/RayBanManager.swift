@@ -37,6 +37,10 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - State
 
     @Published public var glassesName: String = "Not Connected"
+    /// P3-T1: stable device identity for the LiveMetaGlassesAdapter seam (LiveGlassesTransport).
+    /// `glassesName` keeps its vision-bridge status-line semantics ("Session: ...",
+    /// "Checking camera permission...", ...); this property carries the device name only.
+    @Published public var deviceName: String = "Meta Ray-Ban Gen 2"
     @Published public var hasActiveDevice: Bool = false
     @Published public var registrationState: String = "unregistered"
     @Published public var isRegistered: Bool = false
@@ -195,6 +199,7 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.hasActiveDevice = true
                 if let dev = wearables.deviceForIdentifier(foundId) {
                     self.glassesName = dev.name
+                    self.deviceName = dev.name
                     self.applyDeviceTelemetry(
                         batteryLevel: dev.batteryLevel,
                         chargingState: dev.chargingState,
@@ -422,6 +427,7 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
         currentPreviewImage = nil
         hasReceivedFrame = false
         glassesName = "Not Connected"
+        deviceName = "Meta Ray-Ban Gen 2"
         hasActiveDevice = false
         batteryLevel = nil
         isCharging = false
