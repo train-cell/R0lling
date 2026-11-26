@@ -19,7 +19,14 @@ public struct HermesInfoResponse: Codable {
 }
 
 /// Bridges the iOS app to the local Vision Bridge Python server (Hermes Agent + Qwen4 oMLX + Cohere 2 + Chatterbox).
-public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
+///
+/// P5-T1: all channel-mode (WebSocket) networking runs behind the injectable
+/// `VisionBridgeTransport` seam; message encode/decode lives in the pure
+/// `BridgeMessageParser` / `BridgeOutboundMessage` / `BridgeMultipartBody`
+/// builders; the reconnect schedule is the pure `ReconnectBackoff`. The Bearer
+/// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+/// headers — never in URLs, logs or error strings (R7).
+public class ClaudeBridge: NSObject, ObservableObject {
     @Published public var isConnected: Bool = false
     @Published public var mode: ConnectionMode = .channel
     @Published public var networkSatisfied: Bool = true
@@ -38,8 +45,6 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
     public var onDisconnect: (() -> Void)?
     public var onError: ((String) -> Void)?
 
-    private var webSocket: URLSessionWebSocketTask?
-    private var urlSession: URLSession?
     private let ephemeralSession: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -54,18 +59,45 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
     private var reconnectAttempts = 0
     private var isManualDisconnect = false
     private var pingTimer: Timer?
-    private var reconnectWorkItem: DispatchWorkItem?
+
+    // P5-T1 seams (see type doc): injectable transport + retry scheduler.
+    private let transport: VisionBridgeTransport
+    private let retryScheduler: RetryScheduler
+    private let backoff = ReconnectBackoff()
+
+    // Connection generation bookkeeping: every connectWebSocket bumps the
+    // generation; events from superseded generations are dropped (replaces the
+    // pre-P5 `task === self.webSocket` identity guards, :185/:200/:561).
+    private var sessionGeneration = 0
+    private var sessionLostHandledGeneration = -1
+    /// Non-nil while a reconnect is pending; nil-ing it cancels the pending retry
+    /// (replaces DispatchWorkItem cancellation — the closure re-checks the token).
+    private var pendingReconnectToken: UUID?
 
     public init(config: ClaudeConfig) {
         self.config = config
+        self.transport = URLSessionVisionBridgeTransport()
+        self.retryScheduler = mainQueueRetryScheduler
         super.init()
         startNetworkMonitor()
+    }
+
+    /// P5-T1 test seam: inject a fake transport + synchronous retry scheduler.
+    /// Skips the NWPathMonitor — tests drive connectivity explicitly.
+    init(config: ClaudeConfig,
+         transport: VisionBridgeTransport,
+         retryScheduler: @escaping RetryScheduler = mainQueueRetryScheduler) {
+        self.config = config
+        self.transport = transport
+        self.retryScheduler = retryScheduler
+        super.init()
     }
 
     deinit {
         pathMonitor.cancel()
         pingTimer?.invalidate()
-        reconnectWorkItem?.cancel()
+        pendingReconnectToken = nil
+        transport.cancel() // no zombie socket/session after the bridge is gone
     }
 
     private func startNetworkMonitor() {
@@ -94,8 +126,7 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
                 print("[Bridge] Network transition: \(prevSig) -> \(sig)")
                 if satisfied && !self.isManualDisconnect {
                     self.reconnectAttempts = 0
-                    self.reconnectWorkItem?.cancel()
-                    self.reconnectWorkItem = nil
+                    self.pendingReconnectToken = nil
                     // Force fresh socket over the new route (handles Wi-Fi -> 5G Tailscale handover cleanly)
                     self.connectWebSocket(isRetry: false)
                 }
@@ -109,13 +140,14 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
         if !isConnected {
             reconnectAttempts = 0
             connectWebSocket(isRetry: false)
-        } else if let ws = webSocket {
+        } else {
             // Immediately probe socket liveness after background wake
-            ws.sendPing { [weak self] error in
+            let generation = sessionGeneration
+            transport.ping { [weak self] error in
                 if let error {
                     print("[Bridge] Foreground ping failed: \(error.localizedDescription)")
                     DispatchQueue.main.async {
-                        self?.handleDeadSocket(for: ws, reason: "Reconnecting after wake...")
+                        self?.handleSessionLost(generation: generation, errorDescription: "Reconnecting after wake...")
                     }
                 }
             }
@@ -130,133 +162,129 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
 
     public func connectWebSocket(isRetry: Bool = false) {
         isManualDisconnect = false
-        reconnectWorkItem?.cancel()
-        reconnectWorkItem = nil
+        pendingReconnectToken = nil
         if !isRetry {
             reconnectAttempts = 0
         }
 
-        // Detach old socket/session BEFORE cancelling so its stale receive/close callbacks are ignored
+        // Supersede any previous session; the generation guard below drops stale
+        // events (transport.connect also supersedes internally — pre-P5 detached
+        // the old socket/session before cancelling, :139-147).
         pingTimer?.invalidate()
         pingTimer = nil
-        let oldSocket = webSocket
-        let oldSession = urlSession
-        webSocket = nil
-        urlSession = nil
-        oldSocket?.cancel(with: .goingAway, reason: nil)
-        oldSession?.invalidateAndCancel()
+        sessionGeneration += 1
+        let generation = sessionGeneration
 
         let wsURL = config.wsURL
         print("[Bridge] Connecting WebSocket to \(wsURL.host ?? "?"):\(wsURL.port ?? 0)\(wsURL.path)")
 
-        let session = URLSession(configuration: .default, delegate: self, delegateQueue: .main)
-        self.urlSession = session
-        var request = URLRequest(url: wsURL)
+        // R7: the Bearer token travels in headers ONLY — never in the URL, logs
+        // or error strings (P2-T3 F3: URL hosts are percent-decoded by Foundation).
+        var headers: [String: String] = [:]
         if !config.channelToken.isEmpty {
-            request.setValue("Bearer \(config.channelToken)", forHTTPHeaderField: "Authorization")
+            headers["Authorization"] = "Bearer \(config.channelToken)"
         }
-        let task = session.webSocketTask(with: request)
-        self.webSocket = task
-        task.resume()
-        receiveMessage(for: task)
+        let request = VisionBridgeConnectRequest(url: wsURL, headers: headers)
+
+        transport.connect(request: request) { [weak self] event in
+            DispatchQueue.main.async {
+                guard let self, generation == self.sessionGeneration else { return }
+                self.handleTransportEvent(event, generation: generation)
+            }
+        }
     }
 
     public func disconnect() {
         isManualDisconnect = true
-        reconnectWorkItem?.cancel()
-        reconnectWorkItem = nil
+        pendingReconnectToken = nil
         pingTimer?.invalidate()
         pingTimer = nil
-        let oldSocket = webSocket
-        let oldSession = urlSession
-        webSocket = nil
-        urlSession = nil
-        oldSocket?.cancel(with: .goingAway, reason: nil)
-        oldSession?.invalidateAndCancel()
+        transport.cancel()
         isConnected = false
         onDisconnect?()
     }
 
-    private func receiveMessage(for task: URLSessionWebSocketTask) {
-        task.receive { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success(let message):
-                guard task === self.webSocket else { return }
-                switch message {
-                case .string(let text):
-                    self.handleWebSocketMessage(text)
-                case .data(let data):
-                    if let text = String(data: data, encoding: .utf8) {
-                        self.handleWebSocketMessage(text)
-                    }
-                @unknown default:
-                    break
-                }
-                self.receiveMessage(for: task)
-            case .failure(let error):
-                DispatchQueue.main.async {
-                    // Ignore cancellation errors from superseded or manually closed sockets
-                    guard task === self.webSocket, !self.isManualDisconnect else { return }
-                    print("[Bridge] WebSocket receive error: \(error.localizedDescription)")
-                    let wasConnected = self.isConnected
-                    self.isConnected = false
-                    self.webSocket = nil
-                    if wasConnected {
-                        self.onDisconnect?()
-                    }
-                    self.onError?("Connection lost: \(error.localizedDescription)")
-                    self.attemptReconnect()
-                }
-            }
+    private func handleTransportEvent(_ event: VisionBridgeTransportEvent, generation: Int) {
+        switch event {
+        case .message(let text):
+            handleWebSocketMessage(text)
+
+        case .failure(let error):
+            print("[Bridge] WebSocket receive error: \(error.localizedDescription)")
+            handleSessionLost(generation: generation, errorDescription: "Connection lost: \(error.localizedDescription)")
+
+        case .closed:
+            handleSessionLost(generation: generation, errorDescription: nil)
         }
     }
 
+    /// Single session-lost path for receive-failure / close / ping-failure events.
+    /// Deduplicated per connection generation (pre-P5 `webSocket = nil` guards at
+    /// :200/:561 made the second of two racing events a no-op): the first event of
+    /// a generation processes, later ones drop. Tears the dead session down (no
+    /// zombie tasks — design requirement 4; the pre-P5 receive-failure path leaked
+    /// the socket until the next connect) and schedules reconnect.
+    private func handleSessionLost(generation: Int, errorDescription: String?) {
+        guard generation == sessionGeneration else { return } // stale event from a superseded session
+        guard !isManualDisconnect else { return }
+        guard sessionLostHandledGeneration != generation else { return }
+        sessionLostHandledGeneration = generation
+
+        pingTimer?.invalidate()
+        pingTimer = nil
+        let wasConnected = isConnected
+        isConnected = false
+        transport.cancel()
+        if wasConnected {
+            onDisconnect?()
+        }
+        if let errorDescription {
+            onError?(errorDescription)
+        }
+        attemptReconnect()
+    }
+
     private func handleWebSocketMessage(_ text: String) {
-        guard let data = text.data(using: .utf8),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let type = json["type"] as? String else { return }
+        // Pure parse (P5-T1): malformed frames are typed errors, ignored here
+        // exactly like the previous silent guard-else (:216-218 pre-P5).
+        let message: BridgeInboundMessage
+        do {
+            message = try BridgeMessageParser.parse(text)
+        } catch {
+            return
+        }
 
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            switch type {
-            case "status":
-                let status = json["status"] as? String ?? ""
-                print("[Bridge] Status: \(status)")
-                if status == "connected" {
-                    self.isConnected = true
-                    self.reconnectAttempts = 0
-                    self.reconnectWorkItem?.cancel()
-                    self.reconnectWorkItem = nil
-                    self.startPingTimer()
-                }
-                self.onStatus?(status)
-
-            case "transcript":
-                let spoken = json["text"] as? String ?? ""
-                if !spoken.isEmpty {
-                    self.onTranscript?(spoken)
-                }
-
-            case "reply":
-                let replyText = json["text"] as? String ?? ""
-                let audioUrl = json["audio_url"] as? String
-                let fullAudioUrl: String?
-                if let audioPath = audioUrl, !audioPath.isEmpty {
-                    fullAudioUrl = self.config.baseURL.absoluteString + audioPath
-                } else {
-                    fullAudioUrl = nil
-                }
-                print("[Bridge] Reply: \(replyText.prefix(80))...")
-                self.onReply?(replyText, fullAudioUrl)
-
-            case "thinking":
-                let thinkText = json["text"] as? String ?? ""
-                self.onThinking?(thinkText)
-
-            default:
-                break
+        switch message {
+        case .status(let status):
+            print("[Bridge] Status: \(status)")
+            if status == "connected" {
+                isConnected = true
+                reconnectAttempts = 0
+                pendingReconnectToken = nil
+                startPingTimer()
             }
+            onStatus?(status)
+
+        case .transcript(let spoken):
+            if !spoken.isEmpty {
+                onTranscript?(spoken)
+            }
+
+        case .reply(let replyText, let audioPath):
+            let fullAudioUrl: String?
+            if let audioPath {
+                fullAudioUrl = config.baseURL.absoluteString + audioPath
+            } else {
+                fullAudioUrl = nil
+            }
+            print("[Bridge] Reply: \(replyText.prefix(80))...")
+            onReply?(replyText, fullAudioUrl)
+
+        case .thinking(let thinkText):
+            onThinking?(thinkText)
+
+        case .unknown:
+            break // safe handling of future types (pre-P5 `default: break`, :257-258)
         }
     }
 
@@ -268,26 +296,22 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
             return
         }
 
-        guard let ws = webSocket, isConnected else {
+        guard isConnected else {
             let err = ClaudeBridgeError.notConnected
             onError?(err.localizedDescription)
             onFailure?(err)
             return
         }
 
-        var payload: [String: Any] = [
-            "id": "ios-\(Date().timeIntervalSince1970)",
-            "text": text,
-            "source": source,
-        ]
-        if let imageData = image {
-            payload["image"] = imageData.base64EncodedString()
-        }
+        let payload = BridgeOutboundMessage.chat(
+            id: "ios-\(Date().timeIntervalSince1970)",
+            text: text,
+            source: source,
+            imageBase64: image?.base64EncodedString()
+        )
+        guard let jsonString = BridgeOutboundMessage.encodeJSON(payload) else { return }
 
-        guard let jsonData = try? JSONSerialization.data(withJSONObject: payload),
-              let jsonString = String(data: jsonData, encoding: .utf8) else { return }
-
-        ws.send(.string(jsonString)) { [weak self] error in
+        transport.send(text: jsonString) { [weak self] error in
             if let error {
                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
                 DispatchQueue.main.async {
@@ -300,20 +324,13 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
     }
 
     public func sendCancel(source: String = "rayban") {
-        let payload: [String: Any] = ["type": "cancel", "source": source]
-        if let data = try? JSONSerialization.data(withJSONObject: payload),
-           let str = String(data: data, encoding: .utf8) {
-            webSocket?.send(.string(str)) { _ in }
-        }
+        guard let str = BridgeOutboundMessage.encodeJSON(BridgeOutboundMessage.cancel(source: source)) else { return }
+        transport.send(text: str) { _ in }
     }
 
     public func sendReset(source: String? = nil) {
-        var payload: [String: Any] = ["type": "reset"]
-        if let source { payload["source"] = source }
-        if let data = try? JSONSerialization.data(withJSONObject: payload),
-           let str = String(data: data, encoding: .utf8) {
-            webSocket?.send(.string(str)) { _ in }
-        }
+        guard let str = BridgeOutboundMessage.encodeJSON(BridgeOutboundMessage.reset(source: source)) else { return }
+        transport.send(text: str) { _ in }
     }
 
     /// Upload image via HTTP multipart (for images > 100KB)
@@ -327,25 +344,15 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
 
         let boundary = "VisionBridge-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-
-        var body = Data()
-        let fields: [(String, String)] = [
-            ("id", "ios-\(Date().timeIntervalSince1970)"),
-            ("text", text),
-            ("source", source),
-        ]
-        for (key, value) in fields {
-            body.append("--\(boundary)\r\n".data(using: .utf8)!)
-            body.append("Content-Disposition: form-data; name=\"\(key)\"\r\n\r\n".data(using: .utf8)!)
-            body.append("\(value)\r\n".data(using: .utf8)!)
-        }
-        body.append("--\(boundary)\r\n".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"image\"; filename=\"frame.jpg\"\r\n".data(using: .utf8)!)
-        body.append("Content-Type: image/jpeg\r\n\r\n".data(using: .utf8)!)
-        body.append(image)
-        body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
-
-        request.httpBody = body
+        request.httpBody = BridgeMultipartBody.imageBody(
+            fields: [
+                ("id", "ios-\(Date().timeIntervalSince1970)"),
+                ("text", text),
+                ("source", source),
+            ],
+            imageData: image,
+            boundary: boundary
+        )
 
         let (_, response) = try await ephemeralSession.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 204 else {
@@ -365,34 +372,16 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
 
         let boundary = "VisionBridge-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-
-        var body = Data()
-        let fields: [(String, String)] = [
-            ("id", "ios-audio-\(Date().timeIntervalSince1970)"),
-            ("source", source),
-            ("language", language),
-        ]
-        for (key, value) in fields {
-            body.append("--\(boundary)\r\n".data(using: .utf8)!)
-            body.append("Content-Disposition: form-data; name=\"\(key)\"\r\n\r\n".data(using: .utf8)!)
-            body.append("\(value)\r\n".data(using: .utf8)!)
-        }
-        body.append("--\(boundary)\r\n".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"audio\"; filename=\"utterance.wav\"\r\n".data(using: .utf8)!)
-        body.append("Content-Type: audio/wav\r\n\r\n".data(using: .utf8)!)
-        body.append(audio)
-        body.append("\r\n".data(using: .utf8)!)
-
-        if let image {
-            body.append("--\(boundary)\r\n".data(using: .utf8)!)
-            body.append("Content-Disposition: form-data; name=\"image\"; filename=\"frame.jpg\"\r\n".data(using: .utf8)!)
-            body.append("Content-Type: image/jpeg\r\n\r\n".data(using: .utf8)!)
-            body.append(image)
-            body.append("\r\n".data(using: .utf8)!)
-        }
-        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
-
-        request.httpBody = body
+        request.httpBody = BridgeMultipartBody.audioBody(
+            fields: [
+                ("id", "ios-audio-\(Date().timeIntervalSince1970)"),
+                ("source", source),
+                ("language", language),
+            ],
+            audioData: audio,
+            image: image,
+            boundary: boundary
+        )
 
         let (_, response) = try await ephemeralSession.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 204 else {
@@ -493,79 +482,47 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
 
     // MARK: - Reconnection
 
-    private func handleDeadSocket(for task: URLSessionWebSocketTask, reason: String?) {
-        guard task === self.webSocket, !self.isManualDisconnect else { return }
-        pingTimer?.invalidate()
-        pingTimer = nil
-        let wasConnected = self.isConnected
-        self.isConnected = false
-        self.webSocket = nil
-        task.cancel(with: .abnormalClosure, reason: nil)
-        if wasConnected {
-            self.onDisconnect?()
-        }
-        if let reason {
-            self.onError?(reason)
-        }
-        self.attemptReconnect()
-    }
-
     private func attemptReconnect() {
         guard !isManualDisconnect else { return }
-        guard reconnectWorkItem == nil else { return } // Deduplicate parallel failure + didCloseWith triggers
+        guard pendingReconnectToken == nil else { return } // Deduplicate parallel failure + close triggers
         guard networkSatisfied else {
             print("[Bridge] Network offline — pausing reconnect until connectivity returns")
             return
         }
         reconnectAttempts += 1
-        // Capped exponential backoff: 2s, 4s, 8s, 15s, 30s (never gives up permanently on mobile/elevator drops)
-        let schedule: [Double] = [2.0, 4.0, 8.0, 15.0, 30.0]
-        let delay = schedule[min(reconnectAttempts - 1, schedule.count - 1)]
-        if reconnectAttempts == 5 {
+        // Capped exponential backoff via the pure ReconnectBackoff seam (P5-T1):
+        // 2s, 4s, 8s, 15s, 30s (never gives up permanently on mobile/elevator drops).
+        let delay = backoff.delay(forAttempt: reconnectAttempts)
+        if reconnectAttempts == ReconnectBackoff.persistentFailureAttempt {
             onError?("Reconnecting to Vision Bridge... Check host/Tailscale if outside home.")
         }
         print("[Bridge] Reconnecting in \(delay)s (attempt \(reconnectAttempts))")
-        let work = DispatchWorkItem { [weak self] in
-            guard let self, !self.isManualDisconnect else { return }
-            self.reconnectWorkItem = nil
+        let token = UUID()
+        pendingReconnectToken = token
+        retryScheduler({ [weak self] in
+            guard let self else { return }
+            // Token re-check replaces DispatchWorkItem cancellation: a cancelled,
+            // superseded or manually-disconnected retry no-ops even if the
+            // scheduler fires it late.
+            guard self.pendingReconnectToken == token, !self.isManualDisconnect else { return }
+            self.pendingReconnectToken = nil
             self.connectWebSocket(isRetry: true)
-        }
-        reconnectWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+        }, delay)
     }
 
     private func startPingTimer() {
         pingTimer?.invalidate()
+        let generation = sessionGeneration
         pingTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
-            guard let self, let ws = self.webSocket else { return }
-            ws.sendPing { [weak self] error in
+            guard let self else { return }
+            self.transport.ping { [weak self] error in
                 if let error {
                     print("[Bridge] Ping failed: \(error.localizedDescription)")
                     DispatchQueue.main.async {
-                        self?.handleDeadSocket(for: ws, reason: "Connection stalled — reconnecting...")
+                        self?.handleSessionLost(generation: generation, errorDescription: "Connection stalled — reconnecting...")
                     }
                 }
             }
-        }
-    }
-
-    // MARK: - URLSessionWebSocketDelegate
-
-    public func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol proto: String?) {
-        print("[Bridge] WebSocket opened")
-    }
-
-    public func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
-        print("[Bridge] WebSocket closed: \(closeCode)")
-        DispatchQueue.main.async { [weak self] in
-            guard let self, webSocketTask === self.webSocket, !self.isManualDisconnect else { return }
-            let wasConnected = self.isConnected
-            self.isConnected = false
-            self.webSocket = nil
-            if wasConnected {
-                self.onDisconnect?()
-            }
-            self.attemptReconnect()
         }
     }
 
@@ -574,6 +531,12 @@ public class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelega
         sendReset()
     }
 }
+
+/// P5-T1 type-name decision (documented): the concrete type stays `ClaudeBridge`
+/// so the Session consumer (CaptureSessionViewModel) has zero breakage; this
+/// alias is the merge-target name. Full rename to `VisionBridgeClient` happens
+/// in P6-T1 (owns the UI/Session consumers).
+public typealias VisionBridgeClient = ClaudeBridge
 
 public enum ClaudeBridgeError: LocalizedError {
     case notConnected
@@ -590,4 +553,13 @@ public enum ClaudeBridgeError: LocalizedError {
             return "Server error (\(code)): \(message)"
         }
     }
+}
+
+/// Schedules a retry closure after `delay` seconds (P5-T1 design requirement 3:
+/// deterministic, injectable clock/scheduler seam). Production: main-queue
+/// asyncAfter; tests inject a synchronous fake.
+public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+
+fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
 }
