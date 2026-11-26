@@ -1,31 +1,300 @@
 import Foundation
 import AVFoundation
 
-// Platform guard (P2-T1 adaptation): AVAudioSession is iOS-only; the macOS
-// test build skips the class. The Notification.Name extension below stays
-// unguarded (pure Foundation) so macOS can characterize the notification names.
+// P4-T1 (master plan §8 lines 442-450; §3 audio constraint line 99): ONE owner of
+// the AVAudioSession at any moment. This file owns all audio-session configuration:
+//   - AudioSessionProfile / AudioSessionConfigurationSnapshot: platform-independent
+//     description of the configurations the app requests, plus a lossless capture of
+//     the system configuration (restore fidelity for unknown system values).
+//   - AudioSessionControlling: backend seam. The only production conformer is the
+//     iOS-guarded AVAudioSessionBackend below — the ONLY type in the repository that
+//     calls setCategory/setActive. Tests inject a recording fake, so sequence tests
+//     run on macOS (Tests/RollingCaptureKitTests/AudioSessionSequenceTests.swift).
+//   - AudioSessionOwner: single-owner sequencing logic (platform-independent):
+//     snapshot-once, apply-per-profile-change, activate-once, interruption resume,
+//     deactivate + restore. R0lling services request activate/deactivate through the
+//     AudioSessionManager facade; they never touch AVAudioSession directly.
+//
+// Platform guard (P2-T1 adaptation kept): the real backend + facade are iOS-only;
+// the platform-independent core and the Notification.Name extension compile on macOS.
+
+// MARK: - Audio session profile (platform-independent)
+
+/// Platform-independent description of an audio-session configuration requested by
+/// the app. The iOS backend maps these values onto AVAudioSession types explicitly
+/// (no raw-value guessing).
+public struct AudioSessionProfile: Hashable, Sendable {
+    public enum Category: Hashable, Sendable {
+        case playAndRecord
+        case record
+        case playback
+    }
+
+    public enum Mode: Hashable, Sendable {
+        case `default`
+        case voiceChat
+        case measurement
+    }
+
+    public struct Options: OptionSet, Hashable, Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+
+        public static let defaultToSpeaker = Options(rawValue: 1 << 0)
+        public static let allowBluetooth = Options(rawValue: 1 << 1)
+        public static let allowBluetoothA2DP = Options(rawValue: 1 << 2)
+        public static let duckOthers = Options(rawValue: 1 << 3)
+        public static let mixWithOthers = Options(rawValue: 1 << 4)
+    }
+
+    public let category: Category
+    public let mode: Mode
+    public let options: Options
+
+    public init(category: Category, mode: Mode, options: Options) {
+        self.category = category
+        self.mode = mode
+        self.options = options
+    }
+}
+
+public extension AudioSessionProfile {
+    /// Voice chat with Bluetooth mic support (Meta Ray-Ban glasses) — the assistant
+    /// default, formerly hardcoded in configureForVoiceChat().
+    static let voiceChatWithBluetooth = AudioSessionProfile(
+        category: .playAndRecord,
+        mode: .voiceChat,
+        options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
+
+    /// Dictation recording (R0lling SpeechTranscriptionService).
+    static let dictationRecord = AudioSessionProfile(
+        category: .record,
+        mode: .measurement,
+        options: [.duckOthers])
+
+    /// Playback-only output mixed with other apps (R0lling BinauralFocusSynthesizer / TTS).
+    static let playbackMixing = AudioSessionProfile(
+        category: .playback,
+        mode: .default,
+        options: [.mixWithOthers])
+}
+
+/// Lossless capture of the system's current configuration, restored when the last
+/// activation is released. Raw values keep unknown system settings intact — the two
+/// R0lling services previously kept their own competing save/restore copies (the
+/// triple-configuration bug P4-T1 eliminates).
+public struct AudioSessionConfigurationSnapshot: Hashable, Sendable {
+    public let categoryRawValue: String
+    public let modeRawValue: String
+    public let optionsRawValue: UInt
+
+    public init(categoryRawValue: String, modeRawValue: String, optionsRawValue: UInt) {
+        self.categoryRawValue = categoryRawValue
+        self.modeRawValue = modeRawValue
+        self.optionsRawValue = optionsRawValue
+    }
+}
+
+// MARK: - Backend seam + single-owner core (platform-independent; macOS-testable)
+
+/// Seam between the owner logic and a real audio session. The only production
+/// conformer is the iOS-guarded AVAudioSessionBackend below.
+protocol AudioSessionControlling: Sendable {
+    /// Captures the current system configuration (nil when unavailable).
+    func snapshotCurrentConfiguration() -> AudioSessionConfigurationSnapshot?
+    /// Applies category/mode/options.
+    func apply(_ profile: AudioSessionProfile) throws
+    /// Re-applies a previously captured snapshot.
+    func restore(_ snapshot: AudioSessionConfigurationSnapshot) throws
+    /// Activates or deactivates the session.
+    func setActive(_ active: Bool, notifyOthersOnDeactivation: Bool) throws
+}
+
+/// Single owner of the audio-session configuration (master plan §3). All state is
+/// guarded by a recursive lock: the iOS interruption/route notification handlers may
+/// re-enter synchronously on the posting thread.
+///
+/// Semantics (pinned by AudioSessionSequenceTests):
+///   - activate(profile): snapshots the system config once (first activation), applies
+///     the profile only when it differs from the active one, and activates the session
+///     only when transitioning from idle. Re-activating the same active profile is a
+///     complete no-op — this eliminates the redundant re-configuration (the "triple
+///     audio-session configuration" bug).
+///   - deactivate(): releases the session and restores the snapshot exactly once;
+///     no-op while idle.
+///   - Interruption: began marks the owner interrupted (no session calls); ended with
+///     shouldResume re-applies the active profile and re-activates once (parity with
+///     the oracle's configureForVoiceChat-on-resume). Interruption events on an idle
+///     owner never activate the session — configuration requires an outstanding request.
+final class AudioSessionOwner: @unchecked Sendable {
+    private let backend: AudioSessionControlling
+    private let lock = NSRecursiveLock()
+
+    private var activeProfile: AudioSessionProfile?
+    private var restoreSnapshot: AudioSessionConfigurationSnapshot?
+    private var isInterrupted = false
+
+    init(backend: AudioSessionControlling) {
+        self.backend = backend
+    }
+
+    func activate(_ profile: AudioSessionProfile) throws {
+        lock.lock()
+        defer { lock.unlock() }
+
+        if activeProfile == nil && restoreSnapshot == nil {
+            restoreSnapshot = backend.snapshotCurrentConfiguration()
+        }
+
+        let wasIdle = activeProfile == nil
+        var didApply = false
+        do {
+            if activeProfile != profile {
+                try backend.apply(profile)
+                didApply = true
+                activeProfile = profile
+            }
+            if wasIdle {
+                try backend.setActive(true, notifyOthersOnDeactivation: false)
+            }
+        } catch {
+            if didApply {
+                // Undo the partial configuration so a failed activation never leaves
+                // half-applied state behind; the next attempt re-snapshots.
+                if let snapshot = restoreSnapshot {
+                    try? backend.restore(snapshot)
+                }
+                restoreSnapshot = nil
+                activeProfile = nil
+            }
+            // When apply itself failed the system is unchanged: keep the snapshot so
+            // a retry does not re-snapshot (and no restore is needed).
+            throw error
+        }
+        isInterrupted = false
+    }
+
+    func deactivate() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard activeProfile != nil else { return }
+
+        try? backend.setActive(false, notifyOthersOnDeactivation: true)
+        if let snapshot = restoreSnapshot {
+            try? backend.restore(snapshot)
+            restoreSnapshot = nil
+        }
+        activeProfile = nil
+        isInterrupted = false
+    }
+
+    func handleInterruptionBegan() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard activeProfile != nil else { return }
+        isInterrupted = true
+    }
+
+    func handleInterruptionEnded(shouldResume: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard isInterrupted else { return }
+        isInterrupted = false
+        guard shouldResume, let profile = activeProfile else { return }
+
+        // Parity with the oracle (configureForVoiceChat on resume): re-apply the
+        // category and re-activate even when the profile did not change — the system
+        // may have torn the session down during the interruption.
+        try? backend.apply(profile)
+        try? backend.setActive(true, notifyOthersOnDeactivation: false)
+    }
+}
+
+// MARK: - iOS real backend + facade
+
 #if os(iOS)
+/// The ONLY type in the repository that calls AVAudioSession setCategory/setActive
+/// (master plan §3 audio constraint). Owned by AudioSessionManager; all mapping is an
+/// explicit switch (R9 — no raw-value guessing).
+private struct AVAudioSessionBackend: AudioSessionControlling {
+    func snapshotCurrentConfiguration() -> AudioSessionConfigurationSnapshot? {
+        let session = AVAudioSession.sharedInstance()
+        return AudioSessionConfigurationSnapshot(
+            categoryRawValue: session.category.rawValue,
+            modeRawValue: session.mode.rawValue,
+            optionsRawValue: session.categoryOptions.rawValue)
+    }
+
+    func apply(_ profile: AudioSessionProfile) throws {
+        try AVAudioSession.sharedInstance().setCategory(
+            Self.category(profile.category),
+            mode: Self.mode(profile.mode),
+            options: Self.options(profile.options))
+    }
+
+    func restore(_ snapshot: AudioSessionConfigurationSnapshot) throws {
+        try AVAudioSession.sharedInstance().setCategory(
+            AVAudioSession.Category(rawValue: snapshot.categoryRawValue),
+            mode: AVAudioSession.Mode(rawValue: snapshot.modeRawValue),
+            options: AVAudioSession.CategoryOptions(rawValue: snapshot.optionsRawValue))
+    }
+
+    func setActive(_ active: Bool, notifyOthersOnDeactivation: Bool) throws {
+        let session = AVAudioSession.sharedInstance()
+        if active {
+            try session.setActive(true)
+        } else {
+            try session.setActive(false, options: notifyOthersOnDeactivation ? .notifyOthersOnDeactivation : [])
+        }
+    }
+
+    private static func category(_ value: AudioSessionProfile.Category) -> AVAudioSession.Category {
+        switch value {
+        case .playAndRecord: return .playAndRecord
+        case .record: return .record
+        case .playback: return .playback
+        }
+    }
+
+    private static func mode(_ value: AudioSessionProfile.Mode) -> AVAudioSession.Mode {
+        switch value {
+        case .default: return .default
+        case .voiceChat: return .voiceChat
+        case .measurement: return .measurement
+        }
+    }
+
+    private static func options(_ value: AudioSessionProfile.Options) -> AVAudioSession.CategoryOptions {
+        var result: AVAudioSession.CategoryOptions = []
+        if value.contains(.defaultToSpeaker) { result.insert(.defaultToSpeaker) }
+        if value.contains(.allowBluetooth) { result.insert(.allowBluetooth) }
+        if value.contains(.allowBluetoothA2DP) { result.insert(.allowBluetoothA2DP) }
+        if value.contains(.duckOthers) { result.insert(.duckOthers) }
+        if value.contains(.mixWithOthers) { result.insert(.mixWithOthers) }
+        return result
+    }
+}
+
 public class AudioSessionManager {
     public static let shared = AudioSessionManager()
 
+    /// Single-owner core; the only path to AVAudioSession configuration.
+    private let owner: AudioSessionOwner
+
     private init() {
+        owner = AudioSessionOwner(backend: AVAudioSessionBackend())
         setupNotifications()
+    }
+
+    /// P4-T1: request-based entry point for R0lling services — they obtain a
+    /// configured session through here instead of touching AVAudioSession directly.
+    public func activate(_ profile: AudioSessionProfile) throws {
+        try owner.activate(profile)
     }
 
     /// Configure for voice chat with Bluetooth mic support (Meta Ray-Ban glasses)
     public func configureForVoiceChat() throws {
-        let session = AVAudioSession.sharedInstance()
-
-        // .allowBluetooth = HFP (Hands-Free Profile) — enables Bluetooth MIC INPUT
-        // .allowBluetoothA2DP = A2DP — high-quality Bluetooth OUTPUT only
-        // .defaultToSpeaker = fallback to speaker when no Bluetooth connected
-        // We need BOTH for glasses: mic input (HFP) + audio output (A2DP)
-        try session.setCategory(
-            .playAndRecord,
-            mode: .voiceChat,
-            options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP]
-        )
-        try session.setActive(true)
+        try owner.activate(.voiceChatWithBluetooth)
 
         // If Ray-Ban glasses are connected via Bluetooth, prefer their mic
         routeToBluetoothMicIfAvailable()
@@ -86,7 +355,7 @@ public class AudioSessionManager {
     }
 
     public func deactivate() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        owner.deactivate()
     }
 
     private func setupNotifications() {
@@ -134,13 +403,19 @@ public class AudioSessionManager {
 
         switch type {
         case .began:
+            owner.handleInterruptionBegan()
             NotificationCenter.default.post(name: .audioInterruptionBegan, object: nil)
         case .ended:
             if let optionsValue = userInfo[AVAudioSessionInterruptionOptionKey] as? UInt {
                 let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
                 if options.contains(.shouldResume) {
-                    try? configureForVoiceChat()
+                    owner.handleInterruptionEnded(shouldResume: true)
+                    // Parity with the oracle: resume re-ran configureForVoiceChat,
+                    // which included Bluetooth mic routing.
+                    routeToBluetoothMicIfAvailable()
                     NotificationCenter.default.post(name: .audioInterruptionEnded, object: nil)
+                } else {
+                    owner.handleInterruptionEnded(shouldResume: false)
                 }
             }
         @unknown default:
