@@ -7,7 +7,7 @@
 ## Baseline κατάσταση (P0-T2, 2026-12-08)
 
 - **R0lling features: 82 γραμμές — όλες `VERIFIED`** (baseline P0-T1: 380/380 tests green, 5/5 guards exit 0, iOS Simulator build green — βλ. `docs/merge-evidence/P0-T1/`).
-- **Vision Bridge features: 21 γραμμές — όλες `MISSING`** (κανένα Vision Bridge code δεν έχει φτάσει ακόμα στο merged repo· οι γραμμές αυτές εμφανίζονται ως gaps στο parity sweep — βλ. `docs/merge-evidence/P0-T2/g4-independent.log`).
+- **Vision Bridge features: 21 γραμμές — μετά το P2: 12 `PORTED` + 9 `MISSING`** (το capture layer μεταφέρθηκε στο P2-T1/T3· τα υπόλοιπα ανήκουν σε P3–P9 — βλ. `docs/merge-evidence/parity/P2/sweep-output.md`: gaps 58→33).
 - Status values: `MISSING` (λείπει από το merged repo) / `PORTED` (μετεγγράφηκε, χωρίς πλήρη επαλήθευση) / `VERIFIED` (μετεγγράφηκε + tests/guards πράσινα).
 - Ο αριθμός gaps του `parity_sweep.py` στο baseline αντιστοιχεί στις 21 VB γραμμές (plus signal-level details: endpoints, permissions, bundle id).
 
@@ -98,33 +98,33 @@
 | 81 | Verification guards & probes (5 guards + subsystem verifier) | R0lling | `verification/verify_all_subsystems.py`, `verify_theme_apple_meta_compliance.py`, `verify_assistant_chat_context.py`, `verify_transcript_keyword_tagging.py`, `verify_ui_source_contracts.py` (+ probes) | R0lling/verification | P9-T2 (local CI parity), P10-T1 | VERIFIED | P0-T1: 5/5 guards exit 0 |
 | 82 | Swift package manifest & CI workflow | R0lling | `Package.swift`, `.github/workflows/swift-ci.yml` | R0lling (infra) | P9-T2 | VERIFIED | P0-T1 build |
 
-## Πίνακας — Vision Bridge features (πηγή: Vision Bridge · όλα MISSING στο baseline)
+## Πίνακας — Vision Bridge features (πηγή: Vision Bridge · κατάσταση μετά το P2: 12 PORTED / 9 MISSING)
 
 | # | Feature | Πηγή | Αρχεία πηγής | Owner module (μετά το merge) | Φάση/task | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| 83 | Chat models (ChatModels) | Vision Bridge | `ios/ClaudeVision/Models/ChatModels.swift` | RollingCaptureKit/Session + R0lling/AI | P6-T1, P8-T1 | MISSING | parity sweep gap |
-| 84 | Claude config (ClaudeConfig) | Vision Bridge | `ios/ClaudeVision/Models/ClaudeConfig.swift` | R0lling/AI + P5-T2 configuration | P5-T2, P8-T3 | MISSING | parity sweep gap |
-| 85 | Mode manager & vision modes (ModeManager, VisionMode) | Vision Bridge | `ios/ClaudeVision/Models/ModeManager.swift`, `VisionMode.swift` | R0lling/AI (modes & prompts) | P8-T3 | MISSING | parity sweep gap |
-| 86 | Audio session manager (AVAudioSession owner) | Vision Bridge | `ios/ClaudeVision/Services/AudioSessionManager.swift` | RollingCaptureKit/Audio | P4-T1 (ένας AVAudioSession owner) | MISSING | parity sweep gap |
-| 87 | Camera manager | Vision Bridge | `ios/ClaudeVision/Services/CameraManager.swift` | RollingCaptureKit/Camera | P3-T2 (camera source switching) | MISSING | parity sweep gap |
-| 88 | ClaudeBridge client (WS/REST προς bridge) | Vision Bridge | `ios/ClaudeVision/Services/ClaudeBridge.swift` | RollingCaptureKit/Transport | P5-T1 (VisionBridgeClient) | MISSING | parity sweep gap |
-| 89 | Frame source | Vision Bridge | `ios/ClaudeVision/Services/FrameSource.swift` | RollingCaptureKit/Transport + DAT frames | P3, P5-T1 | MISSING | parity sweep gap |
-| 90 | RayBanManager (Ray-Ban glasses connection/telemetry) | Vision Bridge | `ios/ClaudeVision/Services/RayBanManager.swift` | RollingCaptureKit/DAT | P1, P3-T1 (`LiveMetaGlassesAdapter`) | MISSING | parity sweep gap (RayBanManager) |
-| 91 | Speech manager (STT/TTS client) | Vision Bridge | `ios/ClaudeVision/Services/SpeechManager.swift` | RollingCaptureKit/Audio | P4-T2 (STT/TTS end-to-end) | MISSING | parity sweep gap (SpeechManager) |
-| 92 | Session view model | Vision Bridge | `ios/ClaudeVision/ViewModels/SessionViewModel.swift` | RollingCaptureKit/Session | P6-T1 | MISSING | parity sweep gap |
+| 83 | Chat models (ChatModels) | Vision Bridge | `ios/ClaudeVision/Models/ChatModels.swift` | RollingCaptureKit/Session + R0lling/AI | P6-T1, P8-T1 | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 84 | Claude config (ClaudeConfig) | Vision Bridge | `ios/ClaudeVision/Models/ClaudeConfig.swift` | R0lling/AI + P5-T2 configuration | P5-T2, P8-T3 | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 85 | Mode manager & vision modes (ModeManager, VisionMode) | Vision Bridge | `ios/ClaudeVision/Models/ModeManager.swift`, `VisionMode.swift` | R0lling/AI (modes & prompts) | P8-T3 | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 86 | Audio session manager (AVAudioSession owner) | Vision Bridge | `ios/ClaudeVision/Services/AudioSessionManager.swift` | RollingCaptureKit/Audio | P4-T1 (ένας AVAudioSession owner) | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 87 | Camera manager | Vision Bridge | `ios/ClaudeVision/Services/CameraManager.swift` | RollingCaptureKit/Camera | P3-T2 (camera source switching) | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 88 | ClaudeBridge client (WS/REST προς bridge) | Vision Bridge | `ios/ClaudeVision/Services/ClaudeBridge.swift` | RollingCaptureKit/Transport | P5-T1 (VisionBridgeClient) | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 89 | Frame source | Vision Bridge | `ios/ClaudeVision/Services/FrameSource.swift` | RollingCaptureKit/Transport + DAT frames | P3, P5-T1 | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 90 | RayBanManager (Ray-Ban glasses connection/telemetry) | Vision Bridge | `ios/ClaudeVision/Services/RayBanManager.swift` | RollingCaptureKit/DAT | P1, P3-T1 (`LiveMetaGlassesAdapter`) | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 91 | Speech manager (STT/TTS client) | Vision Bridge | `ios/ClaudeVision/Services/SpeechManager.swift` | RollingCaptureKit/Audio | P4-T2 (STT/TTS end-to-end) | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
+| 92 | Session view model | Vision Bridge | `ios/ClaudeVision/ViewModels/SessionViewModel.swift` | RollingCaptureKit/Session | P6-T1 | PORTED | P2-T1 move + P2-T3 tests (78 CaptureKit green) |
 | 93 | ContentView + CameraPreviewView + RayBanVideoView | Vision Bridge | `ios/ClaudeVision/Views/ContentView.swift` | R0lling/UI/Capture | P6-T1, P3 | MISSING | parity sweep gap (swift_view) |
 | 94 | SettingsView + AddCustomModeView + RayBanInstructionsView | Vision Bridge | `ios/ClaudeVision/Views/SettingsView.swift` | R0lling/UI/Capture + SettingsView | P6-T2, P8-T3 (custom modes) | MISSING | parity sweep gap |
 | 95 | TranscriptView + MessageBubble | Vision Bridge | `ios/ClaudeVision/Views/TranscriptView.swift` | R0lling/UI/Capture | P6-T1 | MISSING | parity sweep gap |
-| 96 | ClaudeVisionApp (DAT configure + `visionbridge://pair` handling) | Vision Bridge | `ios/ClaudeVision/ClaudeVisionApp.swift` | RollingCaptureKit/DAT/CaptureLifecycle + P5-T3 pairing | P1, P5-T3 | MISSING | parity sweep gap (visionbridge scheme) |
+| 96 | ClaudeVisionApp (DAT configure + `visionbridge://pair` handling) | Vision Bridge | `ios/ClaudeVision/ClaudeVisionApp.swift` | RollingCaptureKit/DAT/CaptureLifecycle + P5-T3 pairing | P1, P5-T3 | PORTED | P2-T2: CaptureLifecycle absorbed configure+URL routing (463/463 green); Info.plist visionbridge scheme declaration → P5-T3 (sweep gap stays until then) |
 | 97 | Bridge server — 14 routes (`/`, `/health`, `/local-ip`, `/token`, `/ws`, `/upload`, `/transcribe`, `/message`, `/activity`, `/models`, `/hermes/info`, `/config/audio`, `/config/model`, `/files/{filename}`) · classes BridgeConfig, AuthRateLimiter, AudioWorkerClient, VisionBridgeApp | Vision Bridge | `bridge/server.py` (1417 γραμμές) | bridge/ | P9-T1 (ένσωματωση Python bridge) | MISSING | parity sweep gap (endpoints) |
 | 98 | Audio worker — Cohere Transcribe 2 STT + Chatterbox TTS (handle_transcribe/handle_tts/handle_unload/_to_wav16k) | Vision Bridge | `bridge/audio_worker.py` (307 γραμμές) | bridge/ | P9-T1, P4-T2 | MISSING | parity sweep gap |
 | 99 | Bridge simulator (make_test_frame/run_sim) | Vision Bridge | `bridge/simulator.py` (94 γραμμές) | bridge/ | P9-T1 (black-box check) | MISSING | parity sweep gap |
 | 100 | Bridge test suite (10 tests) | Vision Bridge | `bridge/test_bridge.py` (391 γραμμές) | bridge/ | P9-T1 (`pytest` 10/10) | MISSING | parity sweep (test files εξαιρούνται από signals — accept: P9-T1 runs them) |
 | 101 | Bridge runtime assets (run.sh, pyproject.toml, status.html, enable-tailscale-serve.sh) | Vision Bridge | `bridge/run.sh`, `bridge/pyproject.toml`, `bridge/status.html`, `bridge/enable-tailscale-serve.sh` | bridge/ | P9-T1, P9-T3 | MISSING | parity sweep gap (bundle/config docs) |
 | 102 | iOS Info.plist — `visionbridge` URL scheme, MWDAT keys, camera/mic/speech/local-network/bluetooth strings, Bonjour `_http._tcp`, background audio/bluetooth/external-accessory/processing, LSApplicationQueriesSchemes `fb-viewapp` | Vision Bridge | `ios/ClaudeVision/Info.plist` | R0lling/App config (permissions consolidation) | P3-T3, P5-T3 | MISSING | parity sweep gap (plist_scheme `visionbridge`) |
-| 103 | iOS project.yml — bundle id `com.johnak.visionbridge`, DAT exactVersion 1.1.0 | Vision Bridge | `ios/project.yml` | R0lling/App config + P1-T1 (DAT 1.1.0) | P1-T1, P5-T2 | MISSING | parity sweep gap (bundle_id) |
+| 103 | iOS project.yml — bundle id `com.johnak.visionbridge`, DAT exactVersion 1.1.0 | Vision Bridge | `ios/project.yml` | R0lling/App config + P1-T1 (DAT 1.1.0) | P1-T1, P5-T2 | PORTED | P1-T1: DAT exact 1.1.0 unified (guard tests); bundle_id com.johnak.visionbridge = deliberate deviation (plan §3 keeps com.personal.r0lling) — written justification per R15 |
 
-**Σύνολο: 103 γραμμές — 82 R0lling (VERIFIED) + 21 Vision Bridge (MISSING).**
+**Σύνολο: 103 γραμμές — 82 R0lling (VERIFIED) + 21 Vision Bridge (12 PORTED μετά το P2 / 9 MISSING).**
 
 ## Σημειώσεις & περιορισμοί
 
