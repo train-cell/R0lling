@@ -927,7 +927,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P3-T2 | TODO | — | — | — | — |
 | P3-T3 | TODO | — | — | — | — |
 | P3-T4 | TODO | — | — | — | — |
-| P4-T1 | TODO | — | — | — | — |
+| P4-T1 | DONE | G1 pass · G2 pass (RED 20× cannot-find → GREEN 10/10 sequence tests) · G3 pass (473/473 isolated run: 88 CaptureKit + 385 R0lling, guards 5/5, iOS typecheck exit 0) · G4 pass (static proof: zero direct calls in owned R0lling files, owner-only repo-wide — orchestrator re-verified; manual matrix BLOCKED DEV-3 documented) · G5 n/a | — | docs/merge-evidence/P4-T1/ | Single audio owner: AudioSessionManager 430 lines (seam+facade); Speech/SovereignOS routed through activate(profile); NOTE: verified in isolation (P5-T1 red-phase TransportTests broke main-tree compile) → combined suite re-run when P5-T1 green |
 | P4-T2 | TODO | — | — | — | — |
 | P4-T3 | TODO | — | — | — | — |
 | P4-T4 | TODO | — | — | — | — |
