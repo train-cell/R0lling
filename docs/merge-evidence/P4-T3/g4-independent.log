@@ -1,0 +1,79 @@
+===============================================================================
+G4 INDEPENDENT CHECK — P4-T3 (Interruptions & Bluetooth routes)
+===============================================================================
+
+## G4a — Manual matrix: BLOCKED per DEV-3
+
+The plan's independent check (manual call/Siri/AirPods/glasses matrix) is BLOCKED:
+VM-only user policy — no hardware phone calls, no Siri device interaction, no
+AirPods, no Meta Ray-Ban glasses in this environment. Never faked; per-scenario
+unit-level substitution recorded below (same approach as P4-T1's G4c).
+
+Per-scenario unit-level substitution (notification-simulation traces against the
+P4-T1 seam; all 16 tests green in the isolated copy — g3-regression.log):
+
+- Incoming call → AVAudioSessionInterruptionNotification simulation at
+  the owner seam, following the facade dispatch order (owner file :397-424):
+  began → zero session calls (test 1); ended+shouldResume → re-apply active
+  profile + re-activate once (tests 2-4); ended WITHOUT shouldResume after an
+  OS-side teardown → no re-activation, session stays inactive (test 5).
+- Siri (interruption variants) → ended without a preceding began is a no-op
+  (test 6); deactivate DURING an interruption cancels the pending resume so a
+  released session is never resurrected (test 9); interruption events after
+  deactivate never re-activate (test 8).
+- AirPods / glasses (Bluetooth routes) → route-change characterization: the owner
+  core is route-agnostic (no route API — static pin test 10); the iOS facade
+  re-routes the mic via setPreferredInput on newDeviceAvailable (route selection
+  only — category/mode/options are NEVER touched by a route change) and does a
+  log-only fallback on oldDeviceUnavailable (the system re-routes to the built-in
+  mic automatically; recording continuity is system/recorder-level, outside the
+  owner seam — no zombie listening is introduced or prevented by the owner).
+- Media services reset → FINDING F-P4T3-1: no observer exists (static pin test
+  11 + repo-wide grep §G4c); stale-claim runtime repro (test 12); recovery path
+  via deactivate+activate pinned (test 13).
+
+Limitation (honest scope): the facade's notification PAYLOAD parsing
+(userInfo → AVAudioSession.InterruptionType/InterruptionOptions) and its
+Notification.Name posting are #if os(iOS) code — AVAudioSession is not available
+on macOS, so they cannot be runtime-executed here. They are characterized by
+source-level pins (test 10, P4-T1 invariant-3 pattern) + the dispatch-order
+documentation above. The platform-independent owner core — where all interruption
+STATE logic lives — is fully runtime-tested via the recording fake.
+
+## G4b — Independent method beyond unit tests: sequence-trace artifact
+
+P4T1_TRACE=1 run (reused P4-T1's trace env; the fake also honors P4T3_TRACE=1):
+- Full 16-test trace: 78 [AudioSessionTrace] lines, EXIT=0.
+- Centerpiece (testResumeThenDeactivateReleasesExactlyOnce): verbatim ordering
+  artifact — activate → [began: ZERO calls] → resume re-apply + re-activate →
+  release + restore exactly once.
+- Zombie test (testNoZombieReactivationAfterInterruptionEndedWithoutResume):
+  activate → [sim] OS-side teardown → began + ended(false): ZERO trace lines
+  after the teardown (no zombie re-activation).
+- OS-side simulation events captured in-trace: 3 teardowns + 2 media-services
+  resets, clearly marked [AudioSessionTrace:sim].
+Full artifact: g4-trace-artifact.log (same folder).
+
+## G4c — FINDING F-P4T3-1 scope evidence (repo-wide grep)
+
+Command: grep -rn "MediaServicesWereReset" Sources/ Tests/
+Result:  EXIT=1 — ZERO matches anywhere in the repository. The owner file does not
+observe AVAudioSessionMediaServicesWereResetNotification (setupNotifications,
+owner file :361-376 observes ONLY interruptionNotification + routeChangeNotification),
+and no other component handles media-services reset. The P4-T3 contract requirement
+"media services reset → restore correctly" is therefore NOT met by the committed
+owner — documented as FINDING F-P4T3-1 (README §Notes) with executable repros
+(tests 11-12); NOT fixed here (R12).
+
+## G4d — English compliance (user instruction: no Greek-text contamination)
+
+Greek-character scan of all authored content (AudioSessionTests.swift +
+docs/merge-evidence/P4-T3/**): 0 hits (scan run after final writes; result
+recorded in README §Commands Run).
+
+## G4e — Scope proof
+
+Owned paths only: Tests/RollingCaptureKitTests/AudioSessionTests.swift (NEW) +
+docs/merge-evidence/P4-T3/**. No Sources/** edits; TransportTests.swift (P5-T1)
+untouched; ledger/Package.swift untouched. Verified via git status at end state
+(only the owned paths added; pre-existing untracked P5-T1/P3-T1 files left alone).
