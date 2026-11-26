@@ -1,0 +1,116 @@
+===============================================================================
+G2 TDD — P4-T3 (Interruptions & Bluetooth routes)
+Date: 2026-12-09 UTC (isolated run timestamps 00:53 UTC)
+Accounting per master plan §6.1: immediate-green = characterization.
+===============================================================================
+
+## Accounting summary
+
+P4-T3 owns ONLY Tests/RollingCaptureKitTests/AudioSessionTests.swift + evidence
+(R12). The owner logic under test was already committed by P4-T1 (d997da4), so
+there is NO new production behavior to drive a red phase. All 16 tests are
+CHARACTERIZATION + RESILIENCE proofs: they pin the committed owner behavior and
+document contract gaps as FINDINGS with executable repros (instead of leaving
+intentionally-red tests that would break the G3 green-suite acceptance).
+
+First-run result: 16/16 IMMEDIATE GREEN (EXIT=0) — accounted as characterization,
+NOT as red→green TDD. Per §6.1 ("a test that passes without having seen failure
+does not count for G2"), G2 for this task = characterization pass + findings.
+
+## Attempt 1 — MAIN tree (blocked by parallel agent, not by P4-T3)
+
+Command: swift test --scratch-path .build-p4t3 --filter AudioSessionTests
+Env:     DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Result:  EXIT=1 — COMPILE failure in a file P4-T3 does NOT own (R12):
+
+  Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift:101:22:
+  error: incorrect argument label in call (have 'completion:', expected
+  'pongReceiveHandler:')
+
+VisionBridgeTransport.swift is P5-T1's in-flight, untracked work (mid-TDD).
+The failure is independent of P4-T3's owned test file. End-state retry (command
+#9 in README) shows the same file STILL failing (:93 and :101), so the final
+numbers reflect the isolated state below.
+
+## Attempt 2 — ISOLATED verification copy (proven P4-T1 pattern)
+
+Setup: git archive HEAD (d997da4, committed state only — no untracked P5-T1
+files) | tar -x into $TMPD/p4t3-verify, then overlay ONLY the owned test file.
+diff -q verified byte-identical: AudioSessionManager.swift (owner),
+AudioSessionSequenceTests.swift (P4-T1 seam tests), AudioSessionTests.swift (new).
+Package.resolved is tracked and present in the archive.
+
+Command: swift test --scratch-path .build-p4t3 --filter AudioSessionTests (copy-local)
+Result:  EXIT=0 — Executed 16 tests, with 0 failures. ZERO compiler warnings in
+AudioSessionTests.swift (all build warnings pre-existing in non-owned files).
+
+## The 16 characterization tests (first run: all immediate-green)
+
+Section A — interruption lifecycle & resume semantics (handoff item 1):
+ 1. testInterruptionBeganWhileActiveMakesNoSessionCalls
+    began makes zero session calls while a profile is active (owner :191-196).
+ 2. testResumeReappliesActiveProfileNotVoiceChat
+    HANDOFF ITEM 1 pin: resume re-applies the ACTIVE profile (playbackMixing),
+    NOT voiceChat — P4-T1's intentional deviation from the vision-bridge oracle.
+ 3. testResumeReappliesDictationRecordProfile
+    Same pin for the dictation profile (record/measurement/duckOthers).
+ 4. testResumeReappliesAndReactivatesEvenWhenProfileUnchanged
+    Resume re-applies + re-activates unconditionally (system may have torn the
+    session down; owner :205-207).
+ 5. testNoZombieReactivationAfterInterruptionEndedWithoutResume
+    HANDOFF ITEM 4: ended(false) after OS-side teardown → no re-apply, no
+    re-activation; modeled system session stays inactive (no zombie listening).
+ 6. testEndedWithoutPriorBeganIsNoOp
+    Stray ended without began is a no-op (guard isInterrupted, owner :201).
+ 7. testActivationDuringInterruptionSupersedesPendingResume
+    FINDING F-P4T3-2 repro: activate during interruption clears the pending
+    resume (owner :174); later ended(shouldResume) is a no-op; session can stay
+    configured-but-inactive.
+ 8. testInterruptionEndedAfterDeactivateNeverReactivates
+    HANDOFF ITEM 4: after deactivate, interruption events add zero calls.
+ 9. testDeactivateDuringInterruptionClearsPendingResume
+    Deactivate mid-interruption cancels the pending resume (owner :188); a
+    released session is never resurrected.
+
+Section B — route changes (handoff item 2; facade-level, source-pinned):
+10. testRouteChangeHandlerCharacterization
+    Static pin (P4-T1 invariant-3 pattern): route handling is facade-only;
+    newDeviceAvailable → Bluetooth mic re-routing (setPreferredInput, route
+    selection — not category configuration); oldDeviceUnavailable → log-only
+    fallback; the owner core has no route concept (category/mode untouched by
+    route changes); handleRouteChange never calls owner.activate/deactivate or
+    setCategory.
+
+Section C — media services reset (contract item 3; FINDING F-P4T3-1):
+11. testNoMediaServicesResetObserver_pinsFindingF1
+    Static repro: the owner file contains NO MediaServicesWereReset reference;
+    setupNotifications (owner :361-376) observes only interruption + routeChange.
+    Repo-wide grep (g4-independent.log §G4c): zero matches in Sources/ + Tests/.
+12. testMediaServicesResetLeavesStaleClaim_pinsFindingF1
+    Runtime repro: after a simulated reset the owner keeps its stale claim —
+    re-activating the SAME profile is a complete no-op (owner :152 skip apply,
+    :157 skip setActive) while the system stays reverted/inactive.
+13. testDeactivateAfterResetRecoversFully
+    Partial mitigation pinned: deactivate + fresh activate always recovers from
+    the stale state (re-snapshot + apply + activate).
+
+Section D — no-claim-stack limitation & full release (handoff item 3):
+14. testDeactivateFullyReleasesSingleSlotNoClaimStack
+    Single slot, last-wins; deactivate releases exactly once (no per-claim
+    release for an overwritten profile); matches pre-merge behavior (P4-T1
+    README "Known limitation"); a later activation re-snapshots from scratch.
+15. testResumeThenDeactivateReleasesExactlyOnce
+    Resume does not double the teardown: release + restore exactly once.
+
+Section E — stale claim after non-resumed interruption (FINDING F-P4T3-3):
+16. testStaleClaimAfterNonResumedInterruption_pinsFindingF3
+    ended(false) keeps activeProfile (owner :198-203); same-profile re-activation
+    is then a no-op against the torn-down session; recovery requires deactivate.
+
+## Findings index (documented, NOT fixed — R12: Sources are P4-T1's committed work)
+
+- F-P4T3-1 (medium): media-services-reset not observed → stale claim. Repro: #11, #12.
+- F-P4T3-2 (low, edge): activation during interruption supersedes pending resume. Repro: #7.
+- F-P4T3-3 (medium): non-resumed interruption leaves a stale profile claim. Repro: #16.
+
+Full details with file:line + suggested fixes: docs/merge-evidence/P4-T3/README.md §Notes.

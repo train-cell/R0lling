@@ -1,0 +1,70 @@
+===============================================================================
+G3 REGRESSION — P4-T3 (Interruptions & Bluetooth routes characterization)
+Date: 2026-12-09 00:53-00:58 UTC
+===============================================================================
+
+## Full test suite
+
+Command:   swift test --scratch-path .build-p4t3
+Env:       DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Location:  ISOLATED VERIFICATION COPY at
+           /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p4t3-verify
+
+ISOLATION NOTE (deviation, forced by parallel agent — R12):
+  The shared main working tree could not compile its targets through no fault of
+  P4-T3: parallel agent P5-T1 has in-flight UNTRACKED sources under
+  Sources/RollingCaptureKit/Transport/ (VisionBridgeTransport.swift) with
+  argument-label errors (:93 '_:completion:' vs '_:completionHandler:', :101
+  'completion:' vs 'pongReceiveHandler:') — mid-TDD work, not an owned path.
+  A first main-tree run failed on exactly that file (excerpt in g2-tdd.log),
+  and the END-STATE main-tree retry (README command #9) STILL fails with the
+  same two errors (EXIT=1). The isolated copy is therefore the state these
+  numbers reflect: committed baseline d997da4 (read-only 'git archive HEAD' —
+  no untracked P5-T1/P3-T1 files) + ONLY the owned test file
+  Tests/RollingCaptureKitTests/AudioSessionTests.swift overlaid. The owner file
+  and P4-T1's seam tests were diff -q verified byte-identical between the main
+  tree and the copy. Scratch path is copy-local (.build-p4t3 inside the copy);
+  the main tree's .build, .build-p3t1, .build-p4t1 and .build-p5t1 were never
+  touched (main-tree attempts used only .build-p4t3).
+
+Result:    EXIT=0 — RollingCaptureKitTests 104/104 (88 baseline + 16 new
+           AudioSessionTests) + R0llingTests 385/385 = 489/489 total,
+           0 failures. Zero compiler warnings in the owned test file (all build
+           warnings pre-existing in non-owned files: H264AnnexBRemuxer,
+           HighlightReelMuxer, HealthKitService, ClipWatermarkExporter,
+           AssistantView, PhotosMediaPicker, SovereignOSComponents, SpeechManager,
+           CaptureConfig, VisionMode — unchanged from baseline).
+
+-------------------------------------------------------------------------------
+## Suite output (key lines verbatim)
+-------------------------------------------------------------------------------
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 00:53:48.074.
+Test Suite 'All tests' passed at 2026-12-09 00:53:48.074.
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 00:54:02.182.
+Test Suite 'All tests' passed at 2026-12-09 00:54:02.182.
+	 Executed 104 tests, with 0 failures (0 unexpected) in 0.022 (0.025) seconds   <- RollingCaptureKitTests
+	 Executed 385 tests, with 0 failures (0 unexpected) in 14.001 (14.022) seconds <- R0llingTests
+
+Filtered run (AudioSessionTests only):
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+16/16 test cases reported "passed" (32 started+passed lines in the full log).
+
+-------------------------------------------------------------------------------
+## Static guards (5/5) — run from repo root (main tree; static python checks,
+## unaffected by the Swift compile interference)
+-------------------------------------------------------------------------------
+python3 verification/verify_all_subsystems.py            → EXIT=0
+python3 verification/verify_theme_apple_meta_compliance.py → EXIT=0
+python3 verification/verify_assistant_chat_context.py    → EXIT=0
+python3 verification/verify_transcript_keyword_tagging.py → EXIT=0
+python3 verification/verify_ui_source_contracts.py       → EXIT=0
+
+-------------------------------------------------------------------------------
+## Main-tree retry at end state (recorded per task instruction)
+-------------------------------------------------------------------------------
+Command: swift test --scratch-path .build-p4t3   (main tree, end state)
+Result:  EXIT=1 — Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift
+         :93 and :101 argument-label errors (P5-T1 in-flight, not owned).
+         The final G3 numbers above reflect the ISOLATED state; once P5-T1 lands,
+         the orchestrator may re-run the suite in the main tree (expected:
+         489 P4-T3-state + P5-T1 additions).
