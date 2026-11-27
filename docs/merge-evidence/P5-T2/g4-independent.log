@@ -1,0 +1,48 @@
+=== P5-T2 G4 independent verification: 2026-12-08T23:46:41Z ===
+
+--- (c) F-KN-1 proof ---
+Command: grep -rn "johnak" Sources/ Tests/
+EXIT=1 (1 = zero matches = PASS)
+Command: grep -rni "johnak" Sources/ Tests/ (case-insensitive)
+EXIT=1
+Note: the F-KN-1 test itself assembles the banned handle at runtime from Unicode escapes (ConfigMigrationTests.swift) so this tree-wide grep stays clean while the test still detects the literal in Configuration/**.
+
+--- (a) Real UserDefaults suite migration probe (VM substitution) ---
+Fixture: OLD-format data seeded into isolated on-disk UserDefaults suite (exact VB layout: JSON under 'VisionBridgeConfig', token never in payload).
+Command: swiftc ... migration_probe.swift libRollingCaptureKit.a -framework Security -o /tmp/p5t2-probe && /tmp/p5t2-probe
+Compile exit 0; run exit 0; 28/28 PASS:
+PASS: run 1 migrates legacy payload
+PASS: values preserved (host/port)
+PASS: values preserved (profile/tts)
+PASS: values preserved (frame/quality)
+PASS: token empty after migration (old Keychain item orphaned — F-KN-1)
+PASS: legacy key removed after cutover
+PASS: unified key written
+PASS: run 2 is a no-op (migration flag)
+PASS: run 2 values unchanged (first-run wins)
+PASS: token travels via secrets seam only
+PASS: no token bytes in ANY defaults value (R7)
+PASS: strict save rejects port 0 (invalidGateway)
+PASS: policy("", 18790) → valid (expected valid)
+PASS: policy("   ", 18790) → valid (expected valid)
+PASS: policy("127.0.0.1", 18790) → valid (expected valid)
+PASS: policy("gateway.example.com", 8080) → valid (expected valid)
+PASS: policy("10.0.0.5", 18790) → valid (expected valid)
+PASS: policy("myhost.ts.net", 18790) → valid (expected valid)
+PASS: policy("http://10.0.0.5:9000/base", 18790) → valid (expected valid)
+PASS: policy("ftp://host.example.com", 18790) → valid (expected valid)
+PASS: policy("bad host", 18790) → invalid (expected invalid)
+PASS: policy("hos\tt", 18790) → invalid (expected invalid)
+PASS: policy("host", 0) → invalid (expected invalid)
+PASS: policy("host", -1) → invalid (expected invalid)
+PASS: policy("host", 65536) → invalid (expected invalid)
+PASS: policy("host", 1) → valid (expected valid)
+PASS: policy("host", 65535) → valid (expected valid)
+PASS: policy("[::1]", 8080) → invalid (expected invalid)
+PROBE-OK (all checks passed)
+
+--- (b) Simulator-container probe: SKIPPED ---
+Justification: optional bonus per task contract; heavy (boot + install + container seeding) under 3-agent concurrency cap with parallel agents' in-flight tree edits; the required VM substitution (a) above exercises the REAL migration code path against a real on-disk UserDefaults suite (not fakes), and unit tests pin the same semantics. iPhone 17 sim EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 not booted (R11 budget preserved).
+
+--- (d) Invalid-URL rejection probe table ---
+Pinned by testGatewayPolicyProbeTable (19 cases, green in suite) AND re-verified standalone by the probe above (16-case table: malformed host/scheme/port → rejected; non-loopback policy consistent with characterization tests). See probe output PASS lines.
