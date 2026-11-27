@@ -9,6 +9,10 @@ public struct R0llingApp: App {
     public init() {
         // P2-T2: single lifecycle owner for the DAT SDK + URL schemes (plan §8).
         CaptureLifecycle.configure()
+        // P5-T3: pairing sink observes .visionBridgePairingURL (posted by
+        // CaptureLifecycle.handleURL) and persists validated pairings through the
+        // P5-T2 store seams. Idempotent (static-let guard); token never logged.
+        VisionBridgePairingHandler.start()
     }
 
     public var body: some Scene {
