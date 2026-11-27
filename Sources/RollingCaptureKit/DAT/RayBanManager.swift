@@ -54,6 +54,19 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
     @Published public var thermalWarning: String? = nil
     @Published public var isCapturingPhoto: Bool = false
 
+    // P3-T3: full-fidelity DeviceState mirrors (§5.3) — ADDITIVE to the Bool/String
+    // publishers above, which the P3-T1 LiveGlassesTransport seam consumes unchanged.
+    // The pure mapping layer (TelemetryMapping.swift) turns these into UI display values;
+    // the iOS-only SDK conversions live in DATTelemetryBridge.swift.
+    @Published public var linkState: DATLinkState? = nil
+    @Published public var chargingState: DATChargingState = .unknown
+    @Published public var hingeState: DATHingeState = .unknown
+    @Published public var donState: DATDonState = .unknown
+    @Published public var thermalLevel: DATThermalLevel = .unknown
+    /// P3-T3: honest camera-permission state (§5.1). nil = not checked/requested yet (or
+    /// the check errored) — never a fabricated granted/denied claim.
+    @Published public var cameraPermissionStatus: DATPermissionStatus? = nil
+
     /// Fired when the user folds the Ray-Ban hinges closed so the app can safely disarm the mic.
     public var onHingesClosed: (() -> Void)?
 
@@ -201,6 +214,7 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
                     self.glassesName = dev.name
                     self.deviceName = dev.name
                     self.applyDeviceTelemetry(
+                        linkState: dev.linkState,
                         batteryLevel: dev.batteryLevel,
                         chargingState: dev.chargingState,
                         hingeState: dev.hingeState,
@@ -210,6 +224,7 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
                     self.deviceStateToken = dev.addDeviceStateListener { [weak self] (dState: DeviceState) in
                         Task { @MainActor [weak self] in
                             self?.applyDeviceTelemetry(
+                                linkState: dState.linkState,
                                 batteryLevel: dState.batteryLevel,
                                 chargingState: dState.chargingState,
                                 hingeState: dState.hingeState,
@@ -268,11 +283,20 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
                 // Check/request camera permission
                 self.glassesName = "Checking camera permission..."
                 let permStatus = try await wearables.checkPermissionStatus(.camera)
+                // P3-T3: publish the honest permission state (§5.1) for the telemetry UI —
+                // granted/denied only as reported by the SDK, never assumed.
+                self.cameraPermissionStatus = DATPermissionStatus(mwdat: permStatus)
                 if permStatus != .granted {
                     self.glassesName = "Requesting Meta AI permission..."
                     let granted = try await wearables.requestPermission(.camera)
+                    self.cameraPermissionStatus = DATPermissionStatus(mwdat: granted)
                     guard granted == .granted else {
-                        self.connectionStatus = .error("Camera permission denied. Grant in Meta AI app.")
+                        // P3-T3: denial copy from the mapping layer (byte-identical to the
+                        // previous inline string). The path returns cleanly — no crash, and
+                        // cameraPermissionStatus stays .denied (never a fake "granted").
+                        self.connectionStatus = .error(
+                            GlassesTelemetryMapping.permissionDisplay(.denied).label ?? "Camera permission denied."
+                        )
                         return
                     }
                 }
@@ -379,8 +403,16 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.errorToken = stream.errorPublisher.listen { [weak self] (error: StreamError) in
                     Task { @MainActor [weak self] in
                         guard let self else { return }
-                        let msg = error.localizedDescription
-                        print("[RayBan] Stream error: \(msg)")
+                        // P3-T3 (§5.2): discriminate every StreamError case — including
+                        // thermalHot / batteryLow / peakPowerLimit / hingesClosed — into
+                        // user-facing copy instead of a raw localizedDescription. The
+                        // `?? error.localizedDescription` fallback is defensive only: all
+                        // 12 verified cases map to a non-nil label. Photo-continuation
+                        // ordering is unchanged (F-KN-3: SDK 10s timeout + the 3.5s app-level
+                        // fallback in captureHighResPhoto stay as-is).
+                        let kind = DATStreamErrorKind(mwdat: error)
+                        let msg = GlassesTelemetryMapping.streamErrorDisplay(kind).label ?? error.localizedDescription
+                        print("[RayBan] Stream error: \(kind.rawValue) — \(msg)")
                         if let cont = self.pendingPhotoContinuation {
                             self.pendingPhotoContinuation = nil
                             self.isCapturingPhoto = false
@@ -434,36 +466,50 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
         hingesClosed = false
         isDonned = true
         thermalWarning = nil
+        // P3-T3: reset the full-fidelity mirrors + permission state too (honest idle).
+        linkState = nil
+        chargingState = .unknown
+        hingeState = .unknown
+        donState = .unknown
+        thermalLevel = .unknown
+        cameraPermissionStatus = nil
     }
 
     private func applyDeviceTelemetry(
+        linkState: LinkState,
         batteryLevel: Int?,
         chargingState: ChargingState,
         hingeState: HingeState,
         donState: DonState,
         thermalLevel: ThermalLevel
     ) {
+        // P3-T3: publish the full-fidelity mirrors (§5.3) alongside the legacy Bool/String
+        // seam properties. Legacy semantics are preserved byte-identically (isCharging ==
+        // .charging; hingesClosed == .closed + mic-disarm callback; isDonned only updated
+        // when donState != .unknown) — pinned by TelemetryMappingTests.
+        self.linkState = DATLinkState(mwdat: linkState)
         self.batteryLevel = batteryLevel
-        self.isCharging = (chargingState == .charging)
+        let chargingMirror = DATChargingState(mwdat: chargingState)
+        self.chargingState = chargingMirror
+        self.isCharging = (chargingMirror == .charging)
+        let hingeMirror = DATHingeState(mwdat: hingeState)
+        self.hingeState = hingeMirror
         let wasClosed = self.hingesClosed
-        self.hingesClosed = (hingeState == .closed)
+        self.hingesClosed = (hingeMirror == .closed)
         if !wasClosed && self.hingesClosed {
             print("[RayBan] Hinges closed — notifying session")
             onHingesClosed?()
         }
-        if donState != .unknown {
-            self.isDonned = (donState == .donned)
+        let donMirror = DATDonState(mwdat: donState)
+        self.donState = donMirror
+        if donMirror != .unknown {
+            self.isDonned = (donMirror == .donned)
         }
-        switch thermalLevel {
-        case .moderate:
-            self.thermalWarning = "Glasses warm"
-        case .severe:
-            self.thermalWarning = "Glasses hot"
-        case .critical, .emergency, .shutdown:
-            self.thermalWarning = "Glasses overheating"
-        default:
-            self.thermalWarning = nil
-        }
+        let thermalMirror = DATThermalLevel(mwdat: thermalLevel)
+        self.thermalLevel = thermalMirror
+        // P3-T3: single source of truth for the warning strings — the mapping layer,
+        // byte-identical to the previous inline switch (testThermalWarningTextPreserves...).
+        self.thermalWarning = GlassesTelemetryMapping.thermalWarningText(thermalMirror)
     }
 
     /// Triggers a crisp high-resolution JPEG snapshot directly from the active Ray-Ban stream.
@@ -490,6 +536,28 @@ public class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.isCapturingPhoto = false
                 pending.resume(returning: self.latestFrame)
             }
+        }
+    }
+
+    /// P3-T3: explicit camera-permission request for the adapter seam. The start() flow
+    /// already checks/requests automatically before attaching the camera; this lets
+    /// LiveMetaGlassesAdapter.requestCameraPermissionAfterUserConfirmation() (currently a
+    /// documented no-op — Glasses/** is not owned by P3-T3) be wired by P7-T1 without
+    /// re-running the session. Never throws on denial — returns .denied honestly; returns
+    /// nil when the check/request errored (honest "not verified", never a fake claim).
+    public func requestCameraPermission() async -> DATPermissionStatus? {
+        do {
+            let status = try await Wearables.shared.checkPermissionStatus(.camera)
+            let mirror = DATPermissionStatus(mwdat: status)
+            cameraPermissionStatus = mirror
+            guard mirror != .granted else { return mirror }
+            let requested = try await Wearables.shared.requestPermission(.camera)
+            let requestedMirror = DATPermissionStatus(mwdat: requested)
+            cameraPermissionStatus = requestedMirror
+            return requestedMirror
+        } catch {
+            print("[RayBan] Permission check/request error: \(error)")
+            return nil // honest: could not determine — UI shows "Permission not verified"
         }
     }
 
