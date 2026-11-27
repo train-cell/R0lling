@@ -1,0 +1,110 @@
+P4-T2 G4 INDEPENDENT CHECK LOG
+Date: 2026-12-09 (UTC local)
+
+== MANUAL MATRIX — BLOCKED per DEV-3 (documented, never faked) ==
+The plan's manual check ("bridge up/down + noise + Greek/English text" on real hardware)
+requires physical Meta Ray-Ban glasses + iPhone + live bridge on a VM-free host. This
+session is VM-only → BLOCKED. VM substitutions executed below: (a) black-box against the
+repo bridge on a disposable port with dummy token, (b) fallback-sequence trace through
+the fake seams, (c) owner-fix repro re-runs.
+
+== G4(a): BLACK-BOX vs REPO BRIDGE (disposable instance, dummy token) ==
+Instance deviation (documented): the task prompt names :18799, but a PARALLEL agent's
+live probe instances already occupied :18798/:18799 at task time (PIDs 35618/35619 —
+left untouched per R5 shared-environment discipline). R14's rule is "disposable local
+instance, different port, test token — never :18790"; P4-T2 therefore used:
+- Mock Hermes: 127.0.0.1:18801 (P9-T1 tool copied to temp, port sed'd 18798→18801)
+- Repo bridge:  127.0.0.1:18800, VISION_BRIDGE_TOKEN=p4t2-dummy-token-not-real (R7)
+  bridge/.venv/bin/python bridge/server.py --host 127.0.0.1 --port 18800
+  --hermes-url http://127.0.0.1:18801 --tts-mode ios
+  /health → {"status":"ok", ..., "stt_engine":"cohere-transcribe-2", ...}
+  (Cohere Transcribe 2 + whisper-large-v3-turbo + chatterbox-multilingual-v3 models ARE
+  present locally under ~/AI-Lab/models/audio/ — real server STT exercised, no boundary
+  documentation needed for availability.)
+
+Test audio (generated, 16kHz mono pcm_s16le — the EXACT format the iOS VAD path emits):
+- p4t2-en-16k.wav: macOS `say` English speech → ffmpeg -ar 16000 -ac 1 -c:a pcm_s16le
+- p4t2-tone-16k.wav: python wave 440Hz sine, 2s
+Both verified: ffprobe → "pcm_s16le,16000,1" (matches audio_worker._to_wav16k passthrough
+probe fields {pcm_s16le, 16000, 1} — no server-side re-encoding).
+
+-- Server-side contract battery (curl) --
+$ curl -X POST http://127.0.0.1:18800/transcribe                      → 401 (no token)
+$ curl -X POST -H 'Authorization: Bearer definitely-wrong-token' ...  → 401 {"error":"unauthorized"}
+$ curl -X POST -H 'Authorization: Bearer p4t2-dummy-token-not-real' \
+      -H 'Content-Type: application/json' -d '{}' ...                  → 400 {"error":"multipart/form-data required"}
+$ curl -F "language=en-US" -F "audio=@p4t2-en-16k.wav;type=audio/wav" ...
+  → HTTP 200 in 2.71s: {"ok": true, "engine": "cohere-transcribe-2",
+     "text": "Hello world. This is a test of the speech pipeline.", "language": "en", "ms": 2672}
+    [REAL transcription; en-US → "en" normalization per audio_worker._normalize_lang]
+$ curl -F "language=auto"   -F "audio=@p4t2-tone-16k.wav;type=audio/wav" ...
+  → HTTP 200: {"ok": true, "engine": "cohere-transcribe-2", "text": "", "language": "auto", "ms": 122}
+    [empty-transcript response shape — the exact payload P4-T2 maps to Apple fallback]
+$ curl -F "language=el-GR" -F "audio=@p4t2-tone-16k.wav;type=audio/wav" ...
+  → HTTP 200: {"ok": true, ..., "text": "", "language": "el", "ms": 73}
+    [el-GR → "el" normalization verified. BOUNDARY NOTE: no Greek TTS voice exists on
+     this host (`say -v '?'` has no el voice), so Greek AUDIO content could not be
+     generated; language handling verified via normalization + engine invocation, and
+     Greek TEXT handling (TTS detection, transcript delivery) is unit-pinned.]
+
+-- Client-side black-box (PRODUCTION code path vs live bridge) --
+Standalone probe compiled against the built library (swiftc -I .build-p4t2/out/Products/Debug
+-L .build-p4t2/debug -lRollingCaptureKit), exercising HTTPBridgeSTTClient + ServerSTTPipeline:
+$ p4t2_client_probe p4t2-en-16k.wav en-US http://127.0.0.1:18800
+  TRANSCRIBE ok text="Hello world. This is a test of the speech pipeline." language=en engine=cohere-transcribe-2
+  CLASSIFY transcript("Hello world. This is a test of the speech pipeline.", engine: Optional("cohere-transcribe-2"))
+  [client multipart bytes accepted byte-for-byte by the real server — stronger than
+   contract-diff: end-to-end parse + transcribe through MY production request builder]
+$ p4t2_client_probe p4t2-tone-16k.wav el-GR http://127.0.0.1:18800
+  TRANSCRIBE ok text="" language=el engine=cohere-transcribe-2
+  CLASSIFY fallbackRequired(...ServerSTTFallbackReason.emptyTranscript)
+  [empty transcript → Apple-fallback trigger chain verified against the live server]
+$ p4t2_client_probe p4t2-en-16k.wav auto http://127.0.0.1:18999   (nothing listening)
+  TRANSCRIBE error Could not connect to the server.
+  CLASSIFY fallbackRequired(...ServerSTTFallbackReason.transportFailed("Could not connect to the server."))
+  [bridge-down → Apple-fallback trigger verified on a real socket failure]
+
+== G4(b): FALLBACK-SEQUENCE TRACE (fake seams — VM substitution) ==
+Standalone trace tool (temp, not committed) driving the production pipeline types with
+fakes; full output captured:
+--- STT fallback sequence (bridge down) ---
+step 1: VAD clip finalized → ServerSTTPipeline.classify(client=failing)
+step 2: classify outcome = fallbackRequired(...transportFailed(...))
+step 3: → Apple fallback ACTIVATION (SpeechManager.startAppleOnDeviceSTT)
+    [activation point source-pinned by SpeechPipelineTests
+     testSpeechManagerRoutesServerSTTFallbackAtSourceLevel; mic runtime is iOS-only]
+--- STT fallback sequence (empty transcript) ---
+outcome = fallbackRequired(...emptyTranscript) → Apple fallback activation
+--- STT fallback sequence (timeout) ---
+outcome = fallbackRequired(...timedOut) → Apple fallback activation   [0.2s timeout vs 2s slow client]
+--- TTS sequence (bridge audio OK) ---
+outcome = bridgeAudioPlayed  [bridge audio played; no fallback needed]
+--- TTS sequence (bridge fetch fails → device voice) ---
+outcome = deviceVoiceSpoken  [device spoke: Γειά σου κόσμε|el-GR]   [language auto el-GR]
+--- TTS sequence (bridge fails + device unavailable → TEXT ONLY) ---
+outcome = textOnly("Hello world")  [contract: TTS failure → text only; never fake audio]
+--- TTS sequence (empty bridge payload → never played) ---
+outcome = deviceVoiceSpoken  [player calls = 0 — empty audio never played]
+
+== G4(c): OWNER-FIX VERIFICATION (F-P4T3-1/2/3 remediation) ==
+$ swift test --scratch-path .build-p4t2 --filter "<the 4 updated repro tests>"
+→ Executed 4 tests, with 0 failures:
+  testMediaServicesResetClearsStaleClaim_pinnedF1Fixed        passed
+  testMediaServicesResetObserverRegistered_pinnedF1Fixed      passed
+  testReactivationAfterNonResumedInterruptionRecovers_pinnedF3Fixed passed
+  testActivationDuringInterruptionPreservesPendingResume_pinnedF2Fixed passed (in the 4/4 run)
+$ swift test --scratch-path .build-p4t2 --filter "AudioSession"
+→ Executed 26 tests, with 0 failures (AudioSessionTests 16 + AudioSessionSequenceTests 10)
+Zombie/stale-claim states gone: post-fix the suites pin (i) reset → claim cleared →
+fresh re-snapshot+apply+activate with system active again; (ii) activate-during-
+interruption preserves the pending resume → session ends ACTIVE with the new profile;
+(iii) non-resumed end neutralizes the claim → same-profile re-activation recovers fully
+(no deactivate() workaround needed). P4-T1's testInterruptionEndedWithoutShouldResumeDoesNotReapply
+still green (claim neutralization keeps activeProfile for restore fidelity — the later
+resume cycle still re-applies+re-activates exactly once).
+
+== CLEANUP (R14 hygiene) ==
+Killed P4-T2 instances after probing: mock hermes :18801 + bridge :18800 (PIDs recorded
+in the session log). Parallel agents' :18798/:18799 instances NOT touched. Live :18790
+bridge NEVER contacted (R14). All tokens used: "p4t2-dummy-token-not-real",
+"definitely-wrong-token", "test-token-not-real" (P5-T1's, read-only reference) — R7.

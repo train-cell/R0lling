@@ -1,0 +1,65 @@
+P4-T2 G3 REGRESSION LOG
+Date: 2026-12-09 (UTC local)
+Env: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1 — CLT broken)
+
+== FULL SUITE, MAIN TREE (final state) ==
+$ swift test --scratch-path .build-p4t2
+EXIT: 0
+- RollingCaptureKitTests bundle: Executed 261 tests, with 0 failures (0 unexpected)
+- R0llingTests bundle:            Executed 402 tests, with 0 failures (0 unexpected)
+- TOTAL: 663/663 green, 0 failed test cases (grep -c "Test Case.*failed" = 0)
+
+Count attribution (task prompt baseline was "550/550" at prompt authoring; the tree
+moved since — parallel agents committed additional suites):
+- HEAD (7ba1f64) already contains CameraSourceSwitchingTests.swift (P3-T2) and
+  ConfigMigrationTests.swift (P5-T2) per `git ls-tree HEAD` — the 550 figure is stale.
+- HEAD baseline in this measurement: 583 (isolated run below, without P4-T2 files).
+- P4-T2 delta: +25 SpeechPipelineTests (NEW); AudioSessionTests count UNCHANGED at 16
+  (4 repro tests renamed/updated to pin corrected behavior — no assertion weakened);
+  AudioSessionSequenceTests unchanged at 10 (P4-T1, not touched).
+- Main-tree-only extras vs ISO: +55 from parallel agents' PairingTests.swift /
+  TelemetryMappingTests.swift (untracked WIP at run time, all green in this run).
+
+== FULL SUITE, ISOLATED COPY (git archive HEAD + P4-T2 files) ==
+Reason: parallel P3-T2's untracked in-flight Sources/RollingCaptureKit/DAT/
+TelemetryMapping.swift transiently broke main-tree compilation mid-task (documented
+isolated-copy pattern; main tree retried at final state — green above).
+$ (cd $ISO && swift test --scratch-path .build-iso)
+EXIT: 0
+- RollingCaptureKitTests bundle: Executed 206 tests, with 0 failures
+- R0llingTests bundle:            Executed 402 tests, with 0 failures
+- TOTAL: 608/608 green (= HEAD baseline 583 + 25 P4-T2 SpeechPipelineTests)
+
+== FOCUSED RUNS (TDD red/green evidence — see g2-tdd.log) ==
+$ swift test --scratch-path .build-p4t2 --filter AudioSessionTests        → 16/16 green (post-fix)
+$ swift test --scratch-path .build-p4t2 --filter "AudioSession"           → 26/26 green (10+16)
+$ swift test --scratch-path .build-p4t2 --filter SpeechPipelineTests      → 25/25 green
+$ swift test --scratch-path .build-p4t2 --filter "AudioSessionTests|SpeechPipelineTests" → 41/41 green
+
+== PYTHON GUARDS (each separately) ==
+$ python3 verification/verify_all_subsystems.py            → exit 0
+$ python3 verification/verify_theme_apple_meta_compliance.py → exit 0
+$ python3 verification/verify_assistant_chat_context.py    → exit 0
+$ python3 verification/verify_transcript_keyword_tagging.py → exit 0
+$ python3 verification/verify_ui_source_contracts.py       → exit 0
+
+== iOS COMPILE VERIFICATION (sim build skipped — justification below) ==
+$ xcrun -sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios17.0-simulator \
+    -sdk "$SDK" Sources/RollingCaptureKit/Audio/*.swift \
+    Sources/RollingCaptureKit/Transport/*.swift \
+    Sources/RollingCaptureKit/Models/*.swift \
+    Sources/RollingCaptureKit/Configuration/*.swift
+→ ZERO errors in P4-T2 files (Audio/**). Remaining errors are exclusively in
+  Transport/VisionBridgePairing.swift — an UNTRACKED parallel P5-T3 in-flight file
+  (references CaptureLifecycle/visionBridgePairingURL from dirs not in this subset);
+  not P4-T2 code, not committed at HEAD.
+$ xcrun -sdk iphonesimulator swiftc -typecheck ... Sources/RollingCaptureKit/Audio/AudioSessionManager.swift
+  (standalone, pre-fix-name) — SUPERSEDED: first run's "exit 0" was a shell artifact
+  (measured `head`, not swiftc); re-verified properly above with the corrected
+  AVAudioSession.mediaServicesWereResetNotification name (zero Audio/** errors).
+
+Sim build SKIPPED — justification:
+1. Library-only changes (no app-target edits); the macOS suite covers all changed paths.
+2. The only iOS-only surface (#if os(iOS) facade in AudioSessionManager.swift) is
+   typechecked against the iphonesimulator SDK — zero errors in Audio/** (above).
+3. RAM-capped host with 2 parallel agents running; full sim build would contend.
