@@ -114,18 +114,25 @@ protocol AudioSessionControlling: Sendable {
 /// guarded by a recursive lock: the iOS interruption/route notification handlers may
 /// re-enter synchronously on the posting thread.
 ///
-/// Semantics (pinned by AudioSessionSequenceTests):
+/// Semantics (pinned by AudioSessionSequenceTests + AudioSessionTests):
 ///   - activate(profile): snapshots the system config once (first activation), applies
 ///     the profile only when it differs from the active one, and activates the session
 ///     only when transitioning from idle. Re-activating the same active profile is a
 ///     complete no-op — this eliminates the redundant re-configuration (the "triple
-///     audio-session configuration" bug).
+///     audio-session configuration" bug). Exception (P4-T2 DEV-8 fixes): a NEUTRALIZED
+///     claim (interruption ended without shouldResume, F-P4T3-3) forces a full
+///     re-apply + re-activate; an activation during an interruption preserves the
+///     pending resume (F-P4T3-2).
 ///   - deactivate(): releases the session and restores the snapshot exactly once;
 ///     no-op while idle.
 ///   - Interruption: began marks the owner interrupted (no session calls); ended with
 ///     shouldResume re-applies the active profile and re-activates once (parity with
-///     the oracle's configureForVoiceChat-on-resume). Interruption events on an idle
-///     owner never activate the session — configuration requires an outstanding request.
+///     the oracle's configureForVoiceChat-on-resume). Ended WITHOUT shouldResume
+///     neutralizes the claim (F-P4T3-3). Interruption events on an idle owner never
+///     activate the session — configuration requires an outstanding request.
+///   - Media-services reset (F-P4T3-1): handleMediaServicesReset() clears the claim so
+///     the next activation starts fresh; no backend calls (the system already tore
+///     everything down).
 final class AudioSessionOwner: @unchecked Sendable {
     private let backend: AudioSessionControlling
     private let lock = NSRecursiveLock()
@@ -133,6 +140,13 @@ final class AudioSessionOwner: @unchecked Sendable {
     private var activeProfile: AudioSessionProfile?
     private var restoreSnapshot: AudioSessionConfigurationSnapshot?
     private var isInterrupted = false
+    /// F-P4T3-3 (P4-T2 DEV-8 fix): set when an interruption ended WITHOUT shouldResume —
+    /// the system tore the session down and will not hand it back, so the outstanding
+    /// claim is NEUTRALIZED: a subsequent activation must re-apply + re-activate instead
+    /// of no-opping against the torn-down session. activeProfile is kept for restore
+    /// fidelity; the neutralization is transient (cleared by the next successful
+    /// activation, a resume, a deactivate, or a media-services reset).
+    private var claimIsStale = false
 
     init(backend: AudioSessionControlling) {
         self.backend = backend
@@ -146,10 +160,11 @@ final class AudioSessionOwner: @unchecked Sendable {
             restoreSnapshot = backend.snapshotCurrentConfiguration()
         }
 
-        let wasIdle = activeProfile == nil
+        let needsFullReactivation = claimIsStale // F-P4T3-3 fix: neutralized claim → fresh start
+        let wasIdle = activeProfile == nil || needsFullReactivation
         var didApply = false
         do {
-            if activeProfile != profile {
+            if activeProfile != profile || needsFullReactivation {
                 try backend.apply(profile)
                 didApply = true
                 activeProfile = profile
@@ -166,12 +181,20 @@ final class AudioSessionOwner: @unchecked Sendable {
                 }
                 restoreSnapshot = nil
                 activeProfile = nil
+                claimIsStale = false // claim released — nothing left to neutralize
             }
             // When apply itself failed the system is unchanged: keep the snapshot so
-            // a retry does not re-snapshot (and no restore is needed).
+            // a retry does not re-snapshot (and no restore is needed). claimIsStale
+            // stays set so the retry still performs the full re-activation.
             throw error
         }
-        isInterrupted = false
+        claimIsStale = false
+        // F-P4T3-2 (P4-T2 DEV-8 fix): isInterrupted is deliberately NOT cleared here.
+        // An activation during an interruption changes the requested profile, but the
+        // pending resume must survive: ended(shouldResume: true) then re-applies +
+        // re-activates the NEW profile. (Previously this line cleared the pending
+        // resume, leaving the session configured-but-inactive after an OS-side
+        // teardown — finding F-P4T3-2.)
     }
 
     func deactivate() {
@@ -186,6 +209,7 @@ final class AudioSessionOwner: @unchecked Sendable {
         }
         activeProfile = nil
         isInterrupted = false
+        claimIsStale = false // full release — no neutralized claim survives
     }
 
     func handleInterruptionBegan() {
@@ -200,13 +224,36 @@ final class AudioSessionOwner: @unchecked Sendable {
         defer { lock.unlock() }
         guard isInterrupted else { return }
         isInterrupted = false
-        guard shouldResume, let profile = activeProfile else { return }
+        if shouldResume, let profile = activeProfile {
+            // Parity with the oracle (configureForVoiceChat on resume): re-apply the
+            // category and re-activate even when the profile did not change — the system
+            // may have torn the session down during the interruption.
+            try? backend.apply(profile)
+            try? backend.setActive(true, notifyOthersOnDeactivation: false)
+            claimIsStale = false // resume re-established the session — claim is fresh
+        } else {
+            // F-P4T3-3 (P4-T2 DEV-8 fix): ended WITHOUT shouldResume — the system will
+            // not hand the session back. Neutralize the claim (keep activeProfile for
+            // restore fidelity) so a subsequent same-profile activation re-applies +
+            // re-activates instead of no-opping against the torn-down session. No
+            // backend calls: there is nothing safe to call on a session the system
+            // already tore down (zombie-proof: no phantom re-activation either).
+            claimIsStale = activeProfile != nil
+        }
+    }
 
-        // Parity with the oracle (configureForVoiceChat on resume): re-apply the
-        // category and re-activate even when the profile did not change — the system
-        // may have torn the session down during the interruption.
-        try? backend.apply(profile)
-        try? backend.setActive(true, notifyOthersOnDeactivation: false)
+    /// F-P4T3-1 (P4-T2 DEV-8 fix): AVAudioSessionMediaServicesWereResetNotification —
+    /// the system reverted the configuration and invalidated the session. The outstanding
+    /// claim is stale: clear it so the next activation starts fresh (re-snapshot + apply
+    /// + activate). No backend calls: the system already tore everything down. The iOS
+    /// facade observes the notification and calls this (macOS-testable seam).
+    func handleMediaServicesReset() {
+        lock.lock()
+        defer { lock.unlock() }
+        activeProfile = nil
+        restoreSnapshot = nil
+        isInterrupted = false
+        claimIsStale = false
     }
 }
 
@@ -373,6 +420,16 @@ public class AudioSessionManager {
             name: AVAudioSession.routeChangeNotification,
             object: nil
         )
+
+        // F-P4T3-1 (P4-T2 DEV-8 fix): a media-services reset reverts the configuration
+        // and invalidates the session — clear the owner's claim so the next activation
+        // starts fresh instead of no-opping against a stale claim.
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleMediaServicesReset),
+            name: AVAudioSession.mediaServicesWereResetNotification,
+            object: nil
+        )
     }
 
     @objc private func handleRouteChange(notification: Notification) {
@@ -408,19 +465,28 @@ public class AudioSessionManager {
         case .ended:
             if let optionsValue = userInfo[AVAudioSessionInterruptionOptionKey] as? UInt {
                 let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
-                if options.contains(.shouldResume) {
-                    owner.handleInterruptionEnded(shouldResume: true)
+                let shouldResume = options.contains(.shouldResume)
+                owner.handleInterruptionEnded(shouldResume: shouldResume)
+                if shouldResume {
                     // Parity with the oracle: resume re-ran configureForVoiceChat,
                     // which included Bluetooth mic routing.
                     routeToBluetoothMicIfAvailable()
-                    NotificationCenter.default.post(name: .audioInterruptionEnded, object: nil)
-                } else {
-                    owner.handleInterruptionEnded(shouldResume: false)
                 }
+                // F-P4T3-3 (P4-T2 DEV-8 fix): post the ended notification for BOTH
+                // outcomes — consumers must be able to react to a non-resumed end too
+                // (previously posted only in the resume branch).
+                NotificationCenter.default.post(name: .audioInterruptionEnded, object: nil)
             }
         @unknown default:
             break
         }
+    }
+
+    /// F-P4T3-1 (P4-T2 DEV-8 fix): media-services reset → clear the owner's claim so
+    /// the next activation starts fresh (no stale claim / silent-failure zombie state).
+    @objc private func handleMediaServicesReset() {
+        print("[Audio] Media services reset — clearing audio-session claim")
+        owner.handleMediaServicesReset()
     }
 }
 #endif

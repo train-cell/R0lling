@@ -9,6 +9,12 @@ public class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
     public static let shared = AudioDataPlayer()
     private var player: AVAudioPlayer?
     private var completion: (() -> Void)?
+    /// P4-T2: pending pipeline playback (SpeechPipeline WAVPlaying). The completion-only
+    /// API cannot distinguish "played" from "init failed", and stop() must not orphan a
+    /// waiter — the pipeline needs failure/cancellation awareness (contract: TTS failure
+    /// → text only, never silent fake audio). All access is main-actor (callers:
+    /// SpeechManager + @MainActor pipeline; delegate callbacks hop via Task { @MainActor }).
+    private var feedbackContinuation: CheckedContinuation<Void, Error>?
 
     public func play(data: Data, completion: @escaping () -> Void) {
         self.completion = nil
@@ -33,20 +39,65 @@ public class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
         }
     }
 
+    /// P4-T2 pipeline playback: same lifecycle as play(data:completion:) but reports
+    /// init/playback failure (throws) instead of silently completing. Barge-in stop()
+    /// resumes the waiter with cancellation — never orphaned, never fake audio success.
+    @MainActor
+    public func playWithFeedback(data: Data) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            player?.stop()
+            player = nil
+            completion = nil
+            feedbackContinuation = continuation
+            do {
+                #if os(iOS)
+                try? AudioSessionManager.shared.configureForVoiceChat()
+                #endif
+
+                let newPlayer = try AVAudioPlayer(data: data)
+                newPlayer.delegate = self
+                newPlayer.prepareToPlay()
+                newPlayer.play()
+                player = newPlayer
+            } catch {
+                feedbackContinuation = nil
+                continuation.resume(throwing: error)
+            }
+        }
+    }
+
     /// Manual stop/interrupt MUST NOT invoke the didFinish auto-listen callback.
     public func stop() {
         completion = nil
+        if let feedback = feedbackContinuation {
+            feedbackContinuation = nil
+            feedback.resume(throwing: CancellationError()) // barge-in: pipeline stays silent
+        }
         player?.stop()
         player = nil
     }
 
     public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor in
+            if let feedback = self.feedbackContinuation {
+                self.feedbackContinuation = nil
+                if flag {
+                    feedback.resume()
+                } else {
+                    feedback.resume(throwing: AudioPlaybackError.playbackFailed)
+                }
+                return
+            }
             let cb = self.completion
             self.completion = nil
             cb?()
         }
     }
+}
+
+/// P4-T2: playback failure signal for the pipeline (didFinish with successfully=false).
+public enum AudioPlaybackError: Error {
+    case playbackFailed
 }
 
 // MARK: - 16kHz Mono PCM WAV Encoder for Local Cohere Transcribe 2 Server-STT
@@ -95,14 +146,11 @@ enum WAVEncoder {
 
 // MARK: - Thread-Safe FIFO Audio Capture State (with 250ms pre-roll)
 
+// P4-T2: the VAD/clip state machine moved verbatim to VADClipProcessor (SpeechPipeline.swift,
+// P5-T1 handoff item 8 — the VAD → 16kHz PCM → upload chain is now testable/consumed).
 private struct CaptureBufferState: Sendable {
     var active: Bool = false
-    var speechDetected: Bool = false
-    var preRoll: [Int16] = []
-    var samples: [Int16] = []
-
-    static let preRollLimit = 4000       // 250ms @ 16kHz so first syllable isn't clipped
-    static let maxClipSamples = 16000 * 25 // 25s max single utterance
+    var vad = VADClipProcessor()
 }
 
 // MARK: - Speech Manager (Local Cohere 2 Server-STT + On-Device Apple Fallback + Greek/EN TTS)
@@ -123,20 +171,19 @@ public class SpeechManager: NSObject, ObservableObject {
     private var shouldAutoRestartSTT = false
     private var appleSTTRetryCount = 0
 
+    // P4-T2 server-STT seam (contract: server STT → Apple fallback). nil client →
+    // legacy turn flow (onAudioUtterance → ViewModel uploads via /upload). The app
+    // layer injects HTTPBridgeSTTClient (or a fake in tests) via configureServerSTT.
+    private var serverSTTClient: ServerSTTTranscribing?
+    private var serverSTTTimeout: TimeInterval = ServerSTTPipeline.defaultTimeout
+
     // Thread-safe FIFO capture state for Cohere 2 Server-STT (accessed synchronously on CoreAudio thread)
     private nonisolated let captureState = OSAllocatedUnfairLock(initialState: CaptureBufferState())
     private let targetAudioFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16000, channels: 1, interleaved: true)!
     private let vadEnergyThreshold: Float = 0.018
-    private let minClipSamples = 6400   // 0.4s @ 16kHz
 
     // Tracked remote TTS fetch task (cancelled immediately on barge-in)
     private var remoteAudioTask: Task<Void, Never>?
-    private let ephemeralSession: URLSession = {
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.requestCachePolicy = .reloadIgnoringLocalCacheData
-        cfg.urlCache = nil
-        return URLSession(configuration: cfg)
-    }()
 
     // Fallback TTS — Apple AVSpeechSynthesizer (Greek + English auto-detect)
     private let appleSynthesizer = AVSpeechSynthesizer()
@@ -158,8 +205,24 @@ public class SpeechManager: NSObject, ObservableObject {
     public func configureSTT(useServerSTT: Bool, locale: String) {
         self.useServerSTT = useServerSTT
         self.sttLocaleId = locale
-        self.speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: locale))
-            ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+        // P4-T2 contract (language el-GR/en-US auto): "auto"/empty resolves to the first
+        // available of el-GR, en-US; explicit locales keep the pre-P4-T2 behavior
+        // (en-US fallback when the requested recognizer cannot be constructed).
+        let resolved = SpeechLanguageDetector.resolveSTTLocale(locale) { id in
+            SFSpeechRecognizer(locale: Locale(identifier: id)) != nil
+        }
+        self.speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: resolved ?? "en-US"))
+    }
+
+    /// P4-T2: configure the server-STT bridge client (contract: server STT → Apple
+    /// fallback). Passing nil restores the legacy turn flow (onAudioUtterance →
+    /// ViewModel /upload). The timeout bounds one /transcribe attempt client-side.
+    public func configureServerSTT(
+        client: ServerSTTTranscribing?,
+        timeout: TimeInterval = ServerSTTPipeline.defaultTimeout
+    ) {
+        self.serverSTTClient = client
+        self.serverSTTTimeout = timeout
     }
 
     public func setPauseThreshold(_ threshold: TimeInterval) {
@@ -224,9 +287,7 @@ public class SpeechManager: NSObject, ObservableObject {
 
         lock.withLock { state in
             state.active = true
-            state.speechDetected = false
-            state.preRoll.removeAll(keepingCapacity: true)
-            state.samples.removeAll(keepingCapacity: true)
+            state.vad = VADClipProcessor() // fresh VAD state per listening session
         }
 
         inputNode.installTap(onBus: 0, bufferSize: 2048, format: recordingFormat) { [weak self] buffer, _ in
@@ -252,35 +313,14 @@ public class SpeechManager: NSObject, ObservableObject {
                 }
             }
 
-            // Strictly FIFO synchronous accumulation inside OSAllocatedUnfairLock
+            // Strictly FIFO synchronous accumulation inside OSAllocatedUnfairLock —
+            // VAD state machine extracted verbatim to VADClipProcessor (P4-T2; the
+            // pre-extraction inline logic is pinned behavior-identical by
+            // SpeechPipelineTests section E).
             let immutableChunk = pcmChunk
-            let event: (started: Bool, voiced: Bool, hitMax: Bool) = lock.withLock { state in
-                guard state.active else { return (false, false, false) }
-                let voiced = rms >= threshold
-                var started = false
-                if voiced && !state.speechDetected {
-                    state.speechDetected = true
-                    started = true
-                    if !state.preRoll.isEmpty {
-                        state.samples.append(contentsOf: state.preRoll)
-                        state.preRoll.removeAll(keepingCapacity: true)
-                    }
-                }
-                if state.speechDetected {
-                    if !immutableChunk.isEmpty {
-                        state.samples.append(contentsOf: immutableChunk)
-                    }
-                    let hitMax = state.samples.count >= CaptureBufferState.maxClipSamples
-                    return (started, voiced, hitMax)
-                } else {
-                    if !immutableChunk.isEmpty {
-                        state.preRoll.append(contentsOf: immutableChunk)
-                        if state.preRoll.count > CaptureBufferState.preRollLimit {
-                            state.preRoll.removeFirst(state.preRoll.count - CaptureBufferState.preRollLimit)
-                        }
-                    }
-                    return (false, false, false)
-                }
+            let event: VADClipProcessor.Event = lock.withLock { state in
+                state.vad.feed(
+                    rms: rms, threshold: threshold, chunk: immutableChunk, active: state.active)
             }
 
             if event.started || event.voiced || event.hitMax {
@@ -306,27 +346,46 @@ public class SpeechManager: NSObject, ObservableObject {
 
     private func finalizeServerSTTClip() {
         let samples: [Int16] = captureState.withLock { state in
-            let out = state.samples
-            if out.count < minClipSamples {
-                // Brief noise (<0.4s): keep microphone alive instead of killing listening!
-                state.speechDetected = false
-                state.samples.removeAll(keepingCapacity: true)
-                return []
+            let out = state.vad.finalizeClip()
+            if !out.isEmpty {
+                // Clip ≥ minClipSamples (0.4s): release the capture buffers; listening
+                // is stopped below (the session owner releases the mic claim).
+                state.active = false
             }
-            state.active = false
-            state.speechDetected = false
-            state.samples.removeAll(keepingCapacity: false)
-            state.preRoll.removeAll(keepingCapacity: false)
             return out
         }
 
-        guard samples.count >= minClipSamples else {
+        guard !samples.isEmpty else {
+            // Brief noise (<0.4s): keep microphone alive instead of killing listening!
             transcribedText = ""
             return
         }
         stopListening()
         let wav = WAVEncoder.encodePCM16Mono(samples: samples, sampleRate: 16000)
-        onAudioUtterance?(wav)
+
+        // P4-T2 contract: server STT → Apple fallback. With a configured bridge client,
+        // transcribe via /transcribe here; failure/timeout/empty → on-device Apple STT.
+        // Without a client: legacy turn flow (ViewModel uploads via /upload → Hermes).
+        if let client = serverSTTClient {
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let outcome = await ServerSTTPipeline.classify(
+                    wavData: wav,
+                    language: self.sttLocaleId,
+                    timeout: self.serverSTTTimeout,
+                    client: client)
+                switch outcome {
+                case .transcript(let text, _):
+                    self.transcribedText = text
+                    self.onSpeechPause?(text)
+                case .fallbackRequired:
+                    // Bridge down/timeout/empty → Apple on-device fallback (contract).
+                    try? self.startAppleOnDeviceSTT()
+                }
+            }
+        } else {
+            onAudioUtterance?(wav)
+        }
     }
 
     private func startAppleOnDeviceSTT() throws {
@@ -403,9 +462,7 @@ public class SpeechManager: NSObject, ObservableObject {
         silenceTimer = nil
         captureState.withLock { state in
             state.active = false
-            state.speechDetected = false
-            state.samples.removeAll(keepingCapacity: false)
-            state.preRoll.removeAll(keepingCapacity: false)
+            state.vad = VADClipProcessor() // full reset — no stale clip survives stop
         }
         if audioEngine.isRunning {
             audioEngine.stop()
@@ -427,7 +484,7 @@ public class SpeechManager: NSObject, ObservableObject {
 
     private func handleSpeechPause() {
         if useServerSTT {
-            let hasSpeech = captureState.withLock { $0.speechDetected }
+            let hasSpeech = captureState.withLock { $0.vad.speechDetected }
             if hasSpeech {
                 finalizeServerSTTClip()
             }
@@ -477,43 +534,30 @@ public class SpeechManager: NSObject, ObservableObject {
     public func playRemoteAudio(url: URL, token: String = "", fallbackText: String? = nil, completion: @escaping () -> Void) {
         remoteAudioTask?.cancel()
         isSpeaking = true
+        // P4-T2: the fallback ordering (bridge Chatterbox audio → Apple device voice →
+        // text-only) runs through the tested TTSPipeline (SpeechPipeline.swift).
+        // Production conformers: URLSession fetcher (15s, Bearer header — parity with
+        // the pre-P4-T2 request) + AudioDataPlayer sink (failure-aware) + Apple speaker.
+        let pipeline = TTSPipeline(
+            fetcher: URLSessionBridgeAudioFetcher(),
+            deviceSpeaker: AppleDeviceSpeaker(synthesizer: appleSynthesizer),
+            player: AudioDataPlayerWAVOutput())
         remoteAudioTask = Task { [weak self] in
             guard let self else { return }
-            do {
-                var request = URLRequest(url: url)
-                request.timeoutInterval = 15
-                if !token.isEmpty {
-                    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-                }
-                let (data, response) = try await ephemeralSession.data(for: request)
-                guard !Task.isCancelled else { return }
-                guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                    print("[Speech] Remote audio fetch failed — falling back to Apple TTS")
-                    if let fallbackText, !fallbackText.isEmpty {
-                        self.speakWithApple(fallbackText)
-                    } else {
-                        self.isSpeaking = false
-                        completion()
-                    }
-                    return
-                }
-                print("[Speech] Playing local server TTS: \(data.count) bytes")
-                AudioDataPlayer.shared.play(data: data) { [weak self] in
-                    Task { @MainActor in
-                        self?.isSpeaking = false
-                        self?.onSpeechFinished?()
-                    }
-                    completion()
-                }
-            } catch {
-                guard !Task.isCancelled else { return }
-                print("[Speech] Remote audio error: \(error.localizedDescription) — falling back to Apple TTS")
-                if let fallbackText, !fallbackText.isEmpty {
-                    self.speakWithApple(fallbackText)
-                } else {
-                    self.isSpeaking = false
-                    completion()
-                }
+            let outcome = await pipeline.playReplyAudio(url: url, token: token, fallbackText: fallbackText)
+            guard !Task.isCancelled else { return } // parity: cancellation stays silent (no completion)
+            switch outcome {
+            case .bridgeAudioPlayed:
+                print("[Speech] Playing local server TTS via bridge audio URL")
+                self.isSpeaking = false
+                self.onSpeechFinished?()
+                completion()
+            case .deviceVoiceSpoken:
+                break // parity: Apple fallback lifecycle — delegate resets isSpeaking; no completion
+            case .textOnly:
+                // Contract: TTS failure → text only (never crash, never fake audio).
+                self.isSpeaking = false
+                completion()
             }
         }
     }
@@ -523,21 +567,11 @@ public class SpeechManager: NSObject, ObservableObject {
         try? AudioSessionManager.shared.configureForVoiceChat()
         #endif
 
-        let hasGreek = text.unicodeScalars.contains { scalar in
-            (0x0370...0x03FF).contains(scalar.value) || (0x1F00...0x1FFF).contains(scalar.value)
-        }
-        let targetLang = hasGreek ? "el-GR" : "en-US"
-
-        let utterance = AVSpeechUtterance(string: text)
-        if let premiumVoice = AVSpeechSynthesisVoice.speechVoices().first(where: {
-            $0.language == targetLang && ($0.quality == .premium || $0.quality == .enhanced)
-        }) {
-            utterance.voice = premiumVoice
-        } else {
-            utterance.voice = AVSpeechSynthesisVoice(language: targetLang)
-        }
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
-        appleSynthesizer.speak(utterance)
+        // P4-T2: shared with the pipeline's device fallback (DRY) — language auto
+        // (el-GR/en-US) + premium/enhanced voice selection, parity with the pre-P4-T2 logic.
+        AppleDeviceSpeaker(synthesizer: appleSynthesizer).speak(
+            text: text,
+            language: SpeechLanguageDetector.locale(for: text))
     }
 }
 
