@@ -1,0 +1,114 @@
+P4-T2 TDD LOG (G2) — Red → Green per part
+Env: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1), scratch .build-p4t2
+Date: 2026-12-09
+
+================ PART A — DEV-8 owner fixes (AudioSessionManager.swift) ================
+
+RED step (per task: repro tests 7/11/12/16 updated FIRST to pin CORRECT post-fix
+behavior; they must FAIL against the current unfixed owner):
+
+$ swift test --scratch-path .build-p4t2 --filter AudioSessionTests
+EXIT: 1 (compile failure — acceptable red per task prompt)
+
+Key error (Tests/RollingCaptureKitTests/AudioSessionTests.swift:471):
+  error: value of type 'AudioSessionOwner' has no member 'handleMediaServicesReset'
+
+The updated tests pin:
+  - F-P4T3-1: facade observes AVAudioSession.MediaServicesWereResetNotification;
+    owner core exposes handleMediaServicesReset() (macOS-testable seam); after reset +
+    owner call, same-profile re-activation is a FULL fresh start (re-snapshot + apply
+    + activate), system active again.
+  - F-P4T3-2: activate-during-interruption PRESERVES the pending resume; ended(true)
+    re-applies + re-activates the NEW profile (session ends active).
+  - F-P4T3-3: ended(shouldResume:false) neutralizes the claim (no backend calls);
+    same-profile re-activation re-applies + re-activates (robust recovery); neutralization
+    is transient (later resume cycle normal).
+
+All four updated tests reference post-fix behavior that does not exist yet → RED.
+(The three runtime-behavior updates would additionally fail as assertion failures once
+the compile error is resolved; the compile-fail subsumes them — recorded as-is.)
+
+GREEN step (owner fixes in Sources/RollingCaptureKit/Audio/AudioSessionManager.swift):
+  - F-P4T3-1: facade observes AVAudioSession.MediaServicesWereResetNotification; new
+    owner-core seam handleMediaServicesReset() clears claim (no backend calls).
+  - F-P4T3-2: activate() no longer clears isInterrupted (pending resume preserved;
+    ended(shouldResume:true) re-applies + re-activates the NEW profile).
+  - F-P4T3-3: ended(shouldResume:false) neutralizes the claim (new transient
+    claimIsStale flag; activeProfile kept for restore fidelity — required by P4-T1's
+    testInterruptionEndedWithoutShouldResumeDoesNotReapply, which pins that a later
+    resume cycle still works); facade posts .audioInterruptionEnded for BOTH outcomes.
+
+$ swift test --scratch-path .build-p4t2 --filter "AudioSession"
+EXIT: 0 — Executed 26 tests, with 0 failures (AudioSessionTests 16 + AudioSessionSequenceTests 10)
+No P4-T1 assertion weakened; no other test file touched.
+
+iOS-only facade compile check (macOS suite cannot see #if os(iOS)):
+$ xcrun -sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios17.0-simulator \
+    -sdk "$SDK" Sources/RollingCaptureKit/Audio/AudioSessionManager.swift
+EXIT: 0 (only pre-existing allowBluetooth deprecation warning from P4-T1 code)
+
+================ PART B — STT/TTS pipeline (SpeechPipeline.swift + SpeechManager wiring) ================
+
+RED step: Tests/RollingCaptureKitTests/SpeechPipelineTests.swift written FIRST (25 tests:
+language auto ×3, server STT success/empty/error/timeout/unconfigured ×5, HTTP wire
+contract ×2, TTS ordering/fallback/text-only/language-auto/empty-audio ×8, VAD clip
+processor ×6, SpeechManager source-level wiring pin ×1).
+
+$ swift test --scratch-path .build-p4t2 --filter SpeechPipelineTests
+EXIT: 1 (compile failure — acceptable red per task prompt)
+
+Key errors (all pipeline types missing — implementation not yet written):
+  error: cannot find 'ServerSTTPipeline' in scope
+  error: cannot find 'TTSPipeline' in scope
+  error: cannot find type 'BridgeAudioFetching' in scope
+  error: cannot find type 'DeviceSpeechSpeaking' in scope
+  error: cannot find type 'ServerSTTResult' in scope
+  error: cannot find type 'ServerSTTTranscribing' in scope
+  error: cannot find type 'TTSAudioProviding' in scope
+  error: cannot find type 'WAVPlaying' in scope
+
+GREEN step (implementation):
+  - NEW Sources/RollingCaptureKit/Audio/SpeechPipeline.swift: SpeechLanguageDetector
+    (el-GR/en-US auto), ServerSTTTranscribing seam + ServerSTTPipeline.classify
+    (success/empty/error/timeout/unconfigured → transcript or fallbackRequired),
+    HTTPBridgeSTTClient (POST /transcribe multipart via the P5-T1-pinned
+    BridgeMultipartBody.audioBody; injectable data-task seam for contract-diff),
+    TTS seams (BridgeAudioFetching/DeviceSpeechSpeaking/WAVPlaying/TTSAudioProviding)
+    + TTSPipeline (bridge audio → Apple device voice → text-only; empty audio never
+    played; cancellation stays silent), VADClipProcessor (verbatim extraction of the
+    tap-closure state machine — P5-T1 handoff item 8), production conformers
+    (URLSessionBridgeAudioFetcher, AppleDeviceSpeaker, AudioDataPlayerWAVOutput).
+  - SpeechManager.swift wiring: AudioDataPlayer.playWithFeedback (failure/cancellation-
+    aware playback); CaptureBufferState now holds VADClipProcessor; tap drives
+    vad.feed(); finalizeServerSTTClip → ServerSTTPipeline.classify when a client is
+    configured (transcript → onSpeechPause; fallbackRequired → startAppleOnDeviceSTT)
+    else legacy onAudioUtterance turn flow; configureServerSTT seam; configureSTT
+    resolves "auto" via SpeechLanguageDetector.resolveSTTLocale; playRemoteAudio routes
+    through TTSPipeline (parity + documented player-failure improvement); speakWithApple
+    shares AppleDeviceSpeaker (DRY).
+
+Test-first bug caught by RED→GREEN cycle: resolveSTTLocale lowercased explicit locale
+IDs ("en-US" → "en-us" broke availability matching) — fixed to preserve case.
+
+$ swift test --scratch-path .build-iso --filter SpeechPipelineTests   (isolated copy —
+  main tree transiently blocked by parallel P3-T2's untracked in-flight
+  Sources/RollingCaptureKit/DAT/TelemetryMapping.swift; documented isolated-copy pattern)
+EXIT: 0 — Executed 25 tests, with 0 failures
+
+$ swift test --scratch-path .build-iso   (FULL suite, isolated copy = git archive HEAD
+  + P4-T2 files)
+EXIT: 0 — RollingCaptureKitTests bundle: 206 tests, 0 failures; R0llingTests bundle:
+402 tests, 0 failures; TOTAL 608/608 green (HEAD baseline in this measurement: 583;
+delta +25 = SpeechPipelineTests; AudioSessionTests count unchanged at 16 — 4 renamed
+repros pin corrected behavior).
+
+================ CORRECTION NOTE (post-GREEN verification) ================
+The RED-section reference "AVAudioSession.MediaServicesWereResetNotification" used the
+wrong Swift casing. Proper iOS typecheck (xcrun -sdk iphonesimulator swiftc -typecheck,
+exit captured correctly this time) caught it: the AVFoundation Swift name is
+AVAudioSession.mediaServicesWereResetNotification (lowercase m, matching the
+interruptionNotification/routeChangeNotification convention). Fixed in the facade +
+the source-pin test; re-verified: iOS typecheck zero Audio/** errors, macOS
+AudioSessionTests 16/16 + SpeechPipelineTests 25/25 green (41/41 focused run).
+Also documented: an earlier standalone typecheck "exit 0" was a shell artifact (the
+pipeline measured `head`, not swiftc) — superseded by the proper runs above.
