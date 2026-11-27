@@ -1,0 +1,32 @@
+================ G4 — P3-T2 Independent Check ================
+Plan §8 P3-T2: 'Manual εναλλαγή πολλές φορές + έλεγχος ότι η μνήμη παραμένει σταθερή'
+
+## DEV-3 BLOCKED (manual hardware matrix — never faked)
+- Manual iPhone↔Ray-Ban switching on real hardware + device memory monitoring: BLOCKED per DEV-3 (VM-only policy). No hardware session was run, and nothing is presented as a substitute for one.
+- VM-level substitutions executed: (a) 50x rapid-switch stress probe (standalone executable, XCTest-independent), (b) JPEG validity probe through the fake pipeline, (c) in-suite stress test testStressFiftyRapidSwitchesNoZombiesStableAllocation.
+- Limits: MetalFrameBufferPool / DAT H264 encoder buffers are NOT part of the coordinator seam (it moves Data? bytes only; no Metal involvement in owned paths) — real-buffer memory stability requires the blocked hardware matrix. Frame-buffer accounting here = fake pipeline counters (linear growth with deliveries, baseline restored after stopAll).
+
+## G4(a) Standalone stress probe (xcrun swiftc compile exit 0; source: docs/merge-evidence/P3-T2/stress_probe.swift)
+PASS  baseline: no source running
+PASS  baseline: frame buffers empty
+PASS  50 switches: exactly one active session after EVERY switch (violations=0)
+PASS  no double-start: 25+25 starts for 50 switches (got 25+25)
+PASS  every switch tore down the previous source (stops 25+24)
+PASS  final active source is the last requested (.rayBan)
+PASS  event trace: no double-start, no orphan stop (violations=0)
+PASS  event trace final state: last source active (zombies=0)
+PASS  frame buffers linear/bounded after 50 switches (iphone=25 glasses=25)
+PASS  stopAll(): zero running sessions (baseline restored)
+PASS  JPEG probe: snap bytes pass SOI+APPn+EOI structural check
+PASS  JPEG probe: snap bytes decode via ImageIO
+PASS  JPEG probe: PNG-magic negative control rejected
+PROBE RESULT: ALL PASS
+PROBE_EXIT=0
+
+## G4(b) In-suite switching + JPEG tests (isolated tree: HEAD 7ba1f64 + only P3-T2 files; main tree transiently broken by P5-T2 in-flight ConfigMigrationTests.swift — see g3-regression.log §4)
+Test Suite 'CameraSourceSwitchingTests' passed at 2026-12-09 01:36:29.538.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+XCT_EXIT=0
+
+## Sim build: SKIPPED — no UI files created (service-level coordinator only; Sources/R0lling/UI/Capture/** intentionally not populated, see README Notes). xcodegen/xcodebuild gate therefore not applicable per dispatch ('Sim build IF you create UI files').
