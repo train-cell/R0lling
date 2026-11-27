@@ -1,0 +1,68 @@
+P3-T3 independent check log — plan §8: "Manual με αρνημένα δικαιώματα και με συνδεδεμένα γυαλιά"
+==================================================================================================
+
+MANUAL MATRIX STATUS: **BLOCKED per DEV-3** (VM-only environment; no Meta Ray-Ban hardware,
+manual permission denial toggling on real glasses impossible). Never faked. VM substitutions
+below are the executed proofs; limits stated per substitution.
+
+§4(a) MAPPING-COMPLETENESS PROBE (no silent drops)
+---------------------------------------------------
+Form: in-suite test `testMappingCompletenessProbeEveryStateAccountedFor`
+(Tests/RollingCaptureKitTests/TelemetryMappingTests.swift) — standalone-probe semantics:
+EVERY case of EVERY mirror enum (the verified §5/§5.1/§5.2 surface = 38 cases:
+LinkState 3 + ChargingState 3 + DonState 3 + HingeState 3 + ThermalLevel 8 + Compatibility 4
++ StreamError 12 + PermissionStatus 2) must produce EITHER a non-empty display label OR a
+documented hidden reason; per-enum case counts are PINNED (3/3/3/3/8/4/12/2) so any mirror
+drift (added/removed SDK case without a mapping decision) fails the probe. Nil-input entry
+points (link/charging/don/hinge/thermal/compatibility/battery/permission = nil) are exercised
+for graceful degradation (no crash).
+Result: PASSED — `Executed 23 tests, with 0 failures` (filtered run) and inside both full
+suite runs (606/606 isolated, 663/663 main tree). Exit 0.
+Output evidence: g3-regression.log §1/§2 (suite totals incl. this test).
+
+§4(b) SIM LAUNCH CHECK WITH P3-T3 UI (simulation/default state)
+---------------------------------------------------------------
+Device: iPhone 17 simulator EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 (dispatch-specified).
+Artifact: .iso-p3t3/Apps/R0llingApp/build-sim-p3t3/Debug-iphonesimulator/R0llingApp.app
+  (isolated-tree iOS build — g3-regression.log §5 attempt #2, BUILD SUCCEEDED).
+Commands + exits:
+  xcrun simctl boot EAE185CF-...            → exit 0
+  xcrun simctl bootstatus EAE185CF-... -b   → exit 0 (booted)
+  xcrun simctl install EAE185CF-... <app>   → exit 0
+  xcrun simctl launch EAE185CF-... com.personal.r0lling → exit 0, PID 35527
+  Alive check (+6s): `simctl spawn ... launchctl list | grep r0lling`
+    → "35527  0  UIKitApplication:com.personal.r0lling[8890][rb-legacy]" (running, exit status 0)
+  Crash-report scan: ~/Library/Logs/DiagnosticReports — ZERO R0lling crash reports.
+  Screenshot: docs/merge-evidence/P3-T3/sim-launch-simulation-state.png (exit 0) — app renders
+    its healthy simulation/default state (Today screen; glasses chip "Αποσυνδεδεμένα";
+    no crash dialog, no fake telemetry).
+  xcrun simctl shutdown EAE185CF-...        → exit 0
+LIMIT (honest): GlassesTelemetryPanel/GlassesPermissionStatusCard compile into the app target
+and are exercised at mapping level by 23 unit tests, but they are NOT embedded in a visible
+screen — embedding into AppState/TodayView is P7-T1 wiring (AppState.swift / TodayView.swift
+are not owned by P3-T3, R12). The screenshot therefore shows the app's normal simulation UI,
+not the panel on-screen. Visual on-device rendering of the panel is deferred to P7-T1
+(handoff item 1 in README).
+
+§4(c) DENIAL-PATH UNIT PROOF (permission-denied fakes → honest UI state, no crash)
+------------------------------------------------------------------------------------
+In-suite tests (all PASSED, exit 0):
+  testPermissionStatusMapping — denied renders "Camera permission denied. Grant in Meta AI app."
+    (.warning) and NEVER equals the granted label (no fake "granted").
+  testPermissionDisplayNilMeansNotVerified — nil = honest "Permission not verified"
+    (.informational); never a fabricated granted/denied claim.
+  testDenialPathsNeverCrashAndStayHonest — denied inputs through every denial-receiving entry
+    point (permissionDisplay(.denied), streamErrorDisplay(.permissionDenied)): visible,
+    non-empty, honest denial copy, never the granted label; no traps/throws in the pure layer.
+  testStreamErrorPermissionDeniedKeepsExistingCopy — denial copy byte-identical to the
+    pre-P3-T3 RayBanManager string (no user-visible churn).
+RayBanManager's real denial path (MWDAT-guarded, iOS-only) sets connectionStatus = .error with
+the mapping copy and RETURNS cleanly (no force-unwrap, no trap); its compile gate is the iOS
+sim build (g3-regression.log §5). The live hardware denial toggle remains BLOCKED DEV-3.
+
+SUBSTITUTION MATRIX
+| Manual check (plan §8 P3-T3)                          | Status | VM substitution executed |
+|--------------------------------------------------------|--------|--------------------------|
+| Manual με αρνημένα δικαιώματα (denied permissions)    | BLOCKED DEV-3 (never faked) | §4(c): denied fakes → honest visible denial state, never "granted", no crash (in-suite); RayBanManager denial path returns cleanly (code-read + iOS compile gate) |
+| Manual με συνδεδεμένα γυαλιά (connected glasses)      | BLOCKED DEV-3 (no hardware) | §4(b): sim launch alive + no crash in simulation/default state; §4(a): every §5 state mapped/hidden-with-reason (no silent drops); mapping unit-tested on macOS |
+| Telemetry UI renders                                   | Partial (see LIMIT in §4(b)) | Compile-into-target + 23 mapping tests; on-screen embedding = P7-T1 handoff |
