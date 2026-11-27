@@ -1,41 +1,12 @@
 import Foundation
-import Security
 
-private enum TokenKeychain {
-    private static let service = "com.johnak.visionbridge"
-    private static let account = "channelToken"
-
-    static func save(_ token: String) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-        ]
-        SecItemDelete(query as CFDictionary)
-        guard !token.isEmpty, let data = token.data(using: .utf8) else { return }
-        var attrs = query
-        attrs[kSecValueData as String] = data
-        attrs[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(attrs as CFDictionary, nil)
-    }
-
-    static func load() -> String {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let data = result as? Data,
-              let token = String(data: data, encoding: .utf8) else {
-            return ""
-        }
-        return token
-    }
-}
+// P5-T2: the legacy TokenKeychain (Keychain service carrying a personal handle
+// — F-KN-1 finding) is REMOVED. Token + settings persistence now live in
+// the unified CaptureConfigStore (CaptureSettingsStore.swift): neutral Keychain
+// service "com.personal.r0lling.capture", namespaced UserDefaults JSON key, and
+// injectable storage seams. The old Keychain item is orphaned by the rename
+// (Vision Bridge is a separate app with its own access group — cross-app reads
+// were never possible; see the store file header).
 
 public struct VisionModelOption: Identifiable, Hashable {
     public let id: String
@@ -84,11 +55,20 @@ public struct ClaudeConfig: Codable {
         speechPauseThreshold = try c.decodeIfPresent(TimeInterval.self, forKey: .speechPauseThreshold) ?? 1.4
         useLocalServerSTT = try c.decodeIfPresent(Bool.self, forKey: .useLocalServerSTT) ?? true
         sttLocale = try c.decodeIfPresent(String.self, forKey: .sttLocale) ?? "el-GR"
-        channelToken = TokenKeychain.load()
+        // P5-T2: decoding is pure — the token is injected by the store's
+        // load path (secrets seam), never read from Keychain during decode.
+        channelToken = ""
     }
 
     private var sanitizedHost: String {
-        let trimmed = gatewayHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        Self.sanitizedHostString(from: gatewayHost)
+    }
+
+    /// P5-T2 refactor (behavior-preserving): host sanitization extracted so the
+    /// gateway policy can reuse the exact pinned logic. Strips scheme, port and
+    /// path from a URL-ish host string; falls back to loopback.
+    static func sanitizedHostString(from rawHost: String) -> String {
+        let trimmed = rawHost.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "127.0.0.1" }
         let candidate = trimmed.contains("://") ? trimmed : "http://\(trimmed)"
         if let comps = URLComponents(string: candidate), let host = comps.host, !host.isEmpty {
@@ -142,25 +122,17 @@ public struct ClaudeConfig: Codable {
     public var uploadURL: URL { baseURL.appendingPathComponent("upload") }
     public var transcribeURL: URL { baseURL.appendingPathComponent("transcribe") }
 
-    // MARK: - Persistence (Non-secret settings in UserDefaults, Bearer token in Keychain)
-
-    private static let storageKey = "VisionBridgeConfig"
+    // MARK: - Persistence (P5-T2: unified store — non-secret settings in the
+    // namespaced UserDefaults key, Bearer token Keychain-only via the secrets
+    // seam; legacy "VisionBridgeConfig" key is migrated once, idempotently)
 
     public func save() {
-        TokenKeychain.save(channelToken)
-        if let data = try? JSONEncoder().encode(self) {
-            UserDefaults.standard.set(data, forKey: Self.storageKey)
-        }
+        // Best-effort backstop (cannot throw; consumers call this from didSet):
+        // invalid gateway fields fall back to defaults inside the store.
+        CaptureConfigStore.shared.saveBestEffort(self)
     }
 
     public static func load() -> ClaudeConfig {
-        guard let data = UserDefaults.standard.data(forKey: storageKey),
-              var config = try? JSONDecoder().decode(ClaudeConfig.self, from: data) else {
-            var fallback = ClaudeConfig()
-            fallback.channelToken = TokenKeychain.load()
-            return fallback
-        }
-        config.channelToken = TokenKeychain.load()
-        return config
+        CaptureConfigStore.shared.load()
     }
 }

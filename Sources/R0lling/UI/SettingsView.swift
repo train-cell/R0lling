@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import RollingCaptureKit // P5-T2: unified capture-gateway settings store
 
 /// Οθόνη ρυθμίσεων (Settings View)
 public struct SettingsView: View {
@@ -27,6 +28,15 @@ public struct SettingsView: View {
     @State private var deixeiEpilogiVault: Bool = false
     @State private var deixeiEpilogiBackup: Bool = false
     @State private var emfaniseEksagogiBackup: Bool = false
+
+    // P5-T2: Capture Gateway settings — ONE unified store (CaptureConfigStore);
+    // no second settings persistence. Token is Keychain-only via the store's
+    // secrets seam and is never displayed or pre-filled.
+    @State private var captureStore = CaptureConfigStore()
+    @State private var captureGatewayHost: String = ""
+    @State private var captureGatewayPortText: String = ""
+    @State private var captureChannelToken: String = ""
+    @State private var hasCaptureToken: Bool = false
 
     /// A simulated buffer stream must not read as live glasses capture.
     private var glassesStatusText: String {
@@ -211,6 +221,25 @@ public struct SettingsView: View {
                     .foregroundColor(R0llingTheme.accentPurple)
                 }
 
+                // Section 3b: Capture Gateway (Vision Bridge) — P5-T2 unified store.
+                // Reads/writes CaptureConfigStore ONLY (one store, not two); the
+                // legacy Vision Bridge UserDefaults layout is migrated once on load.
+                Section(header: Text("Capture Gateway (Vision Bridge)")) {
+                    TextField("Gateway Host", text: $captureGatewayHost)
+                    TextField("Gateway Port", text: $captureGatewayPortText)
+                    SecureField("Channel Token", text: $captureChannelToken)
+                    Text(hasCaptureToken
+                         ? "Το token είναι αποθηκευμένο ασφαλή (Keychain). Άδειασε το πεδίο για να διατηρηθεί το αποθηκευμένο token."
+                         : "Το token αποθηκεύεται μόνο στο Keychain (ποτέ σε αρχεία ρυθμίσεων). Χρησιμοποίησε το pairing ή εισήγαγε το channel token χειροκίνητα.")
+                        .font(.caption)
+                        .foregroundColor(R0llingTheme.textSecondary)
+
+                    Button("Αποθήκευση Ρυθμίσεων Capture") {
+                        saveCaptureGatewaySettings()
+                    }
+                    .foregroundColor(R0llingTheme.accentPurple)
+                }
+
                 // Section 4: Obsidian Vault (A08 Files picker + A09 conflict UI)
                 Section(header: Text("Obsidian Vault")) {
                     Text(appState.obsidianVaultDisplayPath)
@@ -362,6 +391,13 @@ public struct SettingsView: View {
                 await appState.glassesAdapter.setBufferTargetSeconds(bufferDurationSelection)
                 hasDirectAPIKey = await appState.aiRouter.hasSecret(forKey: settings.directAPIKeyKeychainKey)
                 hasHermesToken = await appState.aiRouter.hasSecret(forKey: settings.hermesTokenKeychainKey)
+                // P5-T2: load the unified capture-gateway settings (runs the
+                // idempotent legacy migration on first access). The token field
+                // is intentionally NOT pre-filled — secrets are never displayed.
+                let captureConfig = captureStore.load()
+                captureGatewayHost = captureConfig.gatewayHost
+                captureGatewayPortText = String(captureConfig.gatewayPort)
+                hasCaptureToken = !captureConfig.channelToken.isEmpty
             }
             .fileImporter(
                 isPresented: $deixeiEpilogiVault,
@@ -400,5 +436,32 @@ public struct SettingsView: View {
         credentialRemovalKey = key
         credentialRemovalLabel = label
         showCredentialRemovalConfirmation = true
+    }
+
+    /// P5-T2: persists capture-gateway settings through the ONE unified store
+    /// (CaptureConfigStore). Validates host/port up front — the store's strict
+    /// save throws on invalid URLs (rejected, never persisted). An empty token
+    /// field preserves the stored token (load-then-modify); a non-empty field
+    /// replaces it. The token travels only through the store's Keychain seam.
+    private func saveCaptureGatewaySettings() {
+        let trimmedPort = captureGatewayPortText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let port = Int(trimmedPort), (1...65535).contains(port) else {
+            appState.showToast("Μη έγκυρος αριθμός θύρας (1–65535).")
+            return
+        }
+        do {
+            var config = captureStore.load() // preserves stored token + non-editable fields
+            config.gatewayHost = captureGatewayHost
+            config.gatewayPort = port
+            if !captureChannelToken.isEmpty {
+                config.channelToken = captureChannelToken
+            }
+            try captureStore.save(config)
+            captureChannelToken = ""
+            hasCaptureToken = !config.channelToken.isEmpty
+            appState.showToast("Οι ρυθμίσεις capture αποθηκεύτηκαν.")
+        } catch {
+            appState.showToast("Μη έγκυρο gateway: \(error.localizedDescription)")
+        }
     }
 }
