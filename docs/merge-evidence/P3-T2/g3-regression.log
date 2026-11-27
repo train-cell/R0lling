@@ -1,0 +1,25 @@
+================ G3 — P3-T2 Regression ================
+
+## §1 Main-tree full suite (run at 01:28, HEAD ac848f6 + P5-T1 uncommitted in-flight files + P3-T2 files)
+Command: swift test --scratch-path .build-p3t2
+Result: EXIT=0 — Test Suite 'RollingCaptureKitTests.xctest' passed: Executed 162 tests, 0 failures (148 baseline + 14 P3-T2)
+        Test Suite 'R0llingTests.xctest' passed: Executed 402 tests, 0 failures
+        TOTAL: 564/564, both bundles passed. (At that moment P5-T1's TransportTests.swift was an uncommitted stub — suite passed with 0 executable tests; P5-T1 later committed the full 44-test version as 7ba1f64.)
+
+## §2 Isolated-copy proof (current HEAD 7ba1f64 = P5-T1 committed + ONLY the two P3-T2 files)
+Pattern: git archive HEAD | tar -x -C <iso>; cp Sources/RollingCaptureKit/Camera/CaptureSourceCoordinator.swift + Tests/RollingCaptureKitTests/CameraSourceSwitchingTests.swift
+Command: swift test --scratch-path .build-p3t2-iso (in -equivalent temp dir)
+Result: EXIT=0 — RollingCaptureKitTests 162/162 (committed baseline 148 incl. P5-T1 TransportTests 44 + 14 P3-T2) + R0llingTests 402/402 = 564/564, both bundles passed.
+        Diff self-containment proven: P3-T2 adds exactly 162-148=14 tests on top of the committed baseline (550) → 564.
+
+## §3 Python guards — 5 run separately at final state
+python3 verification/verify_all_subsystems.py → EXIT=0
+python3 verification/verify_assistant_chat_context.py → EXIT=0
+python3 verification/verify_theme_apple_meta_compliance.py → EXIT=0
+python3 verification/verify_transcript_keyword_tagging.py → EXIT=0
+python3 verification/verify_ui_source_contracts.py → EXIT=0
+
+## §4 Concurrency observations (R12 — not P3-T2 files, no action taken)
+- HEAD moved during the task: ac848f6 (P3-T1) → 7ba1f64 (P5-T1 committed, purely additive: +826-line TransportTests.swift with 44 tests, transport sources).
+- Main tree became transiently uncompilable by P5-T2's in-flight red phase: Tests/RollingCaptureKitTests/ConfigMigrationTests.swift (untracked) — 'error: cannot find type CaptureConfigStore in scope' (lines 19/56/94). ALL compile errors confined to that file; zero errors in P3-T2 files (verified via swift build --build-tests error scan). Isolated-copy pattern used for the final proof per dispatch instructions.
+- Sim build gate: SKIPPED — no UI files created by P3-T2 (service-level coordinator; Sources/R0lling/UI/Capture/** intentionally not populated).
