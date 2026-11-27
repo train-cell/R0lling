@@ -13,6 +13,16 @@ import XCTest
 // reference (F-P4T3-n) and the gap is documented in docs/merge-evidence/P4-T3/README.md.
 // No Sources/** edits are made by P4-T3 (R12 — the owner is P4-T1's committed work).
 //
+// P4-T2 DEV-8 REMEDIATION (this file's narrow amendment): the four repro tests that
+// pinned the FINDING behavior as characterization (7/11/12/16 — F-P4T3-1/2/3) are
+// UPDATED here to pin the CORRECT post-fix owner behavior. The owner fixes live in
+// Sources/RollingCaptureKit/Audio/AudioSessionManager.swift (P4-T2 owns Audio/**);
+// no other assertion in this file is weakened. Mapping:
+//   F-P4T3-1 → testMediaServicesResetObserverRegistered_pinnedF1Fixed
+//            + testMediaServicesResetClearsStaleClaim_pinnedF1Fixed
+//   F-P4T3-2 → testActivationDuringInterruptionPreservesPendingResume_pinnedF2Fixed
+//   F-P4T3-3 → testReactivationAfterNonResumedInterruptionRecovers_pinnedF3Fixed
+//
 // Seam notes (R9 — read the owner code before asserting):
 //   - The platform-independent core `AudioSessionOwner` + `AudioSessionControlling` seam
 //     (AudioSessionManager.swift lines 102-211) is what runs on macOS, exactly like
@@ -109,8 +119,8 @@ private final class ResilienceFakeBackend: AudioSessionControlling, @unchecked S
 
     /// Simulates AVAudioSessionMediaServicesWereResetNotification: the system reverts
     /// the category/mode/options to defaults and invalidates (deactivates) the session.
-    /// The owner has NO observer for this notification (finding F-P4T3-1), so its
-    /// internal claim state stays stale unless the test drives it otherwise.
+    /// The facade observes this notification and calls owner.handleMediaServicesReset()
+    /// (F-P4T3-1 fix); on macOS the test drives that owner call directly.
     func simulateMediaServicesReset() {
         withLock {
             systemCategoryRawValue = "AVAudioSessionCategorySoloAmbient"
@@ -309,13 +319,13 @@ final class AudioSessionTests: XCTestCase {
         XCTAssertEqual(backend.calls, afterActivate)
     }
 
-    /// FINDING F-P4T3-2 (characterized, not fixed): activating a DIFFERENT profile
-    /// during an interruption applies it but does NOT re-activate (wasIdle == false) and
-    /// CLEARS the pending resume (AudioSessionManager.swift:174); the subsequent
-    /// ended(shouldResume: true) is then a no-op (guard at :201). If the OS tore the
-    /// session down during the interruption, it stays configured-but-inactive until a
-    /// profile change or deactivate+activate. Documented in evidence — no source edit (R12).
-    func testActivationDuringInterruptionSupersedesPendingResume() throws {
+    /// F-P4T3-2 FIXED (P4-T2 DEV-8): activating a DIFFERENT profile during an
+    /// interruption applies it but does NOT re-activate (wasIdle == false) and — the
+    /// fix — PRESERVES the pending resume: ended(shouldResume: true) then re-applies
+    /// the NEW profile and re-activates once, so the session never stays
+    /// configured-but-inactive after an OS-side teardown. (Previously activate()
+    /// cleared the pending resume, orphaning it.)
+    func testActivationDuringInterruptionPreservesPendingResume_pinnedF2Fixed() throws {
         let (owner, backend) = makeOwner()
         try owner.activate(.voiceChatWithBluetooth)
 
@@ -328,11 +338,15 @@ final class AudioSessionTests: XCTestCase {
             playbackCall, // applied, but NOT re-activated (session was not idle)
         ])
 
-        owner.handleInterruptionEnded(shouldResume: true) // pending resume was cleared by activate
+        owner.handleInterruptionEnded(shouldResume: true) // pending resume SURVIVED the activation
 
-        XCTAssertEqual(backend.calls.count, 4, "ended(shouldResume) after an interrupt-time activation is a no-op")
-        XCTAssertFalse(backend.systemActiveFlag,
-            "FINDING F-P4T3-2: session stays configured-but-inactive after interrupt-time activation + resume")
+        XCTAssertEqual(backend.calls, [
+            "snapshot", voiceChatCall, activateCall,
+            playbackCall,
+            playbackCall, activateCall, // resume re-applies the NEW profile + re-activates once
+        ])
+        XCTAssertTrue(backend.systemActiveFlag,
+            "F-P4T3-2 FIXED: the session ends up active with the new profile — no configured-but-inactive state")
     }
 
     /// HANDOFF ITEM 4 (zombie proof): after deactivate(), interruption events never
@@ -416,41 +430,56 @@ final class AudioSessionTests: XCTestCase {
             "route handling must stay facade-level; the owner core must remain route-agnostic")
     }
 
-    // MARK: - C. Media services reset (contract item 3 — FINDING F-P4T3-1)
+    // MARK: - C. Media services reset (contract item 3 — F-P4T3-1 FIXED by P4-T2)
 
-    /// FINDING F-P4T3-1 (static repro): the P4-T3 contract requires "media services reset
-    /// → restore correctly", but the owner file contains NO reference to
-    /// AVAudioSessionMediaServicesWereResetNotification anywhere — setupNotifications
-    /// (AudioSessionManager.swift:361-376) observes ONLY interruption + route change, and
-    /// a repo-wide grep (evidence: g4-independent.log) found zero occurrences in Sources/
-    /// and Tests/. After a reset the owner's claim state is stale (runtime repro below).
-    /// Documented as a finding — NOT fixed here (R12: Sources are P4-T1's committed work).
-    func testNoMediaServicesResetObserver_pinsFindingF1() throws {
+    /// F-P4T3-1 FIXED (P4-T2 DEV-8, static pin): the facade now observes
+    /// AVAudioSession.mediaServicesWereResetNotification and routes it to the owner
+    /// core's platform-independent handleMediaServicesReset() (macOS-testable seam),
+    /// which clears the stale claim so the next activation starts fresh. (Previously
+    /// no observer existed — setupNotifications watched only interruption + route.)
+    func testMediaServicesResetObserverRegistered_pinnedF1Fixed() throws {
         let content = try ownerSourceContent()
-        XCTAssertFalse(content.contains("MediaServicesWereReset"),
-            "FINDING F-P4T3-1: no media-services-reset observer exists in the owner file")
+        XCTAssertTrue(content.contains("AVAudioSession.mediaServicesWereResetNotification"),
+            "F-P4T3-1 FIXED: the facade must observe the media-services-reset notification")
+
+        let setup = slice(content,
+            from: "private func setupNotifications",
+            to: "@objc private func handleRouteChange")
+        XCTAssertNotNil(setup, "setupNotifications marker moved — re-characterize the facade")
+        XCTAssertTrue(setup?.contains("handleMediaServicesReset") == true,
+            "setupNotifications must register the reset observer")
+
+        let ownerCore = slice(content,
+            from: "final class AudioSessionOwner",
+            to: "// MARK: - iOS real backend")
+        XCTAssertNotNil(ownerCore, "AudioSessionOwner marker moved — re-characterize the core")
+        XCTAssertTrue(ownerCore?.contains("func handleMediaServicesReset") == true,
+            "the owner core must expose a platform-independent reset handler (macOS-testable seam)")
     }
 
-    /// FINDING F-P4T3-1 (runtime repro): after a simulated media-services reset the
-    /// system configuration is reverted and the session invalidated, but the owner keeps
-    /// its stale claim — re-activating the SAME profile is a complete no-op
-    /// (activeProfile == profile → skip apply at :152; wasIdle == false → skip
-    /// setActive at :157). The app believes the session is active while the system says
-    /// otherwise (silent-failure zombie state; the inverse of zombie listening).
-    func testMediaServicesResetLeavesStaleClaim_pinsFindingF1() throws {
+    /// F-P4T3-1 FIXED (P4-T2 DEV-8, runtime repro — was the stale-claim repro): after a
+    /// simulated media-services reset the facade's owner call clears the claim (no
+    /// backend calls — the system already reverted everything), so re-activating the
+    /// SAME profile is a full fresh start (re-snapshot + apply + activate) instead of
+    /// a no-op against the torn-down session. No silent-failure zombie state.
+    func testMediaServicesResetClearsStaleClaim_pinnedF1Fixed() throws {
         let (owner, backend) = makeOwner()
         try owner.activate(.voiceChatWithBluetooth)
         XCTAssertTrue(backend.systemActiveFlag)
 
-        backend.simulateMediaServicesReset() // OS-side reset; owner is NOT notified (no observer)
+        backend.simulateMediaServicesReset() // OS-side reset; owner learns via the facade observer
+        owner.handleMediaServicesReset()    // what the facade does on the notification (the fix)
 
         try owner.activate(.voiceChatWithBluetooth) // app re-requests the same profile
 
-        XCTAssertEqual(backend.calls, ["snapshot", voiceChatCall, activateCall],
-            "FINDING F-P4T3-1: re-activation after reset is a no-op — stale claim")
-        XCTAssertFalse(backend.systemActiveFlag)
-        XCTAssertEqual(backend.systemCategory, "AVAudioSessionCategorySoloAmbient",
-            "system configuration stays reverted while the owner believes voiceChat is active")
+        XCTAssertEqual(backend.calls, [
+            "snapshot", voiceChatCall, activateCall,
+            "snapshot", voiceChatCall, activateCall, // claim cleared → fresh re-snapshot + apply + activate
+        ])
+        XCTAssertTrue(backend.systemActiveFlag,
+            "F-P4T3-1 FIXED: re-activation after reset fully restores the session — no stale claim")
+        XCTAssertEqual(backend.systemCategory, "AVAudioSessionCategoryPlayAndRecord",
+            "system configuration is re-applied (no silent-failure zombie state)")
     }
 
     /// RESILIENCE (partial mitigation for F-P4T3-1): deactivate() + a fresh activate()
@@ -525,16 +554,16 @@ final class AudioSessionTests: XCTestCase {
         ])
     }
 
-    // MARK: - E. Stale claim after a non-resumed interruption (FINDING F-P4T3-3)
+    // MARK: - E. Reactivation after a non-resumed interruption (F-P4T3-3 FIXED by P4-T2)
 
-    /// FINDING F-P4T3-3 (characterized, not fixed): after ended(shouldResume: false) the
-    /// owner clears isInterrupted but KEEPS activeProfile (AudioSessionManager.swift:198-203).
-    /// Re-activating the SAME profile is then a no-op against the torn-down session —
-    /// same stale-claim family as F-P4T3-1. Plausible real path: an always-on assistant
-    /// whose voice-chat claim survives a call that ends without shouldResume; the next
-    /// configureForVoiceChat() would silently do nothing. Recovery requires deactivate()
-    /// (or a different profile). Documented in evidence — no source edit (R12).
-    func testStaleClaimAfterNonResumedInterruption_pinsFindingF3() throws {
+    /// F-P4T3-3 FIXED (P4-T2 DEV-8): after ended(shouldResume: false) the owner
+    /// neutralizes the claim (the system tore the session down and will not hand it
+    /// back) WITHOUT backend calls — a subsequent same-profile activation is no longer
+    /// a no-op: it re-applies + re-activates (robust recovery). activeProfile is kept
+    /// for restore fidelity; the neutralization is transient (a later resume cycle
+    /// behaves normally). Previously the stale claim made re-activation silently do
+    /// nothing against the torn-down session (recovery required deactivate()).
+    func testReactivationAfterNonResumedInterruptionRecovers_pinnedF3Fixed() throws {
         let (owner, backend) = makeOwner()
         try owner.activate(.voiceChatWithBluetooth)
 
@@ -542,16 +571,23 @@ final class AudioSessionTests: XCTestCase {
         owner.handleInterruptionBegan()
         owner.handleInterruptionEnded(shouldResume: false)
 
+        // The non-resumed end added NO backend calls (nothing safe to call on a session
+        // the system already tore down) — but it neutralized the claim.
+        XCTAssertEqual(backend.calls, ["snapshot", voiceChatCall, activateCall])
+
         try owner.activate(.voiceChatWithBluetooth) // assistant re-requests the same profile
 
-        XCTAssertEqual(backend.calls, ["snapshot", voiceChatCall, activateCall],
-            "FINDING F-P4T3-3: same-profile re-activation after a non-resumed interruption is a no-op")
-        XCTAssertFalse(backend.systemActiveFlag,
-            "session stays inactive while the owner believes voiceChat is active")
+        XCTAssertEqual(backend.calls, [
+            "snapshot", voiceChatCall, activateCall,
+            voiceChatCall, activateCall, // robust re-activation of the neutralized claim
+        ])
+        XCTAssertTrue(backend.systemActiveFlag,
+            "F-P4T3-3 FIXED: session is active again after re-activation — no silent-failure zombie state")
 
-        // Recovery path: deactivate clears the stale claim; the next activation works.
-        owner.deactivate()
-        try owner.activate(.voiceChatWithBluetooth)
+        // The neutralization is transient: the next interruption cycle behaves normally.
+        owner.handleInterruptionBegan()
+        owner.handleInterruptionEnded(shouldResume: true)
+        XCTAssertEqual(backend.calls.count, 7, "resume re-applies + re-activates exactly once")
         XCTAssertTrue(backend.systemActiveFlag)
     }
 }
