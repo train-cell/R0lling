@@ -44,6 +44,10 @@ public class ClaudeBridge: NSObject, ObservableObject {
     public var onThinking: ((String) -> Void)?
     public var onDisconnect: (() -> Void)?
     public var onError: ((String) -> Void)?
+    /// Typed auth-failure seam (P5-T4): fires when the bridge rejects the token.
+    /// Complements `onError` (static human-readable string) — consumers that need
+    /// to distinguish "re-pair required" from transient errors use this.
+    public var onAuthFailure: ((VisionBridgeAuthError) -> Void)?
 
     private let ephemeralSession: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
@@ -125,14 +129,23 @@ public class ClaudeBridge: NSObject, ObservableObject {
                 guard !prevSig.isEmpty, prevSig != sig else { return }
                 print("[Bridge] Network transition: \(prevSig) -> \(sig)")
                 if satisfied && !self.isManualDisconnect {
-                    self.reconnectAttempts = 0
-                    self.pendingReconnectToken = nil
-                    // Force fresh socket over the new route (handles Wi-Fi -> 5G Tailscale handover cleanly)
-                    self.connectWebSocket(isRetry: false)
+                    self.applyNetworkRecovery()
                 }
             }
         }
         pathMonitor.start(queue: pathMonitorQueue)
+    }
+
+    /// P5-T4 test seam: the network-monitor recovery transition (Wi-Fi ↔ Tailscale
+    /// ↔ offline → online), extracted verbatim from the pathUpdateHandler so tests
+    /// can drive transitions without NWPathMonitor (DEV-3: manual hardware network
+    /// switching is blocked; VM/black-box substitutions documented in g4-independent.log).
+    /// Production: invoked by the path handler on a real transition to satisfied.
+    func applyNetworkRecovery() {
+        reconnectAttempts = 0
+        pendingReconnectToken = nil
+        // Force fresh socket over the new route (handles Wi-Fi -> 5G Tailscale handover cleanly)
+        connectWebSocket(isRetry: false)
     }
 
     public func ensureConnectedOnForeground() {
@@ -155,7 +168,23 @@ public class ClaudeBridge: NSObject, ObservableObject {
     }
 
     public func updateConfig(_ config: ClaudeConfig) {
+        let previous = self.config
         self.config = config
+        // P5-T4 token rotation / gateway switch: a changed credential or gateway
+        // coordinate invalidates the in-flight session — supersede it and reconnect
+        // with the new config ("next connect uses the new token, old in-flight
+        // cancelled"). Non-connection settings (model profile, TTS, frame options)
+        // never churn the socket: updateConfig is called on EVERY config didSet in
+        // the Session consumer. Manual disconnect wins (stay off until the user
+        // connects); a cold client (no session started) does not auto-connect — its
+        // next explicit connect picks up the new token.
+        guard !isManualDisconnect, sessionGeneration > 0 else { return }
+        let connectionChanged = previous.channelToken != config.channelToken
+            || previous.gatewayHost != config.gatewayHost
+            || previous.gatewayPort != config.gatewayPort
+            || previous.useHTTPS != config.useHTTPS
+        guard connectionChanged else { return }
+        connectWebSocket(isRetry: false)
     }
 
     // MARK: - Channel Mode (WebSocket)
@@ -210,12 +239,44 @@ public class ClaudeBridge: NSObject, ObservableObject {
             handleWebSocketMessage(text)
 
         case .failure(let error):
-            print("[Bridge] WebSocket receive error: \(error.localizedDescription)")
-            handleSessionLost(generation: generation, errorDescription: "Connection lost: \(error.localizedDescription)")
+            // P5-T4: a typed auth rejection (probe-confirmed 401 in production; any
+            // conformer may deliver it) takes the auth path — clear typed error,
+            // NO backoff. Everything else is a transport failure → session-lost path.
+            if let authError = error as? VisionBridgeAuthError {
+                handleAuthRejection(generation: generation, authError: authError)
+            } else {
+                print("[Bridge] WebSocket receive error: \(error.localizedDescription)")
+                handleSessionLost(generation: generation, errorDescription: "Connection lost: \(error.localizedDescription)")
+            }
 
         case .closed:
             handleSessionLost(generation: generation, errorDescription: nil)
         }
+    }
+
+    /// P5-T4 single auth-rejection path: same teardown + per-generation dedup as
+    /// handleSessionLost, but NO reconnect scheduling — retrying a rejected token
+    /// is the forbidden silent loop (contract: "expired token → clear error"). The
+    /// shared terminal-event dedup (sessionLostHandledGeneration) also ensures a
+    /// later .closed for the same generation cannot schedule a retry. Recovery =
+    /// token rotation (updateConfig diff) or manual connect; the rejection is NOT a
+    /// persistent lock. R7: only static, token-free strings are surfaced.
+    private func handleAuthRejection(generation: Int, authError: VisionBridgeAuthError) {
+        guard generation == sessionGeneration else { return } // stale event from a superseded session
+        guard !isManualDisconnect else { return }
+        guard sessionLostHandledGeneration != generation else { return }
+        sessionLostHandledGeneration = generation
+
+        pingTimer?.invalidate()
+        pingTimer = nil
+        let wasConnected = isConnected
+        isConnected = false
+        transport.cancel()
+        if wasConnected {
+            onDisconnect?()
+        }
+        onAuthFailure?(authError)
+        onError?(authError.errorDescription ?? "Vision Bridge rejected the token")
     }
 
     /// Single session-lost path for receive-failure / close / ping-failure events.

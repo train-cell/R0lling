@@ -16,6 +16,11 @@ import Foundation
 ///   they fail with `VisionBridgeTransportError.noActiveSession` (total functions).
 /// - `cancel` is idempotent and callable from any state; `connect` after `cancel`
 ///   establishes a fresh session. No zombie callbacks survive cancellation.
+/// - When the server rejects the Bearer token at handshake (HTTP 401), conformers
+///   SHOULD deliver `.failure(VisionBridgeAuthError.tokenRejected)` — the client's
+///   backoff policy must NOT retry a rejected token (P5-T4: "expired token → clear
+///   error, not a silent loop"). The production transport confirms rejection with an
+///   authenticated /activity probe (the 401 status is invisible in URLSession errors).
 public protocol VisionBridgeTransport: AnyObject {
     func connect(request: VisionBridgeConnectRequest, handler: @escaping (VisionBridgeTransportEvent) -> Void)
     func send(text: String, completion: @escaping (Error?) -> Void)
@@ -57,6 +62,22 @@ public enum VisionBridgeTransportError: Error, LocalizedError {
     }
 }
 
+/// Typed authentication failure: the bridge rejected the Bearer token at
+/// handshake (HTTP 401). Distinct from transient transport failures — the
+/// reconnect backoff policy MUST NOT retry a rejected token (P5-T4 contract:
+/// "expired token → clear error, not a silent loop"). Static, token-free
+/// description (R7 / F-KN-4 discipline).
+public enum VisionBridgeAuthError: Error, LocalizedError, Equatable {
+    case tokenRejected
+
+    public var errorDescription: String? {
+        switch self {
+        case .tokenRejected:
+            return "Vision Bridge rejected the token — re-pair or update it in Settings"
+        }
+    }
+}
+
 /// Production transport: URLSessionWebSocketTask behind the VisionBridgeTransport
 /// seam. Faithfully reproduces the pre-P5 socket semantics (VisionBridgeClient.swift
 /// :131-213, :496-570): fresh session per connect, stale-callback identity guards
@@ -65,6 +86,9 @@ final class URLSessionVisionBridgeTransport: NSObject, VisionBridgeTransport, UR
     private var urlSession: URLSession?
     private var webSocketTask: URLSessionWebSocketTask?
     private var handler: ((VisionBridgeTransportEvent) -> Void)?
+    /// P5-T4: kept for the auth-failure probe (headers are replayed on /activity;
+    /// never logged, never in URLs — R7). Cleared with the session on teardown.
+    private var lastConnectRequest: VisionBridgeConnectRequest?
 
     // MARK: - VisionBridgeTransport
 
@@ -74,6 +98,7 @@ final class URLSessionVisionBridgeTransport: NSObject, VisionBridgeTransport, UR
         // (pre-P5 ordering, VisionBridgeClient.swift:139-147).
         teardownSession()
         self.handler = handler
+        self.lastConnectRequest = request
 
         let session = URLSession(configuration: .default, delegate: self, delegateQueue: .main)
         urlSession = session
@@ -109,12 +134,34 @@ final class URLSessionVisionBridgeTransport: NSObject, VisionBridgeTransport, UR
 
     // MARK: - Private
 
+    /// Derives the authenticated /activity probe URL from a WS connect URL
+    /// (ws→http, wss→https; same host/port; path forced to /activity; query and
+    /// fragment dropped — the probe carries auth in HEADERS only, R7). Returns nil
+    /// for non-WS schemes. P5-T4: the production transport uses this to confirm a
+    /// -1011 handshake rejection with an authenticated probe (R9: the HTTP 401
+    /// status is NOT visible in the URLSessionWebSocketTask error — see
+    /// docs/merge-evidence/P5-T4/r9-error-shape.log).
+    static func authProbeURL(from wsURL: URL) -> URL? {
+        guard var comps = URLComponents(url: wsURL, resolvingAgainstBaseURL: false) else { return nil }
+        switch comps.scheme?.lowercased() {
+        case "ws": comps.scheme = "http"
+        case "wss": comps.scheme = "https"
+        default: return nil
+        }
+        guard let host = comps.host, !host.isEmpty else { return nil }
+        comps.path = "/activity"
+        comps.query = nil
+        comps.fragment = nil
+        return comps.url
+    }
+
     private func teardownSession() {
         let oldTask = webSocketTask
         let oldSession = urlSession
         webSocketTask = nil
         urlSession = nil
         handler = nil
+        lastConnectRequest = nil
         oldTask?.cancel(with: .goingAway, reason: nil)
         oldSession?.invalidateAndCancel()
     }
@@ -138,9 +185,67 @@ final class URLSessionVisionBridgeTransport: NSObject, VisionBridgeTransport, UR
                 }
                 self.receiveNext(for: task)
             case .failure(let error):
-                self.handler?(.failure(error))
+                // P5-T4: a handshake rejection (-1011) is confirmed with an
+                // authenticated /activity probe before delivery — the 401 status
+                // is invisible in the URLSession error (R9 evidence:
+                // docs/merge-evidence/P5-T4/r9-error-shape.log). Other failures
+                // are transport errors and pass through unchanged.
+                if Self.isHandshakeRejection(error) {
+                    self.probeAuthThenDeliver(task: task, originalError: error)
+                } else {
+                    self.handler?(.failure(error))
+                }
             }
         }
+    }
+
+    // MARK: - P5-T4 auth-failure classification (production transport)
+
+    /// R9 grounding (r9-error-shape.log): the real bridge answers a wrong-token WS
+    /// handshake with HTTP 401 BEFORE upgrade; URLSessionWebSocketTask surfaces it
+    /// as NSURLErrorDomain -1011 ("bad response") with NO HTTP status in userInfo.
+    /// -1011 is ambiguous (any non-101 response), so it triggers the probe; -1004
+    /// (cannot connect) and all other codes are plain transport failures.
+    /// (Raw code pinned as a named constant: the NSURLError Swift enum is not in
+    /// scope under this toolchain's Foundation.)
+    private static let badServerResponseCode = -1011
+
+    private static func isHandshakeRejection(_ error: Error) -> Bool {
+        let ns = error as NSError
+        return ns.domain == NSURLErrorDomain && ns.code == Self.badServerResponseCode
+    }
+
+    /// Confirms a handshake rejection with an authenticated GET /activity (the same
+    /// Bearer headers as the WS request; server.py:543-569 — 401 = rejected token,
+    /// 200/429/5xx = not an auth rejection). ONLY HTTP 401 is reclassified as
+    /// .tokenRejected; everything else keeps the original transport error → normal
+    /// backoff. Delivery is marshalled to main (the transport's delegate queue) and
+    /// re-checked against session identity: a superseded/cancelled session during
+    /// the probe drops the result (no zombie callback).
+    private func probeAuthThenDeliver(task: URLSessionWebSocketTask, originalError: Error) {
+        guard let request = lastConnectRequest,
+              let probeURL = Self.authProbeURL(from: request.url) else {
+            handler?(.failure(originalError))
+            return
+        }
+        var probeRequest = URLRequest(url: probeURL)
+        probeRequest.timeoutInterval = 3
+        for (field, value) in request.headers {
+            probeRequest.setValue(value, forHTTPHeaderField: field)
+        }
+        let session = URLSession(configuration: .ephemeral)
+        session.dataTask(with: probeRequest) { [weak self] _, response, _ in
+            session.invalidateAndCancel()
+            DispatchQueue.main.async { [weak self] in
+                guard let self, task === self.webSocketTask else { return } // superseded/cancelled mid-probe
+                let status = (response as? HTTPURLResponse)?.statusCode
+                if status == 401 {
+                    self.handler?(.failure(VisionBridgeAuthError.tokenRejected))
+                } else {
+                    self.handler?(.failure(originalError))
+                }
+            }
+        }.resume()
     }
 
     // MARK: - URLSessionWebSocketDelegate
