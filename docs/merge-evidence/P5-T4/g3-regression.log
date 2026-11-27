@@ -1,0 +1,18 @@
+=== G3 REGRESSION — 2026-12-09T01:28:16Z ===
+cmd: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer swift test --scratch-path .build-p5t4 (MAIN TREE, full suite)
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 439 tests, with 0 failures (0 unexpected) in 14.338 (14.361) seconds
+Test Suite 'All tests' passed at 2026-12-09 03:28:33.268.
+	 Executed 439 tests, with 0 failures (0 unexpected) in 14.338 (14.367) seconds
+SUITE EXIT: 0
+
+BUNDLE TOTALS: RollingCaptureKitTests 282 (baseline 261 + P5-T4 new 21) | R0llingTests 439 (baseline 402 + parallel-agent P6-T1 additions 37, all green — attributable via suite names)
+
+=== 5 STATIC GUARDS (each separately) ===
+verify_all_subsystems: exit 0
+verify_theme_apple_meta_compliance: exit 0
+verify_assistant_chat_context: exit 0
+verify_transcript_keyword_tagging: exit 0
+verify_ui_source_contracts: exit 0

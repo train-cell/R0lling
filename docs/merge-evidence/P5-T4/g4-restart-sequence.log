@@ -1,0 +1,22 @@
+[t= 0.01s] connecting to ws://127.0.0.1:18800/ws (token present, dummy)
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[Bridge] WebSocket opened
+[Bridge] Status: connected
+[t= 0.02s] MARKER connected (initial session established)
+[Bridge] WebSocket receive error: The operation couldn’t be completed. Socket is not connected
+[t=16.04s] MARKER session-lost (Connection lost: The operation couldn’t be completed. Socket is not connected)
+[Bridge] Reconnecting in 2.0s (attempt 1)
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[Bridge] WebSocket receive error: Could not connect to the server.
+[t=18.06s] reconnect attempt failed (#2): Connection lost: Could not connect to the server.
+[Bridge] Reconnecting in 4.0s (attempt 2)
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[Bridge] WebSocket receive error: Could not connect to the server.
+[t=22.08s] reconnect attempt failed (#3): Connection lost: Could not connect to the server.
+[Bridge] Reconnecting in 8.0s (attempt 3)
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[Bridge] WebSocket opened
+[Bridge] Status: connected
+[t=30.12s] MARKER recovered (status connected after session loss)
+[t=35.02s] FINAL: sawConnected=true sawSessionLost=true recovered=true reconnectErrors=3
+MARKER restart-sequence: PASS (connect → kill → backoff attempts → restart → recovery)
