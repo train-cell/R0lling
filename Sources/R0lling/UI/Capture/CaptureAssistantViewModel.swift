@@ -40,6 +40,20 @@ public struct CaptureAssistantTranscriptEntry: Identifiable, Equatable {
         self.text = text
         self.toolCallNames = toolCallNames
     }
+
+    /// P6-T4 (VoiceOver, WCAG 4.1.2): the combined transcript-bubble label — speaker + text,
+    /// PLUS tool-call NAMES when present (the P6-T1 inline label dropped them, so VoiceOver
+    /// users never heard which tools a turn invoked). Tool RESULTS stay behind the session
+    /// boundary (names only, per this type's contract); the a11y label lists them all —
+    /// the visual truncation to 2 chips is a space constraint, not an information one.
+    public var accessibilityLabel: String {
+        let speaker = isUser ? "You" : "Assistant"
+        guard !toolCallNames.isEmpty else { return "\(speaker): \(text)" }
+        let tools = toolCallNames.joined(separator: ", ")
+        // Avoid doubling terminal punctuation when the message already ends a sentence.
+        let separator: String = [".", "!", "?"].contains(where: text.hasSuffix) ? " " : ". "
+        return "\(speaker): \(text)\(separator)Tools used: \(tools)"
+    }
 }
 
 /// The session-state slice the assistant UI renders. Mirrors the oracle's published
@@ -302,6 +316,57 @@ public final class CaptureAssistantViewModel: ObservableObject {
             parts.append("Glasses battery \(battery) percent")
         }
         return parts.joined(separator: ", ")
+    }
+
+    // MARK: P6-T4 accessibility derived strings (WCAG 4.1.2 names for every contract element)
+    //
+    // The thin view renders these (P6-T1 pattern: the view-model owns derived UI strings,
+    // the view only forwards intents) so macOS tests can pin them without UIKit. The P6-T1
+    // G4e table's inline view strings move here verbatim — same VoiceOver output, now
+    // testable; identifiers/hints/traits stay with the view (source-contract pinned).
+
+    /// Session-state pill (combined element): "Session state: <Disconnected/Ready/…>".
+    public var sessionStateAccessibilityLabel: String {
+        "Session state: \(snapshot.state.rawValue)"
+    }
+
+    /// Mode-picker pill label; the view adds the .isSelected trait for the active mode.
+    public func modeAccessibilityLabel(_ mode: VisionMode) -> String {
+        "\(mode.name) mode"
+    }
+
+    /// Status banner label (P6-T1 table #6): waveform icon → live transcription,
+    /// sparkles icon → assistant status. Nil when no banner is rendered.
+    public var statusBannerAccessibilityLabel: String? {
+        guard let banner = activeStatusBanner else { return nil }
+        return banner.icon == "waveform" ? "Live transcription" : "Assistant status"
+    }
+
+    /// Status banner value = the banner text (VoiceOver reads label + value).
+    public var statusBannerAccessibilityValue: String? { activeStatusBanner?.text }
+
+    /// Offline reconnect CTA (preview region, contract element 1).
+    public var reconnectCTAAccessibilityLabel: String { "Reconnect to the assistant bridge" }
+
+    /// HD Snap button (contract element 6); the view applies .disabled when gated.
+    public var snapAccessibilityLabel: String { "Capture HD photo" }
+    public var snapAccessibilityHint: String {
+        "Takes a high-resolution snapshot and asks the assistant to read or describe it."
+    }
+
+    /// Reset button (oracle reset lifecycle; confirmation dialog is system-provided).
+    public var resetAccessibilityLabel: String { "Reset conversation" }
+    public var resetAccessibilityHint: String {
+        "Clears the transcript and starts a new assistant session."
+    }
+
+    /// Error-banner dismiss button (dismiss-until-new-error lifecycle).
+    public var errorDismissAccessibilityLabel: String { "Dismiss error" }
+
+    /// Journal assistant tools button (R8/D4 reachability route to AssistantView).
+    public var journalToolsAccessibilityLabel: String { "Journal assistant tools" }
+    public var journalToolsAccessibilityHint: String {
+        "Opens the journal AI assistant with the observation game and meal review."
     }
 
     // MARK: Intents (forwarded to the seam; guarded — never invent state)

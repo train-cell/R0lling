@@ -20,12 +20,20 @@ import RollingCaptureKit
 //     is a P7-T1 handoff (Glasses/** + AppState.swift are not owned by P3-T3 — R12).
 //   - Embedding into AppState/TodayView is P7-T1 wiring; this panel is the ready surface.
 
+/// Accessible bright red for SMALL TEXT / critical emphasis on dark capture surfaces.
+/// P6-T4 contrast audit: pure `Color.red` (#FF0000) measures ~3.4:1 on R0llingTheme
+/// surfaces — below the WCAG 1.4.3 4.5:1 small-text threshold; this tint measures ≥5:1
+/// on bgPrimary/bgSurface composites. Used for critical telemetry values, the permission-
+/// card denial icon and the mic live/armed caption. (Rings/fills that are redundant
+/// decoration keep pure red — state is never conveyed by colour alone.)
+let captureAccessibleRed = Color(red: 1.0, green: 0.45, blue: 0.45)
+
 /// Severity → system color for telemetry emphasis (shared by the capture UI files).
 func glassesTelemetrySeverityColor(_ severity: GlassesTelemetrySeverity) -> Color {
     switch severity {
     case .normal, .informational: return .secondary
     case .warning: return .orange
-    case .critical: return .red
+    case .critical: return captureAccessibleRed // was .red (~4.1:1 on bgPrimary, P6-T4)
     }
 }
 
@@ -108,6 +116,7 @@ public struct GlassesTelemetryPanel: View {
     private var simulationBanner: some View {
         HStack(spacing: 8) {
             Image(systemName: "eyeglasses")
+                .accessibilityHidden(true) // decorative — the banner text carries the content
             Text("Simulation mode — no live glasses device. Telemetry rows show honest no-data states.")
                 .font(.caption)
         }

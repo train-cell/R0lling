@@ -21,6 +21,13 @@ import RollingCaptureKit
 // text input bar, per-mode quick-action chips, model-switcher pill and the settings sheet —
 // none are in the P6-T1 contract list; settings/model consolidation is P6-T2 scope.
 
+/// P6-T4 contrast fix: deterministic error-banner fill. The platform `Color.red` (dark-mode
+/// system red) at 0.85 opacity measured #DD3D40 on-screen (sRGB-tagged simulator screenshots,
+/// pixel-verified) → white banner text 4.36:1, just below the WCAG 1.4.3 4.5:1 small-text
+/// threshold. This explicit sRGB red measures 6.08:1 with white and is stable across
+/// platforms/appearances (no platform-color drift in a pinned-contrast contract).
+private let captureErrorBannerFill = Color(red: 0.76, green: 0.10, blue: 0.12)
+
 public struct CaptureAssistantView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isShowingJournalAssistant = false
@@ -158,7 +165,7 @@ public struct CaptureAssistantView: View {
             .padding(.vertical, 8)
             .background(R0llingTheme.bgSurface.opacity(0.85), in: Capsule())
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Session state: \(viewModel.snapshot.state.rawValue)")
+            .accessibilityLabel(viewModel.sessionStateAccessibilityLabel)
 
             Spacer(minLength: 0)
 
@@ -172,8 +179,9 @@ public struct CaptureAssistantView: View {
                     .background(R0llingTheme.bgSurface.opacity(0.85), in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Journal assistant tools")
-            .accessibilityHint("Opens the journal AI assistant with the observation game and meal review.")
+            .accessibilityLabel(viewModel.journalToolsAccessibilityLabel)
+            .accessibilityHint(viewModel.journalToolsAccessibilityHint)
+            .accessibilityIdentifier("capture.assistant.journalTools")
         }
     }
 
@@ -239,8 +247,9 @@ public struct CaptureAssistantView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(mode.name) mode")
+        .accessibilityLabel(viewModel.modeAccessibilityLabel(mode))
         .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityIdentifier("capture.assistant.mode.\(mode.id)")
     }
 
     // MARK: - Preview region (contract element 1)
@@ -253,6 +262,7 @@ public struct CaptureAssistantView: View {
                 Image(systemName: "wifi.exclamationmark")
                     .font(.system(size: 40, weight: .thin))
                     .foregroundStyle(R0llingTheme.textMuted)
+                    .accessibilityHidden(true) // decorative — the CTA button carries the name
                 Button {
                     Task { await viewModel.toggleMic() }
                 } label: {
@@ -269,13 +279,15 @@ public struct CaptureAssistantView: View {
                     .overlay(Capsule().strokeBorder(R0llingTheme.borderSubtle, lineWidth: 0.75))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Reconnect to the assistant bridge")
+                .accessibilityLabel(viewModel.reconnectCTAAccessibilityLabel)
+                .accessibilityIdentifier("capture.assistant.reconnect")
             }
         case .waitingForFrames(let label):
             VStack(spacing: 12) {
                 Image(systemName: "eyeglasses")
                     .font(.system(size: 44, weight: .thin))
                     .foregroundStyle(R0llingTheme.textMuted)
+                    .accessibilityHidden(true) // decorative — the text below carries the state
                 Text("Waiting for frames from \(label)…")
                     .font(.subheadline)
                     .foregroundStyle(R0llingTheme.textSecondary)
@@ -292,6 +304,7 @@ public struct CaptureAssistantView: View {
                 Image(systemName: "camera.fill")
                     .font(.system(size: 40, weight: .thin))
                     .foregroundStyle(R0llingTheme.textMuted)
+                    .accessibilityHidden(true) // decorative — the text below carries the state
                 Text("Live preview is available on device")
                     .font(.subheadline)
                     .foregroundStyle(R0llingTheme.textSecondary)
@@ -363,8 +376,8 @@ public struct CaptureAssistantView: View {
                 .strokeBorder(R0llingTheme.borderSubtle, lineWidth: 0.5)
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(banner.icon == "waveform" ? "Live transcription" : "Assistant status")
-        .accessibilityValue(banner.text)
+        .accessibilityLabel(viewModel.statusBannerAccessibilityLabel ?? "Assistant status")
+        .accessibilityValue(viewModel.statusBannerAccessibilityValue ?? "")
     }
 
     private func thermalPill(_ text: String) -> some View {
@@ -373,7 +386,9 @@ public struct CaptureAssistantView: View {
             Text(text)
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(R0llingTheme.textPrimary)
+        // P6-T4 contrast fix: white-on-orange measured ~2.6:1 (WCAG 1.4.3 fail); dark
+        // text on the orange fill measures ~5.7:1 — the warning keeps its orange identity.
+        .foregroundStyle(R0llingTheme.bgPrimary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(Color.orange.opacity(0.85), in: Capsule())
@@ -405,6 +420,7 @@ public struct CaptureAssistantView: View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.caption.weight(.semibold))
+                .accessibilityHidden(true) // decorative — the message text carries the content
             Text(message)
                 .font(.footnote.weight(.medium))
                 .lineLimit(3)
@@ -419,13 +435,14 @@ public struct CaptureAssistantView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Dismiss error")
+                .accessibilityLabel(viewModel.errorDismissAccessibilityLabel)
+                .accessibilityIdentifier("capture.assistant.errorDismiss")
             }
         }
         .foregroundStyle(Color.white)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .background(Color.red.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(captureErrorBannerFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     // MARK: - Bottom controls (mic + snap + reset; contract elements 3 & 6)
@@ -446,8 +463,9 @@ public struct CaptureAssistantView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Reset conversation")
-            .accessibilityHint("Clears the transcript and starts a new assistant session.")
+            .accessibilityLabel(viewModel.resetAccessibilityLabel)
+            .accessibilityHint(viewModel.resetAccessibilityHint)
+            .accessibilityIdentifier("capture.assistant.reset")
 
             Button {
                 Task { await viewModel.toggleMic() }
@@ -458,6 +476,7 @@ public struct CaptureAssistantView: View {
             .frame(width: 92)
             .accessibilityLabel(viewModel.micAccessibilityLabel)
             .accessibilityHint(viewModel.micAccessibilityHint)
+            .accessibilityIdentifier("capture.assistant.mic")
 
             Button {
                 Task { await viewModel.snap() }
@@ -475,8 +494,9 @@ public struct CaptureAssistantView: View {
             }
             .buttonStyle(.plain)
             .disabled(!viewModel.isSnapEnabled)
-            .accessibilityLabel("Capture HD photo")
-            .accessibilityHint("Takes a high-resolution snapshot and asks the assistant to read or describe it.")
+            .accessibilityLabel(viewModel.snapAccessibilityLabel)
+            .accessibilityHint(viewModel.snapAccessibilityHint)
+            .accessibilityIdentifier("capture.assistant.snap")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 10)
@@ -518,10 +538,12 @@ public struct CaptureAssistantView: View {
             }
 
             Text(viewModel.micStatusCaption)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                // P6-T4 Dynamic Type fix: a fixed 10pt font never scales (WCAG 1.4.4);
+                // the semantic .caption2 style grows with the environment (rounded design kept).
+                .font(.system(.caption2, design: .rounded, weight: .bold))
                 .foregroundStyle(
                     viewModel.snapshot.state == .listening || viewModel.snapshot.isMicArmed
-                        ? Color.red
+                        ? captureAccessibleRed // pure Color.red measured ~3.4:1 on the capsule (P6-T4)
                         : R0llingTheme.textSecondary
                 )
         }
@@ -581,9 +603,11 @@ private struct CaptureAssistantMessageBubble: View {
             if isUser { Spacer(minLength: 48) }
 
             VStack(alignment: isUser ? .trailing : .leading, spacing: 4) {
+                // P6-T4 contrast fix: the sender label was accentPurple on the user bubble
+                // (~1.8:1, WCAG 1.4.3 fail) — accessible text tokens on both bubble surfaces.
                 Text(isUser ? "You" : "Assistant")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(isUser ? R0llingTheme.accentPurple : R0llingTheme.textSecondary)
+                    .foregroundStyle(isUser ? R0llingTheme.textPrimary : R0llingTheme.textSecondary)
                     .textCase(.uppercase)
 
                 Text(entry.text)
@@ -596,16 +620,16 @@ private struct CaptureAssistantMessageBubble: View {
                     HStack(spacing: 4) {
                         Image(systemName: "wrench.and.screwdriver")
                             .font(.caption2)
-                            .foregroundStyle(R0llingTheme.accentPurple)
+                            .foregroundStyle(R0llingTheme.accentPurple) // decorative; names carry meaning
                         ForEach(Array(entry.toolCallNames.prefix(2).enumerated()), id: \.offset) { _, tool in
                             Text(tool)
                                 .font(.caption2)
-                                .foregroundStyle(R0llingTheme.accentPurple)
+                                .foregroundStyle(R0llingTheme.textPrimary) // was accentPurple (~2.8:1, P6-T4)
                         }
                         if entry.toolCallNames.count > 2 {
                             Text("+\(entry.toolCallNames.count - 2)")
                                 .font(.caption2)
-                                .foregroundStyle(R0llingTheme.textMuted)
+                                .foregroundStyle(R0llingTheme.textPrimary) // was textMuted (~3.6:1, P6-T4)
                         }
                     }
                 }
@@ -620,7 +644,9 @@ private struct CaptureAssistantMessageBubble: View {
                 bubbleShape.strokeBorder(R0llingTheme.borderSubtle, lineWidth: 0.5)
             )
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(isUser ? "You" : "Assistant"): \(entry.text)")
+            // P6-T4 fix: the view-model entry label includes tool-call NAMES (the old inline
+            // label dropped them — VoiceOver users never heard which tools ran).
+            .accessibilityLabel(entry.accessibilityLabel)
 
             if !isUser { Spacer(minLength: 48) }
         }
@@ -661,6 +687,11 @@ private final class CaptureAssistantPreviewUIView: UIView {
         imageView.clipsToBounds = true
         imageView.frame = bounds
         imageView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // P6-T4 (WCAG 1.1.1): the camera feed is non-text content — give VoiceOver an
+        // honest text alternative instead of silence. The frame itself stays unlabelled
+        // per-pixel (no fabricated descriptions); the label names the surface.
+        imageView.isAccessibilityElement = true
+        imageView.accessibilityLabel = "Live preview from the glasses camera"
         addSubview(imageView)
     }
 
