@@ -73,7 +73,7 @@ public struct MainTabView: View {
         }
     }
 
-    private let primaryDestinations: [MainDestination] = [.today, .journal, .fitness, .wellness]
+    private let primaryDestinations: [MainDestination] = [.today, .journal, .fitness, .wellness, .assistant]
 
     public var body: some View {
         ZStack(alignment: .bottom) {

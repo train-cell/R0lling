@@ -615,4 +615,16 @@ final class CaptureAssistantViewTests: XCTestCase {
         XCTAssertTrue(viewModelSource.contains("protocol CaptureAssistantSessioning"))
         XCTAssertTrue(viewModelSource.contains("protocol CaptureAssistantDeviceStateProviding"))
     }
+
+    func testAssistantPromotedToPrimaryTabBar() throws {
+        // User decision P6-T3 (2026-12-09, docs/MERGE_UI_DECISIONS.md §6 Decision 1):
+        // `.assistant` is promoted into the primary tab bar as a 5th button.
+        let app = try readSource("Sources/R0lling/App/R0llingApp.swift")
+        guard let line = app.split(separator: "\n").first(where: { $0.contains("primaryDestinations") && $0.contains("[.today") }) else {
+            return XCTFail("primaryDestinations declaration not found in R0llingApp.swift")
+        }
+        XCTAssertTrue(
+            line.contains(".assistant"),
+            "User decision P6-T3: primaryDestinations must include .assistant (5th primary tab)")
+    }
 }
