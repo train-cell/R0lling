@@ -1,0 +1,105 @@
+G4 — P4-T4 · INDEPENDENT CHECK LOG (black-box benchmark)
+Date: 2026-12-09 (local)
+
+Method: the black-box benchmark IS the independent check (task-defined G4).
+Nothing here relies on unit tests or on bridge internals: a standalone driver
+(bench_p4t4.py) talks HTTP/WS to a DISPOSABLE bridge instance (:18801, dummy
+token via env) + mock Hermes (:18802), exactly like an iOS client would.
+Raw per-run timestamps/values: results/*.jsonl. Reproducibility re-check:
+recorded below + auto-computed in results/summary.md.
+
+== Instance setup (R14: disposable only; live :18790 NEVER contacted) ==
+Pre-checks:
+  $ lsof -nP -iTCP:18801 -iTCP:18802 -iTCP:18800 -sTCP:LISTEN   -> no listeners (exit 1)
+  $ bridge/.venv/bin/python -c "import soundfile, aiohttp"       -> OK (exit 0; Python 3.12.15, aiohttp 3.14.5)
+  $ say -v '?' | grep -iE 'greek|ελληνικ'                        -> NO el voice (exit 1) [P4-T2 precedent holds]
+  $ ls ~/AI-Lab/models/audio/                                     -> cohere-transcribe-2.0, whisper-large-v3-turbo,
+                                                                     chatterbox-multilingual-v3 present
+Fixtures (16kHz mono pcm_s16le, ffprobe-verified "pcm_s16le,16000,1"):
+  $ say -o en-short.aiff "Hello world. This is a test of the speech pipeline."
+  $ ffmpeg -i en-short.aiff -ar 16000 -ac 1 -c:a pcm_s16le en-short-16k.wav   (exit 0)
+  $ python wave 440Hz sine 2s -> tone-16k.wav                                      (exit 0)
+  el-short-16k.wav: generated LATER via the bridge's own Chatterbox TTS (mock [el]
+  marker mode) — no el `say` voice on host; documented limitation (P4-T2 precedent).
+
+Instance #1 (cold observations — NO preload):
+  $ PYTHONDONTWRITEBYTECODE=1 bridge/.venv/bin/python docs/merge-evidence/P4-T4/mock_hermes.py \
+      > mock-hermes.log 2>&1 &                                    -> PID 46855, /health {"status":"ok"}
+  $ VISION_BRIDGE_TOKEN=<dummy> API_SERVER_KEY=<dummy> PYTHONDONTWRITEBYTECODE=1 \
+      bridge/.venv/bin/python bridge/server.py --host 127.0.0.1 --port 18801 \
+      --hermes-url http://127.0.0.1:18802 --tts-mode chatterbox \
+      > bridge-p4t4.log 2>&1 &                                    -> PID 46857
+  /health: {"status":"ok","tts":true,"stt_engine":"cohere-transcribe-2","hermes":"connected"}
+
+== Phase runs (all: P4T4_TOKEN=<dummy> bench_p4t4.py <phase>; exit 0 each) ==
+1. setup-el (instance #1)  -> TTS COLD OBSERVATION (decisive raw lines):
+   bridge-p4t4.log: "Loading Chatterbox Multilingual v3 (MLX)..."
+                    "Chatterbox Multilingual v3 loaded in 17.83s"
+                    "Resetting audio worker after TimeoutError on op=tts"
+                    "Turn done id=p4t4-setup-el total=25041ms (stt=0ms hermes=1ms tts=25039ms) audio=False"
+   => cold TTS (load 17.83s + first gen) EXCEEDS tts_timeout=25s -> iOS fallback.
+      Recorded as n=1 cold observation + configuration finding (preload recommended).
+2. s1 (instance #1)        -> STT cold + 10 warm en + 3 norm probes:
+   bridge-p4t4.log: "Cohere Transcribe 2 loaded in 0.57s"
+   cold run: client 778.9ms / server 748ms, ok=True, exact transcript
+   warm runs 1-10: client 124.2-130.2ms (median 127.2), ALL exact-match transcripts
+   norm probes: el-GR->"el" OK, en-US->"en" OK, auto+tone->echo "auto" (finding)
+3. s2 (instance #1)        -> 10 runs, MOCK Hermes (labeled): client_reply median
+   1483.1ms; run #1 = 2697.8ms incl. chatterbox reload 0.82s (bridge log:
+   "Chatterbox Multilingual v3 loaded in 0.82s"); warm-only runs 2-10: median
+   1481.4 / p95 1520.4; server hermes_ms=1 (mock — orchestration only).
+4. Cleanup instance #1: $ kill 46857 -> :18801 free (lsof exit 1).
+   Orphan check: $ ps -ax -o pid,ppid,command | grep audio_worker.py
+   -> ONLY PID 1148 (PPID 935 = LIVE VB bridge worker, ~/vision-bridge)
+      — NOT mine, left untouched (R14/R10). My worker exited with the bridge.
+5. Instance #2 (warm measurements — PRELOAD):
+   $ ... bridge/server.py --host 127.0.0.1 --port 18801 --hermes-url ... \
+       --tts-mode chatterbox --preload-stt --preload-tts > bridge-p4t4-warm.log 2>&1 &
+   -> PID 47027; bridge-p4t4-warm.log: "Cohere Transcribe 2 loaded in 0.35s",
+      "Chatterbox Multilingual v3 loaded in 0.82s" (startup preload)
+6. setup-el (instance #2)  -> Greek fixture generated: warm TTS 1705ms,
+   downloaded 179564 bytes (24kHz raw) -> ffmpeg -> el-short-16k.wav
+   (ffprobe: pcm_s16le,16000,1 — passthrough format, same as en fixture)
+7. s3 (instance #2)        -> 10 runs: client_reply median 1555.3 / p95 1593.8;
+   server tts_ms median 1553.0 / p95 1591.8; fetch 0.5-0.6ms; 10/10 audio_url OK
+8. s4 (instance #2)        -> 10 runs en: post->transcript median 157.9,
+   post->reply (E2E) median 1731.5 / p95 1753.9; server total median 1728.5
+   (stt 154.0 + hermes 1.0 mock + tts 1573.5); 10/10 OK
+9. s4-el (instance #2)     -> 10 runs el: post->transcript median 181.7,
+   E2E median 1744.8 / p95 1762.2; server total median 1741.5 (stt 178.5,
+   tts 1563.5); 10/10 OK
+10. s1-el (instance #2)    -> 10 runs el: client median 152.4 / p95 159.2;
+    server median 148.5; transcripts IDENTICAL across all 10 runs:
+    "Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας." (vs fixture text "μια"
+    -> WER 0.1429, stable — S5 quality signal)
+11. probe (instance #2)    -> system-test-voice.wav = ENGLISH speech ("Hello.
+    This is a short test of the local audio laboratory..."), 167ms — NOT a Greek
+    fixture candidate; documented (results/probe.jsonl)
+12. repro (instance #2)    -> s1-repro 10 runs + s4-repro 10 runs (see below)
+13. s5                     -> quality aggregation from saved JSONL (no bridge load):
+    en exact-match 10/10, WER median/max 0.0; el exact 0/10, WER median/max
+    0.1429; normalization el-GR->el TRUE, en-US->en TRUE
+14. summary                -> results/summary.md (auto table + repro comparison)
+
+== Reproducibility re-check (G4 requirement — logged) ==
+Re-ran 2 scenarios (10 runs each, same preload-warm instance):
+  S1 en warm client:  original median 127.2ms (n=10) vs repro 130.8ms (n=10)
+                      -> delta +2.8% -> WITHIN ~10%
+  S4 en E2E client:   original median 1731.5ms (n=10) vs repro 1677.8ms (n=10)
+                      -> delta -3.1% -> WITHIN ~10%
+Raw: results/s1-repro.jsonl, results/s4-repro.jsonl; comparison auto-computed
+in results/summary.md § Reproducibility. No variance explanation needed (both
+within threshold).
+
+== Cleanup verification (R14 hygiene) ==
+  $ kill 47027 46855; sleep 2
+  $ lsof -nP -iTCP:18801 -iTCP:18802 -sTCP:LISTEN   -> no listeners (exit 1) = FREE
+  $ ps -ax -o pid,ppid,command | grep audio_worker.py -> only PID 1148 (LIVE VB worker, untouched)
+  $ lsof -nP -iTCP:18790 -sTCP:LISTEN               -> live bridge still up (never touched)
+  R7 redaction: LAN IP 192.168.1.159 -> [REDACTED-IP] in bridge-p4t4.log +
+  bridge-p4t4-warm.log (1 occurrence each); post-redaction scan of the whole
+  evidence dir for private IP patterns -> 0 hits. Dummy tokens only:
+  "p4t4-dummy-token-not-real", "p4t4-dummy-key-not-real" (never printed in
+  results; bridge logs "Token: [configured]").
+
+G4 verdict: pass — black-box benchmark with raw per-run evidence + reproducibility re-check.

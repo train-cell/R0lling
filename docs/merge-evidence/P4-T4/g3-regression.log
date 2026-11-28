@@ -1,0 +1,53 @@
+G3 — P4-T4 · Latency & quality measurement
+Date: 2026-12-09 (local)
+
+Task-defined G3 (orchestrator prompt): "doc complete, no placeholders, numbers
+traceable to raw results files; git footprint = owned paths only".
+Note: NO code files were created/modified by this task (benchmark + docs only),
+so the Swift suite state is unchanged from the orchestrator's 721/721 run at
+base 8e095cc; bridge/ code is byte-identical between 8e095cc and HEAD 3ec9be2
+(git diff -- bridge/ empty), so the measured numbers apply to current HEAD.
+
+== 1. Git footprint = owned paths only ==
+$ git status --short -- docs/
+?? docs/MERGE_PERFORMANCE.md          <- OWNED (new)
+?? docs/merge-evidence/P4-T4/         <- OWNED (evidence dir)
+?? docs/merge-evidence/P6-T2/         <- parallel agent (P6-T2), NOT touched by this task
+exit=0
+
+$ git status --short   (full, excluding .build-*/.iso-*/build-sim* artifacts)
+ M Sources/R0lling/UI/SettingsView.swift            <- parallel agent (P6-T2), NOT touched
+?? Tests/R0llingTests/CaptureSettingsIntegrationTests.swift  <- parallel agent (P6-T2)
+?? node_modules/ ?? package.json ?? pnpm-lock.yaml  <- pre-existing/foreign, NOT touched
+?? docs/MERGE_PERFORMANCE.md                        <- OWNED
+?? docs/merge-evidence/P4-T4/                       <- OWNED
+=> This task's footprint: exactly the two owned paths. R12 satisfied.
+
+== 2. Placeholder scan ==
+$ grep -nE "TODO|TBD|FIXME|XXX|<[a-z-]+>|placeholder|PENDING" \
+    docs/MERGE_PERFORMANCE.md docs/merge-evidence/P4-T4/README.md
+exit=1 (no matches — clean; README status finalized to DONE)
+
+== 3. Numbers traceable to raw results (independent spot-check, NOT via summary.md) ==
+$ bridge/.venv/bin/python -c "<recompute medians straight from results/*.jsonl>"
+S4 en E2E median: 1731.5 (doc: 1731.5)   MATCH
+S4 el E2E median: 1744.8 (doc: 1744.8)   MATCH
+S1 en warm median: 127.2 (doc: 127.2)    MATCH
+S3 tts median:    1553.0 (doc: 1553.0)   MATCH
+exit=0
+
+Raw results inventory (per-run records):
+  results/s1.jsonl       24 records (1 cold + 10 en warm + 10 el warm + 3 norm probes)
+  results/s2.jsonl       10 records (mock Hermes; run #1 = semi-cold reload, labeled)
+  results/s3.jsonl       10 records
+  results/s4.jsonl       20 records (10 en + 10 el)
+  results/s1-repro.jsonl 10 records · results/s4-repro.jsonl 10 records
+  results/setup-el.jsonl  2 records (cold-timeout obs + warm fixture-gen)
+  results/probe.jsonl     1 record · results/s5.jsonl 1 record
+  results/summary.md      auto-generated table (same numbers as doc)
+
+== 4. Character-level doc sanity ==
+Non-Greek/Latin stray-script scan of docs/MERGE_PERFORMANCE.md: only legitimate
+chars (·, «», ✓, §, →). No CJK/Arabic/Cyrillic contamination. exit=0
+
+G3 verdict: pass (task-defined scope).
