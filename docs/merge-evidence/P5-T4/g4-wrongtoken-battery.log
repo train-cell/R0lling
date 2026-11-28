@@ -1,0 +1,21 @@
+
+[t= 0.00s] === probe wrong-token: token=present expectConnected=false
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[t=10.04s] probe wrong-token RESULT: authErrors=1 connectionLost=0 connected=false statuses=[]
+[t=10.04s] probe wrong-token error message: Vision Bridge rejected the token — re-pair or update it in Settings
+MARKER wrong-token: PASS (typed auth rejection, NO retry loop in 10s)
+
+[t=10.04s] === probe empty-token: token=<empty> expectConnected=false
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[t=20.07s] probe empty-token RESULT: authErrors=1 connectionLost=0 connected=false statuses=[]
+[t=20.07s] probe empty-token error message: Vision Bridge rejected the token — re-pair or update it in Settings
+MARKER empty-token: PASS (typed auth rejection, NO retry loop in 10s)
+
+[t=20.07s] === probe correct-token-control: token=present expectConnected=true
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[Bridge] WebSocket opened
+[Bridge] Status: connected
+[t=25.10s] probe correct-token-control RESULT: authErrors=0 connectionLost=0 connected=true statuses=["connected"]
+MARKER correct-token-control: PASS (control connected)
+
+MARKER battery: PASS (0 failures)
