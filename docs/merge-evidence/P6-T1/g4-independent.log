@@ -1,0 +1,174 @@
+# G4 Independent Check — P6-T1 (black-box, simulator-based; NOT unit tests)
+
+Method: iOS Simulator black-box run of the shipped app artifact (xcodebuild sim build),
+simctl launch/screenshot/log inspection. Unit tests were NOT trusted for any claim below.
+DEV-1: all xcodebuild/simctl commands ran with DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer.
+DEV-3: VM-only testing (user policy); hardware paths documented BLOCKED, never faked.
+R7: no secrets in any artifact — screenshots show only simulator status bar + app UI; the
+preserved crash report was scanned (0 hits for token/secret/password/api-key).
+
+## G4a — Launch + alive + crash scan (iPhone 17, EAE185CF-3E58-405F-BD6F-AB0AB2BDE439)
+
+1. `xcrun simctl boot` + `bootstatus -b` → exit 0
+2. `xcrun simctl install …/build-sim-p6t1/Debug-iphonesimulator/R0llingApp.app` → exit 0
+3. `xcrun simctl spawn <udid> launchctl setenv R0LLING_INITIAL_DESTINATION assistant` → exit 0
+   (debug-only initial-destination hook in MainTabView — see DEV-10 candidate note below)
+4. `xcrun simctl launch com.personal.r0lling` → exit 0, PID 44732
+5. Alive at +6s: `simctl spawn … launchctl list` → `44732  0  UIKitApplication:com.personal.r0lling[4f7f][rb-legacy]` (status 0)
+6. Crash scan: NO new crash reports after the gate fix (only the pre-gate report below, timestamped 03:31:39, before the gated rebuild)
+7. Screenshot → `g4-assistant-iphone17.png` (rendered: status bar, mode pills, offline CTA,
+   telemetry disclosure, honest unavailable banner, Reset/mic/HD Snap controls, tab bar)
+
+## G4b — PRE-GATE CRASH (found by this independent check; fixed; root cause + handoff)
+
+First launch attempt (pre-gate build) CRASHED at launch when the assistant destination was
+the initial tab. Evidence preserved: `g4-precgate-crash-report.ips` (R7-scanned, clean).
+
+Exact fault (from the .ips + sim log):
+```
+EXC_BREAKPOINT / SIGTRAP — libswiftCore _assertionFailure
+  MWDATCore +0x1b9ac
+  RayBanManager.startMonitoringRegistration()
+  SessionViewModel.init(config:)
+  CaptureAssistantLiveSession.init(viewModel:)   ← P6-T1 factory (default argument)
+  CaptureAssistantServiceFactory.makeDefault()
+  CaptureAssistantView._viewModel (@StateObject)
+```
+os_log (same process, PID 44050):
+```
+[com.personal.r0lling:MetaDAT] DAT SDK configuration failed: WearablesError(rawValue: 4343146496)
+MWDATCore/Wearables.swift:370: Fatal error: Call `configure()` before attempting to access Wearables!
+```
+
+Root cause (R9 — evidence, not guess): `Wearables.configure()` FAILS on the iOS Simulator
+(no Meta AI companion infrastructure; simulator DAT verification requires MWDATMockDevice,
+which Package.swift does not link — MERGE_DAT_1_1_0_NOTES.md §B6). Every subsequent
+`Wearables.shared` access is a FATAL runtime assertion. `SessionViewModel.init` →
+`RayBanManager.startMonitoringRegistration()` touches it unconditionally. This is a LATENT
+pre-P6-T1 defect: the vision-bridge oracle has the same unguarded pattern
+(ClaudeVision/Services/RayBanManager.swift:83,116) and R0lling's own
+`LiveGlassesAvailability.normalizedRegistrationState` is equally fatal when configure failed —
+no pre-P6-T1 R0lling code path instantiated SessionViewModel at launch, so the crash never
+fired before. P6-T1's assistant destination was the first such path; the sim gate caught it.
+
+Fix inside owned paths (P6-T1): `CaptureAssistantServiceFactory.makeDefault()` does NOT
+construct the live session under `#if targetEnvironment(simulator)` — the assistant renders
+its honest "session unavailable in this environment" state instead of crashing. Real-device
+behavior keeps the oracle-proven flow (configure succeeds → live session). The proper root
+fix (guard Wearables access in RayBanManager / expose the configure result from
+CaptureLifecycle, then replace the compile-time gate with a real readiness signal) belongs to
+the DAT/Session owner — R12: those paths are not owned by P6-T1. HANDOFF item H-1 (below).
+
+Post-gate relaunch: steps G4a 3–7 above → alive, zero crashes, screenshots captured.
+
+## G4c — Navigation regression (other tabs render)
+
+Headless tab TAPPING is BLOCKED in this environment (simctl has no tap/key-event injection;
+AppleScript UI scripting requires accessibility permission the host lacks — P5-T3 precedent,
+never forced per R11). Substitution (documented, never faked): the debug-only
+`R0LLING_INITIAL_DESTINATION` env hook (set via `simctl spawn … launchctl setenv`) launches
+the app directly into each destination; each render is screenshot-verified:
+
+| Tab | Screenshot | Rendered content verified |
+|---|---|---|
+| assistant | g4-assistant-iphone17.png | CaptureAssistantView (all six contract elements) |
+| journal | g4-nav-journal-iphone17.png | CalendarView: header, search field, filter pills, empty state |
+| fitness | g4-nav-fitness-iphone17.png | FitnessView (tab bar selection moved) |
+| wellness | g4-nav-wellness-iphone17.png | BiohackingHubView (tab bar selection moved) |
+| today | g4-nav-today-iphone17.png | TodayView (default destination, unchanged) |
+
+App alive after the whole sequence (`launchctl list` → 1 UIKitApplication entry, status 0).
+Source-level proof that only the assistant case changed: `git diff` of R0llingApp.swift shows
+the `.assistant` destination block + the initial-destination hook only; every other
+MainDestination case is byte-identical (also pinned by testMainDestinationAssistantRoutesToCaptureAssistantView).
+
+## G4d — WIDE / NARROW layout screenshots
+
+| Device | UDID | Screenshot | Result |
+|---|---|---|---|
+| iPhone 17 (pinned, standard) | EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 | g4-assistant-iphone17.png | all elements render, no clipping |
+| WIDE — iPhone 18 Pro Max | 8230C729-ECB3-4CF7-AB88-35A36F10327F | g4-assistant-wide-iphone18promax.png | layout scales; controls centered |
+| NARROW — iPhone 17e | 89677C83-B580-4766-8280-CBF2B51B3D47 | g4-assistant-narrow-iphone17e.png | banner wraps to 2 lines; no clipping |
+
+Both secondary sims booted, installed the same artifact, launched into the assistant
+destination, screenshotted, shut down (exit 0 each).
+
+## G4e — VoiceOver accessibility-label table (source-grep proof; deeper a11y QA = P6-T4)
+
+Grep source: `grep -n "accessibilityLabel\|accessibilityHint\|accessibilityValue\|accessibilityElement\|accessibilityAddTraits" Sources/R0lling/UI/Capture/CaptureAssistantView.swift`
+(line numbers at task end state; dynamic labels resolve in CaptureAssistantViewModel.swift).
+
+| # | Element | VoiceOver label / hint / value | Source (file:line) |
+|---|---|---|---|
+| 1 | Connection capsule (dot+source+battery) | combined; dynamic: "Bridge connected/disconnected[, Source <label>][, Glasses battery N percent]" | CaptureAssistantView.swift:140-141 + ViewModel.connectionAccessibilityLabel |
+| 2 | Session state pill | combined; "Session state: <Disconnected/Ready/Listening/Thinking/Speaking>" | :160-161 |
+| 3 | Journal assistant tools button | label "Journal assistant tools"; hint "Opens the journal AI assistant with the observation game and meal review." | :175-176 |
+| 4 | Mode pill (each) | "<mode name> mode"; .isSelected trait when active | :242-243 |
+| 5 | Offline reconnect CTA | "Reconnect to the assistant bridge" | :272 |
+| 6 | Live status banner | combined; label "Live transcription" (waveform) / "Assistant status" (sparkles); value = banner text | :365-367 |
+| 7 | Thermal warning pill | combined; "Glasses thermal warning"; value = warning text | :380-382 |
+| 8 | Error dismiss button | "Dismiss error" | :422 |
+| 9 | Reset button | "Reset conversation"; hint "Clears the transcript and starts a new assistant session." | :449-450 |
+| 10 | Mic button | dynamic label: "Reconnect to the assistant bridge" / "Stop assistant reply" / "Mute microphone" / "Start listening"; hint: interrupt vs arm/disarm | :459-460 + ViewModel.micAccessibilityLabel/Hint |
+| 11 | HD Snap button | "Capture HD photo"; hint "Takes a high-resolution snapshot and asks the assistant to read or describe it."; .disabled when gated | :478-479 |
+| 12 | Transcript bubble (each) | combined; "<You/Assistant>: <message text>" | :622-623 |
+
+Embedded P3-T3 components keep their own labels (GlassesTelemetryPanel /
+GlassesPermissionStatusCard — hidden-with-reason rows carry written reasons as labels).
+
+## G4f — BLOCKED sub-checks (DEV-3 discipline; never faked)
+
+- Live DAT session on simulator: BLOCKED (environmental — Wearables.configure fails;
+  MWDATMockDevice not linked, DAT notes §B6). Substitution: honest unavailable rendering
+  (screenshot) + seam-level unit proofs (37 tests) + iOS typecheck of the live conformer
+  (261 CaptureAssistant* symbols in the app dylib).
+- Real-device run with connected Ray-Ban glasses: BLOCKED per DEV-3 (VM-only policy).
+- Manual VoiceOver session / tap-through interaction: BLOCKED (headless sim, no accessibility
+  permission; P5-T3 precedent). Substitutions: source-grep label table (G4e) + launch-based
+  navigation renders (G4c). Deeper a11y QA is P6-T4 scope per the task brief.
+
+## HANDOFF items surfaced by G4
+
+- H-1 (DAT/Session owner, P7-T1+): guard `Wearables.shared` access when configure failed
+  (RayBanManager.startMonitoringRegistration, LiveGlassesAvailability.normalizedRegistrationState)
+  or expose CaptureLifecycle's configure result as a safe readiness signal; then replace the
+  factory's `targetEnvironment(simulator)` gate with the real signal. Evidence: this log §G4b.
+- H-2 (P7-T1, AppState): app-level session lifetime (oracle keeps SessionViewModel alive
+  app-wide; P6-T1's is a per-destination @StateObject — a fresh session per tab visit);
+  real `isSimulationMode` for the device-state seam; P3-T1 handoff items 1-4 re-documented.
+- H-3 (P5-T3 carry): gate CaptureSessionViewModel.applyPairingURL's double consumer with the
+  VisionBridgePairing host policy (Session/** not owned).
+- H-4 (P4-T2 carry): a UI-visible `.textOnly` TTS signal needs an Audio/** seam; today the
+  outcome is consumed inside SpeechManager.playRemoteAudio (never fake audio).
+## Addendum — P5-T4 G5 findings response (orchestrator handoff, after G4 completion)
+
+P5-T4 committed mid-task (8e095cc + parity c609ced); its G5 review handed two Info findings
+to P6-T1 (docs/merge-evidence/P5-T4/g5-review.md lines 59-60). Disposition:
+
+- **F-P5T4-3 (double-connect consolidation) — ADDRESSED in owned paths.**
+  `CaptureAssistantViewModel.toggleMic()` now guards with `isConnectInFlight`: a second tap
+  while a connect() attempt is in flight is a no-op; the connect window is exactly the
+  `await session.connect()` span. Red→green pinned by
+  `testToggleMicDoesNotStackConnectWhileInFlight` (suspended fake connect; unguarded build
+  recorded 2 connects → red ("2") != ("1"); guarded build records 1 → green, 38/38).
+  Residual (handoff H-3): `SessionViewModel.applyPairingURL`'s OWN double connect
+  (updateConfig rotation reconnect + explicit connect()) is Session/** code — not owned by
+  P6-T1; the transport's generation guard supersedes the overlap harmlessly (P5-T4 pinned).
+  Consolidation belongs to the Session owner.
+
+- **F-P5T4-2 (reconnecting state + typed auth rejection) — PARTIALLY ADDRESSED + HANDOFF.**
+  (a) Typed auth rejection: `SessionViewModel` wires `bridge.onError`/`onDisconnect` but NOT
+  `onAuthFailure`; the typed slot was unused, so `CaptureAssistantLiveSession` consumes it
+  (same main-actor hopping pattern as Session's own onError) and routes
+  `VisionBridgeAuthError.errorDescription` ("…re-pair or update it in Settings") into the
+  session error channel → the assistant error banner surfaces it honestly. iOS typecheck only
+  (guarded conformer; not exercisable on the macOS host). Single-slot hazard documented in
+  code + H-5.
+  (b) Reconnecting/backoff state: NOT ADDRESSED — `ClaudeBridge`/`SessionViewModel` publish
+  no reconnecting/backoff signal (only isConnected/mode/networkSatisfied); during the
+  proactive-supersession window `isConnected` stays true until the new session confirms
+  (F-P5T4-2 text). Surfacing it from P6-T1 would require fabricating state (R9). HANDOFF H-5:
+  Transport/Session owner publishes the reconnecting/backoff phase (e.g. a bridge-published
+  flag or ConnectionPhase); the P6-T1 integration point is ready — add one field to
+  `CaptureAssistantSnapshot`, map it in `CaptureAssistantLiveSession.buildSnapshot`, and the
+  status pill renders it beside `SessionState.rawValue`.
