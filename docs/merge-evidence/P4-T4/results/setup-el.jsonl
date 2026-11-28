@@ -1,0 +1,2 @@
+{"scenario": "tts-cold-obs", "ok": false, "client_reply_ms": 25043.1, "server_tts_ms": 25039, "reply_text": "Αυτό είναι μια ελληνική απάντηση δοκιμής ταχύτητας.", "audio_url": null}
+{"scenario": "tts-cold-obs", "ok": true, "client_reply_ms": 1708.8, "server_tts_ms": 1705, "reply_text": "Αυτό είναι μια ελληνική απάντηση δοκιμής ταχύτητας.", "audio_url": "/files/39651b402c2264909e56d843beb5d10a8d89cd406082daede6f79c18fc29ad71.wav", "fetch_ms": 2.1, "audio_bytes": 179564, "fixture_16k": "el-short-16k.wav"}
