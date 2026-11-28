@@ -1,0 +1,79 @@
+Building for debugging...
+[1 / 10]
+[2 / 5] R0llingTests-product
+[4 / 7] R0llingTests-product
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureAssistantViewTests.swift:109:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m107 |[0;0m     override func setUp() {
+[0;36m108 |[0;0m         super.setUp()
+[0;36m109 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m110 |[0;0m     }
+[0;36m111 |[0;0m 
+    [0;36m:[0;0m
+[0;36m115 |[0;0m     }
+[0;36m116 |[0;0m 
+[0;36m117 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m118 |[0;0m         let defaults = UserDefaults.standard
+[0;36m119 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureAssistantViewTests.swift:113:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m111 |[0;0m 
+[0;36m112 |[0;0m     override func tearDown() {
+[0;36m113 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m114 |[0;0m         super.tearDown()
+[0;36m115 |[0;0m     }
+[0;36m116 |[0;0m 
+[0;36m117 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m118 |[0;0m         let defaults = UserDefaults.standard
+[0;36m119 |[0;0m         for key in modePersistenceKeys {
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[10 / 12] R0llingTests-product
+Build complete! (1,23 sec)
+Test Suite 'Selected tests' started at 2026-12-09 10:47:12.903.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 10:47:12.908.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 10:47:12.908.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 10:47:12.908.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-12-09 10:47:12.950.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 10:47:12.954.
+Test Suite 'CaptureAssistantViewTests' started at 2026-12-09 10:47:12.954.
+Test Case '-[R0llingTests.CaptureAssistantViewTests testAssistantPromotedToPrimaryTabBar]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureAssistantViewTests.swift:626: error: -[R0llingTests.CaptureAssistantViewTests testAssistantPromotedToPrimaryTabBar] : XCTAssertTrue failed - User decision P6-T3: primaryDestinations must include .assistant (5th primary tab)
+Test Case '-[R0llingTests.CaptureAssistantViewTests testAssistantPromotedToPrimaryTabBar]' failed (0.255 seconds).
+Test Suite 'CaptureAssistantViewTests' failed at 2026-12-09 10:47:13.209.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.255 (0.255) seconds
+Test Suite 'R0llingTests.xctest' failed at 2026-12-09 10:47:13.209.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.255 (0.255) seconds
+Test Suite 'Selected tests' failed at 2026-12-09 10:47:13.209.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.255 (0.260) seconds
+Note: Some test targets reported failures:
+  - R0llingTests (XCTest)
+Building for debugging...
+[2 / 4] R0lling
+[4 / 6] R0lling
+[11 / 14] R0llingTests-product
+[13 / 14] R0llingTests-product
+[14 / 16] R0llingTests-product
+Build complete! (2,81 sec)
+Test Suite 'Selected tests' started at 2026-12-09 10:47:29.933.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 10:47:29.938.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 10:47:29.938.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 10:47:29.938.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-12-09 10:47:29.980.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 10:47:29.985.
+Test Suite 'CaptureAssistantViewTests' started at 2026-12-09 10:47:29.985.
+Test Case '-[R0llingTests.CaptureAssistantViewTests testAssistantPromotedToPrimaryTabBar]' started.
+Test Case '-[R0llingTests.CaptureAssistantViewTests testAssistantPromotedToPrimaryTabBar]' passed (0.001 seconds).
+Test Suite 'CaptureAssistantViewTests' passed at 2026-12-09 10:47:29.986.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 10:47:29.986.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 10:47:29.986.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.006) seconds
