@@ -1,0 +1,236 @@
+2026-12-09 03:57:49,099 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18801 (LAN: [REDACTED-IP]:18801)
+2026-12-09 03:57:49,099 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18802 | TTS: chatterbox | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 03:57:49,099 INFO [vision-bridge] Open http://127.0.0.1:18801 on this Mac for status & token copy
+2026-12-09 03:57:49,100 INFO [vision-bridge] Starting local MLX audio worker (~/antigarvity/R0lling/bridge/.venv/bin/python)
+2026-12-09 03:57:49,129 INFO [vision-bridge] [audio_worker] Ready (stdin JSON-lines loop)
+2026-12-09 03:57:49,129 INFO [vision-bridge] [audio_worker] Loading Cohere Transcribe 2 (MLX)...
+2026-12-09 03:57:49,480 INFO [vision-bridge] [audio_worker] Cohere Transcribe 2 loaded in 0.35s
+2026-12-09 03:57:49,480 INFO [vision-bridge] [audio_worker] Loading Chatterbox Multilingual v3 (MLX)...
+2026-12-09 03:57:50,279 INFO [vision-bridge] pkuseg not available - Chinese segmentation will be skipped
+2026-12-09 03:57:50,279 INFO [vision-bridge] Loaded multilingual tokenizer (NFKD,fullcase preprocessing)
+2026-12-09 03:57:50,279 INFO [vision-bridge] Loading S3Tokenizer from mlx-community/S3TokenizerV2...
+2026-12-09 03:57:50,281 INFO [vision-bridge] Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+2026-12-09 03:57:50,298 INFO [vision-bridge] Loaded S3Tokenizer weights
+2026-12-09 03:57:50,298 INFO [vision-bridge] Warning: conds.safetensors not found - ref_audio will be required
+2026-12-09 03:57:50,298 INFO [vision-bridge] [audio_worker] Chatterbox Multilingual v3 loaded in 0.82s
+2026-12-09 03:57:50,298 INFO [vision-bridge] Audio worker preloaded: {'ok': True, 'stt_loaded': True, 'tts_loaded': True}
+2026-12-09 03:57:53,022 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:57:53 +0200] "GET /health HTTP/1.1" 200 508 "-" "curl/8.7.1"
+2026-12-09 03:58:02,266 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:02 +0200] "GET /health HTTP/1.1" 200 509 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:02,266 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 03:58:02,570 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:02 +0200] "POST /message HTTP/1.1" 200 294 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:02,570 INFO [vision-bridge] Turn start id=p4t4-setup-el source=iphone has_image=False img_kb=0.0 text='[el] δοκιμαση παραγωγης ελληνικου δειγματος'
+2026-12-09 03:58:04,277 INFO [vision-bridge] Turn done id=p4t4-setup-el total=1706ms (stt=0ms hermes=1ms tts=1705ms) audio=True
+2026-12-09 03:58:04,277 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:04 +0200] "GET /activity HTTP/1.1" 200 934 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:04,279 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:04 +0200] "GET /files/39651b402c2264909e56d843beb5d10a8d89cd406082daede6f79c18fc29ad71.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:04,313 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 03:58:04,313 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:02 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:10,822 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:10 +0200] "GET /health HTTP/1.1" 200 509 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:10,822 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 03:58:11,125 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:11 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:11,125 INFO [vision-bridge] Turn start id=p4t4-s3-1 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:12,651 INFO [vision-bridge] Turn done id=p4t4-s3-1 total=1526ms (stt=0ms hermes=1ms tts=1525ms) audio=True
+2026-12-09 03:58:12,651 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:12 +0200] "GET /activity HTTP/1.1" 200 1217 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:12,652 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:12 +0200] "GET /files/205c3cbf264b1166d1f22b3c4e1e76c6e589ecad3aac5cb790591460e8108ae8.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:12,956 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:12 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:12,956 INFO [vision-bridge] Turn start id=p4t4-s3-2 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:14,485 INFO [vision-bridge] Turn done id=p4t4-s3-2 total=1529ms (stt=0ms hermes=1ms tts=1527ms) audio=True
+2026-12-09 03:58:14,485 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:14 +0200] "GET /activity HTTP/1.1" 200 1501 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:14,486 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:14 +0200] "GET /files/5d412706e40b3ac2ad86101cdd155c6efd18dc6a2a6fa1dcdd0fd380f46adc7b.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:14,789 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:14 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:14,789 INFO [vision-bridge] Turn start id=p4t4-s3-3 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:16,321 INFO [vision-bridge] Turn done id=p4t4-s3-3 total=1532ms (stt=0ms hermes=1ms tts=1530ms) audio=True
+2026-12-09 03:58:16,321 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:16 +0200] "GET /activity HTTP/1.1" 200 1784 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:16,322 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:16 +0200] "GET /files/c1a5d5221f01d9c0b34cc6200c63e22ea81231dfa88ff55aee4b6c864b9b456c.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:16,625 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:16 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:16,625 INFO [vision-bridge] Turn start id=p4t4-s3-4 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:18,225 INFO [vision-bridge] Turn done id=p4t4-s3-4 total=1600ms (stt=0ms hermes=1ms tts=1599ms) audio=True
+2026-12-09 03:58:18,226 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:18 +0200] "GET /activity HTTP/1.1" 200 2067 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:18,226 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:18 +0200] "GET /files/f147faffc2cc6b4de8609cb75f13d792942a3ea73d9e9d44b9b19f2906dcfdb7.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:18,529 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:18 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:18,529 INFO [vision-bridge] Turn start id=p4t4-s3-5 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:20,114 INFO [vision-bridge] Turn done id=p4t4-s3-5 total=1584ms (stt=0ms hermes=1ms tts=1583ms) audio=True
+2026-12-09 03:58:20,114 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:20 +0200] "GET /activity HTTP/1.1" 200 2350 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:20,115 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:20 +0200] "GET /files/d3685aed125438a478484df6876335077e7d4122aef20346822f4e773b4e8570.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:20,418 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:20 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:20,418 INFO [vision-bridge] Turn start id=p4t4-s3-6 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:21,954 INFO [vision-bridge] Turn done id=p4t4-s3-6 total=1536ms (stt=0ms hermes=1ms tts=1535ms) audio=True
+2026-12-09 03:58:21,954 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:21 +0200] "GET /activity HTTP/1.1" 200 2633 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:21,955 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:21 +0200] "GET /files/47e152491328672e01bedf585fefe150a5f3ddce0ead8ef5bf707e4227c1971f.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:22,258 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:22 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:22,258 INFO [vision-bridge] Turn start id=p4t4-s3-7 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:23,819 INFO [vision-bridge] Turn done id=p4t4-s3-7 total=1560ms (stt=0ms hermes=1ms tts=1559ms) audio=True
+2026-12-09 03:58:23,819 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:23 +0200] "GET /activity HTTP/1.1" 200 2916 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:23,820 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:23 +0200] "GET /files/17f07458a49ac1e2340d33e509ee4b1a477eab417da43260341cddbcd01c2b76.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:24,123 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:24 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:24,123 INFO [vision-bridge] Turn start id=p4t4-s3-8 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:25,683 INFO [vision-bridge] Turn done id=p4t4-s3-8 total=1560ms (stt=0ms hermes=1ms tts=1559ms) audio=True
+2026-12-09 03:58:25,684 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:25 +0200] "GET /activity HTTP/1.1" 200 3199 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:25,685 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:25 +0200] "GET /files/3bc69895b73338d8f93af89c51f891e2c823ad173c280fd0c8837b5208a3af2b.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:25,988 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:25 +0200] "POST /message HTTP/1.1" 200 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:25,988 INFO [vision-bridge] Turn start id=p4t4-s3-9 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:27,540 INFO [vision-bridge] Turn done id=p4t4-s3-9 total=1552ms (stt=0ms hermes=1ms tts=1551ms) audio=True
+2026-12-09 03:58:27,540 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:27 +0200] "GET /activity HTTP/1.1" 200 3482 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:27,541 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:27 +0200] "GET /files/8ae5922e43903de1c9a13b68639bfea19f0467b36e78288112945db7b7d499fd.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:27,844 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:27 +0200] "POST /message HTTP/1.1" 200 291 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:27,844 INFO [vision-bridge] Turn start id=p4t4-s3-10 source=iphone has_image=False img_kb=0.0 text='Give me a short status reply for the TTS benchmark.'
+2026-12-09 03:58:29,401 INFO [vision-bridge] Turn done id=p4t4-s3-10 total=1556ms (stt=0ms hermes=1ms tts=1555ms) audio=True
+2026-12-09 03:58:29,401 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:29 +0200] "GET /activity HTTP/1.1" 200 3766 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:29,402 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:29 +0200] "GET /files/41baee4da43aa3428bac4979a9c2e33b4ca7c9e83945e5062aa85a0015d0db23.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:29,705 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 03:58:29,705 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:10 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:35,146 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:35 +0200] "GET /health HTTP/1.1" 200 509 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:35,146 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 03:58:35,452 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:35 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:35,608 INFO [vision-bridge] Turn start id=p4t4-s4-1 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:37,199 INFO [vision-bridge] Turn done id=p4t4-s4-1 total=1747ms (stt=156ms hermes=0ms tts=1590ms) audio=True
+2026-12-09 03:58:37,199 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:37 +0200] "GET /activity HTTP/1.1" 200 4051 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:37,504 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:37 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:37,661 INFO [vision-bridge] Turn start id=p4t4-s4-2 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:39,240 INFO [vision-bridge] Turn done id=p4t4-s4-2 total=1736ms (stt=156ms hermes=1ms tts=1579ms) audio=True
+2026-12-09 03:58:39,241 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:39 +0200] "GET /activity HTTP/1.1" 200 4336 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:39,546 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:39 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:39,700 INFO [vision-bridge] Turn start id=p4t4-s4-3 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:41,248 INFO [vision-bridge] Turn done id=p4t4-s4-3 total=1702ms (stt=153ms hermes=0ms tts=1548ms) audio=True
+2026-12-09 03:58:41,249 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:41 +0200] "GET /activity HTTP/1.1" 200 4621 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:41,554 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:41 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:41,707 INFO [vision-bridge] Turn start id=p4t4-s4-4 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:43,307 INFO [vision-bridge] Turn done id=p4t4-s4-4 total=1753ms (stt=153ms hermes=1ms tts=1600ms) audio=True
+2026-12-09 03:58:43,308 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:43 +0200] "GET /activity HTTP/1.1" 200 4906 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:43,613 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:43 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:43,765 INFO [vision-bridge] Turn start id=p4t4-s4-5 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:45,314 INFO [vision-bridge] Turn done id=p4t4-s4-5 total=1701ms (stt=152ms hermes=1ms tts=1548ms) audio=True
+2026-12-09 03:58:45,314 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:45 +0200] "GET /activity HTTP/1.1" 200 5191 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:45,620 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:45 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:45,776 INFO [vision-bridge] Turn start id=p4t4-s4-6 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:47,347 INFO [vision-bridge] Turn done id=p4t4-s4-6 total=1727ms (stt=155ms hermes=1ms tts=1570ms) audio=True
+2026-12-09 03:58:47,347 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:47 +0200] "GET /activity HTTP/1.1" 200 5476 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:47,653 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:47 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:47,805 INFO [vision-bridge] Turn start id=p4t4-s4-7 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:49,383 INFO [vision-bridge] Turn done id=p4t4-s4-7 total=1730ms (stt=152ms hermes=1ms tts=1577ms) audio=True
+2026-12-09 03:58:49,383 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:49 +0200] "GET /activity HTTP/1.1" 200 5761 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:49,689 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:49 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:49,842 INFO [vision-bridge] Turn start id=p4t4-s4-8 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:51,396 INFO [vision-bridge] Turn done id=p4t4-s4-8 total=1707ms (stt=153ms hermes=1ms tts=1553ms) audio=True
+2026-12-09 03:58:51,397 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:51 +0200] "GET /activity HTTP/1.1" 200 6046 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:51,702 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:51 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:51,863 INFO [vision-bridge] Turn start id=p4t4-s4-9 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:53,425 INFO [vision-bridge] Turn done id=p4t4-s4-9 total=1723ms (stt=160ms hermes=1ms tts=1561ms) audio=True
+2026-12-09 03:58:53,425 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:53 +0200] "GET /activity HTTP/1.1" 200 6331 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:53,730 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:53 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:53,892 INFO [vision-bridge] Turn start id=p4t4-s4-10 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 03:58:55,473 INFO [vision-bridge] Turn done id=p4t4-s4-10 total=1743ms (stt=162ms hermes=1ms tts=1580ms) audio=True
+2026-12-09 03:58:55,474 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:55 +0200] "GET /activity HTTP/1.1" 200 6617 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:58:55,776 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 03:58:55,777 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:58:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:02,230 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:02 +0200] "GET /health HTTP/1.1" 200 509 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:02,231 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 03:59:02,536 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:02 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:02,712 INFO [vision-bridge] Turn start id=p4t4-s4-el-1 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:04,288 INFO [vision-bridge] Turn done id=p4t4-s4-el-1 total=1752ms (stt=176ms hermes=1ms tts=1575ms) audio=True
+2026-12-09 03:59:04,288 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:04 +0200] "GET /activity HTTP/1.1" 200 7125 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:04,594 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:04 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:04,776 INFO [vision-bridge] Turn start id=p4t4-s4-el-2 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:06,332 INFO [vision-bridge] Turn done id=p4t4-s4-el-2 total=1738ms (stt=182ms hermes=0ms tts=1556ms) audio=True
+2026-12-09 03:59:06,333 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:06 +0200] "GET /activity HTTP/1.1" 200 7633 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:06,637 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:06 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:06,817 INFO [vision-bridge] Turn start id=p4t4-s4-el-3 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:08,360 INFO [vision-bridge] Turn done id=p4t4-s4-el-3 total=1723ms (stt=179ms hermes=0ms tts=1543ms) audio=True
+2026-12-09 03:59:08,361 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:08 +0200] "GET /activity HTTP/1.1" 200 8141 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:08,666 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:08 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:08,852 INFO [vision-bridge] Turn start id=p4t4-s4-el-4 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:10,431 INFO [vision-bridge] Turn done id=p4t4-s4-el-4 total=1764ms (stt=186ms hermes=1ms tts=1577ms) audio=True
+2026-12-09 03:59:10,431 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:10 +0200] "GET /activity HTTP/1.1" 200 8649 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:10,736 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:10 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:10,913 INFO [vision-bridge] Turn start id=p4t4-s4-el-5 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:12,474 INFO [vision-bridge] Turn done id=p4t4-s4-el-5 total=1737ms (stt=177ms hermes=1ms tts=1560ms) audio=True
+2026-12-09 03:59:12,474 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:12 +0200] "GET /activity HTTP/1.1" 200 9157 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:12,779 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:12 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:12,958 INFO [vision-bridge] Turn start id=p4t4-s4-el-6 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:14,524 INFO [vision-bridge] Turn done id=p4t4-s4-el-6 total=1744ms (stt=178ms hermes=1ms tts=1565ms) audio=True
+2026-12-09 03:59:14,524 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:14 +0200] "GET /activity HTTP/1.1" 200 9665 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:14,830 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:14 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:15,006 INFO [vision-bridge] Turn start id=p4t4-s4-el-7 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:16,569 INFO [vision-bridge] Turn done id=p4t4-s4-el-7 total=1739ms (stt=176ms hermes=1ms tts=1562ms) audio=True
+2026-12-09 03:59:16,569 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:16 +0200] "GET /activity HTTP/1.1" 200 10173 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:16,874 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:16 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:17,055 INFO [vision-bridge] Turn start id=p4t4-s4-el-8 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:18,622 INFO [vision-bridge] Turn done id=p4t4-s4-el-8 total=1748ms (stt=181ms hermes=1ms tts=1566ms) audio=True
+2026-12-09 03:59:18,622 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:18 +0200] "GET /activity HTTP/1.1" 200 10682 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:18,927 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:18 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:19,105 INFO [vision-bridge] Turn start id=p4t4-s4-el-9 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:20,666 INFO [vision-bridge] Turn done id=p4t4-s4-el-9 total=1738ms (stt=178ms hermes=1ms tts=1559ms) audio=True
+2026-12-09 03:59:20,666 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:20 +0200] "GET /activity HTTP/1.1" 200 11190 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:20,971 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:20 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:21,151 INFO [vision-bridge] Turn start id=p4t4-s4-el-10 source=iphone has_image=False img_kb=0.0 text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας.'
+2026-12-09 03:59:22,721 INFO [vision-bridge] Turn done id=p4t4-s4-el-10 total=1750ms (stt=179ms hermes=1ms tts=1570ms) audio=True
+2026-12-09 03:59:22,722 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:22 +0200] "GET /activity HTTP/1.1" 200 11699 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:23,025 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 03:59:23,025 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:02 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:59,788 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:59 +0200] "GET /health HTTP/1.1" 200 510 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 03:59:59,952 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:03:59:59 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:00,408 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:00 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:00,864 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:00 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:01,318 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:01 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:01,771 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:01 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:02,226 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:02 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:02,682 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:02 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:03,137 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:02 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:03,590 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:03 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:04,044 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:03 +0200] "POST /transcribe HTTP/1.1" 200 603 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:04,466 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:04 +0200] "GET /health HTTP/1.1" 200 510 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:04,636 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:04 +0200] "POST /transcribe HTTP/1.1" 200 409 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:13,822 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:13 +0200] "GET /health HTTP/1.1" 200 510 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:13,971 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:13 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:14,401 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:14 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:14,835 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:14 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:15,268 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:15 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:15,700 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:15 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:16,131 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:16 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:16,566 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:16 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:16,999 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:16 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:17,441 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:17 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:17,884 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:17 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:18,188 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:18 +0200] "GET /health HTTP/1.1" 200 510 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:18,189 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 04:00:18,492 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:18 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:18,669 INFO [vision-bridge] Turn start id=p4t4-s4-repro-1 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:20,393 INFO [vision-bridge] Turn done id=p4t4-s4-repro-1 total=1900ms (stt=177ms hermes=1ms tts=1723ms) audio=True
+2026-12-09 04:00:20,393 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:20 +0200] "GET /activity HTTP/1.1" 200 11990 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:20,698 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:20 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:20,850 INFO [vision-bridge] Turn start id=p4t4-s4-repro-2 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:22,382 INFO [vision-bridge] Turn done id=p4t4-s4-repro-2 total=1684ms (stt=152ms hermes=1ms tts=1531ms) audio=True
+2026-12-09 04:00:22,383 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:22 +0200] "GET /activity HTTP/1.1" 200 12281 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:22,687 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:22 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:22,834 INFO [vision-bridge] Turn start id=p4t4-s4-repro-3 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:24,341 INFO [vision-bridge] Turn done id=p4t4-s4-repro-3 total=1654ms (stt=146ms hermes=1ms tts=1506ms) audio=True
+2026-12-09 04:00:24,341 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:24 +0200] "GET /activity HTTP/1.1" 200 12572 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:24,646 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:24 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:24,792 INFO [vision-bridge] Turn start id=p4t4-s4-repro-4 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:26,292 INFO [vision-bridge] Turn done id=p4t4-s4-repro-4 total=1646ms (stt=146ms hermes=0ms tts=1500ms) audio=True
+2026-12-09 04:00:26,293 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:26 +0200] "GET /activity HTTP/1.1" 200 12863 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:26,598 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:26 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:26,742 INFO [vision-bridge] Turn start id=p4t4-s4-repro-5 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:28,231 INFO [vision-bridge] Turn done id=p4t4-s4-repro-5 total=1633ms (stt=144ms hermes=1ms tts=1489ms) audio=True
+2026-12-09 04:00:28,232 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:28 +0200] "GET /activity HTTP/1.1" 200 13154 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:28,537 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:28 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:28,689 INFO [vision-bridge] Turn start id=p4t4-s4-repro-6 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:30,256 INFO [vision-bridge] Turn done id=p4t4-s4-repro-6 total=1719ms (stt=152ms hermes=1ms tts=1567ms) audio=True
+2026-12-09 04:00:30,257 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:30 +0200] "GET /activity HTTP/1.1" 200 13445 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:30,561 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:30 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:30,707 INFO [vision-bridge] Turn start id=p4t4-s4-repro-7 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:32,228 INFO [vision-bridge] Turn done id=p4t4-s4-repro-7 total=1667ms (stt=146ms hermes=1ms tts=1520ms) audio=True
+2026-12-09 04:00:32,229 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:32 +0200] "GET /activity HTTP/1.1" 200 13736 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:32,533 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:32 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:32,680 INFO [vision-bridge] Turn start id=p4t4-s4-repro-8 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:34,237 INFO [vision-bridge] Turn done id=p4t4-s4-repro-8 total=1703ms (stt=147ms hermes=0ms tts=1556ms) audio=True
+2026-12-09 04:00:34,237 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:34 +0200] "GET /activity HTTP/1.1" 200 14027 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:34,542 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:34 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:34,693 INFO [vision-bridge] Turn start id=p4t4-s4-repro-9 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:36,246 INFO [vision-bridge] Turn done id=p4t4-s4-repro-9 total=1704ms (stt=150ms hermes=1ms tts=1553ms) audio=True
+2026-12-09 04:00:36,247 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:36 +0200] "GET /activity HTTP/1.1" 200 14318 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:36,551 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:36 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:36,697 INFO [vision-bridge] Turn start id=p4t4-s4-repro-10 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 04:00:38,193 INFO [vision-bridge] Turn done id=p4t4-s4-repro-10 total=1641ms (stt=146ms hermes=1ms tts=1495ms) audio=True
+2026-12-09 04:00:38,193 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:38 +0200] "GET /activity HTTP/1.1" 200 14610 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 04:00:38,496 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 04:00:38,497 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:04:00:18 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
