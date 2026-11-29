@@ -9,6 +9,14 @@ public final class AppState: ObservableObject {
     public let mediaStorage: MediaStorageService
     public let bufferService: RollingBufferService
     public let glassesAdapter: MetaGlassesAdapter
+    /// P7-T1 (P3-T1 handoff items 1–2, H-2): the factory-selected adapter that every glasses
+    /// operation routes through. `nil` live selection ⇒ the simulation adapter (D4 default
+    /// fallback). The concrete `glassesAdapter` property is retained for SettingsView's
+    /// buffer-target control (a concrete-type method outside MetaGlassesAdapterProtocol —
+    /// SettingsView is not owned by this task, R12) and as the retained simulation instance.
+    public var activeGlassesAdapter: any MetaGlassesAdapterProtocol {
+        liveGlassesAdapter ?? glassesAdapter
+    }
     public let speechService: SpeechTranscriptionService
     public let obsidianBridge: ObsidianVaultBridge
     public let agentManager: AgentFolderManager
@@ -102,6 +110,9 @@ public final class AppState: ObservableObject {
     @Published public private(set) var obsidianVaultWatcherError: String?
 
     private var cancellables = Set<AnyCancellable>()
+    /// Retained live adapter instance (P7-T1): constructed via GlassesAdapterFactory on the
+    /// first live selection, disconnected and replaced on re-selection — never a zombie stream.
+    private var liveGlassesAdapter: (any MetaGlassesAdapterProtocol)?
     private let obsidianFileWatcher = ObsidianFileWatcher()
     /// Keeps the selected document-provider grant alive for the open directory descriptor.
     private var obsidianWatcherScopedURL: URL?
@@ -311,38 +322,80 @@ public final class AppState: ObservableObject {
     }
 
     // MARK: - Glasses & Streaming
+    /// P3-T1 handoff item 2: mode changes RE-SELECT the adapter via GlassesAdapterFactory —
+    /// never `toggleSimulationMode` on a live adapter (documented no-op there). The old toast
+    /// ("live DAT bridge δεν είναι διαθέσιμο") would misfire for the live path, so the honest
+    /// fallback message now fires only when the selection actually stays in simulation.
+    ///
+    /// H-1 pending (DAT/Session owner): no real DAT readiness signal exists yet, so the
+    /// simulator keeps P6-T1's honest gate — `Wearables.configure()` fails in the simulator and
+    /// every later `Wearables.shared` access is fatal (docs/merge-evidence/P6-T1/g4-independent.log
+    /// §G4b). Replace this compile-time gate with the real signal once CaptureLifecycle exposes
+    /// the configure result (handoff H-1); never construct the live adapter on simulator until then.
     public func setGlassesSimulationMode(enabled: Bool) async {
-        await glassesAdapter.toggleSimulationMode(enabled: enabled)
-        isSimulationMode = await glassesAdapter.isSimulationMode
+        if enabled {
+            // Back to simulation: tear down the live adapter if active (honest lifecycle —
+            // never leave a live DAT stream running behind the simulation flag).
+            if let live = liveGlassesAdapter {
+                await live.stopStreaming()
+                await live.disconnectDevice()
+                liveGlassesAdapter = nil
+                glassesState = .disconnected
+                isStreaming = false
+            }
+            isSimulationMode = await glassesAdapter.isSimulationMode
+        } else {
+            #if targetEnvironment(simulator)
+            // H-1 gate (see doc comment): live selection is unavailable in the simulator.
+            isSimulationMode = await glassesAdapter.isSimulationMode
+            #else
+            let candidate = GlassesAdapterFactory.makeAdapter(
+                simulationModeRequested: false,
+                bufferService: bufferService,
+                initialBufferTargetSeconds: await glassesAdapter.configuredBufferTargetSeconds
+            )
+            if await !candidate.isSimulationMode {
+                if let previous = liveGlassesAdapter {
+                    await previous.stopStreaming()
+                    await previous.disconnectDevice()
+                }
+                liveGlassesAdapter = candidate
+                isSimulationMode = false
+            } else {
+                // Factory fell back to simulation (DAT not linked in this build) — honest state.
+                isSimulationMode = await glassesAdapter.isSimulationMode
+            }
+            #endif
+        }
         if isSimulationMode != enabled {
             showToast("Το live Meta DAT bridge δεν είναι διαθέσιμο· παραμένει ενεργό το Simulation.")
         }
     }
 
     public func toggleGlassesConnection() async {
-        isSimulationMode = await glassesAdapter.isSimulationMode
+        isSimulationMode = await activeGlassesAdapter.isSimulationMode
         switch glassesState {
         case .searching, .connecting:
             return
         case .connected, .streaming, .paused:
-            await glassesAdapter.disconnectDevice()
+            await activeGlassesAdapter.disconnectDevice()
             glassesState = .disconnected
             isStreaming = false
             showToast("Τα Meta Glasses αποσυνδέθηκαν.")
         case .disconnected, .error:
             do {
-                try await glassesAdapter.connectDevice()
-                glassesState = await glassesAdapter.connectionState
+                try await activeGlassesAdapter.connectDevice()
+                glassesState = await activeGlassesAdapter.connectionState
                 showToast(isSimulationMode ? "Simulation γυαλιών ενεργή." : "Τα Meta Glasses συνδέθηκαν.")
             } catch {
-                glassesState = await glassesAdapter.connectionState
+                glassesState = await activeGlassesAdapter.connectionState
                 showToast("Σφάλμα σύνδεσης: \(error.localizedDescription)")
             }
         }
     }
 
     public func toggleGlassesPrimaryAction(cameraPermissionConfirmed: Bool = false) async {
-        isSimulationMode = await glassesAdapter.isSimulationMode
+        isSimulationMode = await activeGlassesAdapter.isSimulationMode
         let action = GlassesPrimaryAction.resolve(isStreaming: isStreaming, state: glassesState)
 
         if cameraPermissionConfirmed,
@@ -355,16 +408,16 @@ public final class AppState: ObservableObject {
             }
 
             do {
-                try await glassesAdapter.requestCameraPermissionAfterUserConfirmation()
+                try await activeGlassesAdapter.requestCameraPermissionAfterUserConfirmation()
             } catch {
-                glassesState = await glassesAdapter.connectionState
+                glassesState = await activeGlassesAdapter.connectionState
                 showToast("Camera permission: \(error.localizedDescription)")
                 return
             }
 
             // Meta AI may background this app during its permission handoff. A07
             // closes the old DAT session there, so reconnect before starting capture.
-            glassesState = await glassesAdapter.connectionState
+            glassesState = await activeGlassesAdapter.connectionState
             if !glassesState.isConnected {
                 await toggleGlassesConnection()
                 guard glassesState.isConnected else { return }
@@ -389,14 +442,14 @@ public final class AppState: ObservableObject {
     public func toggleLiveStream() async {
         do {
             if isStreaming || glassesState.isLive {
-                await glassesAdapter.stopStreaming()
+                await activeGlassesAdapter.stopStreaming()
                 isStreaming = false
-                glassesState = await glassesAdapter.connectionState
+                glassesState = await activeGlassesAdapter.connectionState
                 showToast("Η ροή σταμάτησε.")
             } else {
-                try await glassesAdapter.startStreaming()
+                try await activeGlassesAdapter.startStreaming()
                 isStreaming = true
-                glassesState = await glassesAdapter.connectionState
+                glassesState = await activeGlassesAdapter.connectionState
                 showToast(isSimulationMode ? "Simulation ροή ενεργή. Συνθετικός buffer." : "Η ροή ξεκίνησε. Buffer ενεργό.")
             }
         } catch {
@@ -474,6 +527,47 @@ public final class AppState: ObservableObject {
             try await cleanupTask.value
         } catch {
             showToast("Αποτυχία καθαρισμού clip: \(error.localizedDescription)")
+        }
+    }
+
+    // MARK: - Capture → Journal (P7-T1)
+
+    /// P7-T1 contract: capture outcome (transcript/answer + frames/high-res) → REAL journal
+    /// entry. Thin app-level router over the tested `CaptureJournalImporter` seam (dedupe /
+    /// attachment / corrupt-input semantics live there, pinned by CaptureJournalIntegrationTests);
+    /// this method adds the app-level journal refresh + Obsidian export + honest toast (the
+    /// addNote pattern). καμία σιωπηλή απώλεια: every outcome is visible — saved (`true`),
+    /// deduped / empty / typed error (`false`, each with its own honest toast). The mutation
+    /// gate serializes the import against restore/orphan-cleanup races, like every other
+    /// attachment-bearing journal write.
+    @discardableResult
+    public func journalCaptureOutcome(_ payload: CaptureJournalPayload) async -> Bool {
+        do {
+            let outcome = try await mediaReferenceMutationGate.withExclusiveAccess { [self] in
+                try await CaptureJournalImporter.eisageixeStoJournal(
+                    payload,
+                    storage: storage,
+                    mediaStorage: mediaStorage
+                )
+            }
+            switch outcome {
+            case .apothikeftike(let entry):
+                await refreshEntries()
+                let obsidianWarning = await exportEntryToObsidianIfConfigured(entry)
+                showToast("✅ Η καταγραφή capture αποθηκεύτηκε.", obsidianWarning: obsidianWarning)
+                return true
+            case .dyploplotypo:
+                showToast("Το ίδιο capture έχει ήδη καταγραφεί — δεν δημιουργήθηκε διπλότυπο.")
+                return false
+            case .paraleipthike(let logos):
+                showToast("Κενό capture (\(logos.rawValue)) — δεν καταγράφηκε τίποτα.")
+                return false
+            }
+        } catch {
+            // Typed error (corrupt media / storage failure): never a fake success. The importer
+            // already rolled back any media saved for a failed commit.
+            showToast("Σφάλμα καταγραφής capture: \(error.localizedDescription)")
+            return false
         }
     }
 
@@ -692,7 +786,7 @@ public final class AppState: ObservableObject {
 
     /// A11: local-first on-device OCR; cloud vision is an optional description layer.
     public func executeWhatAmISeeing() async {
-        guard !(await glassesAdapter.isSimulationMode) else {
+        guard !(await activeGlassesAdapter.isSimulationMode) else {
             showToast("Η simulation δεν καταγράφει πραγματικές εικόνες για AI ανάλυση.")
             return
         }
@@ -746,7 +840,7 @@ public final class AppState: ObservableObject {
                         try await router.askWhatAmISeeing(imageData: image, customQuestion: nil)
                     }
                 } else {
-                    photoForOCR = try await glassesAdapter.capturePhoto()
+                    photoForOCR = try await activeGlassesAdapter.capturePhoto()
                     describeWithCloud = { image in
                         try await router.askWhatAmISeeing(imageData: image, customQuestion: nil)
                     }
@@ -863,12 +957,12 @@ public final class AppState: ObservableObject {
     /// Αξιολογεί capture από γυαλιά. `true` μόνο σε επιτυχή αποστολή (G5-002).
     @discardableResult
     public func evaluateGameCapture() async -> Bool {
-        guard !(await glassesAdapter.isSimulationMode) else {
+        guard !(await activeGlassesAdapter.isSimulationMode) else {
             showToast("Χρειάζεται πραγματική εικόνα ή εισαγωγή φωτογραφίας για αξιολόγηση.")
             return false
         }
         do {
-            let photoData = try await glassesAdapter.capturePhoto()
+            let photoData = try await activeGlassesAdapter.capturePhoto()
             return await evaluateGameCapture(imageData: photoData)
         } catch {
             showToast("Σφάλμα λήψης: \(error.localizedDescription). Δοκίμασε επιλογή φωτογραφίας.")
@@ -1217,8 +1311,8 @@ public final class AppState: ObservableObject {
             return
         }
 
-        let outcome = await glassesAdapter.handleAppLifecycle(event)
-        glassesState = await glassesAdapter.connectionState
+        let outcome = await activeGlassesAdapter.handleAppLifecycle(event)
+        glassesState = await activeGlassesAdapter.connectionState
         isStreaming = glassesState.isLive
 
         if let msg = outcome.userMessage {
