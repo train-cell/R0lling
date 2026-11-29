@@ -1,0 +1,249 @@
+# P6-T4 G4 — Independent check: accessibility & visual QA battery
+
+Independent of the unit suite (R4): simulator renders + pixel measurements + source audits.
+Unit tests never trusted for any claim below.
+
+## Method & substitutions (documented, never faked)
+
+- **Manual VoiceOver walkthrough: BLOCKED** per DEV-3 (VM-only policy) + headless simulator
+  has no accessibility permission (P5-T3/P6-T1 precedent). Substitution: source-grep label
+  audit table (extends P6-T1 G4e) + ViewModel label tests + source-contract tests. Never faked.
+- **PIL/Pillow unavailable on host** (checked: system python3.9 + homebrew 3.11/3.12/3.15 —
+  none import PIL; installing packages into the host is out of task scope). Substitution:
+  stdlib-only PNG decoder + WCAG luminance/ratio math (`tools/png_contrast.py`) — same
+  sampling methodology the dispatch asked for. PNGs verified **sRGB-tagged** (chunk scan:
+  IHDR, sRGB, eXIf, IDAT…, IEND) → raw pixel values are true sRGB; luminance math valid.
+- **Headless Dynamic Type: ONE attempt (R11 budget).** `simctl spawn <narrow> defaults write
+  -g AppleTextSizeCategory -string AX5` → relaunch → screenshot **pixel-identical** to the
+  normal dark shot (0/2962440 differing pixels, max delta 0) → the trick does not scale iOS
+  sim text. Key reverted (`defaults delete`, exit 0). Substitution: source audit (semantic
+  fonts vs fixed sizes) + SwiftUI preview-based reasoning, below.
+- **R7:** fresh simulator containers (no user data). All screenshots visually inspected
+  (assistant narrow/wide, settings narrow): only dummy/empty state — no tokens, keys, IPs or
+  personal data. Settings gateway/token fields render empty.
+
+## Screenshot inventory (docs/merge-evidence/P6-T4/)
+
+| File | Device (UDID short) | Destination | Appearance |
+|---|---|---|---|
+| g4-assistant-narrow-iphone17e-dark.png | 17e 89677C83 | assistant (DEV-10 hook) | dark |
+| g4-assistant-narrow-iphone17e-light.png | 17e 89677C83 | assistant | light (system) |
+| g4-settings-narrow-iphone17e-dark.png | 17e 89677C83 | settings | dark |
+| g4-settings-narrow-iphone17e-light.png | 17e 89677C83 | settings | light (system) |
+| g4-assistant-wide-iphone18promax-dark.png | 18PM 8230C729 | assistant | dark |
+| g4-assistant-wide-iphone18promax-light.png | 18PM 8230C729 | assistant | light (system) |
+| g4-settings-wide-iphone18promax-dark.png | 18PM 8230C729 | settings | dark |
+| g4-settings-wide-iphone18promax-light.png | 18PM 8230C729 | settings | light (system) |
+| g4-dynamictype-ax5-attempt-narrow.png | 17e 89677C83 | assistant + AX5 attempt | dark |
+
+Assistant shots re-taken after the banner fix (final build); settings shots unaffected
+(SettingsView.swift untouched by P6-T4). All launches via
+`simctl spawn … launchctl setenv R0LLING_INITIAL_DESTINATION <dest>` + `simctl launch`
+(exit 0 each; logs: g4-screenshots.log, g4-reshoot.log).
+
+## Light vs dark identity (the app pins `.preferredColorScheme(.dark)`, R0llingApp.swift:34)
+
+Full-image diffs (tolerance 2/255), back-to-back captures (status-bar clock aligned):
+
+| Pair | Differing pixels | Max delta |
+|---|---|---|
+| narrow assistant dark vs light | 0 / 2,962,440 (0.0000%) | 0 |
+| wide assistant dark vs light | 0 / 3,785,760 (0.0000%) | 0 |
+| narrow settings dark vs light (first battery) | 0 / 2,962,440 | 0 |
+| wide settings dark vs light (first battery) | 0 / 3,785,760 | 1 (dither) |
+
+→ Light appearance is **N/A by design**: the app renders dark-only; "light" system setting
+changes nothing inside the app (pixel-proven, not assumed). The contrast table below is the
+dark palette — the only rendered theme. (First-battery wide assistant pair showed 1672
+differing pixels confined to bbox (205,75)-(342,117) = the simulator status-bar CLOCK minute
+changing between captures — system UI outside app control; the re-shot clock-aligned pair is
+0-diff, above.)
+
+## Pixel-verified background regions (narrow dark assistant; mean of region)
+
+| Region | Measured | Declared token / composite | Match |
+|---|---|---|---|
+| page background | #1F2023 | bgPrimary #1F2023 | exact |
+| reconnect CTA capsule | #2E3037 | bgSurface #2E3037 | exact |
+| inactive mode pill | #36383F | bgUnselectedControl #36383F | exact |
+| active mode pill | #6C6E79 | bgSelectedControl #6C6E7A | B −1/255 (dither) |
+| bottom controls capsule | #2D2E35 | bgSurface@0.9∘bgPrimary = #2C2E35 | R +1/255 (dither) |
+| error banner, PRE-fix build | #DD3D40 (flat; two text-free strips identical) | platform Color.red@0.85∘bgPrimary would be #DD0505 (sRGB #FF0000) | MISMATCH → drove F-P6T4-12 |
+| error banner, FINAL build | #C2191F | captureErrorBannerFill #C21A1F | G −1/255 (dither) |
+| settings card background | #202028 | (SettingsView surface; measured ground truth) | — |
+| settings status value | #A3A0F5 (lightest px) | accentLavender #A3A0F5 | exact |
+| settings glasses link | #7068E8 (lightest px) | accentPurple #7068E8 | exact |
+
+The banner mismatch is the key pixel finding: iOS `Color.red` is the platform system red
+(dark-mode variant), NOT sRGB #FF0000 — compositing it at 0.85 yields the brighter #DD3D40
+on-screen, which lowered white-text contrast below 4.5:1 (F-P6T4-12). The fix replaces the
+platform color with a deterministic explicit sRGB red.
+
+## Contrast table (WCAG 2.x relative luminance; normal text 4.5:1, large/non-text 3:1)
+
+Ratios computed from source-declared hex (SwiftUI renders declared sRGB exactly; anti-alias
+affects only edge pixels) with backgrounds pixel-verified above. "px" = background measured
+on-screen; states not renderable on the simulator (transcript, thermal, telemetry-critical,
+listening mic) are analytical-only and marked (a).
+
+| # | Pair (fg on bg) | Ratio | Verdict | Evidence |
+|---|---|---|---|---|
+| 1 | textPrimary #F5F5F7 on bgPrimary #1F2023 (page) | 14.96:1 | PASS | px exact |
+| 2 | textPrimary on bgSurface #2E3037 (CTA capsule) | 12.10:1 | PASS | px exact |
+| 3 | textPrimary on bgSurface@.85∘bgPrimary #2C2E34 (status capsules) | 12.46:1 | PASS | px ≈ |
+| 4 | textSecondary #A9ABB3 on #2C2E34 (status bar icons/labels) | 5.92:1 | PASS | px ≈ |
+| 5 | textSecondary on bgPrimary (telemetry labels, waiting text) | 7.11:1 | PASS | px exact bg |
+| 6 | textMuted #8A8C96 on bgPrimary (decorative icons) | 4.87:1 | PASS | px exact bg |
+| 7 | accentPurple #7068E8 on bgSurface@.9∘bgPrimary (banner icon, non-text) | 3.12:1 | PASS @3:1 | px ≈ bg |
+| 8 | white on error banner fill #C21A1F (FINAL) | 6.07:1 | PASS | px #C2191F |
+| 8a | — same pair, PRE-fix platform red #DD3D40 (measured) | 4.36:1 | **FAIL** | px → F-P6T4-12 fixed |
+| 9 | textPrimary on bgSelectedControl #6C6E7A (active pill) | 4.65:1 | PASS | px ≈ |
+| 10 | textSecondary on bgUnselectedControl #36383F (inactive pill) | 5.11:1 | PASS | px exact |
+| 11 | white on mic gradient dark end #CC1A26 (mic glyph, non-text) | 5.61:1 | PASS @3:1 | (a) gradient |
+| 12 | textSecondary on bgSurface@.9∘bgPrimary (Reset/HD Snap captions) | 5.91:1 | PASS | px ≈ bg |
+| 13 | textPrimary on bgElevated #34363D (assistant bubble body/tools) | 11.08:1 | PASS | (a) |
+| 14 | textPrimary on bgSelectedControl@.6∘bgInset #50515B (user bubble) | 7.23:1 | PASS | (a) |
+| 15 | textSecondary on bgElevated (assistant sender label) | 5.26:1 | PASS | (a) |
+| 16 | system orange #FF9500 on #2C2E34 (battery ≤20% warning) | 6.17:1 | PASS | (a) |
+| 17 | mic caption live/armed: PRE Color.red #FF0000 on #2C2E35 | 3.39:1 | **FAIL** | (a) → fixed |
+| 17a | mic caption POST captureAccessibleRed #FF7373 on #2C2E35 | 5.13:1 | PASS | (a) + source pin |
+| 18 | thermal pill PRE white on orange@.85∘bgPrimary #DD8305 | 2.87:1 | **FAIL** | (a) → fixed |
+| 18a | thermal pill POST bgPrimary #1F2023 on #DD8305 (dark text) | 5.68:1 | PASS | (a) + source pin |
+| 19 | bubble "YOU" PRE accentPurple on #50515B | 1.81:1 | **FAIL** | (a) → fixed |
+| 19a | bubble "YOU" POST textPrimary on #50515B | 7.23:1 | PASS | (a) + source pin |
+| 20 | bubble tool names PRE accentPurple on #34363D | 2.78:1 | **FAIL** | (a) → fixed |
+| 20a | bubble tool names POST textPrimary on #34363D | 11.08:1 | PASS | (a) + source pin |
+| 21 | bubble "+N" PRE textMuted on #34363D / #50515B | 3.60 / 2.35:1 | **FAIL** | (a) → fixed |
+| 21a | bubble "+N" POST textPrimary on both | 11.08 / 7.23:1 | PASS | (a) + source pin |
+| 22 | telemetry critical PRE Color.red on bgPrimary | 4.07:1 | **FAIL** | (a) → fixed |
+| 22a | telemetry critical POST captureAccessibleRed on bgPrimary | 6.17:1 | PASS | (a) + source pin |
+| 23 | settings glasses link accentPurple on card #202028 (OUT OF SCOPE) | 3.72:1 | **FAIL** | px → handoff F-P6T4-13 |
+| 24 | settings status value accentLavender on card #202028 (OUT OF SCOPE) | 6.85:1 | PASS | px exact |
+
+Every FAIL row above is either fixed in owned paths (17-22a) or handed off (23).
+
+## Findings (severity · fix vs handoff)
+
+- **F-P6T4-01 · Medium · FIXED** — transcript bubble VoiceOver label dropped tool-call names
+  (combined label was speaker+text only). Fix: `CaptureAssistantTranscriptEntry.accessibilityLabel`
+  (ViewModel) appends "Tools used: …" (all names; visual 2-chip truncation is a space
+  constraint, not an information one). View renders `entry.accessibilityLabel`. Tests:
+  testTranscriptEntryAccessibilityLabelCarriesSpeakerTextAndTools + bubble source pin.
+- **F-P6T4-02 · Medium · FIXED** — 5 decorative standalone SF Symbols not hidden from
+  VoiceOver (wifi.exclamationmark, eyeglasses×2, camera.fill, exclamationmark.triangle.fill)
+  → raw symbol names could be announced. Fix: `.accessibilityHidden(true)` on each; icons
+  inside combined elements / labelled Buttons untouched. Pinned by source contract.
+- **F-P6T4-03 · Low · FIXED** — iOS live-preview surface (UIViewRepresentable) had no text
+  alternative (silent for VoiceOver; WCAG 1.1.1). Fix: `imageView.isAccessibilityElement =
+  true` + label "Live preview from the glasses camera" (honest surface name; no per-frame
+  fabricated descriptions). Pinned by source contract.
+- **F-P6T4-04 · Medium · FIXED** — mic status caption used fixed `.font(.system(size: 10…))`
+  → never scales (WCAG 1.4.4 / Dynamic Type XXXL). Fix: `.system(.caption2, design: .rounded,
+  weight: .bold)` (semantic size, rounded identity kept). Pinned by source contract.
+- **F-P6T4-05 · Medium · FIXED** — mic caption live/armed pure red 3.39:1 → captureAccessibleRed
+  #FF7373 = 5.13:1 (table 17/17a).
+- **F-P6T4-06 · Medium · FIXED** — thermal pill white-on-orange 2.87:1 → dark bgPrimary text
+  on the orange fill = 5.68:1 (table 18/18a); warning keeps its orange identity.
+- **F-P6T4-07 · Medium · FIXED** — bubble small text: "YOU" 1.81:1, tool names 2.78:1,
+  "+N" 3.60/2.35:1 → textPrimary tokens (7.23-11.08:1); accent purple remains only on the
+  decorative wrench icon (table 19-21a).
+- **F-P6T4-08 · Low · FIXED** — telemetry critical severity red 4.07:1 → captureAccessibleRed
+  6.17:1 (table 22/22a); shared `glassesTelemetrySeverityColor` + permission-card icon.
+- **F-P6T4-09 · Low · FIXED (pixel-driven)** — error/unavailable banner: platform `Color.red`
+  (dark-mode system red) @0.85 measured #DD3D40 on-screen → white text 4.36:1 < 4.5 (table
+  8/8a). Fix: deterministic `captureErrorBannerFill = Color(red: 0.76, green: 0.10, blue:
+  0.12)` → white 6.07:1, pixel-verified #C2191F; also removes platform-color drift from a
+  pinned-contrast contract. RED proof via controlled revert (g2-tdd.log iteration 2).
+- **F-P6T4-10 · Medium · HANDOFF (out of owned paths)** — SettingsView "Σύνδεση Γυαλιών"
+  link: accentPurple #7068E8 on settings card #202028 = 3.72:1 < 4.5 (pixel-measured, table
+  23). `SettingsView.swift` is NOT owned by P6-T4 (P6-T2 owner; R12). Handoff → settings
+  owner / P7-T1 or P10-T5/T6. (Settings battery is not uniformly negative: accentLavender
+  status value = 6.85:1 PASS, table 24.)
+- **Observations (no fix, documented):** mode-pill per-mode accent icons can fall below 3:1
+  on their fills — decorative (mode name text + `.isSelected` trait carry meaning; WCAG
+  1.4.11 applies only to graphics *required* for understanding). Mic LIVE/armed pulse-ring
+  opacities below 3:1 — redundant decoration (icon + caption + a11y label carry state; state
+  never conveyed by colour alone). Mode pills 34pt tall / error-dismiss 28×28 — below Apple
+  HIG 44pt but ≥ WCAG 2.2 SC 2.5.8 (24px) minimum; P6-T1/T3-verified layout kept. Status
+  banner `lineLimit(2)` / error `lineLimit(3)`: very long transient text can visually truncate
+  at XXXL; full text is exposed via `accessibilityValue` (VoiceOver complete); layout-verified
+  design kept. `ProgressView` spinner animates regardless of reduce-motion (system component);
+  the same state is conveyed by the text label ("Session state: Thinking") → not motion-only.
+
+## Focus order (VoiceOver reads declaration/layout order)
+
+In-destination top-to-bottom, matching the P6-T3-verified layout: statusBar (connection
+capsule → state pill → journal-tools button) → modePicker pills (L→R, horizontal scroll) →
+previewArea (reconnect CTA / waiting / live surface) → transcript bubbles → status banner →
+thermal pill → permission-denial card → telemetry DisclosureGroup → error/unavailable banner →
+bottomControls (reset → mic → HD Snap). App chrome (read-only verified, R0llingApp.swift):
+5-tab bar buttons carry `accessibilityLabel(destination.title)` + `.isSelected` trait (:242-
+243) and the FAB carries label+hint+trait (:171-173). No `.accessibilitySortPriority`
+anywhere — natural order is correct here; pinned by testBodyDeclaresTopToBottomReadingOrder
+(statusBar < modePicker < previewArea < transcriptArea < bottomControls).
+
+## Reduced motion
+
+Owned-path animations are all guarded by `@Environment(\.accessibilityReduceMotion)`:
+transcript auto-scroll skips `withAnimation` under reduce motion (:319-325); the mic LIVE
+pulse ring renders static (scale/opacity fallbacks + `guard !reduceMotion` before starting
+the repeatForever animation, :496-501, :554-558). Grep: no `.transaction`, no unguarded
+`.animation`/`.transition` in UI/Capture/**. System sheets/confirmation dialogs respect the
+setting themselves. Pinned by testReducedMotionGuardsPinned.
+
+## Dynamic Type (up to XXXL) — source audit + preview reasoning
+
+Font inventory over Sources/R0lling/UI/Capture/**: 28 `.font(` usages — 21 semantic
+(.caption/.caption2/.footnote/.callout/.subheadline + variants, all scale with the
+environment) and 7 fixed `.system(size:)` — ALL SF Symbol icons (14/17/17/24/40/40/44 pt),
+never text (WCAG 1.4.4 governs text; icon meaning is carried by adjacent labels / a11y
+labels). The single fixed-size TEXT (mic caption 10pt) was F-P6T4-04, now semantic.
+Preview reasoning: at accessibility5 the semantic styles grow via `dynamicTypeSize`; mode
+pills use `.fixedSize()` + `lineLimit(1)` inside a horizontal ScrollView (pills widen, never
+truncate); transcript bubbles use `.callout` + `fixedSize(horizontal: false, vertical: true)`
+(wrap, not clip); the only truncation risks are the two transient banners' lineLimit (see
+observations). Headless sim scaling attempt: no-op (documented above) — substitution stands.
+
+## VoiceOver label table (extends P6-T1 G4e 12-element table; final state)
+
+| # | Element | Label / hint / value / identifier (source: CaptureAssistantView.swift unless noted) |
+|---|---|---|
+| 1 | Connection capsule | combined; VM.connectionAccessibilityLabel ("Bridge connected/disconnected[, Source …][, Glasses battery N percent]") |
+| 2 | Session state pill | combined; VM.sessionStateAccessibilityLabel ("Session state: <raw>") |
+| 3 | Journal assistant tools button | VM.journalToolsAccessibilityLabel + Hint; id `capture.assistant.journalTools` |
+| 4 | Mode pills (each) | VM.modeAccessibilityLabel("<name> mode"); `.isSelected` when active; id `capture.assistant.mode.<mode.id>` |
+| 5 | Offline reconnect CTA | VM.reconnectCTAAccessibilityLabel; id `capture.assistant.reconnect`; decorative icon hidden |
+| 6 | Status banner | combined; VM.statusBannerAccessibilityLabel ("Live transcription"/"Assistant status") + Value = banner text |
+| 7 | Thermal warning pill | combined; "Glasses thermal warning" + Value; dark text on orange (contrast fix) |
+| 8 | Error dismiss button | VM.errorDismissAccessibilityLabel; id `capture.assistant.errorDismiss`; triangle icon hidden |
+| 9 | Reset button | VM.resetAccessibilityLabel + Hint; id `capture.assistant.reset` |
+| 10 | Mic button | VM.micAccessibilityLabel/Hint (unchanged strings); id `capture.assistant.mic`; caption scalable + accessible red |
+| 11 | HD Snap button | VM.snapAccessibilityLabel/Hint; id `capture.assistant.snap`; `.disabled` when gated |
+| 12 | Transcript bubbles (each) | combined; VM entry.accessibilityLabel = "<You/Assistant>: <text>[. Tools used: a, b]" |
+| 13 | Live preview surface (iOS) | imageView text alternative "Live preview from the glasses camera" (NEW) |
+| 14 | Decorative icons ×5 | `.accessibilityHidden(true)` (NEW; view ×4 + panel simulation banner) |
+
+Embedded P3-T3 components keep their labels: telemetry rows combined with honest "Not
+reported + written reason" labels for hidden states; permission card combined. Confirmation
+dialog buttons ("Reset Conversation"/"Cancel") are system-provided and accessible.
+
+## BLOCKED sub-checks (DEV-3 discipline; never faked)
+
+- Manual VoiceOver session / tap-through: BLOCKED (headless sim, no accessibility permission).
+  Substitution: audit table + label tests + source contracts (above).
+- Live DAT session / transcript / thermal / telemetry-critical / listening-mic states on sim:
+  BLOCKED (environmental — Wearables.configure fails; P6-T1 H-1). Substitution: analytical
+  ratios marked (a) + seam-level unit proofs + source pins.
+- Real-device glasses run: BLOCKED per DEV-3 (VM-only policy).
+- Headless Dynamic Type scaling: attempted once, no-op → source-audit substitution.
+
+## Commands (exit codes)
+
+1. `swift test --scratch-path .build-p6t4 --filter CaptureAssistantA11yTests` (RED, missing API) → exit 1
+2. same after implementation → exit 0 (16/16); iteration 2 red proof (controlled revert) → exit 1; restore → exit 0
+3. `swift test --scratch-path .build-p6t4` (full, final state) → exit 0 — 282 + 474 = 756/756
+4. `python3 verification/<5 guards>.py` → each exit 0 (twice: mid + final)
+5. `xcodegen generate` → exit 0; `xcodebuild … BUILD_DIR=${PWD}/build-sim-p6t4` → BUILD SUCCEEDED exit 0 (twice: pre/post banner fix)
+6. `simctl boot/bootstatus/install/ui appearance/launchctl setenv/launch/io screenshot` ×2 devices × destinations → exit 0 each (g4-screenshots.log, g4-reshoot.log)
+7. `python3 tools/png_contrast.py region|ratio|composite|diff …` → exit 0 (tables above)
+8. `simctl spawn <narrow> defaults write/delete -g AppleTextSizeCategory` → exit 0 (no-op render proven by diff)
