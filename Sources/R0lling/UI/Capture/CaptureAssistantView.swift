@@ -118,6 +118,17 @@ public struct CaptureAssistantView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: Binding(
+            get: { viewModel.isCustomModeEditorPresented },
+            set: { newValue in if !newValue { viewModel.dismissCustomModeEditor() } }
+        )) {
+            // P8-T3 (H-P6T2-4): custom mode add/edit sheet — persisted through the
+            // view-model's ModeManager writer path; the picker live-syncs on save.
+            AddCustomModeView(editingMode: viewModel.editingCustomMode) { name, icon, color, prompt, quickActions in
+                viewModel.saveCustomMode(
+                    name: name, icon: icon, color: color, prompt: prompt, quickActions: quickActions)
+            }
+        }
         .onAppear {
             viewModel.refreshDeviceState()
         }
@@ -213,12 +224,56 @@ public struct CaptureAssistantView: View {
                 ForEach(viewModel.visibleModes) { mode in
                     modePill(mode)
                 }
+                addCustomModePill
             }
             .padding(.horizontal, 14)
         }
     }
 
+    /// P8-T3 (H-P6T2-4): the custom-mode editor entry point in the picker flow.
+    private var addCustomModePill: some View {
+        Button {
+            viewModel.requestAddCustomMode()
+        } label: {
+            Image(systemName: "plus")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(R0llingTheme.textSecondary)
+                .frame(width: 34, height: 34)
+                .background(Capsule().fill(R0llingTheme.bgUnselectedControl))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add custom mode")
+        .accessibilityIdentifier("capture.assistant.mode.add")
+    }
+
+    @ViewBuilder
     private func modePill(_ mode: VisionMode) -> some View {
+        if mode.isBuiltIn {
+            modePillButton(mode)
+        } else {
+            // P8-T3: custom modes are edit/delete-able from the picker (long-press
+            // context menu). The merged SettingsView is not owned by this task, so the
+            // picker flow is the custom-mode management surface (H-P6T2-4). Built-ins
+            // stay immutable (no context menu — ModeManager guards them anyway).
+            modePillButton(mode)
+                .contextMenu {
+                    Button {
+                        viewModel.requestEditCustomMode(mode)
+                    } label: {
+                        Label("Edit Mode", systemImage: "pencil")
+                    }
+                    .accessibilityIdentifier("capture.assistant.mode.edit.\(mode.id)")
+                    Button(role: .destructive) {
+                        viewModel.deleteCustomMode(id: mode.id)
+                    } label: {
+                        Label("Delete Mode", systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("capture.assistant.mode.delete.\(mode.id)")
+                }
+        }
+    }
+
+    private func modePillButton(_ mode: VisionMode) -> some View {
         let isActive = viewModel.activeMode.id == mode.id
         return Button {
             viewModel.selectMode(mode)

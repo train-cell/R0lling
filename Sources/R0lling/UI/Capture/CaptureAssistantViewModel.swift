@@ -194,6 +194,8 @@ public final class CaptureAssistantViewModel: ObservableObject {
     private let deviceStateProvider: CaptureAssistantDeviceStateProviding?
     private let modeManager: ModeManager
     private var lastErrorMessage: String?
+    /// P8-T3: live mirrors of the SHARED ModeManager (picker freshness — see init sinks).
+    private var modeCancellables = Set<AnyCancellable>()
     /// F-P5T4-3 (P5-T4 G5 handoff): true while a connect() attempt is in flight, so the
     /// view-model never stacks a second connect. Overlapping connects beyond this window
     /// are superseded harmlessly by the transport's generation guard (P5-T4, pinned);
@@ -219,6 +221,45 @@ public final class CaptureAssistantViewModel: ObservableObject {
             // Seam contract: the handler is invoked on the main actor (live conformer:
             // RunLoop.main; fakes: synchronous @MainActor test context).
             MainActor.assumeIsolated { self?.apply(pushed) }
+        }
+
+        // P8-T3 (d): the picker mirrors the SHARED ModeManager live — visibility
+        // toggles, custom-mode add/edit/delete and active-mode changes take effect
+        // without a relaunch (the stale init-time copy hid them until next init).
+        // ModeManager is @MainActor, so every mutation lands on the main thread;
+        // assumeIsolated matches the session-handler pattern above. @Published emits
+        // in willSet: each sink uses its OWN emitted value and reads only the
+        // counterpart property, which no single ModeManager operation changes at the
+        // same time (add/update/delete → allModes only; toggle → hidden ids only;
+        // setActiveMode → active mode only).
+        modeManager.$allModes
+            .sink { [weak self] modes in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.syncVisibleModes(allModes: modes, hiddenIds: self.modeManager.hiddenBuiltInModeIds)
+                }
+            }
+            .store(in: &modeCancellables)
+        modeManager.$hiddenBuiltInModeIds
+            .sink { [weak self] hiddenIds in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.syncVisibleModes(allModes: self.modeManager.allModes, hiddenIds: hiddenIds)
+                }
+            }
+            .store(in: &modeCancellables)
+        modeManager.$activeMode
+            .sink { [weak self] mode in
+                MainActor.assumeIsolated { self?.activeMode = mode }
+            }
+            .store(in: &modeCancellables)
+    }
+
+    /// P8-T3: recomputes the picker list from explicit inputs (never re-reads a
+    /// property that is mid-update — see the willSet note in init).
+    private func syncVisibleModes(allModes: [VisionMode], hiddenIds: Set<String>) {
+        visibleModes = allModes.filter { mode in
+            !mode.isBuiltIn || !hiddenIds.contains(mode.id)
         }
     }
 
@@ -419,9 +460,55 @@ public final class CaptureAssistantViewModel: ObservableObject {
     // MARK: Mode picker (ModeManager-backed; the instance is injectable = test seam)
 
     public func selectMode(_ mode: VisionMode) {
+        // P8-T3: the $activeMode sink syncs `activeMode`; the picker stays fresh via
+        // the $allModes/$hiddenBuiltInModeIds sinks — no manual re-copy needed.
         modeManager.setActiveMode(mode)
-        activeMode = modeManager.activeMode
-        visibleModes = modeManager.visibleModes
+    }
+
+    // MARK: Custom mode management (P8-T3 — H-P6T2-4 AddCustomModeView flow)
+    //
+    // The sheet (AddCustomModeView) is dumb form state; these intents are the single
+    // writer path to ModeManager (add/edit/delete). The $allModes/$activeMode sinks
+    // keep the picker in sync automatically — no manual refresh calls.
+
+    @Published public private(set) var isCustomModeEditorPresented = false
+    @Published public private(set) var editingCustomMode: VisionMode?
+
+    public func requestAddCustomMode() {
+        editingCustomMode = nil
+        isCustomModeEditorPresented = true
+    }
+
+    public func requestEditCustomMode(_ mode: VisionMode) {
+        guard !mode.isBuiltIn else { return } // built-ins are immutable (ModeManager guard)
+        editingCustomMode = mode
+        isCustomModeEditorPresented = true
+    }
+
+    public func dismissCustomModeEditor() {
+        isCustomModeEditorPresented = false
+        editingCustomMode = nil
+    }
+
+    /// Saves the sheet form: edits `editingCustomMode` when present, else adds a new
+    /// custom mode. Empty names are rejected (the view also disables Save — oracle parity).
+    public func saveCustomMode(name: String, icon: String, color: String, prompt: String, quickActions: [String]) {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else { return }
+        if let editing = editingCustomMode {
+            modeManager.updateCustomMode(
+                id: editing.id, name: trimmedName, icon: icon, color: color,
+                prompt: prompt, quickActions: quickActions)
+        } else {
+            modeManager.addCustomMode(
+                name: trimmedName, icon: icon, color: color,
+                prompt: prompt, quickActions: quickActions)
+        }
+        dismissCustomModeEditor()
+    }
+
+    public func deleteCustomMode(id: String) {
+        modeManager.deleteCustomMode(id: id)
     }
 
     // MARK: Device telemetry (P3-T3 panel feed)
