@@ -1,5 +1,6 @@
 import Foundation
 import ImageIO
+import RollingCaptureKit
 
 /// Κεντρικός δρομολογητής AI (AIRouter) που διαχειρίζεται τα ερωτήματα και τη μνήμη.
 public actor AIRouter {
@@ -112,16 +113,12 @@ public actor AIRouter {
             return connectorOverrideForTesting
         }
 
-        switch settings.activeProvider {
-        case .directAPI:
-            guard let connector = directConnector else {
-                throw AIErrorTaxonomy.makeError(
-                    domain: AIErrorTaxonomy.directDomain,
-                    code: AIErrorTaxonomy.routerDirectMissing,
-                    message: "Ο Direct AI Connector δεν είναι αρχικοποιημένος."
-                )
-            }
-            return connector
+        // P8-T1: Ενιαίο AI routing — ONE policy (AIRoutingPolicy) decides the text
+        // route from availability signals: Hermes primary, Direct fallback, typed
+        // error when neither is configured (instinct 72: never fake data). The legacy
+        // activeProvider toggle no longer hard-selects the connector; it remains
+        // persisted for Settings-UI compatibility (P6-T2/P7-T1 owners decide its UI fate).
+        switch routingDecision(for: .text, bridgeReachable: false) {
         case .hermes:
             guard let connector = hermesConnector else {
                 throw AIErrorTaxonomy.makeError(
@@ -131,7 +128,59 @@ public actor AIRouter {
                 )
             }
             return connector
+        case .direct:
+            guard let connector = directConnector else {
+                throw AIErrorTaxonomy.makeError(
+                    domain: AIErrorTaxonomy.directDomain,
+                    code: AIErrorTaxonomy.routerDirectMissing,
+                    message: "Ο Direct AI Connector δεν είναι αρχικοποιημένος."
+                )
+            }
+            return connector
+        case .error(let reason):
+            throw Self.makeRoutingError(reason)
+        case .bridgeVoice, .bridgeVision:
+            // Defensive: the policy returns bridge decisions only for voice/vision modalities.
+            throw AIErrorTaxonomy.makeError(
+                domain: AIErrorTaxonomy.directDomain,
+                code: Self.routerPolicyInvariantViolation,
+                message: "Εσωτερικό σφάλμα δρομολόγησης: μη έγκυρη απόφαση για κείμενο."
+            )
         }
+    }
+
+    /// P8-T1: the single routing entry point for every AI modality (text/voice/vision)
+    /// — delegates to the pure `AIRoutingPolicy` decision table. `bridgeReachable` is
+    /// the live Vision Bridge signal owned by the session layer
+    /// (`VisionBridgeClient.isConnected`); it is ignored for `.text`. Voice/vision
+    /// decisions route through `VisionBridgeClient` → bridge → Hermes; the Apple
+    /// on-device STT fallback stays owned by ServerSTTPipeline/SpeechManager (P4-T2).
+    public func routingDecision(
+        for modality: AIRoutingModality,
+        bridgeReachable: Bool
+    ) -> AIRoutingDecision {
+        let availability = AIRoutingAvailability(
+            hermesTextAvailable: hasSecret(forKey: settings.hermesTokenKeychainKey),
+            directTextAvailable: hasSecret(forKey: settings.directAPIKeyKeychainKey),
+            bridgeReachable: bridgeReachable
+        )
+        return AIRoutingPolicy.decide(modality: modality, availability: availability)
+    }
+
+    // P8-T1 router codes (72xx family, alongside AIErrorTaxonomy's 7201-7203).
+    // Promotion into AIErrorTaxonomy.swift belongs to P8-T4 (owns Sources/R0lling/AI/**);
+    // that file is NOT owned by P8-T1 (R12) — declared locally with this handoff note.
+    private static let routerNoProviderConfigured = 7204
+    private static let routerPolicyInvariantViolation = 7205
+
+    /// Typed routing error from a policy failure reason — static, secret-free message
+    /// (SEC-005 discipline; the reason carries no provider details).
+    private static func makeRoutingError(_ reason: AIRoutingFailureReason) -> NSError {
+        AIErrorTaxonomy.makeError(
+            domain: AIErrorTaxonomy.directDomain,
+            code: routerNoProviderConfigured,
+            message: reason.userMessage
+        )
     }
 
     public func askAssistant(
