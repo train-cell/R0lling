@@ -1,0 +1,108 @@
+=== P8-T3 G4 INDEPENDENT CHECK LOG ===
+Date: 2026-12-09 (UTC). Method: black-box inspection of SERIALIZED artifacts + disposable
+bridge runtime — no unit-test trust (R4). R14: disposable instances on :18800/:18801 with
+dummy tokens; live bridge (:18790) NEVER touched. R7: dummy tokens only, no secrets captured
+(proxy captures request BODY only, never Authorization headers).
+
+──────────────────────────────────────────────────────────────────────────
+PART 1 — APP-SIDE PROBE (real production sources compiled, serialized output inspected)
+──────────────────────────────────────────────────────────────────────────
+$ swiftc -strict-concurrency=complete \
+    Sources/RollingCaptureKit/Modes/VisionMode.swift \
+    Sources/RollingCaptureKit/Modes/ModePromptBuilder.swift \
+    Sources/RollingCaptureKit/Transport/BridgeOutbound.swift \
+    Sources/R0lling/AI/AIConnectorProtocol.swift \
+    Sources/R0lling/AI/AIHTTPClient.swift \
+    Sources/R0lling/AI/AIErrorTaxonomy.swift \
+    Sources/R0lling/AI/OutboundPIIRedactor.swift \
+    Sources/R0lling/AI/OpenAIChatRequestBuilder.swift \
+    docs/merge-evidence/P8-T3/g4_mode_prompt_probe.swift -o <tmp>/mode-prompt-probe
+→ COMPILE EXIT=0 (probe-local JournalEntry/AIProviderType stubs, verification/
+  ai_request_size_probe.swift pattern; first attempt SIGPIPE-killed by `head` on the
+  warning stream — re-run without pipe truncation, not a code failure)
+
+$ <tmp>/mode-prompt-probe
+WS_FRAME={"text":"Εξήγησε αυτό το error","id":"ios-g4probe","source":"iphone"}
+SYSTEM_ROLE_CONTENT=Code & terminal screen analysis
+USER_ROLE_CONTENT=Εξήγησε αυτό το error
+PROBE_RESULT=PASS
+→ PROBE EXIT=0
+
+Probe input was the polluted form "[Mode: Code]\nΕξήγησε αυτό το error". Proven on the
+SERIALIZED artifacts:
+  (1) WS chat frame (BridgeOutboundMessage.chat — the app's real turn shape): user text
+      clean, NO "[Mode:" anywhere.
+  (2) OpenAI-compatible body via the REAL builder seam with a mode-aware payload:
+      messages[0].role == "system" carrying the mode prompt ("Code & terminal screen
+      analysis"); last message role == "user" == clean text; no "[Mode:" in user content.
+
+──────────────────────────────────────────────────────────────────────────
+PART 2 — BRIDGE-SIDE BLACK BOX (disposable bridge :18800 + Hermes logging proxy :18801)
+──────────────────────────────────────────────────────────────────────────
+$ lsof -i :18800 -i :18801  → (empty — ports free before start)
+$ nohup bridge/.venv/bin/python docs/merge-evidence/P8-T3/g4_hermes_proxy.py \
+    docs/merge-evidence/P8-T3/g4-captured-hermes-payload.json &   → PROXY_PID=69997
+$ VISION_BRIDGE_TOKEN=dummy-p8t3-token API_SERVER_KEY=dummy-key \
+    nohup bridge/.venv/bin/python bridge/server.py --port 18800 --host 127.0.0.1 \
+    --hermes-url http://127.0.0.1:18801 --tts-mode ios &           → BRIDGE_PID=69998
+Bridge log: "Starting Vision Bridge on http://127.0.0.1:18800 ... Hermes:
+http://127.0.0.1:18801 | TTS: ios" (dummy token/key only — R7/R14)
+
+$ bridge/.venv/bin/python docs/merge-evidence/P8-T3/g4_ws_client.py
+RECV {'type': 'status', 'status': 'connected'}
+SENT {"text": "Εξήγησε αυτό το error", "id": "ios-g4probe", "source": "iphone"}
+RECV {'type': 'thinking', 'text': 'Σκέφτομαι...'}
+RECV {'type': 'reply', 'id': 'ios-g4probe', 'text': 'OK'}
+WS_CLIENT_RESULT=PASS (turn completed end-to-end through the disposable bridge)
+→ WS_CLIENT EXIT=0
+(The SENT frame is byte-identical to the PART-1 probe's WS_FRAME output — the app's real
+outbound shape, clean user text.)
+
+$ python inspection of g4-captured-hermes-payload.json (bridge→Hermes request BODY):
+CAPTURED model='Qwen4-35B-A3B-oQ6e-mtp' messages=2
+  role='system' content_preview='You are Cyclops responding live to a user wearing Meta
+    Ray-Ban smart glasses (audio-first UX). Rules: 1) Reply in the ex...'
+  role='user'   content_preview='Εξήγησε αυτό το error'
+  PASS: messages[0].role == system
+  PASS: system content non-empty (bridge persona VOICE_SYSTEM_PROMPT)
+  PASS: user role present
+  PASS: user content clean (no '[Mode:')
+  PASS: user content == app frame text
+HERMES_PAYLOAD_INSPECTION=PASS → INSPECT EXIT=0
+
+$ kill 69997 69998; lsof -i :18800 -i :18801 → (empty — disposable instances terminated)
+$ lsof -i :18790 → pre-existing live bridge (PID 935) — NOT touched by this task (R14).
+
+──────────────────────────────────────────────────────────────────────────
+PART 3 — SIMULATOR RENDER (DEV-3 VM-only; UI changed)
+──────────────────────────────────────────────────────────────────────────
+$ xcrun simctl boot EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 (pinned iPhone 17) → ok
+$ xcrun simctl install <udid> build-sim-p8t3/Debug-iphonesimulator/R0llingApp.app → INSTALL_OK
+$ xcrun simctl spawn <udid> launchctl setenv R0LLING_INITIAL_DESTINATION assistant (DEV-10 hook)
+$ xcrun simctl launch <udid> com.personal.r0lling → PID 70340
+$ xcrun simctl io <udid> screenshot docs/merge-evidence/P8-T3/g4-sim-assistant-picker.png
+$ xcrun simctl spawn <udid> launchctl list | grep r0lling →
+    70340  0  UIKitApplication:com.personal.r0lling[b610][rb-legacy]  (ALIVE, exit status 0)
+$ ls -t ~/Library/Logs/DiagnosticReports | head → newest reports pre-date this launch
+    (SpringBoard 11:49, maild 11:14) — ZERO new R0llingApp crash reports.
+Screenshot evidence (g4-sim-assistant-picker.png): assistant destination renders the mode
+picker pills (Cyclops active with orange accent identity, Vault, Code, Translate, Web…) on
+the P8-T3 build; honest "Assistant session unavailable" banner (simulator Wearables gate,
+expected); bridge-offline CTA; bottom controls intact. The "+" add-custom-mode pill sits at
+the END of the horizontal picker scroll row (off-frame in this capture — headless scroll/
+tap automation unavailable, P6-T1 precedent; the pill + its intent are pinned by
+CaptureAssistantModePickerSyncTests and compile into this build).
+
+──────────────────────────────────────────────────────────────────────────
+BLOCKED SUB-CHECKS (never faked)
+──────────────────────────────────────────────────────────────────────────
+- Manual/interactive mode switching + AddCustomModeView sheet tap-through: BLOCKED per
+  DEV-3 (VM-only testing) + no headless input injection (P6-T1 precedent). Substitutions:
+  (a) view-model intent tests pin the full add/edit/delete/sync flow (9 tests, g2-tdd.log);
+  (b) simulator render screenshot above proves the picker composes on the new build;
+  (c) source-contract guard (verify_ui_source_contracts.py) green.
+- Mode prompt over the BRIDGE path: NOT possible with the current WS protocol (no system/
+  mode field — BridgeOutboundMessage.chat carries id/text/source/image only; the bridge owns
+  VOICE_SYSTEM_PROMPT). The P0 fix (no [Mode:] user-text injection) stays correct. Riding
+  mode prompts over the bridge = documented handoff H-P8T3-1 (bridge owner). PART 1 proves
+  the app-side system-role contract; PART 2 proves the bridge turn path stays pollution-free.

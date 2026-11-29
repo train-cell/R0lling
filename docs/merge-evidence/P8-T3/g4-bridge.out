@@ -1,0 +1,8 @@
+2026-12-09 12:16:37,924 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18800 (LAN: 192.168.1.159:18800)
+2026-12-09 12:16:37,924 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18801 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 12:16:37,924 INFO [vision-bridge] Open http://127.0.0.1:18800 on this Mac for status & token copy
+2026-12-09 12:16:44,926 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 12:16:44,927 INFO [vision-bridge] Turn start id=ios-g4probe source=iphone has_image=False img_kb=0.0 text='Εξήγησε αυτό το error'
+2026-12-09 12:16:44,928 INFO [vision-bridge] Turn done id=ios-g4probe total=2ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-09 12:16:44,929 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 12:16:44,929 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:12:16:44 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
