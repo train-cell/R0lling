@@ -1,0 +1,69 @@
+=== P7-T1 G4 independent check — 2026-12-09T09:52:49Z ===
+Method: XCTest-independent. (a) standalone two-process persistence probe against the REAL
+persistence stack; (b) simulator lifecycle with a seeded capture entry (DEV-3 VM-only).
+Probe source: docs/merge-evidence/P7-T1/capture-journal-persistence-probe.swift (final version,
+decodable 8x8 JPEG fixture via ImageIO — recompiled + rerun end-to-end for this log).
+
+## G4a: save → terminate (process exit) → reopen (fresh process) → entry recovered
+$ /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-capture-journal-probe save /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-g4a-final-1796809969
+[SAVE] entry id=FCF8CC8C-F717-4FAB-8076-4F999D3180EB source=glasses attachments=1
+[SAVE] attachment relativePath=Photos/85AC0252-D447-4C45-AE7F-E1CB7C298A67.jpg
+[SAVE] journal file=/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-g4a-final-1796809969/R0lling/journal_v1.json
+SAVE_EXIT=0
+$ /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-capture-journal-probe verify /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-g4a-final-1796809969   # fresh process — reopen + read back
+[PASS] exactly one entry recovered after terminate
+[PASS] entry source is .glasses
+[PASS] entry content recovered verbatim
+[PASS] one photo attachment
+[PASS] attachment file bytes == capture frame bytes
+[PASS] identical capture dedupes after restart
+[PASS] still exactly one entry after dedupe attempt
+PROBE RESULT: ALL PASS
+VERIFY_EXIT=0
+
+## G4b: simulator lifecycle — seeded capture entry survives terminate → reopen (iPhone 17 EAE185CF-3E58-405F-BD6F-AB0AB2BDE439)
+$ xcrun simctl terminate EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 com.personal.r0lling
+TERMINATE_EXIT=0
+$ /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-capture-journal-probe save /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-g4b-final-1796809991 $(date +%s)   # today-dated .glasses capture, decodable JPEG fixture
+[SAVE] entry id=C74BB58E-DC2E-4389-8A24-AC49EBB06DB7 source=glasses attachments=1
+[SAVE] attachment relativePath=Photos/A3E0E707-21C3-4D84-973A-3F47E9713D26.jpg
+[SAVE] journal file=/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p7t1-g4b-final-1796809991/R0lling/journal_v1.json
+SEED_EXIT=0
+SEED_COPY_EXIT=0
+SETENV_EXIT=0
+$ xcrun simctl launch EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 com.personal.r0lling   # REOPEN (1) — loads seeded journal
+com.personal.r0lling: 67527
+LAUNCH_EXIT=0
+67527	0	UIKitApplication:com.personal.r0lling[52e3][rb-legacy]
+ALIVE_EXIT=0
+SCREENSHOT1_EXIT=0
+
+$ xcrun simctl terminate EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 com.personal.r0lling   # TERMINATE (2)
+TERMINATE2_EXIT=0
+$ xcrun simctl launch EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 com.personal.r0lling   # REOPEN (2)
+com.personal.r0lling: 67590
+LAUNCH2_EXIT=0
+67590	0	UIKitApplication:com.personal.r0lling[9c68][rb-legacy]
+ALIVE2_EXIT=0
+SCREENSHOT2_EXIT=0
+
+$ python3 -c "...read back container journal_v1.json + media integrity..."
+container journal entries: 1
+source: glasses | content: G4 probe capture — φθινόπωρο δέντρο.
+attachment: photo Photos/A3E0E707-21C3-4D84-973A-3F47E9713D26.jpg byteSize(meta)= 706 bytes(disk)= 706
+media SOI/EOI valid: True
+meta byteSize == disk bytes: True
+READBACK_EXIT=0
+
+$ xcrun simctl spawn EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 ls /Library/Logs/CrashReporter/ | grep -i r0lling   # crash scan
+CRASH_SCAN_EXIT=1 (1 = no r0lling crash reports)
+
+## BLOCKED (DEV-3 / headless constraints - documented, never faked)
+- Interactive tap-driven save through the journal UI: BLOCKED (simctl has no tap injection; no
+  accessibility permission - P5-T3/P6-T1 precedent). Substitution executed: seeded capture entry
+  written by the standalone probe (production persistence code) -> app reopen renders it with a
+  decoded thumbnail + LOCAL FILE chip (g4b-journal-reopen1.png / reopen2.png).
+- Live DAT glasses capture on simulator: BLOCKED per DEV-3 + H-1 (Wearables.configure fails in the
+  simulator; the factory simulator gate keeps the honest simulation fallback - never faked).
+- Physical device with real glasses: BLOCKED per DEV-3 (VM-only testing policy).
+$ xcrun simctl shutdown EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 -> SHUTDOWN_EXIT=0 (clean teardown after G4b)
