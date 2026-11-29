@@ -1,0 +1,37 @@
+boot 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+install 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 629EEB0C-102E-4B9E-B57C-99E255260E67 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-narrow-iphone17e-dark.png
+shot g4-assistant-narrow-iphone17e-dark.png → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 629EEB0C-102E-4B9E-B57C-99E255260E67 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-narrow-iphone17e-light.png
+shot g4-assistant-narrow-iphone17e-light.png → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 629EEB0C-102E-4B9E-B57C-99E255260E67 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-settings-narrow-iphone17e-dark.png
+shot g4-settings-narrow-iphone17e-dark.png → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 629EEB0C-102E-4B9E-B57C-99E255260E67 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-settings-narrow-iphone17e-light.png
+shot g4-settings-narrow-iphone17e-light.png → exit 0
+boot 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+install 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: B0D6692F-CE11-40FE-AB15-5D5E03DAFF85 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-wide-iphone18promax-dark.png
+shot g4-assistant-wide-iphone18promax-dark.png → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: B0D6692F-CE11-40FE-AB15-5D5E03DAFF85 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-wide-iphone18promax-light.png
+shot g4-assistant-wide-iphone18promax-light.png → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: B0D6692F-CE11-40FE-AB15-5D5E03DAFF85 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-settings-wide-iphone18promax-dark.png
+shot g4-settings-wide-iphone18promax-dark.png → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: B0D6692F-CE11-40FE-AB15-5D5E03DAFF85 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-settings-wide-iphone18promax-light.png
+shot g4-settings-wide-iphone18promax-light.png → exit 0
+BATTERY_DONE
