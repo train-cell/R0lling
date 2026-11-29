@@ -42,6 +42,23 @@ public class ModeManager: ObservableObject {
         saveCustomModes()
     }
 
+    /// P8-T3 (H-P6T2-4): edit a custom mode in place (same id, rebuilt fields).
+    /// Built-in modes are immutable — the `!$0.isBuiltIn` guard mirrors
+    /// deleteCustomMode, so editing "general" is a no-op. Persists immediately.
+    public func updateCustomMode(id: String, name: String, icon: String, color: String, prompt: String, quickActions: [String]) {
+        guard let index = allModes.firstIndex(where: { $0.id == id && !$0.isBuiltIn }) else { return }
+        allModes[index] = VisionMode(
+            id: id,
+            name: name,
+            icon: icon,
+            color: color,
+            systemPrompt: prompt,
+            quickActions: quickActions,
+            isBuiltIn: false
+        )
+        saveCustomModes()
+    }
+
     public func deleteCustomMode(id: String) {
         allModes.removeAll { $0.id == id && !$0.isBuiltIn }
         if activeMode.id == id {
