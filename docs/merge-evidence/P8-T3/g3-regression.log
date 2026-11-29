@@ -1,0 +1,118 @@
+=== P8-T3 G3 REGRESSION LOG ===
+
+--- Full suite 2026-12-09T10:12:55Z ---
+$ swift test --scratch-path .build-p8t3
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.222 (0.223) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.787 (0.790) seconds
+	 Executed 44 tests, with 0 failures (0 unexpected) in 0.369 (0.374) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 12:12:57.838.
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.417 (1.435) seconds
+Test Suite 'All tests' passed at 2026-12-09 12:12:57.838.
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.417 (1.440) seconds
+[Bridge] WebSocket receive error: unreachable 0
+[Bridge] WebSocket receive error: unreachable 1
+[Bridge] WebSocket receive error: unreachable 2
+[Bridge] WebSocket receive error: offline drop
+[Bridge] WebSocket receive error: d1
+[Bridge] WebSocket receive error: d2
+[Bridge] WebSocket receive error: d3
+[Bridge] WebSocket receive error: old route died
+[Bridge] WebSocket receive error: drop under A
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: connection lost mid-turn
+[Bridge] WebSocket receive error: drop 0
+[Bridge] WebSocket receive error: drop 1
+[Bridge] WebSocket receive error: drop 2
+[Bridge] WebSocket receive error: drop 3
+[Bridge] WebSocket receive error: drop 4
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop2
+[Bridge] WebSocket receive error: cannot reach 127.0.0.1:18799
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.238 (1.239) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.248 (0.249) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.454 (0.454) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.054 (0.054) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.790 (1.791) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.221 (1.222) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.625 (0.627) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.218 (0.218) seconds
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.173 (0.175) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.188 (4.191) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.069 (0.069) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.394 (0.394) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.609 (3.609) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+	 Executed 36 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 12:13:12.410.
+	 Executed 498 tests, with 0 failures (0 unexpected) in 14.460 (14.486) seconds
+Test Suite 'All tests' passed at 2026-12-09 12:13:12.410.
+	 Executed 498 tests, with 0 failures (0 unexpected) in 14.460 (14.491) seconds
+SUITE_EXIT=0
+
+--- Totals: RollingCaptureKitTests 304/304 + R0llingTests 498/498 = 802/802 (baseline 782 + 20 new P8-T3 tests), exit 0 ---
+
+--- Static guards (each separately) ---
+$ python3 verification/verify_all_subsystems.py            → EXIT=0
+$ python3 verification/verify_theme_apple_meta_compliance.py → EXIT=0
+$ python3 verification/verify_assistant_chat_context.py    → EXIT=0
+$ python3 verification/verify_transcript_keyword_tagging.py → EXIT=0
+$ python3 verification/verify_ui_source_contracts.py       → EXIT=0
+
+--- Simulator build (UI changed) ---
+$ xcodegen generate (Apps/R0llingApp)                       → EXIT=0 ("Created project at .../R0llingApp.xcodeproj")
+$ xcodebuild build -scheme R0llingApp -destination 'generic/platform=iOS Simulator' BUILD_DIR=${PWD}/build-sim-p8t3 CODE_SIGNING_ALLOWED=NO
+  → ** BUILD SUCCEEDED ** EXIT=0 (attempt #1 full build exit 0; incremental re-run captured the SUCCEEDED banner)

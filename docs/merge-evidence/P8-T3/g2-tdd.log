@@ -1,0 +1,65 @@
+=== P8-T3 G2 TDD LOG ===
+
+--- RED-1 2026-12-09T10:04:26Z: picker-sync tests (existing APIs only) — ASSERTION-level red ---
+$ swift test --scratch-path .build-p8t3 --filter CaptureAssistantModePickerSyncTests
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testCustomModeAddedAfterInitAppearsInPickerLive]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:81: error: -[R0llingTests.CaptureAssistantModePickerSyncTests testCustomModeAddedAfterInitAppearsInPickerLive] : XCTAssertTrue failed - a custom mode added after view-model init must show in the picker (AddCustomModeView flow)
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testCustomModeAddedAfterInitAppearsInPickerLive]' failed (0.043 seconds).
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testDeletingActiveCustomModeSyncsFallbackToGeneral]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:105: error: -[R0llingTests.CaptureAssistantModePickerSyncTests testDeletingActiveCustomModeSyncsFallbackToGeneral] : XCTAssertEqual failed: ("general") is not equal to ("custom_cb002389")
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testDeletingActiveCustomModeSyncsFallbackToGeneral]' failed (0.001 seconds).
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testExternalActiveModeChangeSyncsViewModel]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:93: error: -[R0llingTests.CaptureAssistantModePickerSyncTests testExternalActiveModeChangeSyncsViewModel] : XCTAssertEqual failed: ("general") is not equal to ("vault") - an active-mode change on the shared manager must sync the view-model
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testExternalActiveModeChangeSyncsViewModel]' failed (0.000 seconds).
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testVisibilityToggleOnSharedManagerUpdatesPickerLive]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:62: error: -[R0llingTests.CaptureAssistantModePickerSyncTests testVisibilityToggleOnSharedManagerUpdatesPickerLive] : XCTAssertFalse failed - hidden built-in must disappear from the picker without relaunch
+Test Case '-[R0llingTests.CaptureAssistantModePickerSyncTests testVisibilityToggleOnSharedManagerUpdatesPickerLive]' failed (0.000 seconds).
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.045 (0.045) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.045 (0.045) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 0.045 (0.050) seconds
+EXIT=1
+
+--- RED-2 2026-12-09T10:06:25Z: full P8-T3 test files (ModePromptBuilder + updateCustomMode NOT yet implemented) — COMPILE-level red ---
+$ swift test --scratch-path .build-p8t3 --filter 'ModePrompt|CaptureAssistantModePickerSync'
+   3     [0;36m|[0;0m         `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+   3     [0;36m|[0;0m                           `- [1;31merror: [1;39mcannot find 'ModePromptBuilder' in scope[0;0m
+   3     [0;36m|[0;0m                                 `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+   2     [0;36m|[0;0m                     `- [1;31merror: [1;39mcannot find 'ModePromptBuilder' in scope[0;0m
+   2     [0;36m|[0;0m                               `- [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+   1 error: SwiftCompile normal arm64 ~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift failed with a nonzero exit code. Command line:     cd ~/antigarvity
+   1 error: fatalError
+   1 error: Build failed
+   1 ~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:218:33: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+   1 ~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:215:27: [1;31merror: [1;39mcannot find 'ModePromptBuilder' in scope[0;0m
+   1 ~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:211:22: [1;31merror: [1;39mcannot find 'ModePromptBuilder' in scope[0;0m
+   1 ~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:197:31: [1;31merror: [1;39mfailed to produce diagnostic for expression; please submit a bug report (https://swift.org/contributing/#reporting-bugs)[0;0m
+EXIT=1
+
+--- RED-3 2026-12-09T10:08:08Z: custom-mode flow intents (requestAddCustomMode/saveCustomMode/... NOT yet implemented) — COMPILE-level red ---
+$ swift test --scratch-path .build-p8t3 --filter CaptureAssistantModePickerSyncTests
+EXIT=1
+RED-3 confirmed error reasons (swift build --build-tests, ANSI stripped):
+  error: value of type 'CaptureAssistantViewModel' has no member 'requestAddCustomMode'
+  error: value of type 'CaptureAssistantViewModel' has no member 'requestEditCustomMode'
+  error: value of type 'CaptureAssistantViewModel' has no member 'saveCustomMode'
+  error: value of type 'CaptureAssistantViewModel' has no member 'deleteCustomMode'
+  error: value of type 'CaptureAssistantViewModel' has no member 'isCustomModeEditorPresented'
+  error: value of type 'CaptureAssistantViewModel' has no member 'editingCustomMode'
+
+--- GREEN 2026-12-09T10:12:46Z: all P8-T3 tests pass after implementation (sanitizer trailing-whitespace fix = correction iteration 1) ---
+$ swift test --scratch-path .build-p8t3 --filter 'ModePrompt|CaptureAssistantModePickerSync'
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 12:12:47.206.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 12:12:47.206.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.008) seconds
+Test Suite 'CaptureAssistantModePickerSyncTests' passed at 2026-12-09 12:12:47.288.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ModePromptSystemRoleTests' passed at 2026-12-09 12:12:47.299.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 12:12:47.299.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 12:12:47.299.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.015 (0.021) seconds
+EXIT=0
