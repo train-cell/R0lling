@@ -1,0 +1,126 @@
+=== P8-T1 G4 INDEPENDENT CHECK LOG ===
+
+Method (R4 — independent of the unit tests): production code compiled OUTSIDE XCTest
+and executed against a REAL disposable bridge instance + live-state-driven decisions.
+Two probe executables, both built from production sources with swiftc:
+
+  Probe A (p8t1_routing_probe.swift): full Sources/RollingCaptureKit compiled
+    single-module with the probe (same frontend as the package build) → exercises the
+    REAL AIRoutingPolicy source and the REAL ClaudeBridge (VisionBridgeClient) with its
+    production URLSession WebSocket transport. Modes: matrix / signal / turnflow.
+  Probe B (p8t1_router_probe.swift): production Sources/R0lling/AI/AIRouter.swift
+    compiled from source with narrow shims (controllable Keychain + recording connector
+    stubs — the established verification/ai_privacy_flow_probe.swift pattern), linked
+    against the REAL built libRollingCaptureKit.a (-I .build-p8t1/debug). NO provider
+    request is made; dummy credentials only (R7).
+
+Instance: repo bridge/ (P9-T1) on 127.0.0.1:18800, dummy token via
+VISION_BRIDGE_TOKEN=p8t1-dummy-token-not-real (R14: live :18790 NEVER contacted;
+R7: dummy only). Mock Hermes on 127.0.0.1:18798 (P9-T1 tool, copied read-only).
+--tts-mode ios avoids MLX worker spawn (RAM-capped host).
+
+--- G4a: curl battery vs disposable bridge ---
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18800/health   (no auth)
+200
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18800/activity   (no token → expect 401)
+401
+$ curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer p8t1-dummy-token-not-real' http://127.0.0.1:18800/activity   (dummy token → expect 200)
+200
+$ curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18800/transcribe   (no token → expect 401)
+401
+$ curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Authorization: Bearer p8t1-dummy-token-not-real' http://127.0.0.1:18800/transcribe   (dummy token, empty body → auth passed)
+400
+
+--- G4b: policy matrix — production AIRoutingPolicy.decide executed outside XCTest ---
+$ /tmp/p8t1-routing-probe matrix
+PASS text+hermes-ok → hermes
+PASS text+hermes-ok+direct-down → hermes
+PASS text+hermes-down+direct-ok → direct
+PASS text+both-down → error(noTextProviderConfigured)
+PASS voice+bridge-ok → bridgeVoice
+PASS voice+bridge-down → error(bridgeUnavailable)
+PASS vision+bridge-ok → bridgeVision
+PASS vision+bridge-down → error(bridgeUnavailable)
+MATRIX: ALL PASS   (8/8 contract rows + 24-combination modality-isolation sweep)
+exit 0
+
+--- G4c: live bridge reachability → production routing decisions (signal mode) ---
+$ /tmp/p8t1-routing-probe signal 18800        (bridge UP)
+SIGNAL: /health reachable=true
+SIGNAL: voice decision → bridgeVoice
+SIGNAL: vision decision → bridgeVision
+SIGNAL: PASS (live state → production decision consistent)
+exit 0
+
+$ /tmp/p8t1-routing-probe signal 18899        (bridge DOWN — dead port)
+SIGNAL: /health reachable=false
+SIGNAL: voice decision → error(bridgeUnavailable)
+SIGNAL: vision decision → error(bridgeUnavailable)
+SIGNAL: PASS (live state → production decision consistent)
+exit 0
+
+--- G4d: production ClaudeBridge (VisionBridgeClient) WS turn flow vs :18800 ---
+The voice/vision routing path end-to-end: policy (.bridgeVoice/.bridgeVision) routes
+through VisionBridgeClient → bridge → Hermes. Probe drives the PRODUCTION client
+(production init → URLSessionVisionBridgeTransport; Bearer token header-only, R7).
+$ /tmp/p8t1-routing-probe turnflow 18800 p8t1-dummy-token-not-real
+[Bridge] Connecting WebSocket to 127.0.0.1:18800/ws
+[Bridge] WebSocket opened
+[Bridge] Status: connected
+TURNFLOW: status connected → sending chat frame (source=iphone)
+[Bridge] Sent: "P8-T1 routing probe turn" source=iphone image=false
+TURNFLOW: thinking frame received
+[Bridge] Reply: Mock Hermes reply: a red rectangle and a blue circle on a light background....
+TURNFLOW: reply frame received (75 chars)
+TURNFLOW: connected=true thinking=true reply=yes
+TURNFLOW: PASS (production client → bridge → Hermes leg)
+exit 0
+
+Bridge log corroboration (/tmp/p8t1-bridge.log tail):
+  WS client connected from 127.0.0.1 (total=1)
+  Turn start id=ios-1796809235.201532 source=iphone has_image=False text='P8-T1 routing probe turn'
+  Turn done id=ios-1796809235.201532 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+  WS client disconnected (total=0)
+
+--- G4e: production AIRouter delegation black-box (probe B, shims, no network) ---
+$ /tmp/p8t1-router-probe
+PASS no-creds text decision            (routingDecision(.text) == .error(.noTextProviderConfigured))
+PASS no-creds thrown domain            (askAssistant throws NSError domain R0lling.AI)
+PASS no-creds thrown code              (code 7204 — typed router error, NO fake data, instinct 72)
+PASS no-creds message is the static reason (message == AIRoutingFailureReason.noTextProviderConfigured.userMessage)
+PASS hermes-only text decision         (→ .hermes)
+PASS hermes-only askAssistant routes to HERMES   (HERMES connector reached — stub reply proves selection)
+PASS direct-only text decision         (→ .direct fallback)
+PASS direct-only askAssistant routes to DIRECT   (DIRECT connector reached)
+PASS both-present text decision        (→ .hermes primary wins)
+PASS voice+bridge-ok                   (→ .bridgeVoice)
+PASS voice+bridge-down                 (→ .error(.bridgeUnavailable))
+PASS vision+bridge-ok                  (→ .bridgeVision)
+PASS vision+bridge-down                (→ .error(.bridgeUnavailable))
+PASS askWhatAmISeeing routes to HERMES (legacy chat-vision path delegates through the same policy)
+ROUTER-PROBE: ALL PASS   (14/14)
+exit 0
+
+--- G4f: manual hardware matrix — BLOCKED per DEV-3 ---
+Manual chat/voice on physical hardware (task: "manual chat/voice on hardware BLOCKED
+per DEV-3 documented"): BLOCKED — user policy VM-only testing (MERGE_DEVIATIONS DEV-3).
+Never faked. Substitutions executed instead: G4b-G4e above (production code, real
+bridge instance, live-state-driven decisions) + the 14-test decision-table unit suite.
+
+--- Cleanup ---
+Killed PIDs 66002 (mock hermes :18798) + 66003 (bridge :18800).
+lsof -i :18798 -i :18800 → 0 lines; ps → 0 processes.
+Live :18790 bridge (PID 935) NEVER contacted and still listening (R14 verified).
+All tokens in this log are the dummy "p8t1-dummy-token-not-real" (R7).
+
+--- Probe build commands (DEV-1 toolchain) ---
+$ DEVELOPER_DIR=.../Xcode.app/Contents/Developer swiftc -strict-concurrency=complete \
+    $(find Sources/RollingCaptureKit -name '*.swift') \
+    docs/merge-evidence/P8-T1/p8t1_routing_probe.swift -o /tmp/p8t1-routing-probe
+  → exit 0 (pre-existing Sendable-capture warnings only — same class documented in P5-T1 G3)
+$ DEVELOPER_DIR=.../Xcode.app/Contents/Developer swiftc -strict-concurrency=complete \
+    -I .build-p8t1/debug \
+    Sources/R0lling/Core/Models.swift Sources/R0lling/AI/{AIConnectorProtocol,AIHTTPClient,AIErrorTaxonomy,HermesEndpointAsfaleia,OutboundPIIRedactor,OpenAIChatRequestBuilder,AIRouter}.swift \
+    docs/merge-evidence/P8-T1/p8t1_router_probe.swift \
+    -L .build-p8t1/debug -lRollingCaptureKit -o /tmp/p8t1-router-probe
+  → exit 0
