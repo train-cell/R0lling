@@ -322,6 +322,15 @@ public final class AppState: ObservableObject {
     }
 
     // MARK: - Glasses & Streaming
+    /// P7-T2 (master plan §8): the adapter-level analogue of CaptureSourceCoordinator's
+    /// safe-teardown invariant (P3-T2) — before a new glasses feed source takes over the
+    /// rolling buffer, the outgoing stream is stopped so exactly ONE ingestion loop ever
+    /// appends samples (no double-start, no zombie feed). Internal: pinned by
+    /// RollingClipsLiveFeedTests without a DAT build. Invoked on every feed-source switch.
+    static func teardownOutgoingFeed(_ outgoing: any MetaGlassesAdapterProtocol) async {
+        await outgoing.stopStreaming()
+    }
+
     /// P3-T1 handoff item 2: mode changes RE-SELECT the adapter via GlassesAdapterFactory —
     /// never `toggleSimulationMode` on a live adapter (documented no-op there). The old toast
     /// ("live DAT bridge δεν είναι διαθέσιμο") would misfire for the live path, so the honest
@@ -359,8 +368,15 @@ public final class AppState: ObservableObject {
                     await previous.stopStreaming()
                     await previous.disconnectDevice()
                 }
+                // P7-T2 feed-source switch: stop the OUTGOING simulation stream before the
+                // live feed takes over the buffer — otherwise its ingestion loop keeps
+                // appending synthetic samples into the live session (two feeds, one buffer).
+                await Self.teardownOutgoingFeed(glassesAdapter)
                 liveGlassesAdapter = candidate
                 isSimulationMode = false
+                // Honest post-switch state: the live adapter starts disconnected.
+                isStreaming = false
+                glassesState = .disconnected
             } else {
                 // Factory fell back to simulation (DAT not linked in this build) — honest state.
                 isSimulationMode = await glassesAdapter.isSimulationMode

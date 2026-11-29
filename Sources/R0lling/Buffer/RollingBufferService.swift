@@ -29,6 +29,27 @@ public actor RollingBufferService: RollingBufferServiceProtocol {
         targetDurationSeconds
     }
 
+    /// P7-T2 test seam (internal — @testable only, same pattern as `targetWindowSeconds`):
+    /// lightweight snapshot for feed-routing proofs (which source feeds the buffer).
+    /// Payload bytes are never exposed — only sizes/flags/timestamps.
+    struct BufferedSampleDiagnostic: Sendable {
+        let timestampSeconds: Double
+        let isKeyframe: Bool
+        let isAudio: Bool
+        let byteCount: Int
+    }
+
+    var diagnosticSamples: [BufferedSampleDiagnostic] {
+        samples.map {
+            BufferedSampleDiagnostic(
+                timestampSeconds: $0.timestampSeconds,
+                isKeyframe: $0.isKeyframe,
+                isAudio: $0.isAudio,
+                byteCount: $0.data.count
+            )
+        }
+    }
+
     public var currentState: BufferState {
         if isExporting {
             return .exporting(progress: 0.5)
