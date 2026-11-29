@@ -943,7 +943,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P7-T2 | TODO | — | — | — | — |
 | P7-T3 | TODO | — | — | — | — |
 | P7-T4 | TODO | — | — | — | — |
-| P8-T1 | TODO | — | — | — | — |
+| P8-T1 | DONE | G1 pass · G2 pass (RED-A compile-fail → RED-B stub 34 assertion failures → GREEN 14/14) · G3 pass (770/770 at completion; orchestrator re-verified RCKT 296/296 incl. their 14; tree now 782 with P7-T1 in-flight; guards 5/5) · G4 pass (policy matrix probe 8/8 + live bridge-up/down signals; PRODUCTION WS turn-flow vs disposable bridge :18800 + dummy token; router delegation probe 14/14 typed 7204 errors, no fake data; manual BLOCKED DEV-3) · G5 n/a (PII → P8-T2) | — | docs/merge-evidence/P8-T1/ | AIRoutingPolicy 117 lines pure decision type (modality × availability); text→Hermes primary, **direct fallback NEW** (was dead end); voice/vision→bridge; modality isolation pinned (24-combination sweep); connectors UNCHANGED; handoffs: P8-T4 codes 7204/7205, activeProvider UI fate |
 | P8-T2 | TODO | — | — | — | — |
 | P8-T3 | TODO | — | — | — | — |
 | P8-T4 | TODO | — | — | — | — |
