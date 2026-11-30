@@ -143,7 +143,7 @@ public actor AIRouter {
             // Defensive: the policy returns bridge decisions only for voice/vision modalities.
             throw AIErrorTaxonomy.makeError(
                 domain: AIErrorTaxonomy.directDomain,
-                code: Self.routerPolicyInvariantViolation,
+                code: AIErrorTaxonomy.routerPolicyInvariantViolation,
                 message: "Εσωτερικό σφάλμα δρομολόγησης: μη έγκυρη απόφαση για κείμενο."
             )
         }
@@ -168,17 +168,16 @@ public actor AIRouter {
     }
 
     // P8-T1 router codes (72xx family, alongside AIErrorTaxonomy's 7201-7203).
-    // Promotion into AIErrorTaxonomy.swift belongs to P8-T4 (owns Sources/R0lling/AI/**);
-    // that file is NOT owned by P8-T1 (R12) — declared locally with this handoff note.
-    private static let routerNoProviderConfigured = 7204
-    private static let routerPolicyInvariantViolation = 7205
+    // P8-T4: promoted into AIErrorTaxonomy.swift (handoff item 1) — the locals
+    // below are gone; references use AIErrorTaxonomy.routerNoProviderConfigured /
+    // .routerPolicyInvariantViolation (values unchanged: 7204/7205).
 
     /// Typed routing error from a policy failure reason — static, secret-free message
     /// (SEC-005 discipline; the reason carries no provider details).
     private static func makeRoutingError(_ reason: AIRoutingFailureReason) -> NSError {
         AIErrorTaxonomy.makeError(
             domain: AIErrorTaxonomy.directDomain,
-            code: routerNoProviderConfigured,
+            code: AIErrorTaxonomy.routerNoProviderConfigured,
             message: reason.userMessage
         )
     }
@@ -186,7 +185,8 @@ public actor AIRouter {
     public func askAssistant(
         prompt: String,
         contextEntries: [JournalEntry],
-        agentMemory: AgentMemory?
+        agentMemory: AgentMemory?,
+        mode: VisionMode? = nil
     ) async throws -> AIResponseResult {
         try Task.checkCancellation()
         let connector = try activeConnector()
@@ -197,6 +197,11 @@ public actor AIRouter {
             : []
         let payload = AIRequestPayload(
             prompt: prompt,
+            // H-P8T3-2 (P8-T4): the active mode's prompt rides the system role via
+            // ModePromptBuilder.systemPrompt(for:) → AIRequestPayload.systemPrompt →
+            // builder (`?? defaultSystemPrompt` preserves the persona for nil/empty).
+            // nil mode (AppState call sites, source-compatible) keeps default behavior.
+            systemPrompt: mode.flatMap(ModePromptBuilder.systemPrompt(for:)),
             contextEntries: contextForAI(context),
             agentMemoryContext: memoryText
         )
