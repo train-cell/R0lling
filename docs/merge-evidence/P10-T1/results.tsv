@@ -1,0 +1,9 @@
+01-swift-build-test	0
+02-verify-all-subsystems	0
+03-verify-theme-apple-meta-compliance	0
+04-verify-assistant-chat-context	0
+05-verify-transcript-keyword-tagging	0
+06-verify-ui-source-contracts	0
+07-bridge-pytest	0
+08-xcodegen-generate	0
+09-xcodebuild-simulator	0
