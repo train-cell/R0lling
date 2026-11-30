@@ -1,0 +1,8 @@
+date_utc: 2026-12-09T12:15:54Z
+host_platform: macOS 26.6 (25G72) arm64
+DEVELOPER_DIR: ~/Downloads/Xcode.app/Contents/Developer
+swift: swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+xcodebuild: Xcode 27.2 Build version 27B52 
+python3.12: Python 3.12.15
+xcodegen: Version: 2.46.0
+git_head: be8327ae5cb7e6324a6c303dcaca74a5e609bb2d
