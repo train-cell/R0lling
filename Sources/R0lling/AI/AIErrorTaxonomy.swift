@@ -31,6 +31,14 @@ public enum AIErrorTaxonomy {
     public static let routerDirectMissing = 7201
     public static let routerHermesMissing = 7202
     public static let routerNoVisionFrames = 7203
+    // P8-T4: promoted from AIRouter's local declarations (P8-T1 handoff item 1 —
+    // values unchanged: 7204 no-provider / 7205 policy-invariant).
+    public static let routerNoProviderConfigured = 7204
+    public static let routerPolicyInvariantViolation = 7205
+
+    // Direct — P8-T4: missing model name → typed pre-network error state
+    // (same class as the R3-012 empty-key guard; never a "model": "" round-trip).
+    public static let directEmptyModel = 7009
 
     /// Δημιουργεί typed NSError χωρίς leak secrets.
     public static func makeError(
