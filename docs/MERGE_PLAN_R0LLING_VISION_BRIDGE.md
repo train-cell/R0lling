@@ -949,7 +949,7 @@ xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration
 | P8-T4 | TODO | — | — | — | — |
 | P9-T1 | DONE | G1 pass · G2 n/a (pure copy; existing 10 tests = suite) · G3 pass (pytest 10/10 orchestrator-self-verified, guards 5/5) · G4 pass (black-box :18799 curl+WS+simulator, R14 honored) · G5 n/a (→P12-T1) | — | docs/merge-evidence/P9-T1/ | bridge 8 files byte-identical + R7 redactions in copied docs; venv py3.12+mlx-audio; `pip -e ".[dev]"` upstream packaging gap → P9-T2 fix |
 | P9-T2 | TODO | — | — | — | — |
-| P9-T3 | TODO | — | — | — | — |
+| P9-T3 | DONE | G1 pass · G2 n/a (docs) · G3 pass (no placeholders; secret scan CLEAN orchestrator-self-verified grep exit 1) · G4 pass (fresh-env walkthrough ALL steps executed: xcodegen / xcodebuild sim BUILD SUCCEEDED / swift build / fresh venv pytest 10/10 / run.sh --help / disposable :18807 auth battery / simulator.py / pairing URI three-way consistency; doc gaps fixed: Python 3.11+ requirement, DEVELOPER_DIR guidance, editable-install note, stale DAT/Xcode wording) · G5 n/a | — | docs/merge-evidence/P9-T3/ + README.md + docs/{SETUP,PRIVACY-SECURITY,ATTRIBUTION,PUBLIC-REPO-DECISION}.md | D2 public-repo decision recorded + leak gate (P13-T4) required before any push; permissions table 11 usage strings + 5 bgmodes (OPEN-BY-POLICY); .gitignore no additions needed |
 | P10-T1 | TODO | — | — | — | — |
 | P10-T2 | TODO | — | — | — | — |
 | P10-T3 | TODO | — | — | — | — |
