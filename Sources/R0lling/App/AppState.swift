@@ -1575,6 +1575,58 @@ public final class AppState: ObservableObject {
         pendingNutritionEstimateIsSaved = false
     }
 
+    // MARK: - P7-T3 Vision notes / nutrition (snap → estimate → save)
+
+    /// Injectable vision-nutrition model seam (P7-T3). `nil` = model missing →
+    /// `logMealFromVisionSnap` εμφανίζει typed error state και ΔΕΝ αποθηκεύει τίποτα
+    /// (instinct 72: ποτέ ψευδοδεδομένα). Δεν υπάρχει ακόμη συνδεδεμένο production μοντέλο
+    /// structured nutrition — το default μένει `nil` μέχρι να ενωθεί πραγματικό μοντέλο
+    /// (handoff H-P7T3-1· τα υπόλοιπα AI/** αρχεία δεν κατέχονται εδώ, R12).
+    public var visionMealEstimator: (any VisionMealEstimating)?
+
+    /// Typed error state της vision-διατροφικής ροής — visible, ποτέ fake success.
+    @Published public private(set) var visionNutritionError: VisionNutritionError?
+
+    /// P7-T3 contract: snap → estimate → save. Πραγματικά bytes snap καρέ μέσα· το vision-model
+    /// seam εκτιμά τη διατροφή (μόνο structured προϊόντα — ποτέ free-text σε μακροθρεπτικά)· η
+    /// καταγραφή περνά από τον P7-T1 capture→journal importer (`journalCaptureOutcome`:
+    /// EntrySource + attachment + SHA-256 dedupe — ίδιο capture δύο φορές → μία εγγραφή — plus
+    /// media rollback + τίμια toasts). Λειπόμενο μοντέλο / malformed έξοδος μοντέλου → typed
+    /// error state + τίμιο toast, ΤΙΠΟΤΑ αποθηκευμένο (καμία μυθοπλασία). Επιστρέφει `true`
+    /// μόνο όταν όντως δεσμεύτηκε εγγραφή.
+    @discardableResult
+    public func logMealFromVisionSnap(
+        imageJPEG: Data,
+        source: EntrySource = .ai,
+        captureTimestamp: Date = Date()
+    ) async -> Bool {
+        visionNutritionError = nil
+        let snapshot: MealNutritionVisionLogger.NutritionSnapshot
+        do {
+            snapshot = try await nutritionLogger.estimateMealFromSnap(
+                imageJPEG: imageJPEG,
+                estimator: visionMealEstimator
+            )
+        } catch let typedError as VisionNutritionError {
+            visionNutritionError = typedError
+            showToast("Δεν καταγράφηκε γεύμα: \(typedError.errorDescription ?? "άγνωστο σφάλμα")")
+            return false
+        } catch {
+            // Αποτυχία πλευράς μοντέλου (π.χ. transport): τίμιο σφάλμα, ποτέ επινόημένη εκτίμηση.
+            showToast("Σφάλμα εκτίμησης γεύματος από vision: \(error.localizedDescription)")
+            return false
+        }
+
+        let markdown = nutritionLogger.formatVisionObsidianMarkdown(snapshot: snapshot)
+        let payload = CaptureJournalPayload(
+            text: markdown,
+            source: source,
+            highResJPEG: imageJPEG,
+            timestamp: captureTimestamp
+        )
+        return await journalCaptureOutcome(payload)
+    }
+
     // MARK: - Journal CRUD (A01 / A02)
 
     /// Διαγραφή καταγραφής + orphan media μόνο αν δεν αναφέρεται αλλού.
