@@ -1,0 +1,34 @@
+================================================================================
+G4 INDEPENDENT CHECK — P7-T2 (R4: black-box, outside the unit suite)
+Date: 2026-12-09T10:51:31Z
+
+Method: standalone executable (XCTest-independent, PUBLIC API only — no @testable),
+source: docs/merge-evidence/P7-T2/p7t2-clip-playability-probe.swift
+Pipeline under test (REAL code paths): frames → LiveMetaGlassesAdapter ingestion →
+RollingBufferService.appendSample (arrival-derived timestamps) → triggerClip (existing
+exporter) → AVFoundation verification (isPlayable + duration + video track).
+
+Substitutions (documented, never faked):
+- Physical QuickTime/Photos playback: BLOCKED per DEV-3 (VM-only testing policy).
+  Substitution: AVAsset.load(.isPlayable) + duration/content verification via probe.
+- Live DAT on simulator: IMPOSSIBLE (no DAT hardware on this host; MWDAT modules are
+  iOS-conditioned and absent from macOS builds). Substitution: fake LiveGlassesTransport
+  (same seam RayBanManager conforms to on DAT-linked builds — P3-T1 contract).
+
+--- COMPILE ---
+$ xcrun swiftc -sdk $(xcrun --show-sdk-path) -target arm64-apple-macos14.0 \
+    -I .build-p7t2/out/Products/Debug \
+    docs/merge-evidence/P7-T2/p7t2-clip-playability-probe.swift \
+    .build-p7t2/out/Products/Debug/libR0lling.a \
+    .build-p7t2/out/Products/Debug/libRollingCaptureKit.a -o /tmp/p7t2-clip-probe
+COMPILE_EXIT=0 (one correction iteration: AVAssetTrack.mediaType is synchronous —
+  track.load(.mediaType) does not exist; fixed to track.mediaType)
+
+--- RUN ---
+$ /tmp/p7t2-clip-probe
+P7-T2 G4 probe — clip playability (fake-source substitution for DAT hardware, DEV-3)
+  buffer availableDuration before clip: 1.577825903892517s
+LIVE-FEED clip: duration=1.578s frames=5 playable=true placeholder=true bytes=1502
+SIMULATION clip: duration=1.132s frames=35 playable=true placeholder=true bytes=1341
+ALL CHECKS PASS (live-feed + simulation fallback clips playable, durations/content verified)
+PROBE_EXIT=0
