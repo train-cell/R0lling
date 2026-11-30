@@ -1,0 +1,65 @@
+=== P7-T3 G4 independent check — 2026-12-09 ===
+Method: standalone two-process probe (XCTest-INDEPENDENT, public API only — no @testable),
+mirroring the P7-T1 probe precedent at file level. Process 1 (`save`) runs snap → estimate
+(FAKE structured vision model — deterministic, no network/secrets) → save through the REAL
+JSONFileStorageService + MediaStorageService + CaptureJournalImporter and EXITS; process 2
+(`verify`) — a FRESH process with fresh storage instances ("reopen") — reads only what survived
+on disk, then re-exercises the error paths post-restart.
+
+Probe source: docs/merge-evidence/P7-T3/vision-nutrition-probe.swift
+Libraries: .iso-p7t3/.build-iso/debug/lib{R0lling,RollingCaptureKit}.a (HEAD + P7-T3 diff)
+
+$ DEVELOPER_DIR=.../Xcode.app/Contents/Developer xcrun swiftc -sdk $(xcrun --show-sdk-path) \
+    -target arm64-apple-macos14.0 -I .iso-p7t3/.build-iso/out/Products/Debug \
+    docs/merge-evidence/P7-T3/vision-nutrition-probe.swift \
+    .iso-p7t3/.build-iso/debug/libR0lling.a .iso-p7t3/.build-iso/debug/libRollingCaptureKit.a \
+    -o /tmp/p7t3-vision-nutrition-probe
+→ COMPILE_EXIT=0 (first try)
+
+$ /tmp/p7t3-vision-nutrition-probe save /tmp/p7t3-g4-dir
+[SAVE] entry id=72BC5423-72C3-4E0C-BE12-0DA632CD73AE source=ai attachments=1
+[SAVE] mealType=Μεσημεριανό totalCalories=480
+[SAVE] attachment relativePath=Photos/29CAD2E4-E90B-438E-9647-EC1B32391CEA.jpg
+[SAVE] journal file=/tmp/p7t3-g4-dir/R0lling/journal_v1.json
+→ SAVE_EXIT=0   (process 1 TERMINATED here — the entry exists only on disk)
+
+$ /tmp/p7t3-vision-nutrition-probe verify /tmp/p7t3-g4-dir   (fresh process = reopen)
+[PASS] exactly one entry recovered after terminate
+[PASS] entry source is .ai
+[PASS] entry content carries the vision estimate        (480 kcal + "δεν μετρήθηκαν" disclosure)
+[PASS] one photo attachment
+[PASS] attachment file bytes == snap bytes              (byte-identical to the deterministic fixture)
+[PASS] identical snap dedupes after restart             (P7-T1 file-level identity, post-reopen)
+[PASS] nil model throws .modelMissing                   (error state after restart — no fabrication)
+[PASS] missing model throws .modelMissing               (model-side error propagates)
+[PASS] malformed model throws .mhEpistrefanProionta     (honest skip after restart)
+[PASS] still exactly one entry after dedupe + error paths (error paths wrote NOTHING)
+PROBE RESULT: ALL PASS
+→ VERIFY_EXIT=0
+
+Coverage vs contract:
+- snap → estimate → save round trip with REAL persistence stack + process termination ✓
+- EntrySource (.ai) + photo attachment persisted from the snap bytes ✓
+- dedupe consistent with P7-T1 (same capture twice → one entry, verified post-restart) ✓
+- model missing / malformed output → typed errors, NOTHING saved (instinct 72) ✓
+
+File-level read-back of the probe-written container (independent of the probe's own assertions):
+$ python3 - <<parse journal_v1.json + attachment bytes>>
+schemaVersion: 1 · entries: 1 · source: ai
+content has 480 kcal: True · content has disclosure ("δεν μετρήθηκαν"): True
+content has vision label ("Έκτιμηση από vision model"): True · content has tags line: True
+attachment mediaType: photo · meta byteSize: 706 · disk bytes == meta byteSize: True (706)
+attachment resolves under R0lling/Media/Photos/<uuid>.jpg · JPEG SOI/EOI valid: True
+→ exit 0 (first attempt used the wrong media subpath assumption — R0lling/Photos vs
+R0lling/Media/Photos; the production MediaStorageService layout is Media/-rooted. Probe
+verify itself used getMediaFileURL and passed; the python fix was path-only.)
+
+BLOCKED sub-checks (never faked, per dispatch + DEV-3):
+- Manual snap on a physical device: BLOCKED — user policy VM-only testing (DEV-3).
+- Interactive tap-driven UI flow in the simulator: not attempted for this task (no session-side
+  snap→nutrition wiring exists yet — that is handoff H-P7T3-2, UI/Capture + Session not owned);
+  the file-level probe above is the dispatch-sanctioned independent method ("sim or file-level
+  per P7-T1 precedent").
+- The probe's vision model is a deterministic FAKE (structured output). No real vision nutrition
+  model is wired in production yet (AppState.visionMealEstimator defaults to nil → honest
+  model-missing error state); wiring a real model is handoff H-P7T3-1 (AI/** not owned).

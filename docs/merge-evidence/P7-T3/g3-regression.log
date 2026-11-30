@@ -1,0 +1,84 @@
+=== P7-T3 G3 regression — 2026-12-09 ===
+Toolchain: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+
+----------------------------------------------------------------
+ISOLATED-COPY PATTERN (dispatch-sanctioned; R12 constraint)
+----------------------------------------------------------------
+The live-tree suite could not compile at GREEN time: Tests/R0llingTests/BackupCorruptionRoundTripTests.swift
+is an UNTRACKED, in-flight P7-T4 file (git log: no history; it compiled cleanly during the P7-T3 RED
+run minutes earlier → P7-T4 was mid-edit; mtime kept advancing). That file is NOT owned by P7-T3
+(R12) → not touched, not fixed. Verification therefore ran in `.iso-p7t3/` — a copy of the live tree
+(HEAD d42c923 + P7-T3 diff) with exactly that one in-flight file excluded. All 52 tracked
+Tests/R0llingTests files + Apps/ + verification/ are present (verified file-by-file: no tracked
+test file missing from the iso copy). Live-tree retry at final state: see bottom.
+
+----------------------------------------------------------------
+FULL SUITE (isolated copy = HEAD + P7-T3 diff)
+----------------------------------------------------------------
+$ (in .iso-p7t3) swift test --scratch-path .build-iso
+Test Suite 'RollingCaptureKitTests.xctest' passed — Executed 304 tests, with 0 failures
+Test Suite 'R0llingTests.xctest'        passed — Executed 557 tests, with 0 failures
+→ EXIT=0   TOTAL: 304 + 557 = 861/861 (both bundles)
+
+Arithmetic: P8-T4 baseline (docs/merge-evidence/P8-T4/g3-regression.log) = RCKT 304 +
+R0llingTests 552 = 856/856 (dispatch-confirmed). P7-T3 adds 5 R0llingTests
+(VisionNotesNutritionTests) → 557. 304 + 557 = 861. Exact match; no test lost, none skipped
+(0 "skipped" lines in the run log).
+
+First iso full-run note (honesty data): 557 executed / 1 failure — DATVersionUnificationTests.
+testInfoPlistRemovesCrashReportingAndKeepsAnalyticsOptOut failed reading
+.iso-p7t3/Apps/R0llingApp/Info.plist because the first iso copy omitted Apps/ (copy artifact,
+NOT a product failure — the test reads the tracked app Info.plist). Apps/ copied in; re-run
+above is fully green. No source change between the two runs.
+
+Focused P7-T3 suite (same scratch path, earlier):
+$ swift test --scratch-path .build-iso --filter VisionNotesNutritionTests → EXIT=0 — 5/5 (see g2-tdd.log)
+
+----------------------------------------------------------------
+STATIC GUARDS (live tree — source scanners; P7-T3 changes present) — 5/5 exit 0
+----------------------------------------------------------------
+$ python3 verification/verify_all_subsystems.py            → EXIT=0
+$ python3 verification/verify_assistant_chat_context.py    → EXIT=0
+$ python3 verification/verify_theme_apple_meta_compliance.py → EXIT=0
+$ python3 verification/verify_transcript_keyword_tagging.py  → EXIT=0
+$ python3 verification/verify_ui_source_contracts.py       → EXIT=0
+(Logs: /tmp/p7t3-guard-*.log on host; guard outputs are scanner reports, no secrets.)
+
+----------------------------------------------------------------
+SIM BUILD (app target — R16 compile proof; test targets NOT in the app project)
+----------------------------------------------------------------
+$ (in Apps/R0llingApp) DEVELOPER_DIR=.../Xcode.app/Contents/Developer xcodegen generate
+→ exit 0 ("Created project at .../R0llingApp.xcodeproj")
+$ xcodebuild build -scheme R0llingApp -destination 'generic/platform=iOS Simulator' \
+    BUILD_DIR=${PWD}/build-sim-p7t3 CODE_SIGNING_ALLOWED=NO
+→ ** BUILD SUCCEEDED ** exit 0 (first attempt). Only warning context: pre-existing stale
+build-sim-p9t3 swiftmodule outside allowed root paths (P9-T3 artifact dir, untouched).
+The app project compiles Sources/R0lling + RollingCaptureKit (no test targets) — P7-T3's
+AppState/MealNutritionVisionLogger changes compile for iOS.
+
+----------------------------------------------------------------
+LIVE-TREE RETRY AT FINAL STATE — GREEN
+----------------------------------------------------------------
+P7-T4's in-flight file stabilized (mtime 13:40, size frozen across checks) and compiles.
+Final live tree = HEAD d42c923 + P7-T3 diff + P7-T4's in-flight (untracked, not mine) test file:
+
+$ swift test --scratch-path .build-p7t3
+Test Suite 'RollingCaptureKitTests.xctest' passed — Executed 304 tests, with 0 failures
+Test Suite 'R0llingTests.xctest'        passed — Executed 566 tests, with 0 failures
+→ EXIT=0   TOTAL: 304 + 566 = 870/870
+
+Arithmetic: live R0llingTests 566 = baseline 552 (P8-T4) + P7-T3's 5 (VisionNotesNutritionTests)
++ 9 from P7-T4's in-flight BackupCorruptionRoundTripTests.swift (their file, untracked — counted
+here only because it is present and green in the live tree; the P7-T3-attributable total remains
+861/861 as proven on the isolated copy above).
+
+Guards re-run at final tree (second pass; first pass mid-task also 5/5 exit 0):
+$ python3 verification/verify_all_subsystems.py              → EXIT=0
+$ python3 verification/verify_assistant_chat_context.py      → EXIT=0
+$ python3 verification/verify_theme_apple_meta_compliance.py → EXIT=0
+$ python3 verification/verify_transcript_keyword_tagging.py  → EXIT=0
+$ python3 verification/verify_ui_source_contracts.py         → EXIT=0
+
+Scope proof (R12): `git status --short` (tracked) = ONLY the two owned source files;
+untracked additions = Tests/R0llingTests/VisionNotesNutritionTests.swift + docs/merge-evidence/P7-T3/**
+(+ P7-T4's in-flight file, which is NOT touched by this task). No commits/push/state-changing git (R1).
