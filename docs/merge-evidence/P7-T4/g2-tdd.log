@@ -1,0 +1,70 @@
+================================================================================
+G2 TDD — P7-T4 BackupCorruptionRoundTripTests (9 tests)
+================================================================================
+
+ENVIRONMENT NOTE: main tree transiently broken by ANOTHER agent's in-flight work —
+untracked Tests/R0llingTests/VisionNotesNutritionTests.swift (P7-T3 red-first, references
+unimplemented VisionNutritionError/estimateMealFromSnap) → 98 compile errors, ZERO in
+P7-T4 files (verified: grep 'BackupCorruptionRoundTripTests.swift.*error' = 0).
+Per task instruction: isolated-copy pattern (.p7t4-iso rsync, broken file removed IN COPY
+only) + retry at end state for G3. DEV-1: DEVELOPER_DIR=Xcode 27.2.
+
+--- COMPILE FIXES BEFORE USEFUL RED (typing errors fixed first, per tdd_guide) ---
+run1/run2: wrong type name JournalMediaImporter→CaptureJournalImporter (3x),
+XCTUnwrap autoclosure cannot contain await (4x, split into two lines), force-unwrap on
+non-optional URL in bytesByPath (1x). Test-side only; no production change.
+
+--- RED (red-run3.log, isolated copy) ---
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testCorruptedManifestVariantsFailClosedWithoutTouchingExistingData]' passed (0.040 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testDirectoryAtBundledMediaPathFailsClosedWithoutOverwrite]' passed (0.013 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianCanvasGoldenFormatUnchanged]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianDailyNoteGoldenFormatUnchanged]' passed (0.015 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testP7T1CaptureEntriesRoundTripByteIdenticalWithEntrySourceMetadata]' failed (0.253 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testRichMetadataEntryRoundTripsWithFullFieldFidelity]' failed (0.025 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testStaleBackupDoesNotOverwriteExistingEntryAndAddsNewEntries]' passed (0.025 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testTruncatedBundledMediaFailsClosedTypedErrorNoSilentLoss]' passed (0.013 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testZeroByteBundledMediaFailsClosedWithoutOverwrite]' passed (0.013 seconds).
+
+FAILURE ROOT CAUSE (R9 — read exact output, not guessed):
+Both round-trip tests failed on full-Equatable equality while printed values looked
+IDENTICAL at second precision. Cause: JSONFileStorageService.saveEntry caches the
+full-precision in-memory entry while flushing second-resolution .iso8601 to disk
+(pre-existing, R3-001 era). The backup manifest applies the SAME system-wide date
+resolution as journal.json, so restored entries carry second-precision dates while the
+SOURCE IN-MEMORY CACHE still holds sub-second values. Empirical proof of .iso8601
+truncation: datecheck.swift (Date .123456 → '2025-12-09T13:20:09Z', delta -0.123456).
+
+DECISION (surgical, R8/R12): the seam-level contract is 'restore reconstructs the
+PERSISTED RECORD with zero additional loss'. Test reference point corrected from in-memory
+cache to ON-DISK truth (fresh JSONFileStorageService over source journal.json = what a
+new process sees after restart). Full-Equatable assertion PRESERVED (not weakened) — only
+the reference object changed to the component boundary P7-T4 owns. Fixing the manifest
+date encoding instead would change the backup wire format WITHOUT fixing the root cause
+(journal.json truncation lives in JSONFileStorageService — NOT an owned path) and would
+create manifest-vs-journal format inconsistency. Divergence recorded as finding
+F-P7T4-1 for the orchestrator (owner: JSONFileStorageService).
+
+--- GREEN (green-run4.log, isolated copy) ---
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testCorruptedManifestVariantsFailClosedWithoutTouchingExistingData]' passed (0.040 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testDirectoryAtBundledMediaPathFailsClosedWithoutOverwrite]' passed (0.014 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianCanvasGoldenFormatUnchanged]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianDailyNoteGoldenFormatUnchanged]' passed (0.016 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testP7T1CaptureEntriesRoundTripByteIdenticalWithEntrySourceMetadata]' passed (0.029 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testRichMetadataEntryRoundTripsWithFullFieldFidelity]' passed (0.024 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testStaleBackupDoesNotOverwriteExistingEntryAndAddsNewEntries]' passed (0.025 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testTruncatedBundledMediaFailsClosedTypedErrorNoSilentLoss]' passed (0.013 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testZeroByteBundledMediaFailsClosedWithoutOverwrite]' passed (0.013 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.175 (0.176) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.175 (0.176) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.175 (0.181) seconds
+EXIT=0
+
+--- G2 ACCOUNTING (protocol §2 honesty) ---
+- 2 round-trip tests: genuine RED (run3 failures above) → test-side reference-point
+  correction → GREEN (run4). The red demonstrated real cache-vs-disk divergence.
+- 7 characterization tests passed from the start (fail-closed corruption behavior +
+  Obsidian format already correct): they document/protect existing behavior (R8) and
+  are NOT counted as G2 reds. No production code change was required — the engine is
+  already fail-closed and the Obsidian format is byte-stable; P7-T4 proves preservation.
+- Correction iterations: 1 (test-side). No blocked.md needed (R11 not triggered).
+================================================================================
