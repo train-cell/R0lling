@@ -1,0 +1,108 @@
+# G4 Independent Check — P9-T3 fresh-environment documentation walkthrough
+
+Method: execute every command documented in the new docs, from a clean/disposable state,
+without relying on prior task evidence. R14 honored throughout: disposable bridge instance
+on 127.0.0.1:18807 with an obviously fake token; the live :18790 bridge (PID 935) was
+never contacted. Home paths in this log use `~` (the repo owner's home) per R7.
+
+## W1/W2 — iOS app build path (README §Build, SETUP.md §2)
+
+1. `cd Apps/R0llingApp && xcodegen generate` → exit 0 ("Created project at …/R0llingApp.xcodeproj");
+   `git status` shows no tracked-file changes (generation is idempotent here).
+2. `DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer xcodebuild -version` → exit 0
+   (Xcode 27.2, Build version 27B52). NOTE: bare `xcodebuild` (default CLT) → exit 1
+   ("requires Xcode, but active developer directory … is a command line tools instance") —
+   matches DEV-1; SETUP.md prerequisites document the generic DEVELOPER_DIR workaround.
+3. `DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer xcodebuild build -project
+   R0llingApp.xcodeproj -scheme R0llingApp -configuration Debug -destination
+   "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+   CODE_SIGN_IDENTITY="" BUILD_DIR="${PWD}/build-sim-p9t3"` → exit 0, ** BUILD SUCCEEDED **.
+   568 pre-existing warnings, 0 errors. Ran against a tree that included the concurrent
+   P8-T4 in-flight `Sources/R0lling/AI/**` edits (they compiled green at build time).
+4. `DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer swift build` (repo root) →
+   exit 0 ("Build complete!", incremental).
+
+## W3 — Bridge fresh-environment install/run (SETUP.md §4)
+
+Disposable copy: `cp -p` of server.py, audio_worker.py, simulator.py, test_bridge.py,
+run.sh, pyproject.toml, status.html into a temp dir outside the repo → exit 0.
+
+5. `/opt/homebrew/bin/python3.12 -m venv .venv` → exit 0 (Python 3.12.15; satisfies
+   pyproject `requires-python >= 3.11`. System python3 = 3.9.6 → too old; SETUP.md
+   prerequisites flag this).
+6. `.venv/bin/pip install "aiohttp>=3.14.5" "pillow>=11.0.0" "pyyaml>=6.0.2"
+   "mlx-audio>=0.6.10" "soundfile>=0.12.1" "pytest>=8.3.0" "pytest-asyncio>=0.24.0"`
+   → exit 0 (documented install path; wheel cache from P9-T1 made it fast).
+7. `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q test_bridge.py` → exit 0,
+   **10 passed** in 3.86s.
+8. `.venv/bin/pip install -e ".[dev]"` → **exit 1** — reproduced the documented upstream
+   packaging gap: "Multiple top-level modules discovered in a flat-layout: ['server',
+   'audio_worker', 'simulator', 'test_bridge']". Confirms SETUP.md's note + the direct
+   install (step 6) as the verified working path. pyproject fix is out of P9-T3 scope
+   (bridge/** not owned); flagged for P9-T2/orchestrator per P9-T1 recommendation.
+9. `bash run.sh --help` → exit 0 (argparse reference; flags match SETUP.md table:
+   --host/--port/--hermes-url/--model-profile{qwen4-fast,qwen4,sage-fast,sage,daisyrose-fast}/
+   --tts-mode{chatterbox,ios}/--allow-query-token/--preload-stt/--preload-tts).
+10. Port hygiene pre-check: `lsof -nP -iTCP:18807/18808/18809 -sTCP:LISTEN` → all FREE;
+    `lsof -nP -iTCP:18790` → live bridge LISTEN (PID 935) — never contacted (R14).
+11. Disposable instance: `VISION_BRIDGE_TOKEN=DUMMY_TEST_TOKEN_NOT_A_SECRET nohup bash
+    run.sh --host 127.0.0.1 --port 18807 --tts-mode ios` → started (loopback-only bind,
+    dummy env token, iOS TTS mode so no MLX worker spawn).
+12. curl auth matrix against 127.0.0.1:18807:
+    - `GET /health` (no auth) → 200
+    - `GET /activity` (no auth) → 401
+    - `GET /activity` (Bearer DUMMY_TEST_TOKEN_NOT_A_SECRET) → 200
+    - `POST /upload` (no auth) → 401
+    - `GET /` (status page) → 200
+    - `GET /token` (loopback) → 200 serving the env dummy token — proves env precedence;
+      the real `~/.config/vision-bridge/token` was never read or created by this instance.
+13. `.venv/bin/python simulator.py --help` → exit 0 (--host/--port/--token/--text/
+    --no-image/--audio; matches SETUP.md references).
+14. Cleanup: instance killed; `lsof :18807` → empty (port free); `lsof :18790` → PID 935
+    unchanged (live bridge untouched).
+
+## W4 — Pairing URL format consistency (SETUP.md §5 vs Info.plist vs parser)
+
+15. Static three-way consistency check (grep, logged inline in session):
+    - `Apps/R0llingApp/Info.plist:65` declares `<string>visionbridge</string>` URL scheme.
+    - `Sources/RollingCaptureKit/Transport/VisionBridgePairing.swift:124-125` —
+      pairingScheme `visionbridge`, pairingHost `pair`; `:150-164` — required params
+      host/port/token, optional `https` (1|true); userinfo rejected (`:141-143`).
+    - `bridge/status.html:341` builds exactly
+      `visionbridge://pair?host=…&port=…[&https=1]&token=…`.
+    - `Sources/RollingCaptureKit/Configuration/CaptureSettingsStore.swift:68` — Keychain
+      service `com.personal.r0lling.capture` (matches PRIVACY-SECURITY.md §4.3/§5).
+    → documented URI shape matches the declared scheme and the accepting parser. PASS.
+
+## G3 — Docs-only delta proof + secret scan
+
+16. `git status --short` before/after diff: MY delta = `README.md` (M) + new untracked
+    `docs/SETUP.md`, `docs/PRIVACY-SECURITY.md`, `docs/ATTRIBUTION.md`,
+    `docs/PUBLIC-REPO-DECISION.md`, `docs/merge-evidence/P9-T3/**`. Zero edits by this
+    agent to Sources/**, Tests/**, Apps/**, bridge/**, .gitignore (no additions needed —
+    all new files are ordinary tracked-able docs; the disposable venv lived outside the
+    repo). `Sources/R0lling/AI/**` modifications + `AIRetryPolicy.swift` +
+    `AIFailureBehaviorTests.swift` appearing mid-session are the CONCURRENT P8-T4 task's
+    work (not touched, not staged, not reverted by this agent).
+17. Secret scan of the 6 new doc files (3 patterns):
+    - home paths/usernames (absolute `/Users/…` paths + the owner's username literal;
+      pattern strings omitted here per the P9-T1 precedent to avoid re-leaking) →
+      no matches (grep exit 1 = clean)
+    - IPv4 literals → only `127.0.0.1` (allowed example) and `0.0.0.0` (documented
+      wildcard bind default — not a host/personal IP)
+    - token-like (`sk-…`, 32+ hex, `AKIA…`) → no matches (grep exit 1 = clean)
+    - the only token-shaped string is the intentional dummy `DUMMY_TEST_TOKEN_NOT_A_SECRET`
+      in the SETUP.md safe-testing example.
+18. Relative-link check over all 5 public docs (every `](...)` target, http excluded) →
+    all resolve; no BROKEN lines.
+19. Placeholder scan (`TODO|TBD|FIXME|XXX|<...>`) over the 5 docs → clean (exit 1);
+    intentional URI templates (`host=<host>` etc.) and the generic `/path/to/Xcode.app`
+    example excluded by design.
+
+## Walkthrough result
+
+All documented commands exist and work as written. Gaps found were documentation-level
+and fixed in the docs themselves (Python 3.11+ requirement, CLT/xcodebuild DEVELOPER_DIR
+note, editable-install gap note + verified workaround, stale DAT 1.0.1/Xcode 26.4 wording
+replaced with verified DAT 1.1.0/Xcode 27.2). No external help was required; no source
+changes were needed (Sources/** not owned by P9-T3 in any case).
