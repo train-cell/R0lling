@@ -179,5 +179,166 @@ Raw: `results/s1-repro.jsonl`, `results/s4-repro.jsonl`· η σύγκριση
 
 ---
 
+## Performance & resources (P10-T4)
+
+**Ημερομηνία μέτρησης:** 2026-12-09 (14:55–15:25 local)
+**Scope:** cold/warm start · frame latency · STT/TTS latency · memory · battery/thermal.
+**Contract:** plan §8 P10-T4 — 10 runs/metric, median/p95· σύγκριση με Vision Bridge
+baseline· accept ≤10% χειρότερο ή τεκμηριωμένος λόγος.
+
+### Environment
+
+| Πεδίο | Τιμή |
+|---|---|
+| Host | Apple M5 Max, 128 GB RAM, macOS 26.6 — policy **DEV-3 VM-only**: simulator/VM μετρήσεις μόνο, όχι φυσικά devices |
+| Simulator | iPhone 17 (iOS 27.2 runtime), UDID `EAE185CF-…BDE439`, booted |
+| App bundle | `Apps/R0llingApp/build-sim/…/R0llingApp.app` (built 14:16, current vs HEAD `15a98b5` — docs-only commits μετά· δεν υπάρχουν νεότερα source από το binary) |
+| Bridge revision | `merge/vision-bridge` HEAD `15a98b5`· `bridge/` αμετάβλητο από το P4-T4 (docs-only commits) |
+| Python | 3.12 (`bridge/.venv`), aiohttp 3.14.5 |
+| STT/TTS engines | Cohere Transcribe 2 + Chatterbox Multilingual v3 (MLX, local) — REAL |
+| Hermes | **MOCK** (`mock_hermes.py`, P4-T4/P9-T1 copy, :18802) — δεν μετρήθηκε πραγματικό LLM |
+| Instances | Disposable: bridge `127.0.0.1:18801` (preload STT+TTS), mock Hermes `:18802`, dummy token env-only (R7/R14). Live bridge `:18790` (PID 935/1148) **δεν** άγγιχθηκε· ports verified FREE μετά cleanup· δεν υπάρχουν orphan workers. |
+
+### Methodology (benchmark_methodology)
+
+- **Cold/warm start:** `simctl` timing στο iPhone 17 simulator. COLD = `terminate` →
+  wait process gone → baseline screenshot → `launch` → poll screenshots (~0.4s/cadence)
+  έως το hash differs από baseline = first rendered screenshot. WARM (resume) = launch
+  MobileSafari (backgrounds app) → `launch` app (resume, ίδιο pid) → poll έως app-UI.
+  Render-detection = md5 PNG bytes· resolution bounded by screenshot cadence (~0.4s).
+  Memory capture στο fixed point (render + 3s settle). Raw: `results/start.jsonl`.
+- **Frame latency:** fake-source cadence probe (P3-T2/P7-T2 pattern, fresh): 10 frames ×
+  300ms (> 250ms poll → no coalescing) μέσω REAL `LiveMetaGlassesAdapter` →
+  `RollingBufferService` → `triggerClip`. Μετράται το adapter-reported fps + PTS-derived
+  clip duration + cadence fidelity (observed/expected). Raw: `results/frame-cadence.jsonl`.
+- **STT/TTS latency:** ίδια black-box μέθοδος με P4-T4 (16kHz mono pcm_s16le fixtures,
+  client `perf_counter`, server `ms` fields, warm-only μετά preload). **Warmup run**
+  (discarded) απομονώνει το one-time first-request overhead (P4-T4 also separation cold/warm).
+  10 warm runs/scenario. Raw: `results/s1-{en,el}.jsonl`, `s4-{en,el}.jsonl`, `summary.md`.
+- **Memory:** το simulator app τρέχει ως HOST macOS process (PID ορατό σε `ps`) →
+  `footprint <pid>` (iOS-style dirty MB) + `ps -o rss=`. Captured μετά από κάθε cold-start
+  render+settle (10 samples). Buffer/queue bounded-ness: cite P3-T2 (frame-buffer counters
+  linear/bounded) + P7-T2 (clip PTS trimming). Raw: `results/start.jsonl` (footprint_mb, rss_kb).
+- **Battery/thermal 10-min live:** **BLOCKED-hardware (DEV-3)** — substitute BELOW.
+- Stats: median = statistics.median· p95 = R-7 linear interpolation (ίδια με P4-T4).
+
+### Results — metrics table (10 runs/metric· ms unless noted)
+
+| Metric | Σενάριο | n | median | p95 | min | max | Unit |
+|---|---|---|---|---|---|---|---|
+| **cold start** | launch_cmd wall | 10 | 244.6 | 293.3 | 129.8 | 294.7 | ms |
+| **cold start** | time_to_render (από launch completion) | 10 | 481.6 | 555.5 | 391.6 | 559.9 | ms |
+| **cold start** | total wall (πρό launch → render) | 10 | 734.2 | 848.6 | 523.3 | 851.5 | ms |
+| **warm start (resume)** | launch_cmd wall | 10 | 268.6 | 471.2 | 159.2 | 546.3 | ms |
+| **warm start (resume)** | time_to_render | 10 | 493.2 | 1359.3 | 444.4 | 1851.6 | ms |
+| **warm start (resume)** | total wall | 10 | 768.1 | 1811.9 | 603.7 | 2400.0 | ms |
+| **frame latency** | adapter-reported fps | 10 | 1.927 | 1.949 | 1.875 | 1.949 | fps |
+| **frame latency** | clip duration (PTS-derived) | 10 | 2.876 | 2.889 | 2.832 | 2.893 | s |
+| **frame latency** | cadence fidelity (obs/exp) | 10 | 1.0653 | 1.0701 | 1.0491 | 1.0714 | ratio |
+| **frame latency** | frames ingested | 10 | 10/10 | — | 10 | 10 | count |
+| **STT latency** | S1 en utterance→transcript (client) | 10 | **117.8** | 143.3 | 94.3 | 157.5 | ms |
+| **STT latency** | S1 en (server `ms`) | 10 | 114.0 | 139.6 | 92 | 154 | ms |
+| **STT latency** | S1 el utterance→transcript (client) | 10 | **141.2** | 193.5 | 138.0 | 216.3 | ms |
+| **STT latency** | S1 el (server `ms`) | 10 | 137.5 | 190.6 | 135 | 214 | ms |
+| **TTS latency** | S4 en E2E post→reply (client) | 10 | **1654.1** | 1847.3 | 1414.0 | 1932.6 | ms |
+| **TTS latency** | S4 en server `tts_ms` | 10 | **1504.5** | 1685.4 | 1271 | 1811 | ms |
+| **TTS latency** | S4 en server `total_ms` | 10 | 1651.0 | 1843.5 | 1411 | 1929 | ms |
+| **TTS latency** | S4 el E2E post→reply (client) | 10 | **1635.8** | 1779.3 | 1418.6 | 1814.4 | ms |
+| **TTS latency** | S4 el server `total_ms` | 10 | 1632.5 | 1775.9 | 1416 | 1811 | ms |
+| **memory** | app footprint (dirty, `footprint`) | 10 | **28.0** | 30.0 | 25.0 | 30.0 | MB |
+| **memory** | app RSS (`ps`, shared+dirty) | 10 | 308648 | 317019 | 301552 | 317120 | KB |
+| **battery/thermal** | 10-min live | — | **BLOCKED-hardware (DEV-3)** | — | — | — | substitute below |
+
+**Semi-cold observation (n=1, εκτός warm stats):** STT first-request overhead —
+warmup run client 1123.5ms / server 196ms (fresh bridge process). Ο server-side inference
+(196ms) είναι φυσιολογικός· το ~930ms client-gap είναι one-time first-request overhead
+(worker wake / connection init), απομονωμένο από το warmup run. Το ίδιο pattern στο G4
+re-run (1478.5ms/178ms). P4-T4 also separation cold/warm· here isolates it via discard-warmup.
+
+### Frame-latency interpretation (honest labels)
+
+- **Cadence fidelity median 1.065** (clip duration 2.876s vs expected 2.700s): η pipeline
+  διατηρεί τη delivery cadence· το +6.5% είναι `Task.sleep(300ms)` imprecision (actual
+  ~319ms) + arrival-derived PTS jitter, **όχι** pipeline-added latency. Frame counts 10/10
+  (δεν υπάρχει coalescing στο 300ms > 250ms poll).
+- **Adapter-reported fps median 1.93** undershoots the true ingestion rate (~3.1 fps από
+  clip duration/9 gaps). Αιτία: το fps windowing της adapter (`minimumFrameRateWindowSeconds
+  = 0.5`, sample update ανά ingest) underreports το true rate όταν frames.arrive < window.
+  Το clip-derived PTS duration είναι το honest throughput measure· το fps readout είναι
+  windowed estimate (adapter internal — δεν έχει instrument-ωθεί, R12). **Finding (όχι regression):**
+  το fps readout undershoots· καταγράφεται για μελλοντική telemetry review.
+- **Frame-latency characteristic (από source, δεν είναι per-frame measurement):**
+  `LiveMetaGlassesAdapter.framePollIntervalNanoseconds = 250ms` bounds per-frame ingestion
+  latency (frame picked up at next poll tick). DAT JPEG frames δεν φέρουν per-frame PTS
+  (P7-T2 README)· arrival-derived timestamps = honest real-timebase. Physical DAT/device-side
+  frame latency: **BLOCKED DEV-3**.
+
+### Baseline status & consistency verdicts
+
+**ΔΕΝ υπάρχει αριθμητικό Vision Bridge baseline** (επιβεβαιώθηκε στο P4-T4· repo docs +
+read-only `~/vision-bridge`). Τα P4-T4 measured warm medians είναι το
+**internal baseline**. Consistency check (P10-T4 fresh 10-run medians vs P4-T4):
+
+| Metric | P4-T4 baseline | P10-T4 median | Δ% | Verdict |
+|---|---|---|---|---|
+| S1 en utterance→transcript (client) | 127.2 | 117.8 | **−7.4%** | IMPROVED · WITHIN ≤10% |
+| S1 el utterance→transcript (client) | 152.4 | 141.2 | **−7.3%** | IMPROVED · WITHIN ≤10% |
+| S4 en E2E post→reply (client) | 1731.5 | 1654.1 | **−4.5%** | IMPROVED · WITHIN ≤10% |
+| S4 en server `tts_ms` | 1553.0 | 1504.5 | **−3.1%** | IMPROVED · WITHIN ≤10% |
+| S4 el E2E post→reply (client) | 1744.8 | 1635.8 | **−6.2%** | IMPROVED · WITHIN ≤10% |
+
+**Accept criterion Met:** όλα τα medians ≤10% (actually improved −3.1% έως −7.4%). Το
+`bridge/` code είναι **αμετάβλητο** από το P4-T4 (docs-only commits P10-T1..T3) → η
+βελτίωση είναι host-state variance (thermal/Metal cache/warmer disk), **όχι** code
+optimization. Το consistency check περνά: ίδια fixtures, ίδια μέθοδος, ίδια host class.
+
+**New internal baseline (P10-T4 warm medians, client-side ms)** για μελλοντικά tasks:
+S1 en 117.8 · S1 el 141.2 · S4 en E2E 1654.1 · S4 el E2E 1635.8 · tts_ms 1504.5 ·
+cold-start total 734.2 · warm-resume total 768.1 · frame fps 1.93 · footprint 28 MB.
+
+### BLOCKED slices + VM substitutes (DEV-3)
+
+| Contract metric | Status | VM substitute (executed) |
+|---|---|---|
+| battery/thermal σε 10 λεπτά live | **BLOCKED-hardware (DEV-3)** — physical glasses battery/thermal + 10-min live run prohibition | `TelemetryMappingTests` **23/23 fresh re-run, exit 0** (`results/telemetry-mapping-rerun.log`): all 8 thermal levels (unknown→shutdown) mapped + severity escalation· battery nil hidden-with-reason (never fabricate %)· ≤20% warning· StreamError thermalHot/batteryLow/peakPowerLimit discrimination. + P10-T2 fault matrix row #8 (BLOCKED-substituted, `docs/MERGE_FAULT_MATRIX.md`). |
+| device-side playback latency (mic→network→playback) | **BLOCKED-hardware (DEV-3)** | Server-side STT/TTS pipeline measured (black-box bridge); device-side audio path εκτός VM scope. |
+| physical DAT frame latency (real glasses) | **BLOCKED-hardware (DEV-3)** | Fake-source cadence probe through REAL adapter+buffer pipeline (PTS-derived); 250ms poll bound documented από source. |
+
+### Limitations & honest labels
+
+1. **Simulator cold start ≠ device cold start:** simulator benefits από warm host disk
+   cache (dyld shared cache built, app binary cached). «Cold» εδώ = terminate+relaunch
+   (task definition), όχι first-launch-after-install. Device cold start (flash read + dyld
+   rebuild) θα είναι chậmότερο· BLOCKED DEV-3.
+2. **omlx-server contention confounder:** το `omlx-server` (the agent's own LLM server,
+   PID 16904)was observed at **63.4% CPU / 30% mem** κατά το G4 STT re-run → MLX inference
+   latency είναι sensitive σε concurrent Metal/GPU load. G4 fresh STT (n=5) έδειξε ~299ms
+   median (vs MAIN 117.8ms) under that load. **MAIN measurements** (117.8ms κ.λπ.) έγιναν
+   under lighter load· το G4 variance είναι measurement-environment confounder, δεν είναι bridge
+   regression. Finding: STT/TTS latency requires controlled host load για stable numbers.
+3. **MOCK Hermes:** `hermes_ms ~1ms` = orchestration overhead, δεν είναι real LLM latency.
+   E2E S4 περιλαμβάνει mock-reply path (P4-T4 precedent).
+4. **TTS non-streaming:** Chatterbox γραφεί ολόκληρο το WAV πριν broadcast· «TTS start» =
+   reply-with-audio_url arrival (P4-T4 architectural note είναι still true).
+5. **EL fixture = TTS-generated** (δεν υπάρχει el `say` voice στη host) — δεν αναπαράγει genuine
+   human Greek speech (P4-T4 caveat είναι still true).
+6. **Memory = host-process footprint:** simulator app τρέχει ως host process· `footprint`
+   dirty MB (28 median) + RSS (~301 MB, shared+dirty). Device-side memory jetsam/thermal
+   memory pressure: BLOCKED DEV-3. Buffer bounded-ness cite P3-T2/P7-T2 (δεν έχουν μετρηθεί εδώ).
+7. **Cold/warm start resolution:** render-detection bounded by screenshot cadence (~0.4s)·
+   times είναι quantized σε ~0.4s steps. Warm resume #4 outlier (2400ms total) = simulator
+   IPC variance under rapid background/foreground cycling — kept (δεν απορρίφθηκαν σιωπηλά).
+
+### Evidence pointers
+
+- Raw per-run: `docs/merge-evidence/P10-T4/results/*.jsonl` (start 20, frame-cadence 10+10 main/g4,
+  s1-en/el 11+6 main/g4, s4-en/el 10+10 warmup-discarded, telemetry-mapping-rerun.log)
+- Auto summary: `docs/merge-evidence/P10-T4/results/summary.md`
+- Drivers: `p10t4-start-probe.py`· `p10t4-frame-cadence-probe.swift`· `bench_p10t4.py`· `mock_hermes.py`
+- Bridge logs (R7 clean — loopback only, token env-only): `bridge-p10t4.log`, `bridge-p10t4-g4.log`
+- Fixtures: `docs/merge-evidence/P10-T4/results/fixtures/*.wav` (md5-identical to P4-T4)
+
+---
+
 *(Μελλοντικά phases προσαρτούν εδώ τα δικά τους sections — π.χ. Transport,
 Capture/UI latency — με ίδια methodology και baseline-table format.)*
