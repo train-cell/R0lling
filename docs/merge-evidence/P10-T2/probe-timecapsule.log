@@ -1,0 +1,13 @@
+[PASS] normal: finds 1y+2y+1m+2m memories
+[PASS] normal: excludes non-matching entries
+[PASS] normal: sorted newest-first
+[PASS] normal: yearsAgo/monthsAgo labels
+[PASS] clock back: 2024 entry is now the 1y memory
+[PASS] clock back: future-dated entries never surface
+[PASS] clock back: all yearsAgo >= 0 (no negative ages)
+[PASS] clock forward: 2024+2025 anniversaries surface
+[PASS] clock forward: month-anchors of a different year do NOT surface
+[PASS] clock forward: yearsAgo correct (4 and 3)
+[PASS] DST boundary: anniversary found, no crash
+[PASS] empty input: empty result, no crash
+ALL PASS

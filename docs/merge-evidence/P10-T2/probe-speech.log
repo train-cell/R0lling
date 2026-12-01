@@ -1,0 +1,16 @@
+[PASS] STT transport failure → fallbackRequired(transportFailed)
+[PASS] STT unconfigured → fallbackRequired (no fabrication)
+[PASS] slow network → fallbackRequired(timedOut)
+[PASS] slow network: timeout bound respected (<2s, got 0.32s)
+[PASS] empty transcript → fallbackRequired(emptyTranscript)
+[PASS] healthy STT → transcript delivered
+[PASS] TTS fetch failure → deviceVoiceSpoken
+[PASS] TTS fetch failure: device spoke the fallback text
+[PASS] TTS fetch failure: player never played (no fake audio)
+[PASS] TTS total failure → textOnly (never silent fake audio)
+[PASS] empty audio → never played, deviceVoiceSpoken
+[PASS] player failure → deviceVoiceSpoken (not silent success)
+[PASS] device TTS unavailable → textOnly
+[PASS] synthesis failure → deviceVoiceSpoken
+[PASS] healthy TTS → bridgeAudioPlayed
+ALL PASS
