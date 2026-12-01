@@ -1,0 +1,30 @@
+[PASS] instance A starts (real OS process, dummy token)
+[PASS] token invalid: /activity → 401 unauthorized
+[PASS] token invalid: /ws rejected pre-upgrade with 401
+[PASS] token valid: /ws connects
+[PASS] token valid: receives status:connected
+[PASS] hermes down: WS connects
+[PASS] hermes down: graceful reply frame (no crash, no silence)
+[PASS] hermes down: typed connection-problem copy (Hermes unreachable)
+[PASS] hermes down: reply carries NO audio_url (TTS skipped — worker unavailable)
+[PASS] stt failure: /transcribe → 503 worker unavailable
+[PASS] hermes down: /health 200 with hermes status field
+[PASS] hermes down: bridge process still alive after failed turn
+[PASS] token expired: wrong attempts stay 401 until bound, then 429 (no silent lockout)
+[PASS] token expired: rate limit engages → correct token ALSO 429 after bound (bounded brute-force)
+[PASS] ws drop: connects to slow-hermes instance
+[PASS] ws drop: turn started (thinking frame seen)
+[PASS] ws drop: bridge survives mid-turn client abort (new WS connects)
+[PASS] ws drop: new session receives status:connected
+[PASS] ws drop: /health 200 after abort
+[PASS] ws drop: bridge still healthy after orphaned turn completes
+[PASS] ws drop: bridge process alive throughout
+[PASS] bridge down: dead port → typed ConnectionRefused (client-side, no crash)
+[PASS] bridge down: pre-kill session state observed (limiter-blocked or connected)
+[PASS] bridge down: SIGKILL mid-session → process dead
+[PASS] bridge down: ECONNREFUSED while dead (typed client failure)
+[PASS] bridge down→recovery: restart on same port
+[PASS] bridge down→recovery: reconnect after restart
+[PASS] bridge down→recovery: post-restart session functional
+cleanup: all disposable instances stopped
+ALL PASS
