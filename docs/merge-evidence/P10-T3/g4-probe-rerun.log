@@ -1,0 +1,17 @@
+[PASS] corrupt journal: saveEntry throws typed error
+[PASS] corrupt journal: domain R0lling.Journal
+[PASS] corrupt journal: code 2 (load blocked, data protected)
+[PASS] corrupt journal: file bytes UNCHANGED (no overwrite)
+[PASS] corrupt journal: getAllEntries also blocked (typed)
+[PASS] bad schema: typed load-blocked (code 2) wrapping schema error (underlying code 1)
+[PASS] bad schema: file UNCHANGED
+[PASS] disk full: typed anepikisXoros
+[PASS] disk full: reports diathesima=1024
+[PASS] disk full: required ≥ payload + 50MiB floor
+[PASS] disk full: no partial file written
+[PASS] permission denied (ro base): throws, no crash
+[PASS] permission denied: typed NSCocoaErrorDomain/POSIX error
+[PASS] permission denied (ro dir): wrapped egrafiApetixe typed error
+[PASS] recovery: clean journal accepts writes after faults
+ALL PASS
+probe exit=0
