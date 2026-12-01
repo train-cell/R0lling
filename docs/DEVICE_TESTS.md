@@ -4,7 +4,7 @@
 
 **Έργο:** `R0lling`  
 **Συσκευές Στόχου:** iPhone 15/16 Pro (iOS 17.2+) & Meta Glasses Gen 2  
-**Τελευταία ενημέρωση:** 8 Δεκεμβρίου 2026 · DAT 1.1.0 unified (P1-T1)· registration/session and camera/frame source υπάρχει, live camera bridge παραμένει gated (P3 εκκρεμεί). Ιστορικό checkpoint 2026-10-13 διατηρείται παρακάτω.
+**Τελευταία ενημέρωση:** 9 Δεκεμβρίου 2026 · P10-T3 contract scenario matrix (§5) προστέθηκε — DEV-3 VM-only policy: τα φυσικά hardware σενάρια παραμένουν BLOCKED, ποτέ ψευδές pass. DAT 1.1.0 unified (P1-T1)· registration/session and camera/frame source υπάρχει, live camera bridge παραμένει gated (P3 εκκρεμεί). Ιστορικό checkpoint 2026-10-13 διατηρείται παρακάτω.
 
 ---
 
@@ -109,3 +109,83 @@ DAT flip (όχι SW blocker · v1 sim-only): `docs/LANE_CLIP_META.md` §3 + `doc
 Κάθε γραμμή DEV-* (DEV-01…DEV-16, DEV-UI-01…DEV-UI-14, DEV-OB-01) παραπάνω παραμένει ☐ μέχρι **πραγματικό** αποτέλεσμα στη στήλη «Πραγματικό Αποτέλεσμα». (Εξαιρέσεις: DEV-01 τοπικά ✅ στο merge branch· DEV-16 🚫 BLOCKED — VM-only policy DEV-3.)
 
 Μην αλλάξεις σε ✅ χωρίς screenshot/log στο HANDOFF.
+
+---
+
+## 5. P10-T3 · Contract scenario matrix (plan §8 — Xcode + Device Hub)
+
+> **DEV-3 consequence (user policy, VM-only):** το contract του plan απαιτεί «REAL taps on real
+> hardware via Xcode/Device Hub» για κάθε σενάριο. Φυσική συσκευή **απαγορεύεται** από την πολιτική
+> DEV-3 («Για testing χρησιμοποιείς μόνο τα virtual machines τα οποία έχουμε»). Επομένως κάθε
+> σενάριο παίρνει μία από τρεις τίμιες καταστάσεις — ποτέ ψευδές pass:
+> - `VM-executed` — η ουσία του σεναρίου εκτελέστηκε στο VM με εκτελεσμένο τεκμήριο (standalone
+>   probe, black-box κατά πραγματική process/provider, rendered UI) με αποθηκευμένο artifact.
+> - `VM-substituted` — hardware-only κομμάτι· η software συμπεριφορά pin-αρεται με τεκμηριωμένο
+>   substitute (fake source, stub, probe/mapping tests)· η φυσική ενέργεια ΔΕΝ εκτελέστηκε.
+> - `BLOCKED-hardware (DEV-3)` — δεν υπάρχει VM-feasible απόδειξη της ουσίας· η γραμμή μένει
+>   BLOCKED μέχρι hardware (με παραπομπή σε τυχόν μερική VM απόδειξη).
+>
+> Ημερομηνία: 2026-12-09 · tree @ `5700ad0` (merge/vision-bridge) · suite baseline 870/870
+> (P10-T1, ίδιο source tree — τα P10-T1/P10-T2 είναι docs-only commits). Πλήρες αποδεικτικό:
+> `docs/merge-evidence/P10-T3/` (README + mockdevice-mcp-evaluation.md + sim-ui-evidence/ + g4 logs).
+
+| # | Σενάριο (plan §8 P10-T3) | Απαιτούμενη φυσική ενέργεια | Κατάσταση | Τεκμήρια VM / substitute |
+|---|---|---|---|---|
+| 1 | **Registration** | Tap «Σύνδεση Γυαλιών» σε device με Meta AI app + Gen 2· completion του registration callback | 🚫 BLOCKED-hardware (DEV-3) | Μερική VM: P1-T3 simulator probe (install/launch/`openurl metaWearablesAction` exit 0, app alive, 0 crashes, DAT configure failure caught — `docs/merge-evidence/P1-T3/g4-independent.log`)· CTA «Σύνδεση Γυαλιών» + SIMULATION ONLY disclosure rendered: `sim-ui-evidence/p10t3-settings-2026-12-09.png` (§5.3) |
+| 2 | **Camera** (γυαλιά stream frames) | Πραγματικά frames από Gen 2 camera μετά permission handoff | 🚫 BLOCKED-hardware (DEV-3) | VM substitute: P3-T1 fake-source state tests ×17 + P3-T2 50× switch stress (zombies=0)· P10-T2 #6/#7 (CameraSourceSwitching 14/14, FrameSourceContract 9/9 — `docs/MERGE_FAULT_MATRIX.md`)· MockDevice MCP **δεν είναι feasible** στο VM (§5.2) |
+| 3 | **Mic** | Πραγματικό PCM από mic γυα/iPhone + iOS TCC prompt flow | 🚫 BLOCKED-hardware (DEV-3) | VM substitute: P4-T2 pipeline tests (SpeechPipeline 25/25, AudioSession 16/16)· το capture leg δεν εκτελέστηκε στο VM — το WAV surrogate ανήκει στο σενάριο 4 |
+| 4 | **Server STT** | — (VM-feasible με πραγματικό provider) | ✅ VM-executed | P4-T2 G4: REAL Cohere STT black-box (16kHz PCM WAV → transcript, en-US/el-GR normalization) κατά disposable bridge (:18800, dummy token, R14) + production client probe· P10-T2 #14 failure/timeout paths (probe-speech 15/15, black-box 28/28) |
+| 5 | **TTS** | Ηχητική αναπαραγωγή σε device speaker | 🔶 VM-substituted | P10-T2 #13: fallback chain bridge→device→text-only + empty-audio-never-played εκτελέστηκε με probe (fake speaker seam) 15/15 + black-box degraded bridge (reply ΧΩΡΙΣ audio_url)· audible playback = hardware slice· ποτέ fake audio |
+| 6 | **Assistant reply** | Πραγματικό turn με ζωντανό Hermes + tap flow στο UI | 🔶 VM-substituted | P10-T2 #1/#2/#16: πραγματικά WS sessions + turn lifecycle black-box κατά disposable bridge (:18801–:18803, stub/dead Hermes — R14)· assistant screen render με honest offline state: `sim-ui-evidence/p10t3-assistant-2026-12-09.png` (§5.3)· real Hermes round-trip + taps = hardware/live slice |
+| 7 | **Journal save** | — (VM-feasible: πραγματικό filesystem + render) | ✅ VM-executed | P10-T2 #4/#11 persistence probe 15/15 (real FS writes, corrupted-JSON fail-closed, disk-full typed)· G4 re-run αυτού του task: `g4-probe-rerun.log` ALL PASS exit 0· persisted entry rendered στο ArchiveView επιβιώνοντας 3 restarts + reinstall: `sim-ui-evidence/p10t3-journal-2026-12-09.png` (§5.3) |
+| 8 | **Clip** (CAPTURE 10s) | Tap στο FloatingClipBar με live feed από γυαλιά | 🔶 VM-substituted | Placeholder clip playability smoke (Mac XCTest — §3.1 βήμα 7) + RollingBuffer/RollingClipsLiveFeed/ClipWatermarkExporter unit pins· live clip από πραγματικά frames = hardware slice· tap trigger headless-blocked (DEV-10 substitution §5.3) |
+| 9 | **Obsidian** | Files provider / πραγματικό vault σε device | 🚫 BLOCKED-hardware (DEV-3) | VM substitute: ObsidianBridgeTests/ObsidianFileWatcherTests/VaultDirectoryFileAccessTests unit pins· DEV-OB-01 (Dataview vault review) παραμένει ☐ |
+| 10 | **Backup/restore** | — (VM-feasible: δύο process, πραγματικό FS) | ✅ VM-executed | P7-T4 two-process stage→verify probe 26/26· P10-T2 #12 corrupted-backup round-trip 9/9 + G4 fresh re-run exit 0 (`docs/MERGE_FAULT_MATRIX.md` §12) |
+| 11 | **HealthKit** | HealthKit authorization + queries σε device | 🚫 BLOCKED-hardware (DEV-3) | VM substitute: SleepEpisodeAggregatorTests 13/13 (foundation aggregation) + FitnessActivityTests· device HealthKit auth/query/render ☐ |
+| 12 | **Encrypted stores** | — (VM-feasible: πραγματικό CryptoKit/Keychain στο test process) | ✅ VM-executed | EncryptedDiaryStoreTests + KeychainSecretStoreTests + ShamirKeyShardEngineTests στο branch-head suite (870/870, P10-T1)· G4 fresh filter re-run αυτού του task: 28/28 exit 0 (`g4-testfilter.log`)· iOS Data Protection/Secure Enclave device slice σημειώνεται |
+| 13 | **Interruption** | Φυσική interruption (κλήση/Siri) πάνω από το audio session | 🔶 VM-substituted | P10-T2 #9 substitute: AudioSessionTests 16/16 interruption state machine (began/ended/races, media-services reset — F-P4T3-1/2/3 pinned)· φυσικό interruption event = hardware slice |
+| 14 | **Lock/background** | Φυσικό lock / background switch κατά streaming | 🚫 BLOCKED-hardware (DEV-3) | P10-T2 #9: file-protection pins (`completeUntilFirstUserAuthentication`) + scenePhase lifecycle tests· φυσικό lock/background = hardware slice (DEV-3) |
+
+**Μετρήσεις κατάστασης:** 6 × `BLOCKED-hardware (DEV-3)` (#1,2,3,9,11,14) · 4 × `VM-executed` (#4,7,10,12) · 4 × `VM-substituted` (#5,6,8,13). **0 ψευδή pass· 0 crashes· 0 data loss** (P10-T2 G3 acceptance μεταφέρεται).
+
+### 5.1 Headless tap automation — περιορισμός (DEV-10 substitution)
+
+Τα πραγματικά taps στο UI δεν είναι εφικτά headless σε αυτό το περιβάλλον: το `simctl` δεν έχει
+tap/key-event injection· το AppleScript UI scripting απαιτεί accessibility permission που ο host
+δεν έχει (P5-T3/P6-T1 precedent — ποτέ force, R11). Υποκατάσταση (τεκμηριωμένη, ποτέ
+ψευδές): το debug-only hook `R0LLING_INITIAL_DESTINATION` (`Sources/R0lling/App/R0llingApp.swift:59-74`,
+DEV-10) ανοίγει την εφαρμογή απευθείας σε κάθε destination· κάθε render επαληθεύεται με screenshot.
+
+### 5.2 MockDevice MCP evaluation (DAT 1.1.0) — OUTCOME: NOT FEASIBLE in this VM
+
+Το bundled MockDevice MCP server (`plugins/mwdat-ios/mcp/mockdevice/mockdevice_mcp_server.py`)
+**δεν υπάρχει στο resolved DAT package** και δεν τρέχει σε αυτό το VM. Δύο ανεξάρτητοι hard
+blockers (πλήρης απόδειξη command-by-command: `docs/merge-evidence/P10-T3/mockdevice-mcp-evaluation.md`):
+
+- **B1:** και τα δύο DAT checkouts στο μηχάνημα (R0lling `.build/checkouts/…` και vision-bridge
+  `SourcePackages/…`, revision `2c772e0` = tag 1.1.0) περιέχουν μόνο τα 8 binary xcframeworks +
+  manifest — `find -iname "*mcp*"` = 0 hits και στα δύο· `mdfind -name mockdevice_mcp_server` = 0
+  machine-wide· το μόνο registered marketplace είναι `claude-plugins-official` (το `mwdat-ios`
+  plugin δεν έχει install). Το script υπάρχει μόνο στο upstream repo payload.
+- **B2 (decisive):** η R0lling app δεν hostάρει MockDevice test server — `Package.swift` link-άρει
+  μόνο MWDATCore+MWDATCamera· `grep startTestServer Sources/ Tests/` = 0. Το MCP drive-άρει
+  simulated glasses *μέσα στην app*· χωρίς in-app test server δεν υπάρχει τι να drive-άρει. Η
+  διόρθωση απαιτεί αλλαγή `Package.swift`/`Sources/**` — απαγορευμένη από R12 (owned paths = docs).
+- **Substitute που χρησιμοποιήθηκε:** τα υπάρχοντα τεκμηριωμένα VM substitutes του πίνακα (#1,2,6,7)
+  + τα simulator UI flows του §5.3. Το απορριφθέν alternative (standalone probe με τα mock products)
+  τεκμηριώνεται στο evaluation §4 — θα εξασκούσε το mock SDK της Meta, όχι την R0lling.
+
+### 5.3 Simulator UI flow evidence (fresh run 2026-12-09, iPhone 17 `EAE185CF…`, DEV-1/DEV-3/DEV-10)
+
+Fresh launches του shipped artifact (`Apps/R0llingApp/build-sim/…R0llingApp.app`, build P10-T1)
+με `simctl install` + `launchctl setenv R0LLING_INITIAL_DESTINATION <dest>` + `simctl launch` +
+screenshot· κάθε βήμα exit 0, app alive (`launchctl list` status 0):
+
+| Destination | Screenshot (`docs/merge-evidence/P10-T3/sim-ui-evidence/`) | Rendered (επαληθεύμένο οπτικά) |
+|---|---|---|
+| `assistant` | `p10t3-assistant-2026-12-09.png` (PID 90547) | CaptureAssistantView: mode pills (Cyclops/Vault/Code/Translate), Disconnected status, «Bridge offline — tap to reconnect», Glasses telemetry, honest unavailable banner, Reset/Reconnect/HD Snap, tab bar |
+| `settings` | `p10t3-settings-2026-12-09.png` (PID 90608) | Ρυθμίσεις: Meta Glasses Gen 2 (Κατάσταση Αποσυνδεδεμένα, Σύνδεση Γυαλιών CTA, SIMULATION ONLY + honest disclosure), Κυκλικός Buffer (5/10s, Τρέχων 0.0s), Φωνητικές σημειώσεις (.m4a toggle) |
+| `journal` | `p10t3-journal-2026-12-09.png` (PID 90655) | Αρχείο & Δραστηριότητες: search field, filter pills, **persisted entry «G4 probe capture — φθινόπωρο δέντρο» (36 chars / 706 byte, PHOTOS LOCAL FILE)** — cross-restart persistence rendered μετά από 3 terminate/relaunch + reinstall |
+
+Σημείωση: πλοήγηση μεταξύ τμημάτων των Ρυθμίσεων (scroll/tap) παραμένει ☐ — headless tap blocked
+(§5.1)· μόνο το initial render κάθε destination αποδεικνύεται.
