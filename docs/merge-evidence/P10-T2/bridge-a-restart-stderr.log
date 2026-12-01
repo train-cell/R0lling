@@ -1,0 +1,3 @@
+2026-12-09 14:35:00,649 INFO [vision-bridge] WS client connected from [REDACTED-IP] (total=1)
+2026-12-09 14:35:00,649 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 14:35:00,649 INFO [vision-bridge] [REDACTED-IP] [09/Dec/2026:14:35:00 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
