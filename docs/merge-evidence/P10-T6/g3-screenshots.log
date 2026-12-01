@@ -1,0 +1,64 @@
+=== P10-T6 G3 screenshot battery — 2026-12-09T13:18:17Z ===
+erase EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 → exit 0
+boot EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 → exit 0
+install EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 → exit 0
+appearance-dark EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 → exit 0
+priming-launch → exit 0
+priming-terminate → exit 0
+container=~/Library/Developer/CoreSimulator/Devices/EAE185CF-3E58-405F-BD6F-AB0AB2BDE439/data/Containers/Data/Application/FB16F332-F4CB-4F96-BE3C-FE7666265AC6
+mkdir → exit 0
+seed-journal-copy → exit 0
+seed-media-copy → exit 0
+container journal entries: 1
+source=glasses attachments=1
+media exists=True SOI/EOI valid=True
+SEED_READBACK: PASS
+seed-readback → exit 0
+setenv journal → exit 0
+launch journal → exit 0
+shot p10t6-journal-seeded-iphone17.png → exit 0
+reopen-terminate → exit 0
+setenv journal → exit 0
+launch journal → exit 0
+shot p10t6-journal-seeded-reopen-iphone17.png → exit 0
+setenv assistant → exit 0
+launch assistant → exit 0
+shot p10t6-assistant-iphone17.png → exit 0
+setenv settings → exit 0
+launch settings → exit 0
+shot p10t6-settings-iphone17.png → exit 0
+setenv fitness → exit 0
+launch fitness → exit 0
+shot p10t6-fitness-iphone17.png → exit 0
+setenv wellness → exit 0
+launch wellness → exit 0
+shot p10t6-wellness-iphone17.png → exit 0
+setenv today → exit 0
+launch today → exit 0
+shot p10t6-today-iphone17.png → exit 0
+erase 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+boot 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+install 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+appearance-dark 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+setenv assistant → exit 0
+launch assistant → exit 0
+shot p10t6-assistant-iphone18promax.png → exit 0
+setenv settings → exit 0
+launch settings → exit 0
+shot p10t6-settings-iphone18promax.png → exit 0
+setenv journal → exit 0
+launch journal → exit 0
+shot p10t6-journal-iphone18promax.png → exit 0
+setenv fitness → exit 0
+launch fitness → exit 0
+shot p10t6-fitness-iphone18promax.png → exit 0
+setenv wellness → exit 0
+launch wellness → exit 0
+shot p10t6-wellness-iphone18promax.png → exit 0
+setenv today → exit 0
+launch today → exit 0
+shot p10t6-today-iphone18promax.png → exit 0
+crash-scan EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 → exit 1 (1 = no r0lling crash reports)
+crash-scan 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 1 (1 = no r0lling crash reports)
+BATTERY_DONE
+BATTERY_EXIT=0

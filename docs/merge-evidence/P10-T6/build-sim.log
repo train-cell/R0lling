@@ -1,0 +1,34 @@
+=== P10-T6 sim build — 2026-12-09T13:17:30Z ===
+DEV-1: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (Xcode 27.2)
+Note: existing R0llingApp.xcodeproj reused (untracked build infra; tree unchanged since P10-T5 generation — xcodegen not re-run, minimal footprint)
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0llingApp.swiftmodule/x86_64-apple-ios-simulator.swiftmodule' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/RollingCaptureKit.swiftmodule/arm64-apple-ios-simulator.swiftmodule' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/RollingCaptureKit.swiftmodule/x86_64-apple-ios-simulator.abi.json' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/RollingCaptureKit.swiftmodule/x86_64-apple-ios-simulator.swiftdoc' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/RollingCaptureKit.swiftmodule/x86_64-apple-ios-simulator.swiftmodule' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.o' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/arm64-apple-ios-simulator.abi.json' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/arm64-apple-ios-simulator.swiftdoc' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/arm64-apple-ios-simulator.swiftmodule' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/x86_64-apple-ios-simulator.abi.json' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/x86_64-apple-ios-simulator.swiftdoc' is located outside of the allowed root paths.
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-p10t5/Debug-iphonesimulator/R0lling.swiftmodule/x86_64-apple-ios-simulator.swiftmodule' is located outside of the allowed root paths.
+
+** BUILD SUCCEEDED **
+
+XCODEBUILD_EXIT=0
