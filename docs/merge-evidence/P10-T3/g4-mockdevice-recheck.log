@@ -1,0 +1,29 @@
+=== G4.c MockDevice MCP re-check 2026-12-09T12:44:44Z ===
+--- R0lling checkout: git ls-tree HEAD ---
+CHANGELOG.md
+LICENSE
+MWDATCamera.xcframework
+MWDATCore.xcframework
+MWDATDisplay.xcframework
+MWDATInputs.xcframework
+MWDATMockDevice.xcframework
+MWDATMockDeviceTestClient.xcframework
+MWDATMotion.xcframework
+MWDATSpeech.xcframework
+NOTICE
+Package.swift
+README.md
+ls-tree exit=0
+--- R0lling checkout: find -iname *mcp* ---
+       0
+--- vision-bridge checkout: find -iname *mcp* ---
+       0
+--- mdfind machine-wide ---
+2026-12-09 14:44:44.837 mdfind[90889:1820501] [UserQueryParser] Loading keywords and predicates for locale "en_GB"
+       0
+--- marketplaces registered ---
+['claude-plugins-official']
+--- app links MockDevice? ---
+0
+--- startTestServer in Sources/Tests ---
+       0

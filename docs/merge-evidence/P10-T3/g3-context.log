@@ -1,0 +1,18 @@
+# G3 context — P10-T3 (documentation/evaluation task; no code touched)
+
+P10-T3 changes only docs/DEVICE_TESTS.md + this evidence dir (R12). No production behavior
+change → no new TDD gate (G2 n/a per dispatch). Regression state of the branch head is
+INHERITED and re-confirmed by citation + one fresh filter run (g4-independent.log G4.b):
+
+- Tree @ 5700ad0 (merge/vision-bridge). `git show --stat` confirms 5700ad0 (P10-T2) and
+  1ccb8f3 (P10-T1) are docs-only commits → source tree at HEAD == source tree at the P10-T1
+  full-gate run.
+- P10-T1 gate (docs/merge-evidence/P10-T1/): swift build --build-tests + swift test 870/870,
+  5 python guards exit 0, bridge pytest 10/10, xcodebuild sim BUILD SUCCEEDED — all exit 0.
+- P10-T2 (docs/MERGE_FAULT_MATRIX.md): 17/17 fault scenarios — 13 PASS, 4 BLOCKED-substituted
+  (DEV-3), 0 FAIL / 0 crashes / 0 data loss; probes 70/70 + black-box 28/28.
+- Fresh this task: encrypted-store filter 28/28 exit 0 (g4-testfilter.log); persistence probe
+  recompile+run ALL PASS exit 0 (g4-probe-rerun.log).
+
+No regression introduced by this task is possible (docs-only); the inherited green state plus
+the two fresh runs above are the regression evidence for the matrix claims.
