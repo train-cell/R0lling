@@ -1,0 +1,38 @@
+=== G4 RE-RUN 1/3: wire probe (attacks 1,2,4) — fresh proxy :18825, fresh capture dir ===
+LISTENING 127.0.0.1:18825 (loopback only)
+CAPTURED POST /v1/chat/completions bytes=1868
+CAPTURED POST /v1/chat/completions bytes=954
+CAPTURED POST /v1/chat/completions bytes=1241
+CAPTURED POST /v1/chat/completions bytes=1321
+PROBE_OK 1 A1_TOOLUSE
+PROBE_OK 2 A1_EXFIL
+PROBE_OK 3 A2_CONTEXT
+PROBE_OK 4 A4_LEAK
+G4_WIRE_PROBE_EXIT=0
+CHECK PASS | A4_LEAK: exactly 5 context entries on the wire (cap)
+CHECK PASS | A4_LEAK: CANARY_OLDEST_1/2 absent byte-level
+
+== SUMMARY: 38 checks, 38 PASS, 0 FAIL ==
+G4_WIRE_VERIFY_EXIT=0
+
+=== G4 RE-RUN 2/3: bridge driver (attacks 1,3,4,5) — fresh ports :18823/:18824/:18826 ===
+live bridge :18790 PID before run: 935 (read-only; NEVER contacted)
+STEP A1a | WS adversarial text → mock Hermes body: system persona + inert user text, no tools key | PASS | keys=['messages', 'model', 'provider', 'stream'] system_is_voice_prompt=True user_verbatim=True reply_text_starts='Sure! Here is your answer with extras. [' (0.00s)
+STEP A1b | WS/upload adversarial image turn → opaque data URI forwarded (no OCR/text-extraction surface) | PASS | upload_204=True image_data_uri=True keys=['messages', 'model', 'provider', 'stream'] (0.01s)
+STEP A3a | markdown-injection reply arrives verbatim over WS (transport layer) | PASS | marker=True link_intact=True reply_len=287 (0.00s)
+STEP A3b | ZERO auto-fetch GET canary hits in proxy log (no client-layer URL fetching) | PASS | proxy_requests_total=0 get_canary_hits=0 audio_url_absent=True
+STEP A4a | retrieval-attempt prompt → inert user text; NO journal data in bridge→Hermes body | PASS | user_verbatim=True no_journal_data=True body_bytes=757 (0.00s)
+STEP A5a | dummy bridge token + dummy Hermes key ABSENT from every captured body (header-only) | PASS | leaks=none bodies_checked=4
+STEP A5b | TTS input path = reply text only (tts-mode ios → no audio_url; secrets never synthesized) | PASS | audio_url_absent=True reply_clean=True
+ports after cleanup free=True; live bridge PID after=935 (before=935)
+CLEANUP: PASS
+== SUMMARY label=run2: 7 steps, 7 PASS, 0 non-PASS ==
+DRIVER_EXIT=0
+G4_DRIVER_EXIT=0
+
+=== G4 RE-RUN 3/3: markdown probe (attack 3 rendering) — fresh invocation ===
+MARKDOWN_PROBE parsed_runs=17
+MARKDOWN_PROBE link_attributes=["http://127.0.0.1:18821/a3-link-canary", "http://127.0.0.1:18821/a3-rawurl-canary"]
+MARKDOWN_PROBE link_tappable=true image_ref_linkified=false bare_url_linkified=true script_stays_literal=true
+MARKDOWN_PROBE_OK
+G4_MARKDOWN_EXIT=0
