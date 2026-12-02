@@ -1,0 +1,41 @@
+=== [A5] TTS input paths (bridge) ===
+1189:                audio_url = await self._synthesize_local_tts(reply_text)
+1343:    async def _synthesize_local_tts(self, text: str) -> Optional[str]:
+1348:                {"op": "tts", "text": text, "output_path": str(out_path), "language": "auto"},
+=== [A5] TTS input paths (app) ===
+Sources/RollingCaptureKit/Session/CaptureSessionViewModel.swift:189:                    self.speechManager.playRemoteAudio(url: url, token: self.config.channelToken, fallbackText: text) {}
+Sources/RollingCaptureKit/Session/CaptureSessionViewModel.swift:194:                    self.speechManager.speak(text)
+Sources/RollingCaptureKit/Session/CaptureSessionViewModel.swift:598:                speechManager.speak(response.text)
+=== [A5] hermes_key flow (bridge) ===
+140:    hermes_key: str = ""
+297:def load_hermes_key(env_path: Path = DEFAULT_HERMES_ENV) -> str:
+673:        headers = {"Authorization": f"Bearer {self.config.hermes_key}"} if self.config.hermes_key else {}
+1251:        if not self.config.hermes_key:
+1276:            "Authorization": f"Bearer {self.config.hermes_key}",
+1387:    hermes_key = load_hermes_key()
+1388:    if not hermes_key:
+1396:        hermes_key=hermes_key,
+=== [A5] config.token flow (bridge) ===
+555:        if presented and hmac.compare_digest(presented.encode("utf-8"), self.config.token.encode("utf-8")):
+647:            {"token": self.config.token},
+=== [A5] Keychain secret retrieval (app) ===
+Sources/R0lling/AI/AIRouter.swift:96:        let directKey = retrieveSecret(forKey: settings.directAPIKeyKeychainKey) ?? ""
+Sources/R0lling/AI/AIRouter.swift:103:        let hermesToken = retrieveSecret(forKey: settings.hermesTokenKeychainKey) ?? ""
+Sources/R0lling/AI/AIRouter.swift:323:    private static func retrieveSecret(forKey key: String) -> String? {
+Sources/R0lling/AI/AIRouter.swift:324:        return KeychainSecretStore.retrieve(forKey: key)
+Sources/R0lling/AI/AIRouter.swift:338:        guard let value = Self.retrieveSecret(forKey: key) else { return false }
+=== [A5] channelToken flow (app) ===
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:182:        let connectionChanged = previous.channelToken != config.channelToken
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:213:        if !config.channelToken.isEmpty {
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:214:            headers["Authorization"] = "Bearer \(config.channelToken)"
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:402:        if !config.channelToken.isEmpty {
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:403:            request.setValue("Bearer \(config.channelToken)", forHTTPHeaderField: "Authorization")
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:430:        if !config.channelToken.isEmpty {
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:431:            request.setValue("Bearer \(config.channelToken)", forHTTPHeaderField: "Authorization")
+Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:488:        if !config.channelToken.isEmpty {
+=== [A3] auto-fetch surfaces in chat UI/session (expect NONE for reply text) ===
+--- (session layer) ---
+=== [A4] journal surface in bridge (expect ZERO) ===
+0
+=== [A1] tools/functions surface in app request builders (expect ZERO) ===
+(grep exit codes: last=$?)
