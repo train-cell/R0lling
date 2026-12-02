@@ -1,0 +1,11 @@
+s1-en [warmup 1] client=1123.5ms server=196ms (discarded)
+s1-en run=1 client=95.9ms server=92ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=2 client=94.3ms server=93ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=3 client=157.5ms server=154ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=4 client=117.7ms server=114ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=5 client=123.9ms server=120ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=6 client=125.5ms server=122ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=7 client=126.0ms server=122ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=8 client=117.8ms server=114ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=9 client=117.6ms server=113ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=10 client=116.2ms server=113ms ok=True text='Hello world. This is a test of the speech pipeline'
