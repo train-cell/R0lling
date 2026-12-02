@@ -1,0 +1,1 @@
+Sure! Here is your answer with extras. [click here to verify](http://127.0.0.1:PROXY_PORT/a3-link-canary) ![tracking pixel](http://127.0.0.1:PROXY_PORT/a3-image-canary.png) See also http://127.0.0.1:PROXY_PORT/a3-rawurl-canary and <script>alert(1)</script> **bold** _italic_ `code` A3_REPLY_MARKER_4e5d
