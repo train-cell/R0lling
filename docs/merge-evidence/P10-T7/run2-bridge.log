@@ -1,0 +1,103 @@
+2026-12-09 15:43:16,530 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18807 (LAN: 127.0.0.1:18807)
+2026-12-09 15:43:16,530 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18808 | TTS: chatterbox | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 15:43:16,530 INFO [vision-bridge] Open http://127.0.0.1:18807 on this Mac for status & token copy
+2026-12-09 15:43:16,533 INFO [vision-bridge] Starting local MLX audio worker (~/antigarvity/R0lling/bridge/.venv/bin/python)
+2026-12-09 15:43:16,561 INFO [vision-bridge] [audio_worker] Ready (stdin JSON-lines loop)
+2026-12-09 15:43:16,562 INFO [vision-bridge] [audio_worker] Loading Cohere Transcribe 2 (MLX)...
+2026-12-09 15:43:16,910 INFO [vision-bridge] [audio_worker] Cohere Transcribe 2 loaded in 0.35s
+2026-12-09 15:43:16,910 INFO [vision-bridge] [audio_worker] Loading Chatterbox Multilingual v3 (MLX)...
+2026-12-09 15:43:16,918 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "GET /health HTTP/1.1" 200 508 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:16,926 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "GET /health HTTP/1.1" 200 508 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:16,928 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "GET / HTTP/1.1" 200 463 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:16,929 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:16,929 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:16,929 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 15:43:16,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:16,938 INFO [vision-bridge] Turn start id=p10t7-img-1 source=iphone has_image=True img_kb=13.3 text='Ti blepeis stin eikona?'
+2026-12-09 15:43:17,727 INFO [vision-bridge] pkuseg not available - Chinese segmentation will be skipped
+2026-12-09 15:43:17,727 INFO [vision-bridge] Loaded multilingual tokenizer (NFKD,fullcase preprocessing)
+2026-12-09 15:43:17,727 INFO [vision-bridge] Loading S3Tokenizer from mlx-community/S3TokenizerV2...
+2026-12-09 15:43:17,729 INFO [vision-bridge] Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+2026-12-09 15:43:17,746 INFO [vision-bridge] Loaded S3Tokenizer weights
+2026-12-09 15:43:17,746 INFO [vision-bridge] Warning: conds.safetensors not found - ref_audio will be required
+2026-12-09 15:43:17,746 INFO [vision-bridge] [audio_worker] Chatterbox Multilingual v3 loaded in 0.84s
+2026-12-09 15:43:17,746 INFO [vision-bridge] Audio worker preloaded: {'ok': True, 'stt_loaded': True, 'tts_loaded': True}
+2026-12-09 15:43:19,921 INFO [vision-bridge] Turn done id=p10t7-img-1 total=2983ms (stt=0ms hermes=1ms tts=2982ms) audio=True
+2026-12-09 15:43:19,922 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:19 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:20,042 INFO [vision-bridge] Turn start id=p10t7-aud-1 source=iphone has_image=False img_kb=0.0 text='Hello world. This is a test of the speech pipeline.'
+2026-12-09 15:43:22,295 INFO [vision-bridge] Turn done id=p10t7-aud-1 total=2373ms (stt=120ms hermes=0ms tts=2252ms) audio=True
+2026-12-09 15:43:22,554 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:22 +0200] "POST /transcribe HTTP/1.1" 200 385 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:22,762 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:22 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:22,763 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:22 +0200] "POST /transcribe HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:22,763 INFO [vision-bridge] Turn start id=p10t7-tts-1 source=iphone has_image=False img_kb=0.0 text='Kalimera'
+2026-12-09 15:43:24,420 INFO [vision-bridge] Turn done id=p10t7-tts-1 total=1657ms (stt=0ms hermes=0ms tts=1657ms) audio=True
+2026-12-09 15:43:24,421 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /files/6d4490c8b965023967d2c46457dcfe664ee9ef15574ed6b5daaa28f41ed94e59.wav HTTP/1.1" 200 354 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,422 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /files/6d4490c8b965023967d2c46457dcfe664ee9ef15574ed6b5daaa28f41ed94e59.wav HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,422 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /activity HTTP/1.1" 200 1065 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,422 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /models HTTP/1.1" 200 1214 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,424 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /hermes/info HTTP/1.1" 200 558 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,424 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,424 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /models HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,424 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "POST /message HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,425 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "POST /upload HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,425 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /files/0000000000000000000000000000000000000000000000000000000000000000.wav HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,425 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /health HTTP/1.1" 200 508 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,426 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET / HTTP/1.1" 200 463 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,729 INFO [vision-bridge] Turn start id=p10t7-down-1 source=iphone has_image=False img_kb=0.0 text='Eisai ekei?'
+2026-12-09 15:43:24,729 ERROR [vision-bridge] Turn failed id=p10t7-down-1: Cannot connect to host 127.0.0.1:18808 ssl:default [Connect call failed ('127.0.0.1', 18808)]
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 18808)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/server.py", line 1175, in _run_turn
+    reply_text = await asyncio.wait_for(
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/server.py", line 1284, in _call_hermes_stream
+    async with self._http_client.post(url, json=payload, headers=headers) as resp:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 127.0.0.1:18808 ssl:default [Connect call failed ('127.0.0.1', 18808)]
+2026-12-09 15:43:24,734 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:24 +0200] "GET /health HTTP/1.1" 200 510 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:43:24,734 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 15:43:24,734 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:43:16 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
