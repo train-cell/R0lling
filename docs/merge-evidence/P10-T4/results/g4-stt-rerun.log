@@ -1,0 +1,14 @@
+=== G4.2 STT S1-en fresh re-run (new bridge instance, warmup 1 + 5 runs) ===
+mock=99380 bridge=99384
+health OK after 2s
+s1-en [warmup 1] client=1478.5ms server=178ms (discarded)
+s1-en run=1 client=293.0ms server=291ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=2 client=199.6ms server=197ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=3 client=318.6ms server=315ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=4 client=395.2ms server=391ms ok=True text='Hello world. This is a test of the speech pipeline'
+s1-en run=5 client=299.5ms server=296ms ok=True text='Hello world. This is a test of the speech pipeline'
+BENCH_EXIT:0
+ports FREE (cleanup ok)
+=== consistency: G4 fresh-5 vs MAIN-10 vs P4-T4 baseline ===
+  G4 fresh (n=15): median=125.5ms values=[95.9, 94.3, 157.5, 117.7, 123.9, 125.5, 126.0, 117.8, 117.6, 116.2, 293.0, 199.6, 318.6, 395.2, 299.5]
+  MAIN (n=10): median=117.8ms | P4-T4 baseline: 127.2ms

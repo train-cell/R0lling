@@ -1,0 +1,8 @@
+=== G4.2 cold start — 3 fresh runs, SAME decomposition as main probe ===
+  g4-cold run=1 launch_cmd=121.5ms render=388.2196249999996ms total=509.7665000000013ms
+  g4-cold run=2 launch_cmd=12850.7ms render=530.9510000000017ms total=13381.628374999998ms
+  g4-cold run=3 launch_cmd=260.2ms render=1193.4491660000006ms total=1453.6551670000008ms
+  G4 launch_cmd median=260.2ms (n=3) values=[121.5, 12850.7, 260.2]
+  G4 time_to_render median=531.0ms (n=3) values=[388.2, 531.0, 1193.4]
+  G4 total_wall median=1453.7ms (n=3)
+  MAIN reference (n=10): launch_cmd median=244.6ms | time_to_render median=481.6ms | total_wall median=734.2ms
