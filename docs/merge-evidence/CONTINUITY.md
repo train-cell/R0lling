@@ -15,7 +15,9 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
 - Assistant placement: **(a+) TAB promoted to 5th primary tab** (implemented + tested) — MERGE_UI_DECISIONS §6
 - bgmode `audio`/`processing`: **keep-as-is + conditional policy** (OPEN-BY-POLICY) — MERGE_UI_DECISIONS §6.2
 - Public repo D2 + leak gate before any push — docs/PUBLIC-REPO-DECISION.md
-- Concurrency cap: ≤3 agents (user), orchestrator keeps **2** while oMLX memory is volatile
+- Concurrency cap: **1 sub-agent at a time** (user instruction 2026-12-09: "ένα sub-agent κάθε φορά") — orchestrator + 1 agent. Earlier oMLX OOMs at 2–3 concurrent are moot under this policy; if an abort ever recurs at 1, user restarts oMLX or raises memory_guard_tier.
+- **User product decisions (2026-12-09 grill):** (1) F-P10T5-02 → **localize capture UI to Greek** (new task); (2) F-P10T5-06 → **port RayBanInstructionsView now** (new task); (3) quick UI remediation (F-P10T5-01/03/04/05 + F-P11T3-1) → **small remediation task right after the P11-T6 report**, before Wave 13.
+- Orphan hygiene: cancelled-run disposable proxy PID 5884 (:18801) reaped by orchestrator 2026-12-09; live bridge PID 935 (:18790) verified untouched.
 
 ## Open findings / remediation backlog (fixes NOT applied — R13/orchestrator triage)
 - F-P10T5-01 Medium SettingsView purple link 3.92:1 (fix accentLavender 7.21:1)
