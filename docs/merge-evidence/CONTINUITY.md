@@ -1,0 +1,41 @@
+# MERGE CONTINUITY NOTE (orchestrator session state — compaction/OOM-safe)
+
+Written 2026-12-09 by the orchestrator session. The §13 ledger in
+`docs/MERGE_PLAN_R0LLING_VISION_BRIDGE.md` + `docs/merge-evidence/**` are the source of truth;
+this note is the session-level snapshot so a compaction or an oMLX memory abort can never lose state.
+
+## Position
+- **HEAD:** see `git log -1` (≈ commit after P11-T3, `b75ad58`; 50 local commits, branch `merge/vision-bridge`, NO PUSH per R1)
+- **Phases closed:** P0, P1 (T3 BLOCKED DEV-3), P2, P3 (T4 BLOCKED DEV-3), P4, P5, P6, P7, P8, P9, P10 — parity sweeps committed P1–P10 (gaps 15, all attributed/policy-justified)
+- **Suite:** 870/870 (RCKT 304 + R0lling 566) · guards 5/5 · hosted CI PENDING per R1
+- **Wave 12 (P11) in flight:** T3 committed (`b75ad58`); **T2 + T4 resumed after oMLX OOM aborts** (partial artifacts preserved: P11-T2 has g4 log + g5 review + probes; P11-T4 has 6 probes/logs); **T5 queued** (supply chain & secrets); T6 report after T2–T5
+- **Remaining waves:** 13 (P12 pentest T1–T5 + T6 closure) → 14 (P13-T1 audit, T2 packaging, T3 handoff, T4 leak gate — leak gate ONLY with explicit user authorization for a push; no push inside this goal)
+
+## User decisions on record
+- Assistant placement: **(a+) TAB promoted to 5th primary tab** (implemented + tested) — MERGE_UI_DECISIONS §6
+- bgmode `audio`/`processing`: **keep-as-is + conditional policy** (OPEN-BY-POLICY) — MERGE_UI_DECISIONS §6.2
+- Public repo D2 + leak gate before any push — docs/PUBLIC-REPO-DECISION.md
+- Concurrency cap: ≤3 agents (user), orchestrator keeps **2** while oMLX memory is volatile
+
+## Open findings / remediation backlog (fixes NOT applied — R13/orchestrator triage)
+- F-P10T5-01 Medium SettingsView purple link 3.92:1 (fix accentLavender 7.21:1)
+- F-P10T5-02 Medium mixed-language UX (capture UI English-only vs Greek app) — PRODUCT DECISION pending
+- F-P10T5-03 Medium fixed-size legacy text never scales
+- F-P10T5-04 Low unguarded animations (Components.swift:552/752 repeatForever)
+- F-P10T5-05 Low EntryEditorSheet TextEditor unnamed
+- F-P10T5-06 Medium RayBanInstructionsView still missing (port or formally accept)
+- F-P11T3-1 Low bubble markdown-linkify phishing affordance (fix Text(verbatim:) or strip link syntax)
+- F-P7T4-1 JSONFileStorageService cache-vs-disk date resolution (owner not in any task)
+- manifest v1 no per-file hashes (same-size corruption undetectable by design — accepted scope limit)
+- TimeCapsuleEngine has no committed unit tests (probe = evidence; P10-T2)
+- /transcribe language=auto echo on Cohere branch (bridge DO-NOT-EDIT; documented)
+- XCUITest target recommended post-merge for real-tap E2E (P10-T6)
+
+## Environment / operational notes
+- DEV-1: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer for all swift/xcodebuild
+- DEV-3: VM-only testing; hardware probes BLOCKED-documented (P1-T3, P3-T4, device slices)
+- R14: disposable bridge ports (:1880x) + dummy tokens; NEVER :18790 (user's live bridge, PID 935)
+- oMLX memory: aborts occurred at 3-concurrent (120.4 GB) and again at 2-concurrent+orchestrator
+  (117.5 GB) while dead sessions' KV cache was held; after eviction oMLX fell to ~37 GB.
+  If OOM recurs: user restarts oMLX or raises memory_guard_tier; orchestrator drops to 1-concurrent.
+- Compaction: harness-side (user-triggered /compact or auto); this note + ledger make it safe.
