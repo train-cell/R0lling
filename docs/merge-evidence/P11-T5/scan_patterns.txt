@@ -1,0 +1,15 @@
+# P11-T5 secrets-scan pattern sets (ERE, git grep -E). Values never stored; only file:rev + masked preview.
+# SET-A (orchestrator recon list)
+A1_sk_keys	sk-[A-Za-z0-9_-]{16,}
+A2_private_key_headers	BEGIN [A-Z ]*PRIVATE KEY
+A3_bearer	Bearer [A-Za-z0-9._~+/=-]{12,}
+A4_password_assign	(?i)(password|passwd|pwd)["']?\s*[:=]\s*["'][^"']{4,}
+A5_lan_ips	(^|[^0-9.])(192\.168\.[0-9]{1,3}\.[0-9]{1,3}|10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3})([^0-9.]|$)
+A6_home_paths	/Users/[a-z_][a-z0-9_.-]*
+A7_token_literals	(?i)(api[_-]?key|apikey|access[_-]?token|auth[_-]?token|client[_-]?secret)["']?\s*[:=]\s*["'][A-Za-z0-9_\-./+]{16,}["']
+# SET-B (G4 independent re-run: provider-specific + high-entropy formats)
+B1_provider_tokens	(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-ant-[A-Za-z0-9_-]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{20,})
+B2_jwt	eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.
+B3_conn_strings	(?i)(postgres|postgresql|mysql|mongodb(\+srv)?|redis|amqp)://[^\s"']{4,}:[^\s"']{4,}@
+B4_generic_secrets	(?i)\b(secret|token|credential)s?\b\s*[:=]\s*["'][^"']{12,}["']
+B5_hex_b64_long	[A-Za-z0-9+/]{40,}={0,2}
