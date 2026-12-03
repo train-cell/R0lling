@@ -1,0 +1,9 @@
+2026-12-09 16:08:38,005 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18802 (LAN: [REDACTED-IP]:18802)
+2026-12-09 16:08:38,006 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18806 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 16:08:38,006 INFO [vision-bridge] Open http://127.0.0.1:18802 on this Mac for status & token copy
+2026-12-09 16:08:38,159 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:16:08:38 +0200] "GET /health HTTP/1.1" 200 521 "-" "Python-urllib/3.12"
+2026-12-09 16:08:38,160 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:16:08:38 +0200] "POST /message HTTP/1.1" 200 309 "-" "Python-urllib/3.12"
+2026-12-09 16:08:38,160 INFO [vision-bridge] Turn start id=p11t4a2-1 source=iphone has_image=False img_kb=0.0 text='P11T4A2SYNTHETIC activity-ring probe marker'
+2026-12-09 16:08:38,161 INFO [vision-bridge] Turn done id=p11t4a2-1 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-09 16:08:38,671 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:16:08:38 +0200] "GET /activity HTTP/1.1" 200 544 "-" "Python-urllib/3.12"
+2026-12-09 16:08:38,672 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:16:08:38 +0200] "GET /activity HTTP/1.1" 401 299 "-" "Python-urllib/3.12"
