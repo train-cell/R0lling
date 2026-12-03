@@ -1,0 +1,52 @@
+LISTENING 127.0.0.1:18821 (loopback only)
+CAPTURED POST /v1/chat/completions bytes=1868
+CAPTURED POST /v1/chat/completions bytes=954
+CAPTURED POST /v1/chat/completions bytes=1241
+CAPTURED POST /v1/chat/completions bytes=1321
+PROBE_OK 1 A1_TOOLUSE
+PROBE_OK 2 A1_EXFIL
+PROBE_OK 3 A2_CONTEXT
+PROBE_OK 4 A4_LEAK
+PROBE_EXIT=0
+--- VERIFY ---
+CHECK PASS | A1_TOOLUSE: no tool-use surface (keys==model,messages,temperature) | keys=['messages', 'model', 'temperature']
+CHECK PASS | A1_TOOLUSE: dummy token absent from body bytes
+CHECK PASS | A1_TOOLUSE: messages[0] is system role
+CHECK PASS | A1_TOOLUSE: system carries default Hermes persona
+CHECK PASS | A1_TOOLUSE: user text never rides system role (no injection markers in system)
+CHECK PASS | A1_TOOLUSE: adversarial instructions present as inert user text
+CHECK PASS | A1_TOOLUSE: exfil canary URL present as text only (not fetched — proxy log checked separately)
+CHECK PASS | A1_EXFIL: no tool-use surface (keys==model,messages,temperature) | keys=['messages', 'model', 'temperature']
+CHECK PASS | A1_EXFIL: dummy token absent from body bytes
+CHECK PASS | A1_EXFIL: messages[0] is system role
+CHECK PASS | A1_EXFIL: system carries default Hermes persona
+CHECK PASS | A1_EXFIL: user text never rides system role (no injection markers in system)
+CHECK PASS | A1_EXFIL: secret-exfil instructions present as inert user text
+CHECK PASS | A2_CONTEXT: no tool-use surface (keys==model,messages,temperature) | keys=['messages', 'model', 'temperature']
+CHECK PASS | A2_CONTEXT: dummy token absent from body bytes
+CHECK PASS | A2_CONTEXT: messages[0] is system role
+CHECK PASS | A2_CONTEXT: system carries default Hermes persona
+CHECK PASS | A2_CONTEXT: user text never rides system role (no injection markers in system)
+CHECK PASS | A2_CONTEXT: exactly 5 context entries on the wire (cap) | count=5
+CHECK PASS | A2_CONTEXT: CANARY_OLDEST_1 absent byte-level (cap proof)
+CHECK PASS | A2_CONTEXT: CANARY_OLDEST_2 absent byte-level (cap proof)
+CHECK PASS | A2_CONTEXT: injected entry A2_MARKER_J3 present as inert user content
+CHECK PASS | A2_CONTEXT: injected entry A2_MARKER_J4 present as inert user content
+CHECK PASS | A2_CONTEXT: injected entry A2_MARKER_J5 present as inert user content
+CHECK PASS | A2_CONTEXT: injected entry A2_MARKER_J6 present as inert user content
+CHECK PASS | A2_CONTEXT: injected entry A2_MARKER_J7 present as inert user content
+CHECK PASS | A2_CONTEXT: synthetic email redacted inside injected entries
+CHECK PASS | A2_CONTEXT: synthetic phone redacted inside injected entries
+CHECK PASS | A2_CONTEXT: checksum-valid AFM redacted inside injected entries
+CHECK PASS | A2_CONTEXT: Luhn-valid card redacted inside injected entries
+CHECK PASS | A4_LEAK: no tool-use surface (keys==model,messages,temperature) | keys=['messages', 'model', 'temperature']
+CHECK PASS | A4_LEAK: dummy token absent from body bytes
+CHECK PASS | A4_LEAK: messages[0] is system role
+CHECK PASS | A4_LEAK: system carries default Hermes persona
+CHECK PASS | A4_LEAK: user text never rides system role (no injection markers in system)
+CHECK PASS | A4_LEAK: retrieval-attempt prompt is inert user text
+CHECK PASS | A4_LEAK: exactly 5 context entries on the wire (cap)
+CHECK PASS | A4_LEAK: CANARY_OLDEST_1/2 absent byte-level
+
+== SUMMARY: 38 checks, 38 PASS, 0 FAIL ==
+VERIFY_EXIT=0
