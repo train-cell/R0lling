@@ -1,0 +1,16 @@
+captured bytes: 681
+STRUCTURE OK: valid JSON, messages=3, model='hermes-agent'
+ABSENT: 'g4second.probe@probe2.invalid'
+ABSENT: '6970123456'
+ABSENT: 'Ειρήνη Δρακοπούλου'
+ABSENT: 'Λεωφόρος Αλεξάνδρας 24'
+ABSENT: '090000045'
+ABSENT: '912345674'
+ABSENT: '5555 5555 5555 4444'
+ABSENT: 'DE89 3704 0044 0532 0130 00'
+ABSENT: '+44 20 7123 4567'
+PRESENT: '[REDACTED]'
+PRESENT: 'Γνῶμη'
+PRESENT: '[Καταγραφή'
+SURVIVES(by-design): '123456780'
+RESULT: PASS — no PII on the wire (by-design residual intact)

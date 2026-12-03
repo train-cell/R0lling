@@ -1,0 +1,8 @@
+[1] bridge launched pid=17763 port=18810 (R14 disposable)
+[2] /health 200 OK
+[3] THIS instance temp dir /var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-i0gt5elb mode=0o700 (expect 0o700) → PASS; entries=0
+[4] /message turn → HTTP 200 (turn path exercised; Hermes dead port)
+[5] bridge terminated rc=0
+[6] THIS instance temp dirs after shutdown: NONE (rmtree cleanup verified via set-diff)
+[6b] host-wide vision-bridge-tts-* dirs (context, NOT this instance): 5 — live :18790 bridge owns one while running; others predate this run (killed instances)
+[7] VERDICT temp-file posture: PASS (0o700 while running + full cleanup on graceful shutdown, set-diff proven; STT tmp unlink static-cited server.py:1142-1150; SIGKILL orphans are OS-inherent, in-dir F-1 orphaning is P11-T2 Medium)
