@@ -1,0 +1,142 @@
+# P11-T5 G3 — Contract checks log (plan §8 P11-T5)
+# Date: 2026-12-09 · HEAD: f843f9e (branch merge/vision-bridge) · Reviewer: RED-TEAM sub-agent (R13: finds only)
+# R7: secret/personal-data VALUES masked; file:line pointers + repro commands preserved.
+
+====================================================================
+CHECK 1 — DAT package pin (single version, no second DAT anywhere)
+VERDICT: PASS (2 Low findings: doc drift L-1, gitignore gap L-2)
+====================================================================
+1. Package.swift single pin:
+   $ grep -n "exact" Package.swift
+   → 27:            exact: "1.1.0"   (single .package url meta-wearables-dat-ios) · exit 0
+2. Package.resolved single pin:
+   $ cat Package.resolved
+   → pins: 1 entry, identity meta-wearables-dat-ios, version "1.1.0",
+     revision 2c772e03e6a2e74282ac6564c2424acf6e58d8f0 · exit 0
+3. No old version in manifest/resolved:
+   $ git grep -n "1\.0\.1" -- Package.swift Package.resolved
+   → exit 1 (no match) · CLEAN
+4. Guard test present: Tests/R0llingTests/DATVersionUnificationTests.swift (5 tests:
+   (a) manifest exactly-one-DAT-dep + exact 1.1.0, (b) resolved single pin @1.1.0,
+   (c) exactly-one Wearables.configure() call site, (d) Info.plist 1.1.0 contract
+   (no CrashReporting key, Analytics.OptOut=true), (e) no 1.0.1 in manifest/resolved).
+   Part of the 870/870 green suite at HEAD (orchestrator-verified recon; not re-run here —
+   Swift suite out of P11-T5 G3 scope). Guard assertions independently re-verified statically:
+   $ grep -rn "Wearables.configure(" Sources/ --include="*.swift" | grep -v "//"
+   → exactly 1 non-comment call site: Sources/RollingCaptureKit/DAT/CaptureLifecycle.swift:30 · exit 0
+   $ python3 -c "import plistlib; ..." (Info.plist MWDAT block)
+   → CrashReporting present: False · Analytics.OptOut: True · exit 0
+5. FINDING L-1 (Low, doc drift — R13: NOT fixed here): stale "DAT 1.0.1" prose in tracked docs:
+   docs/SETUP_META.md:14,16,28 · docs/CAPABILITY_MATRIX.md:14 · docs/DECISIONS.md:31,38 ·
+   docs/GOAL_100_FEATURE_MATRIX.md:50,358 · docs/GOAL_100_PROGRESS.md:68 ·
+   docs/IMPLEMENTATION_STATUS.md:90,180. Also DECISIONS.md:38 + IMPLEMENTATION_STATUS.md:90
+   describe `CrashReporting > OptOut=true` — key no longer exists in Info.plist (1.1.0 contract).
+   Authoritative pins (Package.swift/Package.resolved) are correct + guarded; docs are legacy
+   pre-merge status prose. Recommend doc-refresh task (owner: orchestrator assignment).
+6. FINDING L-2 (Low, hygiene → feeds P13-T4/R17): untracked dirs NOT in .gitignore:
+   .iso-p3t3/ .iso-p6t1/ .iso-p7t3/ + 20+ .build-p*/ build-sim-* dirs (only `.build/` ignored).
+   $ git check-ignore .iso-p3t3 → exit 1 (NOT ignored); `git ls-files | grep -c "^\.iso"` → 0.
+   .iso-p3t3 contains stale DAT 1.0.1 docs. `git add -A` would commit them.
+   Recommend .gitignore additions before any push (R13: fix owned by another agent).
+
+====================================================================
+CHECK 2 — Python dependencies (pip-audit)
+VERDICT: PASS — zero known vulnerabilities
+====================================================================
+1. Declared deps (bridge/pyproject.toml): aiohttp>=3.14.5, pillow>=11.0.0, pyyaml>=6.0.2,
+   mlx-audio>=0.6.10, soundfile>=0.12.1; dev: pytest>=8.3.0, pytest-asyncio>=0.24.0;
+   requires-python >=3.11.
+2. Installed (bridge/.venv, Python 3.12.15) — matches orchestrator recon:
+   aiohttp==3.14.5 · pillow==13.0.0 · PyYAML==6.0.4 · soundfile==0.14.0 ·
+   mlx==0.32.5 · mlx-metal==0.32.5 · mlx-audio==0.6.10 · numpy==2.5.5 (transitive)
+   $ bridge/.venv/bin/pip list --format=freeze · exit 0
+3. Audit artifact: requirements-audit-freeze.txt (63 pinned deps, this folder).
+4. pip-audit 2.10.1 (disposable venv OUTSIDE repo — P9-T3 precedent; OSV service, run 2026-12-09):
+   $ pip-audit -r docs/merge-evidence/P11-T5/requirements-audit-freeze.txt --strict
+   → "No known vulnerabilities found" · exit 0
+   All 6 orchestrator-named packages covered at exact versions (grep of freeze: aiohttp==3.14.5,
+   mlx==0.32.5, mlx-audio==0.6.10, pillow==13.0.0, PyYAML==6.0.4, soundfile==0.14.0 · exit 0).
+5. INFO observation (not a contract defect): Python deps use `>=` floors, no lockfile in repo →
+   future fresh installs may drift to newer versions. P9-T3 documented the fresh-venv install
+   path works. Optional hardening (lockfile/upper-bounds) = recommendation for P11-T6 backlog.
+
+====================================================================
+CHECK 3 — Licenses & attribution completeness
+VERDICT: PASS (1 Info finding I-1)
+====================================================================
+1. LICENSE: MIT, "Copyright (c) 2026 R0lling Authors" · present ✓
+2. UPSTREAM-LICENSE-VISIONCLAUDE.txt: MIT, "Copyright (c) 2026 MR Dula Solutions":
+   $ cmp UPSTREAM-LICENSE-VISIONCLAUDE.txt ~/vision-bridge/UPSTREAM-LICENSE-VISIONCLAUDE.txt
+   → BYTE-IDENTICAL to oracle license file (oracle has no LICENSE; same filename) · exit 0
+3. docs/ATTRIBUTION.md coverage verified against actual content:
+   - Vision Bridge section: bridge/ copies — 5/7 byte-identical to oracle
+     (server.py, audio_worker.py, simulator.py, test_bridge.py, run.sh, status.html: cmp exit 0);
+     enable-tailscale-serve.sh diff = documented personal-data redaction
+     (upstream username prefix in LaunchAgent plist name → com.<username>.* · line 80)
+     ✓ matches "redactions" claim;
+     pyproject.toml diff = DEV-13 packaging addition ([build-system] + [tool.setuptools]) —
+     documented in MERGE_DEVIATIONS.md, though ATTRIBUTION.md wording ("redactions") doesn't
+     explicitly cover packaging metadata. INFO-level wording gap only; MIT notices intact.
+   - Meta DAT section: SDK not vendored (SPM-fetched) ✓ — consistent with single Package.resolved pin.
+   - §4 "only third-party SPM dependency is DAT" ✓ (Package.resolved: 1 pin).
+   - §5 vendored assets: no vendor/ThirdParty dirs, no *.framework on disk, no third-party
+     copyright headers in Sources/ (grep exit 1) ✓ first-party claim holds.
+   - §3 runtime models not in repo ✓ (no model weights tracked).
+4. FINDING I-1 (Info): root package.json declares license "ISC" while repo is MIT —
+   zero-dep stub file; inconsistency only. Align to MIT or remove before push (P13-T4 scope).
+
+====================================================================
+CHECK 4 — git grep secrets (working tree, tracked files)
+VERDICT: PASS — zero real secrets (see secrets-scan-summary.md for enumeration)
+====================================================================
+SET-A (orchestrator pattern list) + SET-B (independent provider/JWT/connstring set):
+- sk- keys: exit 1 CLEAN (tree) · private-key headers: exit 1 CLEAN · password= assigns: exit 1 CLEAN
+- Bearer tokens: 20 tree hits — ALL dummy (test fixtures + evidence dummies; short "opaque"
+  values triaged: P5T3-DUMMY-…, DUMMY_TEST_TOKEN_NOT_A_SECRET)
+- token-like literals (api_key/token/secret = "..."): 5 tree hits — ALL self-named dummies
+  (p8t4-dummy-key-not-real, p11t3-dummy-token-not-real, p11t4g4-dummy-token-not-real, …)
+- B1 provider tokens (ghp_/github_pat_/sk-ant-/xox/AKIA/AIza): exit 1 CLEAN
+- B2 JWT (eyJ…): exit 1 CLEAN · B3 conn strings w/ creds: exit 1 CLEAN
+- B4 generic secret assigns: 82 tree hits — ALL test fixtures (Shamir/Transport/Diary tests,
+  bridge/test_bridge.py "test-secret-token-1234567890abcdef")
+- B5 high-entropy ≥40: 32,655 tree hits — 100% false-positive classes (see summary)
+Personal data (R17 scope, NOT secrets): LAN IPs + /Users paths — enumerated in
+secrets-scan-summary.md §3 with disposition for P13-T4.
+
+====================================================================
+CHECK 5 — History scan (gitleaks/trufflehog NOT installed → manual battery)
+VERDICT: PASS — zero real secrets across 119 revs + all 1,593 odb blobs
+====================================================================
+- $ git rev-list --all | wc -l → 119 revs (4 merge commits) · exit 0 — FULL scan feasible, done.
+- SET-A + SET-B via git grep -I/-E/-P across all 119 revs (harness: secrets_scan.py, this folder):
+  credential patterns A1/A2/A4: exit 1 CLEAN in history · A3/A7/B4/B5 hits = same dummy/FP
+  classes as tree (per-file aggregates in raw logs; repro: python3 secrets_scan.py A|B).
+- All-object blob scan (G4-run-2 method, covers unreachable objects too): 1,593 blobs,
+  8 credential patterns → 24 hits: 5 known dummy A7 fixtures + 19 code-syntax false positives
+  (verification/*.py `if line.startswith("password="):` git-credential-helper idiom — the
+  regex matched across newlines into adjacent code; Python re is whole-blob, git grep line-based).
+  All 19 classified code-syntax (none credential-shaped) · blobscan exit 0.
+- Unreachable commit: 3a514b7 (P1-T3-era amended/orphaned, 2026-12-08) — its blobs WERE in the
+  all-object scan; no hits attributed. git push never sends unreachable objects (INFO for P13-T4:
+  `git gc --prune=now` optional hygiene before publishing).
+- Method note (R9): git-grep line-based scanning cannot match patterns spanning newlines;
+  the blob scan complements it. Both methods agree: zero real secrets.
+
+====================================================================
+CHECK 6 — npm audit
+VERDICT: N/A (documented no-op)
+====================================================================
+- package.json = zero-dep stub (name R0lling, no dependencies/devDependencies), no lockfile.
+- $ npm audit → exit 1, ENOLOCK ("requires an existing lockfile") — nothing to audit;
+  no JS dependencies exist in the project. Documented per contract "where applicable".
+
+====================================================================
+CHECK 7 — LAN-IP / personal-data disposition (feeds P11-T6 + P13-T4)
+VERDICT: acceptable-for-local-repo; MUST redact/scrub before any public push (R17 gate)
+====================================================================
+Full enumeration + recommendation: secrets-scan-summary.md §3.
+Key points: host LAN IPs (2 distinct, masked here) in P2-T1/P4-T4 redaction NOTES +
+P8-T3/P11-T3 runtime bridge logs; third distinct 192.168.1.[REDACTED]-class IP in docs/tests (host-device status
+unverified); /Users/[username] paths in 146 files (mostly evidence build logs). Orchestrator
+recon correction: P5-T2/T3 evidence contains ONLY synthetic fixture IPs, no host LAN IPs.
+History rewrite (filter-repo/BFG) required for public push — tree-only redaction insufficient.
