@@ -1,0 +1,7 @@
+[1] bridge launched pid=17376 port=18810 (R14 disposable)
+[2] /health 200 OK
+[3] temp dir /var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-3p2o1crq mode=0o700 (expect 0o700) → PASS; entries=0
+[4] /message turn → HTTP 200 (turn path exercised; Hermes dead port)
+[5] bridge terminated rc=0
+[6] temp dirs after shutdown: ['/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-3p2o1crq', '/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-cawka7tq', '/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-d9a111z4', '/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-f3db6u7n', '/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-r1bp_ka4']
+[7] VERDICT temp-file posture: FAIL (0o700 while running + full cleanup on shutdown; STT tmp unlink static-cited server.py)

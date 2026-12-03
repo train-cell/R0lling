@@ -1,0 +1,2 @@
+LISTENING 127.0.0.1:18807 (loopback only)
+CAPTURED path=/v1/chat/completions bytes=681 auth_header_present=True -> p11t4-g4-captured-payload.json
