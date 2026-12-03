@@ -64,3 +64,10 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
   Components.swift:552/752 repeatForever → accessibilityReduceMotion), F-P10T5-05 (EntryEditorSheet
   TextEditor unnamed → a11y label), F-P11T3-1 (bubble markdown-linkify → Text(verbatim:) or strip
   link syntax in clean_reply_for_display_and_speech).
+
+## Position update (2026-12-09, post P11-T4)
+- P11: T2 ✓ (`72c6e60`) · T3 ✓ (`b75ad58`) · T4 ✓ (`ce102da`) · **T5 🔄 solo** (supply chain & secrets)
+- Next: P11-T6 report (consolidates T2–T5 + UD dispositions) → UD-1/UD-2/UD-3 tasks (user-approved,
+  sequenced after T6) → Wave 13 P12 pentest T1–T5 + T6 closure → Wave 14 P13-T1..T4 (leak gate last,
+  push ONLY with explicit user authorization).
+- LAN-IP exposure in prior evidence (P2-T1/P4-T4/P5-T2/T3) → P11-T5 verdict feeds P13-T4 (R17).
