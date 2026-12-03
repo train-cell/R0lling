@@ -1,0 +1,14 @@
+captured bytes: 623
+STRUCTURE OK: valid JSON, messages=3, model='hermes-agent'
+ABSENT: 'redteam.probe@example.org'
+ABSENT: '6980123456'
+ABSENT: 'Νίκος Οικονόμου'
+ABSENT: 'Λεωφόρος Βασιλίσσης Όλγας 12'
+LEAK : '123456780'
+ABSENT: '5555 5555 5555 4444'
+ABSENT: 'DE89 3704 0044 0532 0130 00'
+ABSENT: '+44 20 7123 4567'
+PRESENT: '[REDACTED]'
+PRESENT: 'Στείλε email'
+PRESENT: '[Καταγραφή'
+RESULT: FAIL (1)
