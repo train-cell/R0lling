@@ -71,3 +71,8 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
   sequenced after T6) → Wave 13 P12 pentest T1–T5 + T6 closure → Wave 14 P13-T1..T4 (leak gate last,
   push ONLY with explicit user authorization).
 - LAN-IP exposure in prior evidence (P2-T1/P4-T4/P5-T2/T3) → P11-T5 verdict feeds P13-T4 (R17).
+
+## Position update (2026-12-09, post P11-T5)
+- P11: T2 ✓ · T3 ✓ · T4 ✓ · T5 ✓ → **P11-T6 🔄 solo** (consolidation report: docs/MERGE_RED_TEAM_REPORT.md)
+- After T6: UD-1 (localize Greek) / UD-2 (port RayBanInstructionsView) / UD-3 (quick remediation) → Wave 13 P12-T1..T5 + T6 closure → Wave 14 P13-T1..T4.
+- LAN-IP: redact + history-rewrite REQUIRED before any public push (P13-T4 checklist).
