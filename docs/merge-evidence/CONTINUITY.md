@@ -41,3 +41,26 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
   (117.5 GB) while dead sessions' KV cache was held; after eviction oMLX fell to ~37 GB.
   If OOM recurs: user restarts oMLX or raises memory_guard_tier; orchestrator drops to 1-concurrent.
 - Compaction: harness-side (user-triggered /compact or auto); this note + ledger make it safe.
+## Working mode (user instruction 2026-12-09, rev. 2)
+- Orchestrator + 1 sub-agent BOTH continuously active: while the agent runs, the orchestrator does
+  NON-INTERFERING work (plan cross-checks, read-only prep, ledger/continuity bookkeeping). Never
+  touch the running agent's owned paths or ports.
+- Plan completeness verified 2026-12-09: ledger tracks ALL 59 plan tasks (44 DONE + 2 BLOCKED +
+  13 TODO) plus 3 user-decision tasks UD-1..UD-3 added as ledger rows. Nothing forgotten.
+
+## Prep notes for user-decision tasks (read-only recon, orchestrator)
+- **UD-1 localization:** 17 unique user-facing English strings in Sources/R0lling/UI/Capture/*.swift
+  ("Add custom mode", "Assistant status", "Bridge connected/disconnected", "Dismiss error",
+  "Glasses telemetry", "Glasses thermal warning", "Journal assistant tools", "Live transcription",
+  "Mode name/notes", "Mute microphone", …) + a11y label properties on CaptureAssistantViewModel
+  (P6-T4/P8-T3). No string catalog exists app-wide; repo convention = Greek literals in older UI →
+  task decides catalog vs literals.
+- **UD-2 port RayBanInstructionsView:** oracle at vision-bridge/ios/ClaudeVision/Views/SettingsView.swift:937+
+  (struct RayBanInstructionsView: NavigationStack + ScrollView; header "Meta Ray-Ban Setup" /
+  "Developer Mode Configuration"; Prerequisites bullets + Meta AI app link button). Port into merged
+  app (SettingsView glasses section or UI/Capture), R0llingTheme, Greek strings per UD-1.
+- **UD-3 quick remediation:** F-P10T5-01 (SettingsView purple link 3.92:1 → accentLavender 7.21:1),
+  F-P10T5-03 (fixed-size legacy text → semantic styles), F-P10T5-04 (unguarded animations
+  Components.swift:552/752 repeatForever → accessibilityReduceMotion), F-P10T5-05 (EntryEditorSheet
+  TextEditor unnamed → a11y label), F-P11T3-1 (bubble markdown-linkify → Text(verbatim:) or strip
+  link syntax in clean_reply_for_display_and_speech).
