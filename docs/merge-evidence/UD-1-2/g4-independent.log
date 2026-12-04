@@ -1,0 +1,67 @@
+# G4 Independent Check — UD-1-2
+
+Method: NOT unit tests. Fresh simulator screenshots (2 devices × 2 destinations, dark),
+fresh `xcodebuild` of the app from the current tree, and source-level verification for the
+one interaction that is headless-blocked. VM-only per DEV-3 (user policy).
+
+## 1. Fresh simulator screenshots (P10-T5/UD-3 battery method; g4-screenshots.log)
+
+Build: FRESH `xcodebuild build -scheme R0llingApp` (BUILD_DIR=build-sim-ud12) →
+**BUILD SUCCEEDED** exit 0. Install + launch per device via the DEV-10
+`R0LLING_INITIAL_DESTINATION` debug hook; `simctl io screenshot`; all four PNGs visually
+inspected before retention (R7 — no personal data: settings shot shows §1 top viewport only).
+
+| File | Device / destination | Verified content (inspected) |
+|---|---|---|
+| g4-settings-narrow-iphone17e-dark.png | iPhone 17e / settings, dark | §1 «Meta Glasses Gen 2»: Κατάσταση Αποσυνδεδεμένη, Σύνδεση Γυαλιών, **NEW «Οδηγίες σύνδεσης» button (lavender, F-P10T5-01-safe token)**, «ΜΟΝΟ ΠΡΟΣΟΜΟΙΩΣΗ» (UD-1); no clipping |
+| g4-assistant-narrow-iphone17e-dark.png | iPhone 17e / assistant, dark | Greek capture UI: state pill «Αποσυνδεδεμένη», CTA «Η γέφυρα είναι εκτός σύνδεσης — πατήστε για επανασύνδεση», «Τηλεμετρία γυαλιών», honest banner «Η συνομιλία του βοηθού δεν είναι διαθέσιμη… συνεδρία σύλληψης», bottom «Επαναφορά / Επανασύνδεση / Σύλληψη HD» |
+| g4-settings-wide-iphone18promax-dark.png | iPhone 18 Pro Max / settings, dark | Same §1 content at wide width; button + labels unclipped |
+| g4-assistant-wide-iphone18promax-dark.png | iPhone 18 Pro Max / assistant, dark | Same Greek strings at wide width; CTA wraps cleanly on 2 lines |
+
+Mode pill names (Cyclops/Vault/Code/Translate/Web) remain English by design — VisionMode
+names are CaptureKit/user data (documented residual, README §inventory).
+
+## 2. Instructions-sheet presentation — BLOCKED headless (documented substitution)
+
+Presenting the sheet requires tapping «Οδηγίες σύνδεσης»; headless tap automation is
+blocked on this host (P6-T1/P10-T5 precedent; no XCUITest suite — BL-5). Pre-approved
+substitution applied:
+
+1. **Source-level verification** (permanent, in the suite): UD12LocalizationTests pins the
+   entry point («Οδηγίες σύνδεσης» + `RayBanInstructionsView(` in SettingsView.swift) and
+   ALL ported oracle sections/12 steps/3 external links in the new file — red→green proven
+   in g2-tdd.log.
+2. **Compile-level proof**: the fresh sim build (above) compiles RayBanInstructionsView into
+   the app target; the Settings sheet wiring is in the same build.
+3. **Render-artifact attempt (UD-3 precedent) — FAILED, documented**: a temporary
+   offscreen `ImageRenderer` test of the real struct (g4-rayban-instructions-render.png,
+   kept as honest attempt evidence) rendered **fully black** — NavigationStack does not lay
+   out its content offscreen on the macOS test host (UD-3's bubble artifact worked because
+   it was a plain HStack). The temp test was DELETED after the run; the tree returned to
+   the G3 state (verified: 30/30 filtered green + full-suite re-run below).
+4. **Entry-point render proof**: the settings screenshots (§1 above) show the button that
+   presents the sheet on both devices.
+
+Residual risk accepted: the sheet body's on-device layout is verified only at source/build
+level, not by a rendered tap-through. Follow-up: any future XCUITest wave (BL-5) or a
+manual device pass can close it; no production change is implied.
+
+## 3. Fresh re-run of 2 checks (final state, after temp-test removal)
+
+1. `swift test --scratch-path .build-ud12` (full, both bundles) → **898/898** (304
+   RollingCaptureKitTests + 594 R0llingTests), exit 0 (g3-regression.log §G4 fresh re-run).
+2. 5 guards (`verify_all_subsystems`, `verify_theme_apple_meta_compliance`,
+   `verify_assistant_chat_context`, `verify_transcript_keyword_tagging`,
+   `verify_ui_source_contracts`) → each exit 0 (g3-regression.log §Guards fresh re-run).
+
+## Commands (exit codes)
+
+1. `xcodegen generate` (Apps/R0llingApp) → exit 0
+2. `xcodebuild build -project Apps/R0llingApp/R0llingApp.xcodeproj -scheme R0llingApp
+   -configuration Debug -destination 'generic/platform=iOS Simulator'
+   BUILD_DIR=<repo>/build-sim-ud12` → **BUILD SUCCEEDED** exit 0
+3. `bash docs/merge-evidence/UD-1-2/g4-screenshot-battery.sh` → exit 0 (BATTERY_DONE;
+   4 installs/launches/screenshots each exit 0 — g4-screenshots.log)
+4. `swift test --filter UD12TempRenderArtifactTests` (temporary, deleted after) → exit 0
+   but artifact black → substitution §2.3
+5. Full suite fresh re-run → exit 0 (898/898); guards fresh re-run → 5× exit 0
