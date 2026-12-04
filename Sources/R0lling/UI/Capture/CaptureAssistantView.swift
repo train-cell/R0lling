@@ -636,8 +636,74 @@ public struct CaptureAssistantView: View {
     }
 }
 
+// MARK: - Bubble text sanitization (F-P11T3-1 · UD-3)
+
+/// Pure neutralizer for markdown link affordances in assistant transcript bubbles.
+/// Contract (pinned by UD3RemediationTests):
+/// - `[label](url)` and `![alt](url)` → `label (url)` — both pieces of information stay
+///   visible as honest plain text; the tappable link STRUCTURE is gone. Empty label →
+///   `(url)`; empty url → `label`.
+/// - Bare URLs pass through unchanged: their neutralization is the `Text(verbatim:)`
+///   render seam below (verbatim parses nothing → zero tappable link attributes; a
+///   markdown parser would still autolink bare URLs, so string-mangling them would only
+///   mangle honest display).
+/// - Everything else is returned byte-identical.
+enum AssistantBubbleText {
+    static func sanitizeBubbleText(_ text: String) -> String {
+        // Fast path: no link syntax at all → byte-identical (plain text stays honest).
+        guard text.contains("](") else { return text }
+
+        var result = ""
+        var index = text.startIndex
+        // An opening "[" must not precede this cursor: it stops a later, unpaired "]("
+        // from re-consuming a link that was already converted.
+        var scanStart = text.startIndex
+
+        while index < text.endIndex {
+            let after = text.index(after: index)
+            guard text[index] == "]",
+                  after < text.endIndex,
+                  text[after] == "(",
+                  let openBracket = text[scanStart..<index].lastIndex(of: "["),
+                  let closeParen = text[text.index(after: after)...].firstIndex(of: ")")
+            else {
+                result.append(text[index])
+                index = after
+                continue
+            }
+
+            // The run [openBracket, index) ("[" + label, plus a leading "!" for the
+            // image form) was appended verbatim while scanning — drop it before
+            // appending the honest plain-text rendering.
+            let consumed = text.distance(from: openBracket, to: index)
+            result.removeSubrange(result.index(result.endIndex, offsetBy: -consumed)...)
+            let isImage = openBracket > scanStart
+                && text[text.index(before: openBracket)] == "!"
+            if isImage, result.hasSuffix("!") { result.removeLast() }
+
+            let label = String(text[text.index(after: openBracket)..<index])
+            let url = String(text[text.index(after: after)..<closeParen])
+            if url.isEmpty {
+                result += label
+            } else if label.isEmpty {
+                result += "(\(url))"
+            } else {
+                result += "\(label) (\(url))"
+            }
+
+            index = text.index(after: closeParen)
+            scanStart = index
+        }
+        return result
+    }
+}
+
 // MARK: - Transcript bubble (adapted from the oracle MessageBubble — R0llingTheme surfaces)
 
+/// Private as pinned by CaptureAssistantA11yTests.testTranscriptBubbleUsesAccessibleTokens
+/// (existing contract — R8). UD-3 note: the G4 offscreen render artifact was produced at
+/// the green step while a temporary test seam existed; the seam was reverted to keep that
+/// pin green, and the PNG's provenance is documented in docs/merge-evidence/UD-3.
 private struct CaptureAssistantMessageBubble: View {
     let entry: CaptureAssistantTranscriptEntry
 
@@ -665,7 +731,10 @@ private struct CaptureAssistantMessageBubble: View {
                     .foregroundStyle(isUser ? R0llingTheme.textPrimary : R0llingTheme.textSecondary)
                     .textCase(.uppercase)
 
-                Text(entry.text)
+                // F-P11T3-1 (UD-3): verbatim render disables markdown parsing (no tappable
+                // link attributes — bare URLs included); the pure sanitizer additionally
+                // strips [text](url)/![alt](url) syntax so no link structure survives.
+                Text(verbatim: AssistantBubbleText.sanitizeBubbleText(entry.text))
                     .font(.callout)
                     .foregroundStyle(R0llingTheme.textPrimary)
                     .multilineTextAlignment(isUser ? .trailing : .leading)

@@ -100,14 +100,14 @@ public struct TimelineEntryCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(entry.source.displayName)
-                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            .font(.system(.subheadline, design: .rounded).weight(.heavy)) // F-P10T5-03 (UD-3)
                             .foregroundColor(R0llingTheme.textPrimary)
 
                         Text("•")
                             .foregroundColor(R0llingTheme.textMuted)
 
                         Text(entry.formattedTime)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.caption.weight(.medium)) // F-P10T5-03 (UD-3)
                             .foregroundColor(R0llingTheme.textSecondary)
                     }
                 }
@@ -198,7 +198,7 @@ public struct TimelineEntryCard: View {
                         .font(.system(size: 11))
                         .foregroundColor(einaiObsidianSync ? R0llingTheme.bevelEmerald : R0llingTheme.textMuted)
                     Text(einaiObsidianSync ? "Obsidian export OK" : "Τοπικό ημερολόγιο")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.caption2.weight(.medium)) // F-P10T5-03 (UD-3)
                         .foregroundColor(R0llingTheme.textSecondary)
                 }
 
@@ -267,7 +267,7 @@ public struct BevelStatPill: View {
                     .foregroundColor(R0llingTheme.textMuted)
             }
             Text(value)
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .font(.system(.footnote, design: .rounded).weight(.bold)) // F-P10T5-03 (UD-3)
                 .foregroundColor(R0llingTheme.textPrimary)
         }
         .padding(.horizontal, 10)
@@ -328,7 +328,7 @@ public struct MediaPreviewCard: View {
                                 .fill(Color.white)
                                 .frame(width: 5, height: 5)
                             Text(Self.durationBadgeText(dur))
-                                .font(.system(size: 11, weight: .black, design: .monospaced))
+                                .font(.caption2.weight(.black).monospaced()) // F-P10T5-03 (UD-3)
                                 .foregroundColor(.white)
                         }
                         .padding(.horizontal, 8)
@@ -383,13 +383,13 @@ public struct MediaPreviewCard: View {
                     .foregroundColor(R0llingTheme.textMuted)
 
                 Text(attachment.byteSize.formattedByteCount())
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.caption2.weight(.medium)) // F-P10T5-03 (UD-3)
                     .foregroundColor(R0llingTheme.textSecondary)
 
                 Spacer()
 
                 Text(katastasiArxeiou)
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(.caption2.weight(.bold).monospaced()) // F-P10T5-03 (UD-3)
                     .foregroundColor(loadError == nil ? R0llingTheme.bevelEmerald : R0llingTheme.statusError)
             }
             .padding(10)
@@ -450,7 +450,7 @@ public struct MediaPreviewCard: View {
                     .font(.system(size: 28))
                     .foregroundColor(R0llingTheme.statusError)
                 Text(loadError)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.caption2.weight(.medium)) // F-P10T5-03 (UD-3)
                     .foregroundColor(R0llingTheme.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 12)
@@ -529,6 +529,9 @@ public struct MediaPreviewCard: View {
 public struct LiveStreamBadge: View {
     public var isSimulation: Bool = true
     @State private var isPulsing = false
+    // F-P10T5-04 (UD-3): the repeatForever pulse must respect Reduce Motion
+    // (CaptureAssistantView pattern) — static badge when the setting is on.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(isSimulation: Bool = true) { self.isSimulation = isSimulation }
 
@@ -541,7 +544,7 @@ public struct LiveStreamBadge: View {
                 .opacity(isPulsing ? 0.6 : 1.0)
 
             Text(isSimulation ? "SIMULATION" : "REC LIVE")
-                .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                .font(.caption2.weight(.heavy).monospaced()) // F-P10T5-03 (UD-3)
                 .foregroundColor(R0llingTheme.accentPurple)
         }
         .padding(.horizontal, 8)
@@ -549,6 +552,7 @@ public struct LiveStreamBadge: View {
         .background(R0llingTheme.accentPurple.opacity(0.15))
         .clipShape(Capsule())
         .onAppear {
+            guard !reduceMotion else { return } // F-P10T5-04 (UD-3)
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
                 isPulsing = true
             }
@@ -620,7 +624,7 @@ public struct TagChip: View {
 
     public var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .font(.system(.caption2, design: .rounded).weight(.bold)) // F-P10T5-03 (UD-3)
             .foregroundColor(R0llingTheme.accentLavender)
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
@@ -683,6 +687,9 @@ public struct LiveViewfinderCard: View {
     public var onClipTap: () -> Void
 
     @State private var scanOffset: CGFloat = -60
+    // F-P10T5-04 (UD-3): the scanline sweep must respect Reduce Motion — the decorative
+    // sweep stays parked offscreen instead of looping.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         isStreaming: Bool,
@@ -704,7 +711,7 @@ public struct LiveViewfinderCard: View {
                 LiveStreamBadge(isSimulation: isSimulation)
                 Spacer()
                 Text(isSimulation ? "SYNTHETIC DATA" : "PREVIEW UNAVAILABLE")
-                    .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                    .font(.caption2.weight(.heavy).monospaced()) // F-P10T5-03 (UD-3)
                     .foregroundColor(R0llingTheme.textMuted)
             }
 
@@ -737,7 +744,7 @@ public struct LiveViewfinderCard: View {
                         .foregroundColor(R0llingTheme.textPrimary)
 
                     Text("Κυκλική αποθήκευση: \(String(format: "%.1fs", bufferDuration)) / \(String(format: "%.1fs", targetSeconds))")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.caption2.weight(.medium)) // F-P10T5-03 (UD-3)
                         .foregroundColor(R0llingTheme.accentLavender)
                 }
             }
@@ -749,6 +756,7 @@ public struct LiveViewfinderCard: View {
         }
         .r0llingCard()
         .onAppear {
+            guard !reduceMotion else { return } // F-P10T5-04 (UD-3)
             withAnimation(.linear(duration: 2.0).repeatForever(autoreverses: true)) {
                 scanOffset = 60
             }
