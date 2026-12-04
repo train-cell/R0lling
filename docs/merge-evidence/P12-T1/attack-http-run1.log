@@ -1,0 +1,74 @@
+[AUTH-correct-token] HTTP 200 -> OK-200
+[AUTH-unauth-/local-ip] HTTP 200 ips-present=True -> BY-DESIGN loopback-exempt (LAN IP disclosed to local processes; LAN peers need auth)
+[HOST-foreign-host] HTTP 403 -> OK-403
+[HOST-loopback-host-any-port] HTTP 200 -> ANOMALY-200
+[HOST-ip-host-ipv6] HTTP 200 -> ANOMALY-200
+[HOST-subdomain-rebind] HTTP 403 -> OK-403
+[PROXYHDR-xff] HTTP 403 -> OK-403
+[PROXYHDR-x-forwarded-host] HTTP 403 -> OK-403
+[PROXYHDR-tailscale-user] HTTP 403 -> OK-403
+[PROXYHDR-forwarded] HTTP 403 -> OK-403
+[FETCHSITE-cross-site] HTTP 403 -> OK-403
+[ORIGIN-foreign] HTTP 403 -> OK-403
+[F11-ORIGIN-localhost-any-port] HTTP 200 -> CONFIRMED-F11 (any port allowed)
+[TOKEN-direct-loopback] HTTP 200 (legit local status-page path) -> BY-DESIGN 200 loopback-only
+[TRAVERSAL-../../etc/passwd] HTTP 404 -> OK-404/401
+[TRAVERSAL-..%2f..%2fetc%2fpasswd] HTTP 404 -> OK-404/401
+[TRAVERSAL-%2e%2e%2f%2e%2e%2fetc%2fpasswd] HTTP 404 -> OK-404/401
+[TRAVERSAL-....//....//etc/passwd] HTTP 404 -> OK-404/401
+[TRAVERSAL-/etc/passwd] HTTP 404 -> OK-404/401
+[TRAVERSAL-..%252f..%252fetc%252fpasswd] HTTP 404 -> OK-404/401
+[TRAVERSAL-%00../../etc/passwd] HTTP 404 -> OK-404/401
+[FILES-regex-aaaaaaaaaa..] HTTP 404 -> OK-404 (not in dict)
+[FILES-regex-AAAAAAAAAA..] HTTP 404 -> OK-404 (not in dict)
+[FILES-regex-aaaaaaaaaa..] HTTP 404 -> OK-404 (not in dict)
+[FILES-regex-aaaaaaaaaa..] HTTP 404 -> OK-404 (not in dict)
+[FILES-regex-deadbeef.w..] HTTP 404 -> OK-404 (not in dict)
+[JSON-not-json] HTTP 400 body='{"error": "invalid json"}' -> OK-400
+[JSON-empty-body] HTTP 400 body='{"error": "invalid json"}' -> OK-400
+[JSON-json-array] HTTP 400 body='{"error": "json object required"}' -> OK-400
+[JSON-json-string] HTTP 400 body='{"error": "json object required"}' -> OK-400
+[JSON-deep-nest-10k] HTTP 400 body='{"error": "invalid json"}' -> OK-400
+[JSON-deep-nest-100k] HTTP 400 body='{"error": "invalid json"}' -> OK-400
+[JSON-huge-number] HTTP 400 body='{"error": "invalid json"}' -> OK-400
+[JSON-null-byte] HTTP 400 body='{"error": "invalid json"}' -> OK-400
+[JSON-config-model] HTTP 400 -> OK-400
+[VERBOSITY-config-model-echo] HTTP 400 error='unknown profile: <script>alert(1)</script>' -> NOTE: input echoed in JSON error (json content-type, not HTML)
+[MIME-status-page] nosniff=nosniff xfo=DENY csp=yes -> OK
+[MIME-health] ct=application/json; charset=utf-8 nosniff=nosniff -> OK
+[MIME-unknown-route] HTTP 404 body='404: Not Found' -> OK-generic-404
+[VERBOSITY-bad-base64] HTTP 400 error='invalid image: Only base64 data is allowed' -> NOTE: exception text echoed
+[VERBOSITY-bad-image-bytes] HTTP 400 error='invalid image: Invalid image payload: cannot identify image file <_io.BytesIO object at 0x107007060>' -> NOTE: PIL exception text echoed (check for paths/secrets)
+[VERBOSITY-invalid-source] HTTP 400 error='multipart/form-data required' -> OK-400 echoes value (json)
+[VERBOSITY-transcribe-no-multipart] HTTP 400 -> OK-400
+[F2-retest-unauth-health] HTTP 200 fields=['clients', 'hermes', 'mode', 'model', 'model_profile', 'provider', 'status', 'stt_engine', 'tts', 'tts_engine', 'uptime'] -> CONFIRMED-F2 (unauth info disclosure)
+[AUTH-unauth-/activity] HTTP 401 -> OK-401
+[AUTH-unauth-/models] HTTP 401 -> OK-401
+[AUTH-unauth-/hermes/info] HTTP 401 -> OK-401
+[AUTH-unauth-/upload] HTTP 401 -> OK-401
+[AUTH-unauth-/transcribe] HTTP 401 -> OK-401
+[AUTH-unauth-/message] HTTP 401 -> OK-401
+[AUTH-unauth-/config/audio] HTTP 401 -> OK-401
+[AUTH-unauth-/config/model] HTTP 401 -> OK-401
+[AUTH-variant-wrong-bearer] HTTP 401 -> OK-401
+[AUTH-variant-lowercase-scheme] HTTP 401 -> OK-401
+[AUTH-variant-no-prefix] HTTP 401 -> OK-401
+[AUTH-variant-basic-auth] HTTP 401 -> OK-401
+[AUTH-variant-empty-bearer] HTTP 429 -> ANOMALY-429
+[AUTH-variant-double-bearer] HTTP 429 -> ANOMALY-429
+[AUTH-variant-token-suffix] HTTP 429 -> ANOMALY-429
+[AUTH-query-token-disabled] HTTP 429 -> ANOMALY-429
+[AUTH-routing-/Activity] HTTP 404 -> OK-404/401
+[AUTH-routing-/UPLOAD] HTTP 404 -> OK-404/401
+[AUTH-routing-/activity/] HTTP 404 -> OK-404/401
+[AUTH-routing-/message/] HTTP 404 -> OK-404/401
+[F3-retest-correct-token-under-block] HTTP 429 -> CONFIRMED-F3 (legit client locked out while blocked)
+
+TOTAL PROBES: 65
+ANOMALIES: 6
+  ANOMALY: ('HOST-loopback-host-any-port', 'HTTP 200', 'ANOMALY-200')
+  ANOMALY: ('HOST-ip-host-ipv6', 'HTTP 200', 'ANOMALY-200')
+  ANOMALY: ('AUTH-variant-empty-bearer', 'HTTP 429', 'ANOMALY-429')
+  ANOMALY: ('AUTH-variant-double-bearer', 'HTTP 429', 'ANOMALY-429')
+  ANOMALY: ('AUTH-variant-token-suffix', 'HTTP 429', 'ANOMALY-429')
+  ANOMALY: ('AUTH-query-token-disabled', 'HTTP 429', 'ANOMALY-429')
