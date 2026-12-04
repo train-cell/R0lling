@@ -1,0 +1,5 @@
+[diag] raw-dotdot: status=404 ct=text/plain; charset=utf-8 body='404: Not Found' -> ROUTER-404 (no route — path normalized/missing)
+[diag] encoded-dotdot: status=404 ct=application/json; charset=utf-8 body='{"error": "not found"}' -> HANDLER-404 (route matched, regex rejected)
+[diag] double-encoded: status=404 ct=application/json; charset=utf-8 body='{"error": "not found"}' -> HANDLER-404 (route matched, regex rejected)
+[diag] raw-dotdot-deep: status=404 ct=text/plain; charset=utf-8 body='404: Not Found' -> ROUTER-404 (no route — path normalized/missing)
+[diag] raw-socket-dotdot: HTTP/1.1 404 Not Found body='404: Not Found' -> ROUTER-404 (no route)
