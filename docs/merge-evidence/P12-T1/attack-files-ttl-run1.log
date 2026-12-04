@@ -1,0 +1,12 @@
+[ttl] bridge start=1796851523.9 chosen sweep S=1796852063.9 T_send=1796851944.9 wait=22s
+[ttl] POST /message -> HTTP 200
+[ttl] ephemeral file created: /files/f9672dfe796fb4ad52d69cd5de40ad33758e742237d8ba02ee607bb3bdc2ddb5.wav (name matches 64-hex: True)
+[ttl] temp dir=vision-bridge-tts-2d93n3k1 mode=0o700 (expect 0o700) file-mode=0o644
+[ttl] PRE-EXPIRY no-token GET -> HTTP 401 (expect 401)
+[ttl] PRE-EXPIRY token GET -> HTTP 200 ct=audio/x-wav bytes=1644 wav-magic=True
+[ttl] POST-EXPIRY token GET -> HTTP 404 body='{"error": "expired"}' (expect 404 expired)
+[ttl] POST-EXPIRY disk state: still-on-disk=True (orphan iff True; GC sweep at S+30 would have cleaned it otherwise)
+[ttl] LIVE ORPHAN CONFIRMED: expired request popped the dict entry; file unreclaimable by GC (F-1 live)
+[ttl] SYMLINK-DEMO handler-level: entry path was a symlink -> handle_file status=404 (FileResponse follows symlinks; BUT entries are created only internally by _synthesize_local_tts with token_hex names, and temp dir is 0700 => requires same-user local write access. Threat-model bounded.)
+[ttl] DONE
+TTL_EXIT=0
