@@ -76,3 +76,8 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
 - P11: T2 ✓ · T3 ✓ · T4 ✓ · T5 ✓ → **P11-T6 🔄 solo** (consolidation report: docs/MERGE_RED_TEAM_REPORT.md)
 - After T6: UD-1 (localize Greek) / UD-2 (port RayBanInstructionsView) / UD-3 (quick remediation) → Wave 13 P12-T1..T5 + T6 closure → Wave 14 P13-T1..T4.
 - LAN-IP: redact + history-rewrite REQUIRED before any public push (P13-T4 checklist).
+
+## Position update (2026-12-09, post UD-1+UD-2)
+- P11 closed; UD-1 ✓ + UD-2 ✓ (combined commit) · UD-3 ✓ earlier → **all user-decision tasks DONE**
+- **Wave 13 next: P12-T1 🔄 (bridge HTTP/WS pentest) → T2..T5 → T6 closure** → Wave 14 P13-T1..T4
+- Suite 898/898 · guards 5/5 · DEV-14 approved (test-pin literals for localization)
