@@ -37,15 +37,15 @@ public struct GlassesPermissionStatusCard: View {
                 Text(display.label ?? "")
                     .font(.subheadline.weight(.medium))
                 if status == .denied {
-                    // Actionable guidance — the denial is honest AND recoverable.
-                    Text("Open the Meta AI app to grant camera access, then reconnect the glasses.")
+                    // Actionable guidance — the denial is honest AND recoverable. UD-1: Greek.
+                    Text("Ανοίξτε την εφαρμογή Meta AI για να παραχωρήσετε πρόσβαση στην κάμερα, μετά επανασυνδέστε τα γυαλιά.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             Spacer()
             if status == .denied, let onRetry {
-                Button("Re-check", action: onRetry)
+                Button("Επανέλεγχος", action: onRetry) // UD-1
                     .font(.caption)
             }
         }

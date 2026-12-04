@@ -39,8 +39,8 @@ func glassesTelemetrySeverityColor(_ severity: GlassesTelemetrySeverity) -> Colo
 
 /// Full Meta DAT telemetry panel: link state, battery, charging, hinges, worn state and
 /// thermal — every row mapped through GlassesTelemetryMapping (hidden states render an
-/// honest "Not reported" no-data row with the mapping's written reason as accessibility
-/// label; nothing is silently dropped).
+/// honest no-data row with the mapping's written reason as accessibility label; nothing is
+/// silently dropped). UD-1: row titles/labels are Greek literals (repo convention).
 public struct GlassesTelemetryPanel: View {
     private let telemetry: LiveGlassesTelemetry?
     private let isSimulationMode: Bool
@@ -66,12 +66,14 @@ public struct GlassesTelemetryPanel: View {
                 GlassesPermissionStatusCard(status: .denied)
             }
             VStack(alignment: .leading, spacing: 8) {
-                row(title: "Link", display: linkDisplay)
-                row(title: "Battery", display: batteryDisplayValue)
-                row(title: "Charging", display: chargingDisplayValue)
-                row(title: "Hinges", display: hingeDisplayValue)
-                row(title: "Worn", display: donDisplayValue)
-                row(title: "Thermal", display: thermalDisplayValue)
+                // UD-1: Greek row titles (the mapped display VALUES come from the
+                // CaptureKit-owned GlassesTelemetryMapping — documented residual).
+                row(title: "Σύνδεση", display: linkDisplay)
+                row(title: "Μπαταρία", display: batteryDisplayValue)
+                row(title: "Φόρτιση", display: chargingDisplayValue)
+                row(title: "Αρθρώσεις", display: hingeDisplayValue)
+                row(title: "Φόρεση", display: donDisplayValue)
+                row(title: "Θερμοκρασία", display: thermalDisplayValue)
             }
         }
     }
@@ -117,7 +119,8 @@ public struct GlassesTelemetryPanel: View {
         HStack(spacing: 8) {
             Image(systemName: "eyeglasses")
                 .accessibilityHidden(true) // decorative — the banner text carries the content
-            Text("Simulation mode — no live glasses device. Telemetry rows show honest no-data states.")
+            // UD-1: Greek simulation banner (honest no-data disclosure kept).
+            Text("Λειτουργία προσομοίωσης — δεν υπάρχει συνδεδεμένη συσκευή γυαλιών. Οι γραμμές τηλεμετρίας εμφανίζουν ειλικρινείς καταστάσεις χωρίς δεδομένα.")
                 .font(.caption)
         }
         .foregroundStyle(.secondary)
@@ -133,12 +136,12 @@ public struct GlassesTelemetryPanel: View {
                 .foregroundStyle(.secondary)
             Spacer()
             if display.isHidden {
-                // Hidden-with-reason states: honest "Not reported" + the mapping's written
-                // reason exposed to accessibility (no silent drops).
-                Text("Not reported")
+                // Hidden-with-reason states: honest no-data label + the mapping's written
+                // reason exposed to accessibility (no silent drops). UD-1: Greek.
+                Text("Δεν αναφέρθηκε")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
-                    .accessibilityLabel("\(title): not reported. \(display.hiddenReason ?? "")")
+                    .accessibilityLabel("\(title): δεν αναφέρθηκε. \(display.hiddenReason ?? "")")
             } else {
                 Text(display.label ?? "")
                     .font(.caption.weight(.medium))
