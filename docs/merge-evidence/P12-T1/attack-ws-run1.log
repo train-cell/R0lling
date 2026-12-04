@@ -1,0 +1,20 @@
+[CSWSH-foreign-origin] rejected (WSServerHandshakeError status=403) -> OK-403
+[CSWSH-null-origin] rejected (status=403) -> OK-403
+[F11-WS-origin-localhost-any-port] UPGRADE ACCEPTED frame={'type': 'status', 'status': 'connected'} -> CONFIRMED-F11 (any localhost port allowed; Bearer still required)
+[CSWSH-no-origin-native] frame={'type': 'status', 'status': 'connected'} -> BY-DESIGN allowed (native clients omit Origin)
+[CSWSH-no-origin-no-token] rejected (status=401) -> OK-401
+[WS-malformed-non-json-text] sent; connection ALIVE -> OK-ignored
+[WS-malformed-json-array] sent; connection ALIVE -> OK-ignored
+[WS-malformed-json-string] sent; connection ALIVE -> OK-ignored
+[WS-malformed-json-number] sent; connection ALIVE -> OK-ignored
+[WS-malformed-deep-nest-1000] sent; connection ALIVE -> OK-ignored
+[WS-malformed-deep-nest-50k] CONNECTION DIED (ClientConnectionResetError: Cannot write to closing transport) -> FINDING: malformed payload kills WS connection (unhandled RecursionError path)
+[WS-malformed-binary-frame] SKIPPED (connection already dead) -> NOTE
+[WS-malformed-empty-string] SKIPPED (connection already dead) -> NOTE
+[WS-oversized-msg] handshake/error ConnectionError: Connection lost -> NOTE
+[F4-retest-ws-flood-connections] accepted=25/25 health.clients baseline=0 during=25 -> CONFIRMED-F4 (no per-client/per-IP connection cap)
+[F4-retest-ws-burst] 300 msgs in 0.00s; server /health after: status=ok clients=25 -> OK-responsive (barge-in cancels prior turn per source)
+[F4-cleanup] clients after closing flood conns: 0 (expect ~0) -> OK
+
+TOTAL PROBES: 17
+CRITICAL: 0

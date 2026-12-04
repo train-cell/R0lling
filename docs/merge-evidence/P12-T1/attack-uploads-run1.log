@@ -1,0 +1,11 @@
+[CAP-image-5mb] HTTP 413 -> OK-413
+[CAP-audio-15mb] HTTP 413 -> OK-413
+[CAP-client-max-size-21mb] HTTP 413 -> OK-413 (aiohttp pre-handler)
+[BOMB-30mp-warning-zone] HTTP 204 in 0.14s rss_before=85584KB rss_after=249872KB delta=164288KB -> DECODED (warning zone: >25MP allowed, ~90MB RAM per image)
+[BOMB-56mp-error-zone] HTTP 400 body='{"error": "Invalid image payload: Image size (56000000 pixels) exceeds limit of 50000000 pixels, could be decompression bomb DOS attack."}' -> OK-400 DecompressionBombError blocked
+[BOMB-invalid-bytes] HTTP 400 body='{"error": "Invalid image payload: cannot identify image file <_io.BytesIO object at 0x1076068e0>"}' -> OK-400
+[BOMB-ext-spoof] HTTP 204 (image part accepted regardless of filename ext; re-encoded to JPEG server-side) -> OK-204 (content validated, not filename; output is clean JPEG)
+[H1-concurrent-memory] n=3 statuses=[204, 204, 204] rss_base=250096KB peak=626608KB after=626608KB amplification=376512KB -> AMPLIFIED (concurrent decodes stack; executor+client_max_size bound it)
+[H1-post-health] HTTP 200 status=ok -> OK-responsive
+
+TOTAL PROBES: 9
