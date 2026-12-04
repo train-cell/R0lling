@@ -516,40 +516,42 @@ final class CaptureAssistantViewTests: XCTestCase {
         let session = FakeCaptureAssistantSession()
         let viewModel = CaptureAssistantViewModel(session: session)
 
-        // Disconnected → reconnect affordance.
+        // Disconnected → reconnect affordance. (UD-1: Greek captions — pins updated with the
+        // localization pass; semantics unchanged.)
         XCTAssertEqual(viewModel.micButtonIcon, "wifi.slash")
-        XCTAssertEqual(viewModel.micStatusCaption, "Reconnect")
+        XCTAssertEqual(viewModel.micStatusCaption, "Επανασύνδεση")
 
-        // Connected + listening → LIVE.
+        // Connected + listening → live.
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .listening, isMicArmed: true))
         XCTAssertEqual(viewModel.micButtonIcon, "mic.fill")
-        XCTAssertEqual(viewModel.micStatusCaption, "LIVE")
+        XCTAssertEqual(viewModel.micStatusCaption, "ΖΩΝΤΑΝΑ")
 
-        // Connected + idle + disarmed → Muted.
+        // Connected + idle + disarmed → muted.
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .idle, isMicArmed: false))
         XCTAssertEqual(viewModel.micButtonIcon, "mic.slash.fill")
-        XCTAssertEqual(viewModel.micStatusCaption, "Muted")
+        XCTAssertEqual(viewModel.micStatusCaption, "Σε σίγαση")
 
-        // Processing → STOP affordance (oracle: stop.fill + Cancel/AUTO-MIC caption).
+        // Processing → stop affordance (oracle: stop.fill + cancel/auto-mic caption).
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .thinking, isProcessing: true, isMicArmed: false))
         XCTAssertEqual(viewModel.micButtonIcon, "stop.fill")
-        XCTAssertEqual(viewModel.micStatusCaption, "Cancel")
+        XCTAssertEqual(viewModel.micStatusCaption, "Ακύρωση")
     }
 
     func testMicAccessibilityLabelsAdaptState() {
         let session = FakeCaptureAssistantSession()
         let viewModel = CaptureAssistantViewModel(session: session)
 
-        XCTAssertEqual(viewModel.micAccessibilityLabel, "Reconnect to the assistant bridge")
+        // UD-1: Greek labels (glossary pinned in UD12LocalizationTests).
+        XCTAssertEqual(viewModel.micAccessibilityLabel, "Επανασύνδεση στη γέφυρα του βοηθού")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .speaking))
-        XCTAssertEqual(viewModel.micAccessibilityLabel, "Stop assistant reply")
+        XCTAssertEqual(viewModel.micAccessibilityLabel, "Διακοπή απάντησης βοηθού")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .idle, isMicArmed: true))
-        XCTAssertEqual(viewModel.micAccessibilityLabel, "Mute microphone")
+        XCTAssertEqual(viewModel.micAccessibilityLabel, "Σίγαση μικροφώνου")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .idle, isMicArmed: false))
-        XCTAssertEqual(viewModel.micAccessibilityLabel, "Start listening")
+        XCTAssertEqual(viewModel.micAccessibilityLabel, "Έναρξη ακρόασης")
     }
 
     func testConnectionAccessibilityLabelIsHonestAboutBattery() {
@@ -558,12 +560,13 @@ final class CaptureAssistantViewTests: XCTestCase {
         provider.state = CaptureAssistantDeviceState(telemetry: makeTelemetry(battery: 64))
         let viewModel = CaptureAssistantViewModel(session: session, deviceStateProvider: provider)
 
+        // UD-1: Greek glossary strings (product name Meta Ray-Ban stays — CaptureKit data).
         let label = viewModel.connectionAccessibilityLabel
-        XCTAssertTrue(label.contains("Bridge disconnected"))
-        XCTAssertTrue(label.contains("Glasses battery 64 percent"))
+        XCTAssertTrue(label.contains("Η γέφυρα αποσυνδέθηκε"))
+        XCTAssertTrue(label.contains("Μπαταρία γυαλιών 64 τοις εκατό"))
 
         session.push(CaptureAssistantSnapshot(isConnected: true, frameSourceLabel: "Meta Ray-Ban"))
-        XCTAssertTrue(viewModel.connectionAccessibilityLabel.contains("Bridge connected"))
+        XCTAssertTrue(viewModel.connectionAccessibilityLabel.contains("Η γέφυρα είναι συνδεδεμένη"))
     }
 
     // MARK: Source contracts (R8 reachability + theme + destination wiring)

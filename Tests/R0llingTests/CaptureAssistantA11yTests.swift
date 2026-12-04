@@ -60,27 +60,29 @@ final class CaptureAssistantA11yTests: XCTestCase {
         let session = FakeA11ySession()
         let viewModel = makeViewModel(session: session)
 
-        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Session state: Disconnected")
+        // UD-1: Greek prefix + display-layer state names (raw values stay CaptureKit data).
+        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Κατάσταση συνεδρίας: Αποσυνδεδεμένη")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .listening))
-        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Session state: Listening")
+        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Κατάσταση συνεδρίας: Ακρόαση")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .thinking))
-        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Session state: Thinking")
+        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Κατάσταση συνεδρίας: Σκέφτεται")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .speaking))
-        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Session state: Speaking")
+        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Κατάσταση συνεδρίας: Μιλάει")
 
         session.push(CaptureAssistantSnapshot(isConnected: true, state: .idle))
-        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Session state: Ready")
+        XCTAssertEqual(viewModel.sessionStateAccessibilityLabel, "Κατάσταση συνεδρίας: Έτοιμη")
     }
 
     // MARK: Mode picker
 
     func testModeAccessibilityLabelNamesTheMode() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.modeAccessibilityLabel(.general), "Cyclops mode")
-        XCTAssertEqual(viewModel.modeAccessibilityLabel(.qrScanner), "QR & Docs mode")
+        // UD-1: localized label FORMAT («Λειτουργία X»); mode names stay CaptureKit data.
+        XCTAssertEqual(viewModel.modeAccessibilityLabel(.general), "Λειτουργία Cyclops")
+        XCTAssertEqual(viewModel.modeAccessibilityLabel(.qrScanner), "Λειτουργία QR & Docs")
         // Built-in modes only: the label is a pure interpolation of mode.name (the same
         // path custom modes take); constructing one here would need ModeManager persistence
         // cleanup — out of proportion for a string-format contract.
@@ -99,12 +101,12 @@ final class CaptureAssistantA11yTests: XCTestCase {
         // Live transcription wins (oracle banner priority) → waveform label + text value.
         session.push(CaptureAssistantSnapshot(
             isConnected: true, liveTranscription: "what do you see", statusMessage: "Thinking…"))
-        XCTAssertEqual(viewModel.statusBannerAccessibilityLabel, "Live transcription")
+        XCTAssertEqual(viewModel.statusBannerAccessibilityLabel, "Ζωντανή μεταγραφή") // UD-1 glossary
         XCTAssertEqual(viewModel.statusBannerAccessibilityValue, "what do you see")
 
         // Thinking/tool status only → sparkles label.
         session.push(CaptureAssistantSnapshot(isConnected: true, statusMessage: "Reading the frame…"))
-        XCTAssertEqual(viewModel.statusBannerAccessibilityLabel, "Assistant status")
+        XCTAssertEqual(viewModel.statusBannerAccessibilityLabel, "Κατάσταση βοηθού") // UD-1 glossary
         XCTAssertEqual(viewModel.statusBannerAccessibilityValue, "Reading the frame…")
     }
 
@@ -112,43 +114,45 @@ final class CaptureAssistantA11yTests: XCTestCase {
 
     func testSnapAccessibilityStrings() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.snapAccessibilityLabel, "Capture HD photo")
+        // UD-1: Greek glossary strings (HD kept — quality term).
+        XCTAssertEqual(viewModel.snapAccessibilityLabel, "Σύλληψη φωτογραφίας HD")
         XCTAssertEqual(viewModel.snapAccessibilityHint,
-                       "Takes a high-resolution snapshot and asks the assistant to read or describe it.")
+                       "Παίρνει μια φωτογραφία υψηλής ανάλυσης και ζητάει από τον βοηθό να τη διαβάσει ή να την περιγράψει.")
     }
 
     func testResetAccessibilityStrings() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.resetAccessibilityLabel, "Reset conversation")
+        XCTAssertEqual(viewModel.resetAccessibilityLabel, "Επαναφορά συνομιλίας") // UD-1
         XCTAssertEqual(viewModel.resetAccessibilityHint,
-                       "Clears the transcript and starts a new assistant session.")
+                       "Διαγράφει τη μεταγραφή και ξεκινά νέα συνομιλία με τον βοηθό.") // UD-1
     }
 
     func testErrorDismissAndJournalToolsAccessibilityStrings() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.errorDismissAccessibilityLabel, "Dismiss error")
-        XCTAssertEqual(viewModel.journalToolsAccessibilityLabel, "Journal assistant tools")
+        XCTAssertEqual(viewModel.errorDismissAccessibilityLabel, "Απόρριψη σφάλματος") // UD-1 glossary
+        XCTAssertEqual(viewModel.journalToolsAccessibilityLabel, "Εργαλεία βοηθού ημερολογίου") // UD-1 glossary
         XCTAssertEqual(viewModel.journalToolsAccessibilityHint,
-                       "Opens the journal AI assistant with the observation game and meal review.")
+                       "Ανοίγει τον βοηθό AI του ημερολογίου με το παιχνίδι παρατήρησης και τον έλεγχο γευμάτων.") // UD-1
     }
 
     func testReconnectCTAAccessibilityLabel() {
         let viewModel = makeViewModel()
-        XCTAssertEqual(viewModel.reconnectCTAAccessibilityLabel, "Reconnect to the assistant bridge")
+        XCTAssertEqual(viewModel.reconnectCTAAccessibilityLabel, "Επανασύνδεση στη γέφυρα του βοηθού") // UD-1 glossary
     }
 
     // MARK: Transcript entries (P6-T4 fix: tool-call names join the VoiceOver label)
 
     func testTranscriptEntryAccessibilityLabelCarriesSpeakerTextAndTools() {
+        // UD-1: Greek speaker labels + tools prefix (tool NAMES stay — session data).
         let user = CaptureAssistantTranscriptEntry(isUser: true, text: "τι βλέπω;")
-        XCTAssertEqual(user.accessibilityLabel, "You: τι βλέπω;")
+        XCTAssertEqual(user.accessibilityLabel, "Εσύ: τι βλέπω;")
 
         let assistant = CaptureAssistantTranscriptEntry(isUser: false, text: "Βλέπω μια καρέκλα.")
-        XCTAssertEqual(assistant.accessibilityLabel, "Assistant: Βλέπω μια καρέκλα.")
+        XCTAssertEqual(assistant.accessibilityLabel, "Βοηθός: Βλέπω μια καρέκλα.")
 
         let withTools = CaptureAssistantTranscriptEntry(
             isUser: false, text: "Done.", toolCallNames: ["vault_save", "web_search"])
-        XCTAssertEqual(withTools.accessibilityLabel, "Assistant: Done. Tools used: vault_save, web_search")
+        XCTAssertEqual(withTools.accessibilityLabel, "Βοηθός: Done. Χρησιμοποιημένα εργαλεία: vault_save, web_search")
     }
 
     // MARK: Source contracts (accessibility attributes pinned on the owned UI sources)
@@ -248,7 +252,8 @@ final class CaptureAssistantA11yTests: XCTestCase {
         let view = viewSource
         XCTAssertTrue(view.contains("isAccessibilityElement = true"),
                       "Preview surface image must be an accessibility element")
-        XCTAssertTrue(view.contains("Live preview from the glasses camera"),
+        // UD-1: the honest text alternative is Greek (same WCAG 1.1.1 contract).
+        XCTAssertTrue(view.contains("Ζωντανή προεπισκόπηση από την κάμερα των γυαλιών"),
                       "Preview surface must carry an honest text alternative")
     }
 

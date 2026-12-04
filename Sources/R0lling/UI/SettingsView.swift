@@ -28,6 +28,9 @@ public struct SettingsView: View {
     @State private var deixeiEpilogiVault: Bool = false
     @State private var deixeiEpilogiBackup: Bool = false
     @State private var emfaniseEksagogiBackup: Bool = false
+    // UD-2 (F-P10T5-06): the ported RayBanInstructionsView setup-instructions sheet,
+    // presented from the §1 Meta Glasses Gen 2 section.
+    @State private var emfaniseOdigiesSyndeisis: Bool = false
 
     // P5-T2: Capture Gateway settings — ONE unified store (CaptureConfigStore);
     // no second settings persistence. Token is Keychain-only via the store's
@@ -90,8 +93,18 @@ public struct SettingsView: View {
                     }
                     .disabled(appState.glassesState.isConnectionAttemptInProgress)
 
+                    // UD-2 (F-P10T5-06): setup-instructions entry point — the ported
+                    // RayBanInstructionsView sheet (oracle vision-bridge SettingsView.swift:937+).
+                    Button(action: {
+                        emfaniseOdigiesSyndeisis = true
+                    }) {
+                        Text("Οδηγίες σύνδεσης")
+                            .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 precedent: 7.21:1 on card
+                    }
+
                     if MetaDATStreamBridge.einaiLiveYlopoiimeno {
-                        Toggle("Simulation Mode (Δοκιμή χωρίς γυαλιά)", isOn: $simulationMode)
+                        // UD-1: full Greek (was «Simulation Mode (Δοκιμή χωρίς γυαλιά)»).
+                        Toggle("Λειτουργία Προσομοίωσης (Δοκιμή χωρίς γυαλιά)", isOn: $simulationMode)
                             .onChange(of: simulationMode) { _, val in
                                 Task {
                                     await appState.setGlassesSimulationMode(enabled: val)
@@ -99,7 +112,7 @@ public struct SettingsView: View {
                                 }
                             }
                     } else {
-                        Label("SIMULATION ONLY", systemImage: "eyeglasses")
+                        Label("ΜΟΝΟ ΠΡΟΣΟΜΟΙΩΣΗ", systemImage: "eyeglasses") // UD-1
                             .font(.system(.caption, design: .monospaced).weight(.bold))
                             .foregroundColor(R0llingTheme.statusWarning)
                         Text("Το live Meta DAT bridge δεν είναι υλοποιημένο σε αυτό το build.")
@@ -501,6 +514,11 @@ public struct SettingsView: View {
                 }
             }
             .r0llingFormSurface()
+            // UD-2: the setup-instructions sheet (pure SwiftUI — no UIKit guard needed;
+            // same Form-level attachment pattern as the backup-export sheet below).
+            .sheet(isPresented: $emfaniseOdigiesSyndeisis) {
+                RayBanInstructionsView()
+            }
             .navigationTitle("Ρυθμίσεις")
             .confirmationDialog(
                 "Να αφαιρεθεί το αποθηκευμένο \(credentialRemovalLabel);",
