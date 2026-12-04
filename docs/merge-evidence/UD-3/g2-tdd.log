@@ -1,0 +1,83 @@
+# G2 TDD log — UD-3
+
+## RED (2026-12-09) — stub scaffold: AssistantBubbleText.sanitizeBubbleText = identity; bubble seam internal for render test
+$ swift test --scratch-path .build-ud3 --filter UD3   → exit 1
+Test Case '-[R0llingTests.UD3BubbleRenderTests testBubbleRendersLinkInjectionTextOffscreen]' started.
+Test Case '-[R0llingTests.UD3BubbleRenderTests testBubbleRendersLinkInjectionTextOffscreen]' passed (0.025 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testBareURLPassedThroughUnchanged]' started.
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testBareURLPassedThroughUnchanged]' passed (0.000 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testEmptyLabelAndEmptyURLKeepHonestForm]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:66: error: -[R0llingTests.UD3BubbleSanitizeTests testEmptyLabelAndEmptyURLKeepHonestForm] : XCTAssertEqual failed: ("[](https://e.invalid)") is not equal to ("(https://e.invalid)")
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:69: error: -[R0llingTests.UD3BubbleSanitizeTests testEmptyLabelAndEmptyURLKeepHonestForm] : XCTAssertEqual failed: ("[label]()") is not equal to ("label")
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testEmptyLabelAndEmptyURLKeepHonestForm]' failed (0.034 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testImageLinkSyntaxStrippedToAltAndVisibleURL]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:52: error: -[R0llingTests.UD3BubbleSanitizeTests testImageLinkSyntaxStrippedToAltAndVisibleURL] : XCTAssertEqual failed: ("![tracking pixel](https://a3-image-canary.invalid/i.png)") is not equal to ("tracking pixel (https://a3-image-canary.invalid/i.png)")
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testImageLinkSyntaxStrippedToAltAndVisibleURL]' failed (0.000 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testMarkdownLinkSyntaxStrippedToLabelAndVisibleURL]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:43: error: -[R0llingTests.UD3BubbleSanitizeTests testMarkdownLinkSyntaxStrippedToLabelAndVisibleURL] : XCTAssertEqual failed: ("See [click](https://a3-link-canary.invalid/phish) now") is not equal to ("See click (https://a3-link-canary.invalid/phish) now")
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testMarkdownLinkSyntaxStrippedToLabelAndVisibleURL]' failed (0.000 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testMultipleLinksInOneReplyAllStripped]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:59: error: -[R0llingTests.UD3BubbleSanitizeTests testMultipleLinksInOneReplyAllStripped] : XCTAssertEqual failed: ("[first](https://a.invalid/1) middle [second](https://b.invalid/2)") is not equal to ("first (https://a.invalid/1) middle second (https://b.invalid/2)")
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testMultipleLinksInOneReplyAllStripped]' failed (0.000 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testPlainTextUnchanged]' started.
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testPlainTextUnchanged]' passed (0.000 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testRawInjectionLinkifiesExplicitAndBareURLsUnderMarkdownEngine]' started.
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testRawInjectionLinkifiesExplicitAndBareURLsUnderMarkdownEngine]' passed (0.001 seconds).
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testSanitizedTextCarriesNoLinkSyntax]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:110: error: -[R0llingTests.UD3BubbleSanitizeTests testSanitizedTextCarriesNoLinkSyntax] : XCTAssertFalse failed - link syntax must not survive sanitization
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:111: error: -[R0llingTests.UD3BubbleSanitizeTests testSanitizedTextCarriesNoLinkSyntax] : XCTAssertTrue failed - label + URL must remain visible as plain text
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:113: error: -[R0llingTests.UD3BubbleSanitizeTests testSanitizedTextCarriesNoLinkSyntax] : XCTAssertFalse failed - image-ref syntax must not survive
+Test Case '-[R0llingTests.UD3BubbleSanitizeTests testSanitizedTextCarriesNoLinkSyntax]' failed (0.000 seconds).
+Test Case '-[R0llingTests.UD3SourceContractTests testBubbleRendersVerbatimSanitizedText]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:160: error: -[R0llingTests.UD3SourceContractTests testBubbleRendersVerbatimSanitizedText] : XCTAssertTrue failed - F-P11T3-1: bubble text must pass through the pure sanitizer
+Test Case '-[R0llingTests.UD3SourceContractTests testBubbleRendersVerbatimSanitizedText]' failed (0.001 seconds).
+Test Case '-[R0llingTests.UD3SourceContractTests testEntryEditorTextEditorHasAccessibleName]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:235: error: -[R0llingTests.UD3SourceContractTests testEntryEditorTextEditorHasAccessibleName] : XCTAssertTrue failed - F-P10T5-05: the journal TextEditor needs an explicit accessible name
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:237: error: -[R0llingTests.UD3SourceContractTests testEntryEditorTextEditorHasAccessibleName] : XCTAssertTrue failed - F-P10T5-05: the journal TextEditor needs a stable identifier for automation
+Test Case '-[R0llingTests.UD3SourceContractTests testEntryEditorTextEditorHasAccessibleName]' failed (0.000 seconds).
+Test Case '-[R0llingTests.UD3SourceContractTests testLegacyAnimationsGuardedForReduceMotion]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:209: error: -[R0llingTests.UD3SourceContractTests testLegacyAnimationsGuardedForReduceMotion] : XCTAssertTrue failed - F-P10T5-04: Components must read the reduce-motion environment
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:216: error: -[R0llingTests.UD3SourceContractTests testLegacyAnimationsGuardedForReduceMotion] : XCTAssertTrue failed - F-P10T5-04: the REC LIVE/SIMULATION pulse must not start under reduce motion
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:223: error: -[R0llingTests.UD3SourceContractTests testLegacyAnimationsGuardedForReduceMotion] : XCTAssertTrue failed - F-P10T5-04: the scanline sweep must not start under reduce motion
+Test Case '-[R0llingTests.UD3SourceContractTests testLegacyAnimationsGuardedForReduceMotion]' failed (0.002 seconds).
+Test Case '-[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:173: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SettingsView fixed text .system(size: 12, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:173: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SettingsView fixed text .system(size: 12, weight: .semibold) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:173: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SettingsView fixed text .system(size: 11, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:183: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SovereignOSComponents fixed text .system(size: 12, weight: .medium) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:183: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SovereignOSComponents fixed text .system(size: 9, weight: .bold, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:183: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SovereignOSComponents fixed text .system(size: 22, weight: .bold, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:183: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SovereignOSComponents fixed text .system(size: 13, weight: .medium) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:183: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SovereignOSComponents fixed text .system(size: 12, weight: .semibold) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:183: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: SovereignOSComponents fixed text .system(size: 10, weight: .bold, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 14, weight: .heavy, design: .rounded) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 12, weight: .medium) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 13, weight: .bold, design: .rounded) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 11, weight: .black, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 11, weight: .medium) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 10, weight: .bold, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 10, weight: .heavy, design: .monospaced) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:195: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertFalse failed - F-P10T5-03: Components fixed text .system(size: 11, weight: .bold, design: .rounded) must become a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:199: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertTrue failed
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:200: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertTrue failed - DEEP WORK timer digits keep monospaced identity as a semantic style
+~/antigarvity/R0lling/Tests/R0llingTests/UD3RemediationTests.swift:202: error: -[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles] : XCTAssertTrue failed
+Test Case '-[R0llingTests.UD3SourceContractTests testLegacyFixedTextSitesConvertedToSemanticStyles]' failed (0.007 seconds).
+... (full output: 35 assertion failures across UD3BubbleSanitizeTests/UD3SourceContractTests; RED_EXIT=1)
+
+## GREEN (2026-12-09) — implementation landed
+$ UD3_EVIDENCE_RENDER=1 swift test --scratch-path .build-ud3 --filter UD3   → exit 0
+Test Suite 'UD3BubbleRenderTests' passed at 2026-12-09 22:46:34.546.
+Test Suite 'UD3BubbleSanitizeTests' passed at 2026-12-09 22:46:34.548.
+Test Suite 'UD3SourceContractTests' passed at 2026-12-09 22:46:34.563.
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 22:46:34.563.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.050 (0.051) seconds
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.050 (0.057) seconds
+
+## Correction iterations during green (R11 budget: 3 — used 2)
+1. Compile error: Font has no member 'rounded' on this toolchain (Xcode 27 / Swift 6.3) → switched the 3 rounded-design sites to .system(.style, design: .rounded) (in-repo precedent SovereignOSComponents.swift:429). Re-run → 14/15.
+2. Test pin caught my own comment mentioning the token name in SettingsView → reworded comment (pin stays strict: zero accentPurple occurrences). Re-run → 15/15 exit 0.
+
+## Correction iteration 3 (R11 budget: 3 — used, all resolved; no blocked.md needed)
+Full-suite run #1: 581 tests, 1 failure — CaptureAssistantA11yTests.testTranscriptBubbleUsesAccessibleTokensAndEntryLabel pins the literal 'private struct CaptureAssistantMessageBubble' (non-owned file; R8/R12 forbid editing it). The UD-3 ImageRenderer test seam (private→internal) broke that pin.
+Resolution: reverted the struct to private; removed UD3BubbleRenderTests; kept the green-step PNG (g4-bubble-link-injection-render.png) as provenance-documented G4 artifact — visibility does not affect rendering, so the pixels reflect current code.
+Re-run: UD3 filter 14/14 exit 0; full suite re-run for clean G3.
