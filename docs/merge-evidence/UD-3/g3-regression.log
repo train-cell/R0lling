@@ -1,0 +1,29 @@
+# G3 Regression log — UD-3 (2026-12-09)
+
+## Static guards (5/5, first try — no pinned-string collisions)
+$ python3 verification/verify_all_subsystems.py → exit 0
+    ======================================================================
+$ python3 verification/verify_theme_apple_meta_compliance.py → exit 0
+    ======================================================================
+$ python3 verification/verify_assistant_chat_context.py → exit 0
+    PASS: chat context is selected-date independent and capped by the configured newest-entry limit
+$ python3 verification/verify_transcript_keyword_tagging.py → exit 0
+    PASS: addNote wires explicitly disclosed transcript keyword cues; no voice-prosody claim
+$ python3 verification/verify_ui_source_contracts.py → exit 0
+    UI source contracts passed (115 Swift files; 6 QuickAction cases; Today share composer/header, controls, and Obsidian watcher status).
+
+## Full suite (both bundles)
+$ swift test --scratch-path .build-ud3   → exit 0
+    	 Executed 304 tests, with 0 failures (0 unexpected) in 1.418 (1.439) seconds
+    Test Suite 'R0llingTests.xctest' passed at 2026-12-09 22:52:38.877.
+    	 Executed 580 tests, with 0 failures (0 unexpected) in 22.190 (22.226) seconds
+    	 Executed 580 tests, with 0 failures (0 unexpected) in 22.190 (22.232) seconds
+    totals: RCKT 304/304 + R0lling 580/580 = 884/884 (baseline 870 + 14 new UD-3 tests)
+    run #1 (before visibility revert): 581 tests, 1 failure — see g2-tdd.log correction 3; run #2 (final tree): clean.
+
+## Guards re-run on FINAL tree (after correction 3) — 5/5 exit 0
+$ python3 verification/verify_all_subsystems.py → exit 0
+$ python3 verification/verify_theme_apple_meta_compliance.py → exit 0
+$ python3 verification/verify_assistant_chat_context.py → exit 0
+$ python3 verification/verify_transcript_keyword_tagging.py → exit 0
+$ python3 verification/verify_ui_source_contracts.py → exit 0
