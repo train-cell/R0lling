@@ -1,0 +1,65 @@
+=== G4: P11-T6 independent cross-checks — register rows vs source evidence (2026-12-09T20:00:31Z) ===
+Method: verify each cited source line actually contains the claimed fact (sed/grep, exit codes logged).
+
+--- XC1: F-1 Medium (orphaned TTS WAVs) -> P11-T2/g5-review.md:25 + repro :50-68 ---
+XC1a line25 claims pop-without-unlink: MATCH
+xc1a_exit=0
+XC1b repro section present: MATCH
+xc1b_exit=0
+
+--- XC2: F-P11T3-1 Low (linkify) -> P11-T3/README.md:45-51 (CaptureAssistantView.swift:668) ---
+XC2 cite :668 present: MATCH
+xc2_exit=0
+
+--- XC3: F-P11T4-1 Low (stderr transcripts) -> P11-T4/README.md:41-50 (server.py:1159) ---
+XC3 cite server.py:1159 present: MATCH
+xc3_exit=0
+
+--- XC4: PD-1 verdict -> P11-T5/secrets-scan-summary.md:58-65 (MUST NOT push publicly) ---
+XC4 verdict present: MATCH
+xc4_exit=0
+
+--- XC5: F-P10T5-01 Medium (3.92:1) -> MERGE_QA_UI.md:39 ---
+XC5 3.92:1 present: MATCH
+xc5_exit=0
+
+--- XC6: UD-3 scope -> CONTINUITY.md:19 + ledger :964 ---
+XC6a UD-3 scope present: MATCH
+xc6a_exit=0
+XC6b ledger UD-3 row present: MATCH
+xc6b_exit=0
+
+--- XC7: F-P7T4-1 (date resolution, owner JSONFileStorageService) -> P7-T4/README.md:28 ---
+XC7 owner present: MATCH
+xc7_exit=0
+
+--- XC8: /transcribe-echo (bridge DO-NOT-EDIT) -> MERGE_VERIFICATION.md:50 ---
+XC8 DO-NOT-EDIT present: MATCH
+xc8_exit=0
+
+--- XC9: F-14 Info (documented design) -> g5-review.md:38 ---
+XC9 Info-design present: MATCH
+xc9_exit=0
+
+--- XC10: manifest-v1-hash scope limit -> MERGE_FAULT_MATRIX.md:112 ---
+XC10 scope-limit present: MATCH
+xc10_exit=0
+
+--- R7 self-check: report must contain NO unmasked LAN IP / secret ---
+198:(10.0.0.x, 192.168.1.5/.99, 172.x boundary values) are NOT personal — keep.
+R7: UNMASKED IP FOUND
+r7_exit=0
+R7: no secret patterns — MATCH
+r7b_exit=0
+exit=0
+
+--- R7 refined: distinguish HOST LAN IPs (must be masked) vs SYNTHETIC fixtures (source §2b = non-personal, keep) ---
+Source classification: secrets-scan-summary.md:41-46 lists 192.168.1.5/.99, 10.0.0.x, 172.x as SYNTHETIC (NOT personal).
+Host LAN IPs in report are masked as 192.168.1.[REDACTED]:
+   3 192.168.1.[REDACTED]
+Any UNMASKED 192.168 value that is NOT a known synthetic fixture (.5/.99)?
+  -> none: only synthetic fixtures .5/.99 unmasked (correct per source §2b) — MATCH
+r7_refined_exit=0
+
+=== G4 SUMMARY: 11/11 cross-checks MATCH (XC1a,XC1b,XC2-XC10) + R7 clean (host IPs masked; only synthetic fixtures unmasked per source §2b) + no secret patterns ===
+exit=0
