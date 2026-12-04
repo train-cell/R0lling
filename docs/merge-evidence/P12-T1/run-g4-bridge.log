@@ -1,0 +1,133 @@
+2026-12-09 23:25:10,791 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18803 (LAN: 192.168.1.158:18803)
+2026-12-09 23:25:10,791 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18804 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 23:25:10,791 INFO [vision-bridge] Open http://127.0.0.1:18803 on this Mac for status & token copy
+2026-12-09 23:25:13,091 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:25:13 +0200] "GET /health HTTP/1.1" 200 502 "-" "curl/8.7.1"
+2026-12-09 23:30:42,439 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:30:42 +0200] "GET /activity?token=p12t1-dummy-g4-token-0000000000000002 HTTP/1.1" 401 280 "-" "curl/8.7.1"
+2026-12-09 23:33:56,499 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,500 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,500 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,500 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,500 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,500 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,501 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,501 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,501 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity?token=p12t1-dummy-g4-token-0000000000000002 HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,501 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,501 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /models HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,501 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /hermes/info HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,502 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,502 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /files/..%2F..%2Fetc%2Fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,502 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,502 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav HTTP/1.1" 404 272 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,503 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,503 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /ws HTTP/1.1" 403 300 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,503 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:33:56,503 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:33:56 +0200] "GET /ws HTTP/1.1" 429 302 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:34:29,078 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:34:29 +0200] "GET /activity HTTP/1.1" 429 302 "-" "curl/8.7.1"
+2026-12-09 23:35:34,209 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 403 300 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,209 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,210 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:35:34,210 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:35:34,210 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,210 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:35:34,210 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=2)
+2026-12-09 23:35:34,211 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=3)
+2026-12-09 23:35:34,211 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=4)
+2026-12-09 23:35:34,212 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=5)
+2026-12-09 23:35:34,212 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=6)
+2026-12-09 23:35:34,212 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=7)
+2026-12-09 23:35:34,213 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=8)
+2026-12-09 23:35:34,213 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=9)
+2026-12-09 23:35:34,213 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=10)
+2026-12-09 23:35:34,214 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /health HTTP/1.1" 200 505 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,214 INFO [vision-bridge] WS client disconnected (total=9)
+2026-12-09 23:35:34,214 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,214 INFO [vision-bridge] WS client disconnected (total=8)
+2026-12-09 23:35:34,214 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,214 INFO [vision-bridge] WS client disconnected (total=7)
+2026-12-09 23:35:34,214 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=6)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=5)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=4)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=3)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=2)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=1)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,215 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,216 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /files/..%2F..%2Fetc%2Fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,216 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,216 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav HTTP/1.1" 404 272 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,216 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,216 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,216 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,217 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,218 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /models HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,218 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /hermes/info HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:35:34,228 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:35:34 +0200] "GET /activity?token=p12t1-dummy-g4-token-0000000000000002 HTTP/1.1" 401 280 "-" "curl/8.7.1"
+2026-12-09 23:37:37,983 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:37 +0200] "GET /activity HTTP/1.1" 200 261 "-" "curl/8.7.1"
+2026-12-09 23:37:38,075 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 403 300 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,076 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,076 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:37:38,076 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:37:38,076 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,077 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:37:38,077 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=2)
+2026-12-09 23:37:38,077 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=3)
+2026-12-09 23:37:38,078 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=4)
+2026-12-09 23:37:38,078 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=5)
+2026-12-09 23:37:38,079 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=6)
+2026-12-09 23:37:38,079 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=7)
+2026-12-09 23:37:38,079 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=8)
+2026-12-09 23:37:38,080 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=9)
+2026-12-09 23:37:38,080 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=10)
+2026-12-09 23:37:38,081 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /health HTTP/1.1" 200 505 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,081 INFO [vision-bridge] WS client disconnected (total=9)
+2026-12-09 23:37:38,081 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,081 INFO [vision-bridge] WS client disconnected (total=8)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=7)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=6)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=5)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=4)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=3)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=2)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=1)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,082 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:37:38,082 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,083 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,083 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /files/..%2F..%2Fetc%2Fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,083 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,083 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav HTTP/1.1" 404 272 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,083 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,084 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,085 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,085 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,085 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /models HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,085 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /hermes/info HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:38,093 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:38 +0200] "GET /activity?token=p12t1-dummy-g4-token-0000000000000002 HTTP/1.1" 401 280 "-" "curl/8.7.1"
