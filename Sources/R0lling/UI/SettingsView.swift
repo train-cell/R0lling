@@ -82,7 +82,11 @@ public struct SettingsView: View {
                         }
                     }) {
                         Text(appState.glassesState.isConnected ? "Αποσύνδεση" : "Σύνδεση Γυαλιών")
-                            .foregroundColor(R0llingTheme.accentPurple)
+                            // F-P10T5-01 (UD-3): the legacy 0x7068E8 purple measured
+                            // 3.92:1 on the card surface #1C1C1E (< 4.5:1); accentLavender
+                            // measures 7.21:1 on the same card (P10-T5 row 8 + UD-3 fresh
+                            // re-measurement). Site-level fix — the shared token is untouched.
+                            .foregroundColor(R0llingTheme.accentLavender)
                     }
                     .disabled(appState.glassesState.isConnectionAttemptInProgress)
 
@@ -135,7 +139,9 @@ public struct SettingsView: View {
                 // Voice notes (DECISIONS §1: text is the primary record; original audio is optional)
                 Section(header: Text("Φωνητικές σημειώσεις")) {
                     Toggle("Αποθήκευση αρχικού ήχου (.m4a)", isOn: $keepsVoiceNoteAudio)
-                        .tint(R0llingTheme.accentPurple)
+                        // F-P10T5-01 (UD-3): every other toggle in this form already tints
+                        // lavender via r0llingFormSurface; the purple outlier is aligned.
+                        .tint(R0llingTheme.accentLavender)
                     Text("Το κείμενο της υπαγόρευσης παραμένει η κύρια εγγραφή. Όταν είναι ενεργό, ο ήχος της υπαγόρευσης αποθηκεύεται τοπικά ως συνημμένο της ίδιας σημείωσης· ισχύει από την επόμενη υπαγόρευση.")
                         .font(.caption)
                         .foregroundColor(R0llingTheme.textSecondary)
@@ -235,7 +241,7 @@ public struct SettingsView: View {
                             }
                         }
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
                 }
 
                 // Section 3b: Capture Gateway (Vision Bridge) — P5-T2 unified store.
@@ -289,7 +295,7 @@ public struct SettingsView: View {
                     Button("Αποθήκευση Ρυθμίσεων Capture") {
                         saveCaptureGatewaySettings()
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
                     Text("Το ίδιο πλήκτρο αποθηκεύει και τις ρυθμίσεις μοντέλου, καρέ και φωνής παρακάτω.")
                         .font(.caption)
                         .foregroundColor(R0llingTheme.textSecondary)
@@ -400,7 +406,8 @@ public struct SettingsView: View {
                 // Section 4: Obsidian Vault (A08 Files picker + A09 conflict UI)
                 Section(header: Text("Obsidian Vault")) {
                     Text(appState.obsidianVaultDisplayPath)
-                        .font(.system(size: 12, design: .monospaced))
+                        // F-P10T5-03 (UD-3): semantic style, monospaced identity kept.
+                        .font(.caption.monospaced())
                         .foregroundColor(R0llingTheme.textSecondary)
                         .lineLimit(3)
 
@@ -447,14 +454,14 @@ public struct SettingsView: View {
                             }
                         }
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
 
                     if !appState.teleutaiaObsidianConflicts.isEmpty {
                         Text("Conflicts:")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.caption.weight(.semibold)) // F-P10T5-03 (UD-3)
                         ForEach(appState.teleutaiaObsidianConflicts, id: \.self) { path in
                             Text("• \(path)")
-                                .font(.system(size: 11, design: .monospaced))
+                                .font(.caption2.monospaced()) // F-P10T5-03 (UD-3)
                                 .foregroundColor(R0llingTheme.statusError)
                         }
                     }
@@ -469,7 +476,7 @@ public struct SettingsView: View {
                             await appState.dimiourgia_backup_bundle()
                         }
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
 
                     Button("Επαναφορά από Backup Bundle…") {
                         deixeiEpilogiBackup = true
