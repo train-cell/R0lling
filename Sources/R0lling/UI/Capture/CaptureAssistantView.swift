@@ -106,17 +106,18 @@ public struct CaptureAssistantView: View {
             AssistantView()
         }
         .confirmationDialog(
-            "Reset conversation and assistant session?",
+            // UD-1: Greek dialog (question form matches the SettingsView confirmation pattern).
+            "Να γίνει επαναφορά της συνομιλίας και της συνεδρίας του βοηθού;",
             isPresented: Binding(
                 get: { viewModel.isResetConfirmationPresented },
                 set: { newValue in if !newValue { viewModel.cancelReset() } }
             ),
             titleVisibility: .visible
         ) {
-            Button("Reset Conversation", role: .destructive) {
+            Button("Επαναφορά Συνομιλίας", role: .destructive) {
                 Task { await viewModel.confirmReset() }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Άκυρο", role: .cancel) {}
         }
         .sheet(isPresented: Binding(
             get: { viewModel.isCustomModeEditorPresented },
@@ -167,7 +168,9 @@ public struct CaptureAssistantView: View {
                     stateIcon
                         .font(.caption2.weight(.semibold))
                 }
-                Text(viewModel.snapshot.state.rawValue)
+                // UD-1: Greek display name (raw values stay CaptureKit data — see the
+                // SessionState.greekDisplayName extension in CaptureAssistantViewModel.swift).
+                Text(viewModel.snapshot.state.greekDisplayName)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(R0llingTheme.textPrimary)
                     .lineLimit(1)
@@ -242,7 +245,7 @@ public struct CaptureAssistantView: View {
                 .background(Capsule().fill(R0llingTheme.bgUnselectedControl))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Add custom mode")
+        .accessibilityLabel("Προσθήκη προσαρμοσμένης λειτουργίας") // UD-1 glossary
         .accessibilityIdentifier("capture.assistant.mode.add")
     }
 
@@ -260,13 +263,13 @@ public struct CaptureAssistantView: View {
                     Button {
                         viewModel.requestEditCustomMode(mode)
                     } label: {
-                        Label("Edit Mode", systemImage: "pencil")
+                        Label("Επεξεργασία λειτουργίας", systemImage: "pencil") // UD-1
                     }
                     .accessibilityIdentifier("capture.assistant.mode.edit.\(mode.id)")
                     Button(role: .destructive) {
                         viewModel.deleteCustomMode(id: mode.id)
                     } label: {
-                        Label("Delete Mode", systemImage: "trash")
+                        Label("Διαγραφή λειτουργίας", systemImage: "trash") // UD-1
                     }
                     .accessibilityIdentifier("capture.assistant.mode.delete.\(mode.id)")
                 }
@@ -323,7 +326,7 @@ public struct CaptureAssistantView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                        Text("Bridge offline — tap to reconnect")
+                        Text("Η γέφυρα είναι εκτός σύνδεσης — πατήστε για επανασύνδεση") // UD-1
                     }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(R0llingTheme.textPrimary)
@@ -343,7 +346,7 @@ public struct CaptureAssistantView: View {
                     .font(.system(size: 44, weight: .thin))
                     .foregroundStyle(R0llingTheme.textMuted)
                     .accessibilityHidden(true) // decorative — the text below carries the state
-                Text("Waiting for frames from \(label)…")
+                Text("Αναμονή καρέ από \(label)…") // UD-1 (label = product name, stays)
                     .font(.subheadline)
                     .foregroundStyle(R0llingTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -360,7 +363,7 @@ public struct CaptureAssistantView: View {
                     .font(.system(size: 40, weight: .thin))
                     .foregroundStyle(R0llingTheme.textMuted)
                     .accessibilityHidden(true) // decorative — the text below carries the state
-                Text("Live preview is available on device")
+                Text("Η ζωντανή προεπισκόπηση είναι διαθέσιμη στη συσκευή") // UD-1
                     .font(.subheadline)
                     .foregroundStyle(R0llingTheme.textSecondary)
             }
@@ -431,7 +434,7 @@ public struct CaptureAssistantView: View {
                 .strokeBorder(R0llingTheme.borderSubtle, lineWidth: 0.5)
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(viewModel.statusBannerAccessibilityLabel ?? "Assistant status")
+        .accessibilityLabel(viewModel.statusBannerAccessibilityLabel ?? "Κατάσταση βοηθού") // UD-1 glossary fallback
         .accessibilityValue(viewModel.statusBannerAccessibilityValue ?? "")
     }
 
@@ -448,7 +451,7 @@ public struct CaptureAssistantView: View {
         .padding(.vertical, 6)
         .background(Color.orange.opacity(0.85), in: Capsule())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Glasses thermal warning")
+        .accessibilityLabel("Προειδοποίηση θερμοκρασίας γυαλιών") // UD-1 glossary
         .accessibilityValue(text)
     }
 
@@ -462,7 +465,7 @@ public struct CaptureAssistantView: View {
                 cameraPermissionStatus: viewModel.deviceState.cameraPermissionStatus)
                 .padding(.top, 6)
         } label: {
-            Text("Glasses telemetry")
+            Text("Τηλεμετρία γυαλιών") // UD-1 glossary
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(R0llingTheme.textSecondary)
         }
@@ -510,7 +513,7 @@ public struct CaptureAssistantView: View {
                 VStack(spacing: 4) {
                     Image(systemName: "arrow.counterclockwise")
                         .font(.system(size: 17, weight: .medium))
-                    Text("Reset")
+                    Text("Επαναφορά") // UD-1
                         .font(.caption2.weight(.medium))
                 }
                 .foregroundStyle(R0llingTheme.textSecondary)
@@ -540,7 +543,7 @@ public struct CaptureAssistantView: View {
                     Image(systemName: "camera.shutter.button.fill")
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(viewModel.isSnapEnabled ? R0llingTheme.textPrimary : R0llingTheme.textMuted)
-                    Text("HD Snap")
+                    Text("Σύλληψη HD") // UD-1 (HD kept — quality term, glossary consistency)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(R0llingTheme.textSecondary)
                 }
@@ -726,7 +729,8 @@ private struct CaptureAssistantMessageBubble: View {
             VStack(alignment: isUser ? .trailing : .leading, spacing: 4) {
                 // P6-T4 contrast fix: the sender label was accentPurple on the user bubble
                 // (~1.8:1, WCAG 1.4.3 fail) — accessible text tokens on both bubble surfaces.
-                Text(isUser ? "You" : "Assistant")
+                // UD-1: Greek sender labels (glossary: Assistant→Βοηθός).
+                Text(isUser ? "Εσύ" : "Βοηθός")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(isUser ? R0llingTheme.textPrimary : R0llingTheme.textSecondary)
                     .textCase(.uppercase)
@@ -815,7 +819,8 @@ private final class CaptureAssistantPreviewUIView: UIView {
         // honest text alternative instead of silence. The frame itself stays unlabelled
         // per-pixel (no fabricated descriptions); the label names the surface.
         imageView.isAccessibilityElement = true
-        imageView.accessibilityLabel = "Live preview from the glasses camera"
+        // UD-1: Greek honest text alternative (WCAG 1.1.1 — the surface stays labelled).
+        imageView.accessibilityLabel = "Ζωντανή προεπισκόπηση από την κάμερα των γυαλιών"
         addSubview(imageView)
     }
 

@@ -23,6 +23,24 @@ import RollingCaptureKit
 //   - P3-T3: device telemetry feeds the embedded GlassesTelemetryPanel; nil telemetry
 //     renders honest no-data rows — never fabricated values (CQ-P0-006).
 
+// MARK: - UD-1 Greek display names (capture UI display layer)
+
+extension SessionState {
+    /// UD-1: Greek display names for the capture UI status pill + a11y label. The RAW values
+    /// stay English (CaptureKit-owned logic/test surface — `SessionState.rawValue` is pinned
+    /// by the session suite); this is the display-layer translation only. Exhaustive switch:
+    /// a new CaptureKit case becomes a compile error here (never a silent English fallback).
+    var greekDisplayName: String {
+        switch self {
+        case .disconnected: return "Αποσυνδεδεμένη"
+        case .idle: return "Έτοιμη"
+        case .listening: return "Ακρόαση"
+        case .thinking: return "Σκέφτεται"
+        case .speaking: return "Μιλάει"
+        }
+    }
+}
+
 // MARK: - Snapshot value types
 
 /// One transcript line rendered by the assistant transcript list. Tool calls are carried
@@ -47,12 +65,13 @@ public struct CaptureAssistantTranscriptEntry: Identifiable, Equatable {
     /// boundary (names only, per this type's contract); the a11y label lists them all —
     /// the visual truncation to 2 chips is a space constraint, not an information one.
     public var accessibilityLabel: String {
-        let speaker = isUser ? "You" : "Assistant"
+        // UD-1: Greek speaker labels + tools prefix (glossary: Assistant→Βοηθός).
+        let speaker = isUser ? "Εσύ" : "Βοηθός"
         guard !toolCallNames.isEmpty else { return "\(speaker): \(text)" }
         let tools = toolCallNames.joined(separator: ", ")
         // Avoid doubling terminal punctuation when the message already ends a sentence.
         let separator: String = [".", "!", "?"].contains(where: text.hasSuffix) ? " " : ". "
-        return "\(speaker): \(text)\(separator)Tools used: \(tools)"
+        return "\(speaker): \(text)\(separator)Χρησιμοποιημένα εργαλεία: \(tools)"
     }
 }
 
@@ -214,8 +233,9 @@ public final class CaptureAssistantViewModel: ObservableObject {
         self.deviceState = deviceStateProvider?.currentDeviceState() ?? CaptureAssistantDeviceState()
         self.activeMode = modeManager.activeMode
         self.visibleModes = modeManager.visibleModes
+        // UD-1: Greek honest notice (glossary consistency: capture session → συνεδρία σύλληψης).
         self.sessionUnavailableMessage = session == nil
-            ? "Assistant session unavailable in this environment — no capture session is configured."
+            ? "Η συνομιλία του βοηθού δεν είναι διαθέσιμη σε αυτό το περιβάλλον — δεν έχει ρυθμιστεί συνεδρία σύλληψης."
             : nil
         session?.startObserving { [weak self] pushed in
             // Seam contract: the handler is invoked on the main actor (live conformer:
@@ -324,37 +344,41 @@ public final class CaptureAssistantViewModel: ObservableObject {
         }
     }
 
+    /// UD-1: Greek status captions (glossary refinements documented in the evidence README:
+    /// AUTO-MIC→ΑΥΤΟΜΑΤΟ compact form, ARMED→ΕΝΕΡΓΟ — armed = active listening).
     public var micStatusCaption: String {
-        if !snapshot.isConnected { return "Reconnect" }
-        if snapshot.state == .listening { return "LIVE" }
-        if snapshot.isProcessing { return snapshot.isMicArmed ? "AUTO-MIC" : "Cancel" }
-        if snapshot.state == .speaking { return snapshot.isMicArmed ? "AUTO-MIC" : "Stop" }
-        return snapshot.isMicArmed ? "ARMED" : "Muted"
+        if !snapshot.isConnected { return "Επανασύνδεση" }
+        if snapshot.state == .listening { return "ΖΩΝΤΑΝΑ" }
+        if snapshot.isProcessing { return snapshot.isMicArmed ? "ΑΥΤΟΜΑΤΟ" : "Ακύρωση" }
+        if snapshot.state == .speaking { return snapshot.isMicArmed ? "ΑΥΤΟΜΑΤΟ" : "Διακοπή" }
+        return snapshot.isMicArmed ? "ΕΝΕΡΓΟ" : "Σε σίγαση"
     }
 
     public var micAccessibilityLabel: String {
-        if !snapshot.isConnected { return "Reconnect to the assistant bridge" }
-        if snapshot.state == .speaking || snapshot.isProcessing { return "Stop assistant reply" }
-        return snapshot.isMicArmed ? "Mute microphone" : "Start listening"
+        if !snapshot.isConnected { return "Επανασύνδεση στη γέφυρα του βοηθού" }
+        if snapshot.state == .speaking || snapshot.isProcessing { return "Διακοπή απάντησης βοηθού" }
+        return snapshot.isMicArmed ? "Σίγαση μικροφώνου" : "Έναρξη ακρόασης"
     }
 
     public var micAccessibilityHint: String {
         if snapshot.state == .speaking || snapshot.isProcessing {
-            return "Interrupts the current reply or tool run"
+            return "Διακόπτει την τρέχουσα απάντηση ή εκτέλεση εργαλείου"
         }
         return snapshot.isMicArmed
-            ? "Disarms continuous hands-free listening"
-            : "Arms the microphone for voice commands"
+            ? "Απενεργοποιεί τη συνεχή ακρόαση με ελεύθερα χέρια"
+            : "Ενεργοποιεί το μικρόφωνο για φωνητικές εντολές"
     }
 
     /// Oracle parity: honest combined label (connection, source, glasses battery when known).
+    /// UD-1: Greek glossary strings; the spelled-out battery style is kept for VoiceOver.
+    /// Frame-source values stay product names (Meta Ray-Ban / iPhone Camera — CaptureKit data).
     public var connectionAccessibilityLabel: String {
-        var parts = [snapshot.isConnected ? "Bridge connected" : "Bridge disconnected"]
+        var parts = [snapshot.isConnected ? "Η γέφυρα είναι συνδεδεμένη" : "Η γέφυρα αποσυνδέθηκε"]
         if !snapshot.frameSourceLabel.isEmpty {
-            parts.append("Source \(snapshot.frameSourceLabel)")
+            parts.append("Πηγή \(snapshot.frameSourceLabel)")
         }
         if let battery = batteryPercent {
-            parts.append("Glasses battery \(battery) percent")
+            parts.append("Μπαταρία γυαλιών \(battery) τοις εκατό")
         }
         return parts.joined(separator: ", ")
     }
@@ -366,48 +390,51 @@ public final class CaptureAssistantViewModel: ObservableObject {
     // G4e table's inline view strings move here verbatim — same VoiceOver output, now
     // testable; identifiers/hints/traits stay with the view (source-contract pinned).
 
-    /// Session-state pill (combined element): "Session state: <Disconnected/Ready/…>".
+    /// Session-state pill (combined element): «Κατάσταση συνεδρίας: <Αποσυνδεδεμένη/Έτοιμη/…>»
+    /// (UD-1: Greek prefix + the display-layer state names above; raw values stay CaptureKit data).
     public var sessionStateAccessibilityLabel: String {
-        "Session state: \(snapshot.state.rawValue)"
+        "Κατάσταση συνεδρίας: \(snapshot.state.greekDisplayName)"
     }
 
     /// Mode-picker pill label; the view adds the .isSelected trait for the active mode.
+    /// UD-1: localized label FORMAT («Λειτουργία X»); mode names stay CaptureKit/user data.
     public func modeAccessibilityLabel(_ mode: VisionMode) -> String {
-        "\(mode.name) mode"
+        "Λειτουργία \(mode.name)"
     }
 
     /// Status banner label (P6-T1 table #6): waveform icon → live transcription,
     /// sparkles icon → assistant status. Nil when no banner is rendered.
     public var statusBannerAccessibilityLabel: String? {
         guard let banner = activeStatusBanner else { return nil }
-        return banner.icon == "waveform" ? "Live transcription" : "Assistant status"
+        return banner.icon == "waveform" ? "Ζωντανή μεταγραφή" : "Κατάσταση βοηθού"
     }
 
     /// Status banner value = the banner text (VoiceOver reads label + value).
     public var statusBannerAccessibilityValue: String? { activeStatusBanner?.text }
 
-    /// Offline reconnect CTA (preview region, contract element 1).
-    public var reconnectCTAAccessibilityLabel: String { "Reconnect to the assistant bridge" }
+    /// Offline reconnect CTA (preview region, contract element 1). UD-1 glossary string.
+    public var reconnectCTAAccessibilityLabel: String { "Επανασύνδεση στη γέφυρα του βοηθού" }
 
     /// HD Snap button (contract element 6); the view applies .disabled when gated.
-    public var snapAccessibilityLabel: String { "Capture HD photo" }
+    /// UD-1 glossary string (HD kept — protocol/quality term, as in the glossary itself).
+    public var snapAccessibilityLabel: String { "Σύλληψη φωτογραφίας HD" }
     public var snapAccessibilityHint: String {
-        "Takes a high-resolution snapshot and asks the assistant to read or describe it."
+        "Παίρνει μια φωτογραφία υψηλής ανάλυσης και ζητάει από τον βοηθό να τη διαβάσει ή να την περιγράψει."
     }
 
-    /// Reset button (oracle reset lifecycle; confirmation dialog is system-provided).
-    public var resetAccessibilityLabel: String { "Reset conversation" }
+    /// Reset button (oracle reset lifecycle; confirmation dialog is system-provided). UD-1.
+    public var resetAccessibilityLabel: String { "Επαναφορά συνομιλίας" }
     public var resetAccessibilityHint: String {
-        "Clears the transcript and starts a new assistant session."
+        "Διαγράφει τη μεταγραφή και ξεκινά νέα συνομιλία με τον βοηθό."
     }
 
-    /// Error-banner dismiss button (dismiss-until-new-error lifecycle).
-    public var errorDismissAccessibilityLabel: String { "Dismiss error" }
+    /// Error-banner dismiss button (dismiss-until-new-error lifecycle). UD-1 glossary string.
+    public var errorDismissAccessibilityLabel: String { "Απόρριψη σφάλματος" }
 
-    /// Journal assistant tools button (R8/D4 reachability route to AssistantView).
-    public var journalToolsAccessibilityLabel: String { "Journal assistant tools" }
+    /// Journal assistant tools button (R8/D4 reachability route to AssistantView). UD-1.
+    public var journalToolsAccessibilityLabel: String { "Εργαλεία βοηθού ημερολογίου" }
     public var journalToolsAccessibilityHint: String {
-        "Opens the journal AI assistant with the observation game and meal review."
+        "Ανοίγει τον βοηθό AI του ημερολογίου με το παιχνίδι παρατήρησης και τον έλεγχο γευμάτων."
     }
 
     // MARK: Intents (forwarded to the seam; guarded — never invent state)

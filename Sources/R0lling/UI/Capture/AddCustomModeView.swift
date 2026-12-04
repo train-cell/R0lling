@@ -75,13 +75,13 @@ public struct AddCustomModeView: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("Mode Name") {
-                    TextField("e.g. Chef, Gardener, Tutor", text: $name)
-                        .accessibilityLabel("Mode name")
+                Section("Όνομα λειτουργίας") { // UD-1 glossary (section + a11y)
+                    TextField("π.χ. Σεφ, Κηπουρός, Καθηγητής", text: $name) // UD-1
+                        .accessibilityLabel("Όνομα λειτουργίας")
                         .accessibilityIdentifier("customMode.name")
                 }
 
-                Section("Icon") {
+                Section("Εικονίδιο") { // UD-1
                     LazyVGrid(
                         columns: [GridItem(.adaptive(minimum: 36, maximum: 44), spacing: 8)],
                         spacing: 8
@@ -101,14 +101,14 @@ public struct AddCustomModeView: View {
                                     )
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Icon \(icon)")
+                            .accessibilityLabel("Εικονίδιο \(icon)") // UD-1 (symbol name = technical value)
                             .accessibilityAddTraits(selectedIcon == icon ? [.isSelected, .isButton] : .isButton)
                         }
                     }
                     .padding(.vertical, 4)
                 }
 
-                Section("Color") {
+                Section("Χρώμα") { // UD-1
                     LazyVGrid(
                         columns: [GridItem(.adaptive(minimum: 36, maximum: 44), spacing: 8)],
                         spacing: 8
@@ -133,7 +133,7 @@ public struct AddCustomModeView: View {
                                 }
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Color \(hex)")
+                            .accessibilityLabel("Χρώμα \(hex)") // UD-1 (hex = technical value)
                             .accessibilityAddTraits(selectedColor == hex ? [.isSelected, .isButton] : .isButton)
                         }
                     }
@@ -144,25 +144,26 @@ public struct AddCustomModeView: View {
                     TextEditor(text: $systemPrompt)
                         .frame(minHeight: 80)
                         .font(.body)
-                        .accessibilityLabel("Mode notes")
+                        .accessibilityLabel("Σημειώσεις λειτουργίας") // UD-1 glossary
                         .accessibilityIdentifier("customMode.notes")
                 } header: {
-                    Text("Notes (Optional)")
+                    Text("Σημειώσεις (Προαιρετικά)") // UD-1
                 } footer: {
-                    Text("Cyclops uses your local Hermes persona and memory automatically. Add quick action commands below for 1-tap prompts.")
+                    // UD-1: product names (Cyclops/Hermes) and the AI loanword "persona" stay.
+                    Text("Ο Cyclops χρησιμοποιεί αυτόματα το τοπικό persona και τη μνήμη του Hermes. Προσθέστε παρακάτω εντολές γρήγορων ενεργειών για προτροπές με ένα πάτημα.")
                 }
 
                 Section {
                     TextField("Τι βλέπεις;, Διάβασε την ετικέτα", text: $quickActionsText)
-                        .accessibilityLabel("Quick actions, comma separated")
+                        .accessibilityLabel("Γρήγορες ενέργειες, χωρισμένες με κόμμα") // UD-1
                         .accessibilityIdentifier("customMode.quickActions")
                 } header: {
-                    Text("Quick Actions (comma-separated)")
+                    Text("Γρήγορες Ενέργειες (με κόμμα)") // UD-1
                 } footer: {
-                    Text("Suggested 1-tap commands shown when this mode is selected.")
+                    Text("Προτεινόμενες εντολές με ένα πάτημα που εμφανίζονται όταν επιλεγεί αυτή η λειτουργία.") // UD-1
                 }
 
-                Section("Preview") {
+                Section("Προεπισκόπηση") { // UD-1
                     HStack(spacing: 12) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -173,9 +174,9 @@ public struct AddCustomModeView: View {
                                 .foregroundStyle(previewColor)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(name.isEmpty ? "Untitled Mode" : name)
+                            Text(name.isEmpty ? "Λειτουργία χωρίς τίτλο" : name) // UD-1
                                 .font(.headline)
-                            Text(quickActionsText.isEmpty ? "Custom quick-action preset" : quickActionsText)
+                            Text(quickActionsText.isEmpty ? "Προσαρμοσμένη προεπιλογή γρήγορων ενεργειών" : quickActionsText) // UD-1
                                 .font(.caption)
                                 .foregroundStyle(R0llingTheme.textSecondary)
                                 .lineLimit(1)
@@ -186,17 +187,17 @@ public struct AddCustomModeView: View {
             .scrollContentBackground(.hidden)
             .background(R0llingTheme.bgPrimary)
             .tint(R0llingTheme.accentLavender)
-            .navigationTitle(editingMode == nil ? "New Custom Mode" : "Edit Custom Mode")
+            .navigationTitle(editingMode == nil ? "Νέα Προσαρμοσμένη Λειτουργία" : "Επεξεργασία Προσαρμοσμένης Λειτουργίας") // UD-1
             #if canImport(UIKit)
             .navigationBarTitleDisplayMode(.inline) // iOS-only modifier (macOS test host compiles this TU)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Άκυρο") { dismiss() } // UD-1 (repo precedent: SettingsView «Άκυρο»)
                         .accessibilityIdentifier("customMode.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button("Αποθήκευση") { // UD-1 (repo precedent: «Αποθήκευση Ρυθμίσεων AI»)
                         saveMode()
                     }
                     .fontWeight(.semibold)
