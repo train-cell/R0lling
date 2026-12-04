@@ -1,0 +1,25 @@
+boot 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+install 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+launch settings → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/UD-1-2/g4-settings-narrow-iphone17e-dark.png
+shot g4-settings-narrow-iphone17e-dark.png → exit 0
+launch assistant → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/UD-1-2/g4-assistant-narrow-iphone17e-dark.png
+shot g4-assistant-narrow-iphone17e-dark.png → exit 0
+boot 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+install 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+launch settings → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: C3E80429-D3E8-44D1-9C75-63277D2F9243 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/UD-1-2/g4-settings-wide-iphone18promax-dark.png
+shot g4-settings-wide-iphone18promax-dark.png → exit 0
+launch assistant → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: C3E80429-D3E8-44D1-9C75-63277D2F9243 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/UD-1-2/g4-assistant-wide-iphone18promax-dark.png
+shot g4-assistant-wide-iphone18promax-dark.png → exit 0
+BATTERY_DONE
