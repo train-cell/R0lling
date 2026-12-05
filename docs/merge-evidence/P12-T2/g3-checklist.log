@@ -1,0 +1,143 @@
+# P12-T2 · G3 checklist — 14/14 items attempted, zero unattempted
+
+Format per item: ATTEMPT (method+evidence) → OBSERVED → SEVERITY.
+Methods: S=source audit · R=simulator runtime (sim-container-scan.log) · P=probe (g4-independent.log)
+· T=fresh test re-run · ML=method-limit note (DEV-3 VM-only; R9 honest labeling).
+
+## 1. URL scheme hijack (`visionbridge://pair`) — S+P+ML → **HIGH (F-P12T2-1)**
+ATTEMPT: full routing trace Info.plist→CaptureLifecycle→notification→both consumers; probe
+probe_p12t2_pairing_bypass.swift (10/10); runtime-repro attempted on sim — INFEASIBLE:
+SessionViewModel is #if UIKit+MWDAT (not macOS-instantiable) and the live session is never
+constructed on simulator (P6-T1 gate) → session-side half source-traced, store-side half
+mechanically proven. ML documented (R9).
+OBSERVED: handler path protected (allowlist rejects evil.example-attacker.tld; parser rejects;
+D1 handler rejects). Session consumer `CaptureSessionViewModel.applyPairingURL` (:493-512,
+observer registered in setupBindings() from init :4) applies host/port/token with NO policy →
+didSet (:38-46) → bridge.updateConfig reconnects to arbitrary host + config.save() →
+saveBestEffort → CaptureGatewayPolicy is SYNTAX-ONLY (B1: evil host VALID) → persists
+UserDefaults+Keychain, survives restart (C1/C4). UI never displays gateway host → silent.
+Documented handoff chain P5-T3→P6-T1(H-3)→"re-documented for Session/AppState owner (P7-T1)"
+UNRESOLVED in P7–P11 evidence; ZERO tests reference applyPairingURL.
+SEVERITY: **High** (preconditions: assistant opened ≥1× in app lifetime + URL delivery via
+malicious app [silent] or link tap [one iOS confirm]). Blocks release per plan §8 → P12-T6.
+
+## 2. Token storage (Keychain accessibility) — S → **NONE**
+ATTEMPT: audited all 3 Keychain writers. OBSERVED: capture token
+`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (CaptureSettingsStore.swift:85); vault AES key
+`WhenUnlockedThisDeviceOnly` (VaultCryptography.swift:33); AI secrets
+`AfterFirstUnlockThisDeviceOnly` (KeychainSecretStore.swift:36). ThisDeviceOnly ⇒ excluded from
+device backups AND iCloud Keychain sync; AfterFirstUnlock required for background reconnect
+(design tradeoff, appropriate). Update-path preserves add-time attribute. SEVERITY: **NONE**.
+
+## 3. Secrets in UserDefaults — S+R → **NONE** (Info note F-P12T2-4)
+ATTEMPT: runtime scan of fresh sim container (Preferences EMPTY — zero writes on first launch);
+source audit of every UserDefaults writer: ModeManager (modes/ids — non-secret), AIRouter
+(settings JSON; credentials rejected by HermesEndpointAsfaleia.containsDisallowedBaseURLComponents
+[user/password/query] + purge-on-invalid; secrets→Keychain), VaultBookmarkStore (security-scoped
+bookmark + vault display path — access grant, not a secret; mild PII → F-P12T2-4 Info),
+SovereignOSServices (focus-session state), KeychainSecretStore fallback (#if DEBUG + env gate,
+release #else false — F-P12T2-3 Info). Token can never reach defaults bytes (ClaudeConfig
+CodingKeys exclude channelToken — CaptureSettingsStore.swift:316-324 comment + probe C3).
+SEVERITY: **NONE**.
+
+## 4. ATS exceptions — S → **NONE** (cross-ref documented ws:// tradeoff)
+ATTEMPT: Info.plist + embedded artifact plist audit. OBSERVED: ONLY
+`NSAllowsLocalNetworking=true`; no NSAppTransportSecurity domain exceptions, no
+NSAllowsArbitraryLoads. ws:// LAN cleartext is the documented A3/F-14 design tradeoff
+(P12-T1 item 14, Medium documented-accepted) — not re-litigated per F-14 precedent.
+SEVERITY: **NONE** for ATS configuration itself.
+
+## 5. Logs (public/private os_log discipline) — S → **LOW (F-P12T2-2)**
+ATTEMPT: os_log + print() audit across Sources. OBSERVED: os_log discipline CORRECT — 2 Logger
+instances (VisionBridgePairing, MetaDAT); pairing URL logged as redacted scheme://host
+privacy:.public (CaptureLifecycle.redactedLogString, pinned by routing tests); DAT callback
+errors privacy:.private; pairing reasons are static UI-safe strings (never URL components).
+BUT print() bypasses os_log markers: VisionBridgeClient.swift:341 reply text (80 chars),
+:384 sent text (60 chars), CaptureSessionViewModel.swift:587 FULL sent text (untruncated),
+AudioSessionManager device UIDs/port names → stdout/console/sysdiagnose. No tokens in any print
+(Bearer header-only; WS URL prints host:port:path only). SEVERITY: **Low** (journal-adjacent
+content in unstructured prints; device-console exposure only, not inter-app).
+
+## 6. Background camera/mic — S → **NONE**
+ATTEMPT: UIBackgroundModes vs capture usage audit. OBSERVED: modes = bluetooth-central,
+bluetooth-peripheral, external-accessory — NO `audio` mode ⇒ iOS cannot sustain mic recording in
+background; camera capture in background is not platform-permitted (no such mode; app has no
+VoIP/CallKit). scenePhase → AppState.handleScenePhaseChange (:1317) → glasses adapter
+willEnterBackground/willResignActiveForLock pause; vault hub locks+clears on non-active.
+Mic arming is user-driven (isMicArm). SEVERITY: **NONE**.
+
+## 7. App-switcher screenshots — S+ML → **LOW (documented platform limitation)**
+ATTEMPT: platform analysis + re-verification of mitigations; VM probe of the actual switcher
+snapshot INFEASIBLE headless (no simctl API; taps blocked — DEV-10/P5-T3/P11-T4 precedent). ML
+documented (R9). OBSERVED: iOS provides no suppression API (no Android FLAG_SECURE equivalent);
+snapshot = last rendered frame. Mitigations verified in source: StrategicVaultHubView
+scenePhase!=active → lockAndClear() (:132-137); journal/assistant screens remain rendered.
+Consistent with P11-T4 F-P11T4-4 (Low, documented-by-design-risk). SEVERITY: **Low** (no new
+finding; platform limitation + partial mitigation verified).
+
+## 8. Pasteboard — S → **NONE/Info**
+ATTEMPT: all UIPasteboard call sites audited (3). OBSERVED: CaptureSessionViewModel:288
+copyCodeToClipboard — user-initiated copy of a CAMERA-DETECTED code value (not an app secret);
+CreativeStudioHubView:153 — user-initiated AI-output copy; TodayShareComposerView:490 — share
+sheet PNG. No token/key/secret ever written to pasteboard. iOS 16+ requires per-app user
+permission for foreground pasteboard reads + system toast on write; pasteboard persists after
+app exit (minor, standard pattern). SEVERITY: **NONE** (Info note only).
+
+## 9. File protection classes — S → **NONE (verified-mitigated)**
+ATTEMPT: protection-class audit. OBSERVED: R0llingFileProtection.swift applies CUFA
+(completeUntilFirstUserAuthentication) via atomic-write options + FileManager attributes to
+journal JSON (JSONFileStorageService), media (MediaStorageService), backup bundles
+(BackupRestoreEngine); EncryptedDiaryStore adds app-layer AES-GCM + isExcludedFromBackup.
+No NSFileProtectionComplete anywhere — CUFA-vs-Complete tradeoff documented in code docstring
+(background capture needs file access while locked); no data-protection entitlement needed for
+CUFA. Consistent with P11-T4 item 9 (verified-mitigated). SEVERITY: **NONE** (design note).
+
+## 10. Backup exclusion — S+R → **NONE new** (cross-ref F-P11T4-5 Low documented)
+ATTEMPT: backup-inclusion audit per data class. OBSERVED: diary storage files
+isExcludedFromBackup=true (EncryptedDiaryStore.swift:584) + shared-parent inclusion restored
+(:594, documented bug-fix); Keychain items ThisDeviceOnly ⇒ excluded from backups; UserDefaults
+plist IS backup-included but contains no secrets (item 3 runtime+source); plaintext
+journal_v1.json + media ARE backup-included with CUFA only = P11-T4 F-P11T4-5 (Low,
+documented-by-design-risk; Apple encrypts backups at rest). Runtime: fresh container had no
+journal file yet. SEVERITY: **NONE new** (Low documented cross-ref stands).
+
+## 11. HealthKit entitlement — S → **NONE**
+ATTEMPT: entitlements + usage strings + API-scope audit. OBSERVED:
+com.apple.developer.healthkit=true (R0llingApp.entitlements); NSHealthShareUsageDescription
+present + accurate; NSHealthUpdateUsageDescription honestly says "not available"; HealthKitService
+requestAuthorization(toShare: [], read: readTypes) — READ-ONLY; readTypes (HR, HRV, resting HR,
+respiratory rate, SpO2, body temp, sleep analysis, workouts) proportionate to the share string.
+Artifact note: sim build embeds empty entitlements (ad-hoc signing; source authoritative).
+SEVERITY: **NONE**.
+
+## 12. Encrypted store capability bypass — S+T → **NONE**
+ATTEMPT: EncryptedDiaryStore encryption-path audit + fresh test re-run (11/11, exit 0).
+OBSERVED: AES-GCM sealed box (CryptoKit), 256-bit key from Keychain
+WhenUnlockedThisDeviceOnly (VaultCryptography); READ path requires EXISTING key
+(create:false — errSecItemNotFound ⇒ error, never plaintext fallback); write path atomic via
+staging URL + size caps with overhead math (12+16); key-tag "private-diary-v1"; errors never
+expose key bytes. No plaintext bypass path found. SEVERITY: **NONE**.
+
+## 13. Time capsule clock manipulation — S+P(fresh) → **NONE**
+ATTEMPT: TimeCapsuleEngine source audit + fresh probe re-run (recompile exit 0, 12/12 ALL PASS,
+run exit 0 — g4-independent.log G4.2). OBSERVED: engine is a PURE calendar function — `today`
+is INJECTED (no Date()/system-clock read inside); entry day/month/year resolved in the ENTRY's
+timezone; probe injects backward (2025), forward (2028), DST-boundary and empty inputs — no
+crash, no negative ages, future-dated entries never surface. Clock manipulation can only change
+WHICH "on this day" memories are displayed — not a security boundary (no unlock/seal semantics;
+device clock is user-controlled by design). P10-T2 documented test gap stands (no committed unit
+test; orchestrator note in P10-T2 README:41). SEVERITY: **NONE**.
+
+## 14. Shamir shares — S+T → **NONE**
+ATTEMPT: ShamirKeyShardEngine audit + fresh test re-run (16/16, exit 0 — g4-independent.log
+G4.4) + caller grep. OBSERVED: NO persistence/export code (explicit contract comment :70 "does
+not persist or export shares and does not promise memory zeroization"); GF(256) 2-of-3 with
+HMAC-SHA256 authenticated envelopes + validateThirdShare consistency check (inconsistent/duplicate
+shares rejected); secureRandomBytes via SecRandom; max secret 1MB. NO production callers
+(library-only — grep over Sources/ finds zero instantiations outside the engine+tests) ⇒ P7-T4/P11
+no-persist claims hold at source level. SEVERITY: **NONE**.
+
+## Summary
+14/14 attempted · 0 unattempted · Critical: 0 · High: 1 (F-P12T2-1) · Medium: 0 new
+(documented cross-refs: ws:// A3/F-14, F-P11T4-5) · Low: 2 (F-P12T2-2 new; app-switcher
+documented) · Info: 3 (F-P12T2-3/4 + pasteboard note).
