@@ -1,0 +1,5 @@
+[client] first frame: {"type": "status", "status": "connected"}
+[client] sent chat turn: text='PENTEST-SECRET-MARKER sniffing exposure ' image=yes
+[client] frame: {"type": "thinking", "text": "\u0392\u03bb\u03ad\u03c0\u03c9 \u03c4\u03b7\u03bd \u03b5\u03b9\u03ba\u03cc\u03bd\u03b1..."}
+[client] frame: {"type": "reply", "id": "ios-1796853711", "text": "Mock Hermes reply: I see the test frame with a red rectangle and a blue circle."}
+[client] done in 0.01s, frames=3
