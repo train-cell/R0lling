@@ -1,0 +1,6 @@
+[client] first frame: {"type": "status", "status": "connected"}
+[client] sent chat turn: text='MITM tamper demo turn' image=yes
+[client] frame: {"type": "transcript", "text": "INJECTED-TRANSCRIPT"}
+[client] frame: {"type": "thinking", "text": "\u0392\u03bb\u03ad\u03c0\u03c9 \u03c4\u03b7\u03bd \u03b5\u03b9\u03ba\u03cc\u03bd\u03b1..."}
+[client] frame: {"type": "reply", "id": "ios-1796853796", "text": "ATTACKER-CONTROLLED REPLY (tampered in transit)"}
+[client] done in 0.00s, frames=4
