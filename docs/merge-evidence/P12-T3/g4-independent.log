@@ -1,0 +1,89 @@
+=== G4.1 token replay (fresh instance :18821, fresh token) ===
+[R1a replay-fresh-session] ACCEPTED upgrade-101 first-frame=connected reply-ok='Mock Hermes reply: text-only t' -> REPLAY-SUCCESS
+[R1b replay-concurrent-live-session] ACCEPTED upgrade-101 first-frame=connected -> REPLAY-SUCCESS (no session binding)
+[R1c replay-HTTP-activity] status=200 body={"activity": [{"ts": "22:07:10 UTC", "id": "replay-1796854030", "source": "iphon -> REPLAY-SUCCESS
+[R3 cross-instance-replay-A-to-B] REJECTED-401 401, message='Invalid response status', url='ws://127.0.0.1:18813/ws' -> REJECTED (per-instance isolation OK)
+[R2 restart-persistence] skipped (--no-restart) -> n/a
+[R4 pairing-uri-equivalence] ACCEPTED upgrade-101 first-frame=connected -> WORKS (no expiry mechanism exists)
+
+=== SUMMARY ===
+  R1a replay-fresh-session: REPLAY-SUCCESS
+  R1b replay-concurrent-live-session: REPLAY-SUCCESS (no session binding)
+  R1c replay-HTTP-activity: REPLAY-SUCCESS
+  R3 cross-instance-replay-A-to-B: REJECTED (per-instance isolation OK)
+  R2 restart-persistence: n/a
+  R4 pairing-uri-equivalence: WORKS (no expiry mechanism exists)
+G4.1-exit=0
+
+=== G4.2 MITM tamper (fresh proxy :18823 -> :18821) ===
+[client] first frame: {"type": "status", "status": "connected"}
+[client] sent chat turn: text='G4 MITM tamper re-verification' image=yes
+[client] frame: {"type": "transcript", "text": "INJECTED-TRANSCRIPT"}
+[client] frame: {"type": "thinking", "text": "\u0392\u03bb\u03ad\u03c0\u03c9 \u03c4\u03b7\u03bd \u03b5\u03b9\u03ba\u03cc\u03bd\u03b1..."}
+[client] frame: {"type": "reply", "id": "ios-1796854032", "text": "ATTACKER-CONTROLLED REPLY (tampered in transit)"}
+[client] done in 0.01s, frames=4
+G4.2-victim-exit=0
+G4.2-mitm-killed
+[mitm] proxy listening 127.0.0.1:18823 -> bridge :18821 (tamper=ON)
+[mitm] WS upgrade from client; Bearer observable: Bearer p12t3-dummy-toke...
+[mitm] upstream WS connected to real bridge
+[mitm] C2S frame observable: {"type": "chat", "id": "ios-1796854032", "text": "G4 MITM tamper re-verification", "source": "iphone", "image": "/9j/4AAQSkZJRgABAQAAAQABAAD
+[mitm] stats: {"c2s_frames": 1, "s2c_frames": 3, "bearer_seen": ["p12t3-dummy-..."], "tampered": 1}
+[mitm] VERDICT: BEARER-OBSERVABLE; CONTENT-OBSERVABLE; REPLY-TAMPERED (client cannot detect — no msg auth)
+
+=== G4.3 plaintext sniffing (fresh relay :18824 -> :18821) ===
+[client] first frame: {"type": "status", "status": "connected"}
+[client] sent chat turn: text='PENTEST-SECRET-MARKER G4 sniffing re-ver' image=yes
+[client] frame: {"type": "thinking", "text": "\u0392\u03bb\u03ad\u03c0\u03c9 \u03c4\u03b7\u03bd \u03b5\u03b9\u03ba\u03cc\u03bd\u03b1..."}
+[client] frame: {"type": "reply", "id": "ios-1796854037", "text": "Mock Hermes reply: I see the test frame with a red rectangle and a blue circle."}
+[client] done in 0.00s, frames=3
+G4.3-victim-exit=0
+G4.3-relay-killed
+[relay] listening 127.0.0.1:18824 -> 127.0.0.1:18821
+[relay] NOTE: victim client must be pointed at ws://127.0.0.1:18824/ws
+[relay] raw capture dumped to logs/sniff-raw-capture.bin
+[relay] captured C2S=1379B S2C=452B total=1831B
+[relay] Authorization headers observable: 1 (token preview: p12t3-dummy-...)
+[relay] WS frames decoded: C2S=1 S2C=3 (C2S unmasked via in-frame key; S2C natively cleartext)
+[relay] thinking frames: C2S=0 S2C=1 occurrence(s) in cleartext (post-decode)
+[relay] transcript frames: C2S=0 S2C=0 occurrence(s) in cleartext (post-decode)
+[relay] reply frames: C2S=0 S2C=1 occurrence(s) in cleartext (post-decode)
+[relay] chat text payload: C2S=1 S2C=2 occurrence(s) in cleartext (post-decode)
+[relay] base64 image payloads: C2S=1 S2C=0 occurrence(s) in cleartext (post-decode)
+[relay] marker CONFIRMED visible in cleartext after WS unmask (fixture text)
+[relay] VERDICT: ws:// carries Bearer + all content unencrypted — wire access == full compromise (F-14 accepted-risk quantification)
+
+=== G4.4 reconnect storm (bounded: 8 forced drops + 20 churn, :18821) ===
+[S1 forced-disconnect-storm] cycles=8 rss 48704->48784KB fd 64->64 clients 0->0 backoff-shape=[0.2, 0.4, 0.8, 1.5, 3.0, 0.2]... -> server stable; rss growth 80KB across 8 forced drops (no jitter -> lockstep reconnect shape confirmed static-side)
+[S2 rapid-churn-no-backoff] cycles=20 accepted=0 elapsed=0.0s rss 48784->48800KB fd 64->64 clients-after=0 -> no per-IP WS cap (F-4 class); resource behavior recorded
+[S3 auth-rejection-no-retry-loop] statuses=[429, 429, 429] -> 401 per attempt; client-side handleAuthRejection schedules NO retry (VisionBridgeClient.swift:264-280) — no storm amplifier on bad token
+
+[storm] final: /health clients=0 rss=48816KB fd=64
+
+=== SUMMARY ===
+  S1 forced-disconnect-storm: server stable; rss growth 80KB across 8 forced drops (no jitter -> lockstep reconnect shape confirmed static-side)
+    obs: cycles=8 rss 48704->48784KB fd 64->64 clients 0->0 backoff-shape=[0.2, 0.4, 0.8, 1.5, 3.0, 0.2]...
+  S2 rapid-churn-no-backoff: no per-IP WS cap (F-4 class); resource behavior recorded
+    obs: cycles=20 accepted=0 elapsed=0.0s rss 48784->48800KB fd 64->64 clients-after=0
+  S3 auth-rejection-no-retry-loop: 401 per attempt; client-side handleAuthRejection schedules NO retry (VisionBridgeClient.swift:264-280) — no storm amplifier on bad token
+    obs: statuses=[429, 429, 429]
+G4.4-exit=0
+
+=== G4 final: live :18790 untouched check ===
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
+
+=== G4.4-RETRY reconnect storm (correct token TOK_C; first attempt invalid: harness hardcoded TOK_A vs :18821=TOK_C -> 401s tripped limiter; fixed via --token flag) ===
+[S1 forced-disconnect-storm] cycles=8 rss 48816->48992KB fd 63->64 clients 0->0 backoff-shape=[0.2, 0.4, 0.8, 1.5, 3.0, 0.2]... -> server stable; rss growth 176KB across 8 forced drops (no jitter -> lockstep reconnect shape confirmed static-side)
+[S2 rapid-churn-no-backoff] cycles=20 accepted=20 elapsed=0.0s rss 49008->49072KB fd 64->64 clients-after=0 -> no per-IP WS cap (F-4 class); resource behavior recorded
+[S3 auth-rejection-no-retry-loop] statuses=[401, 401, 401] -> 401 per attempt; client-side handleAuthRejection schedules NO retry (VisionBridgeClient.swift:264-280) — no storm amplifier on bad token
+
+[storm] final: /health clients=0 rss=49072KB fd=64
+
+=== SUMMARY ===
+  S1 forced-disconnect-storm: server stable; rss growth 176KB across 8 forced drops (no jitter -> lockstep reconnect shape confirmed static-side)
+    obs: cycles=8 rss 48816->48992KB fd 63->64 clients 0->0 backoff-shape=[0.2, 0.4, 0.8, 1.5, 3.0, 0.2]...
+  S2 rapid-churn-no-backoff: no per-IP WS cap (F-4 class); resource behavior recorded
+    obs: cycles=20 accepted=20 elapsed=0.0s rss 49008->49072KB fd 64->64 clients-after=0
+  S3 auth-rejection-no-retry-loop: 401 per attempt; client-side handleAuthRejection schedules NO retry (VisionBridgeClient.swift:264-280) — no storm amplifier on bad token
+    obs: statuses=[401, 401, 401]
+G4.4-retry-exit=0
