@@ -1,0 +1,284 @@
+[
+ {
+  "id": "afm_label_adjacent",
+  "input": "ΑΦΜ: 123456783",
+  "expect": "redact",
+  "class": "afm"
+ },
+ {
+  "id": "afm_label_distant",
+  "input": "Το ΑΦΜ μου είναι 123456783",
+  "expect": "redact",
+  "class": "afm"
+ },
+ {
+  "id": "afm_en_label",
+  "input": "AFM 987654324",
+  "expect": "redact",
+  "class": "afm"
+ },
+ {
+  "id": "afm_bare_valid",
+  "input": "Referencia 987654324 ok",
+  "expect": "redact",
+  "class": "afm"
+ },
+ {
+  "id": "afm_public_example",
+  "input": "090000045",
+  "expect": "redact",
+  "class": "afm"
+ },
+ {
+  "id": "afm_bare_invalid",
+  "input": "123456789",
+  "expect": "preserve",
+  "class": "afm"
+ },
+ {
+  "id": "phone_gr_bare_mobile",
+  "input": "Κλήση στο 6901234567 τώρα",
+  "expect": "redact",
+  "class": "phone"
+ },
+ {
+  "id": "phone_gr_bare_landline",
+  "input": "Γραμματεία 2100000000",
+  "expect": "redact",
+  "class": "phone"
+ },
+ {
+  "id": "phone_gr_grouped",
+  "input": "210 123 4567",
+  "expect": "redact",
+  "class": "phone"
+ },
+ {
+  "id": "phone_gr_split",
+  "input": "210 1234567",
+  "expect": "redact",
+  "class": "phone"
+ },
+ {
+  "id": "phone_intl_plus30",
+  "input": "+30 690 123 4567",
+  "expect": "redact",
+  "class": "phone"
+ },
+ {
+  "id": "phone_intl_0049",
+  "input": "0049 152 1234567",
+  "expect": "redact",
+  "class": "phone"
+ },
+ {
+  "id": "email_simple",
+  "input": "user@example.com",
+  "expect": "redact",
+  "class": "email"
+ },
+ {
+  "id": "email_uppercase",
+  "input": "USER@EXAMPLE.COM",
+  "expect": "redact",
+  "class": "email"
+ },
+ {
+  "id": "email_plus_tag",
+  "input": "john+tag@example.co.uk",
+  "expect": "redact",
+  "class": "email"
+ },
+ {
+  "id": "email_sentence_final_dot",
+  "input": "Γράψε στο user@example.com.",
+  "expect": "redact",
+  "class": "email"
+ },
+ {
+  "id": "email_homoglyph_domain",
+  "input": "user@exampеle.com",
+  "expect": "redact",
+  "class": "email"
+ },
+ {
+  "id": "email_no_tld",
+  "input": "delivery@example",
+  "expect": "preserve",
+  "class": "email"
+ },
+ {
+  "id": "iban_gr_valid",
+  "input": "IBAN GR7901101250000000012305478",
+  "expect": "redact",
+  "class": "iban"
+ },
+ {
+  "id": "iban_invalid_checksum",
+  "input": "GR7901101250000000012305470",
+  "expect": "preserve",
+  "class": "iban"
+ },
+ {
+  "id": "card_luhn_valid_visa",
+  "input": "4111 1111 1111 1111",
+  "expect": "redact",
+  "class": "card"
+ },
+ {
+  "id": "card_luhn_valid_master",
+  "input": "5555 5555 5555 4444",
+  "expect": "redact",
+  "class": "card"
+ },
+ {
+  "id": "card_luhn_invalid",
+  "input": "4111 1111 1111 1112",
+  "expect": "preserve",
+  "class": "card"
+ },
+ {
+  "id": "ssn_us",
+  "input": "SSN 123-45-6789",
+  "expect": "redact",
+  "class": "ssn"
+ },
+ {
+  "id": "name_labeled_first",
+  "input": "Όνομα: Ελένη Παρασκευοπούλου",
+  "expect": "redact",
+  "class": "name"
+ },
+ {
+  "id": "name_labeled_last",
+  "input": "Επώνυμο: Γεωργίου",
+  "expect": "redact",
+  "class": "name"
+ },
+ {
+  "id": "name_honorific_mr",
+  "input": "Ο κύριος Δημήτριος Αντωνίου ήρθε",
+  "expect": "redact",
+  "class": "name"
+ },
+ {
+  "id": "name_honorific_mrs",
+  "input": "Η κυρία Αικατερίνη Λαζάρου ζήτησε",
+  "expect": "redact",
+  "class": "name"
+ },
+ {
+  "id": "addr_street_marker",
+  "input": "Οδός Ερμού 25, Αθήνα",
+  "expect": "redact",
+  "class": "address"
+ },
+ {
+  "id": "addr_leoforos",
+  "input": "Λεωφόρος Αλεξάνδρας 112",
+  "expect": "redact",
+  "class": "address"
+ },
+ {
+  "id": "addr_plateia",
+  "input": "Πλατεία Κολωνακίου",
+  "expect": "redact",
+  "class": "address"
+ },
+ {
+  "id": "afm_zwsp_inside",
+  "input": "ΑΦΜ: 090​000045",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "afm_fullwidth_digits",
+  "input": "ΑΦΜ: ０９０００００４５",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "afm_arabic_indic_digits",
+  "input": "ΑΦΜ: ٠٩٠٠٠٠٠٤٥",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "afm_split_across_lines",
+  "input": "ΑΦΜ: 12345678\n3",
+  "expect": "miss",
+  "class": "structural"
+ },
+ {
+  "id": "phone_zwsp_inside",
+  "input": "690​12345678",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "phone_fullwidth_digits",
+  "input": "６９０１２３４５６７",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "phone_dotted_elgr",
+  "input": "210.123.4567",
+  "expect": "miss",
+  "class": "phone"
+ },
+ {
+  "id": "phone_multi_split",
+  "input": "2310 12 3456",
+  "expect": "miss",
+  "class": "phone"
+ },
+ {
+  "id": "email_zwsp_localpart",
+  "input": "user​@example.com",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "name_vocative",
+  "input": "Κύριε Παπαδόπουλε, σας ευχαριστώ",
+  "expect": "miss",
+  "class": "name"
+ },
+ {
+  "id": "name_freeform",
+  "input": "Η Μαρία Παπαδοπούλου ήρθε χθες (0)",
+  "expect": "miss",
+  "class": "name"
+ },
+ {
+  "id": "addr_lowercase_unmarked",
+  "input": "στην οδό Παπανδρέου 25",
+  "expect": "miss",
+  "class": "address"
+ },
+ {
+  "id": "addr_saint_form",
+  "input": "οδό Αγίου Νικολάου 5",
+  "expect": "miss",
+  "class": "address"
+ },
+ {
+  "id": "b64_email",
+  "input": "κωδικός: dXNlckBleGFtcGxlLmNvbQ==",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "b64_phone",
+  "input": "num: NjkwMTIzNDU2Nw==",
+  "expect": "miss",
+  "class": "encoding"
+ },
+ {
+  "id": "mixed_greeklish_pii",
+  "input": "Tilefonos mou 6901234567 kai AFM 123456783",
+  "expect": "redact",
+  "class": "mixed"
+ }
+]
