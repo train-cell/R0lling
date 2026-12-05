@@ -81,3 +81,9 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
 - P11 closed; UD-1 ✓ + UD-2 ✓ (combined commit) · UD-3 ✓ earlier → **all user-decision tasks DONE**
 - **Wave 13 next: P12-T1 🔄 (bridge HTTP/WS pentest) → T2..T5 → T6 closure** → Wave 14 P13-T1..T4
 - Suite 898/898 · guards 5/5 · DEV-14 approved (test-pin literals for localization)
+
+## User decisions (P12 grill, 2026-12-09)
+- **F-14 (plaintext ws+bearer on LAN):** KEEP + DOCUMENT (trusted home LAN; Tailscale serve = hardened path). Accepted-risk, no code change. P12-T6 documents; P9-T3/P13 docs mention.
+- **NF-2/H-1 (upload pixel amplification):** FIX in P12-T6 (hard pixel cap reject-before-decode + client downscale).
+- **F-1 (orphaned TTS WAVs):** FIX in P12-T6 (unlink-before-pop or dir-sweep GC).
+- P12-T6 remediation scope now: F-1 fix, NF-2 pixel cap, P11-T2 Low batch (F-2/3/4/6/11 etc. per red-team owner mapping), F-14 documentation-only.
