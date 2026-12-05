@@ -87,3 +87,19 @@ this note is the session-level snapshot so a compaction or an oMLX memory abort 
 - **NF-2/H-1 (upload pixel amplification):** FIX in P12-T6 (hard pixel cap reject-before-decode + client downscale).
 - **F-1 (orphaned TTS WAVs):** FIX in P12-T6 (unlink-before-pop or dir-sweep GC).
 - P12-T6 remediation scope now: F-1 fix, NF-2 pixel cap, P11-T2 Low batch (F-2/3/4/6/11 etc. per red-team owner mapping), F-14 documentation-only.
+
+## P12-T6 remediation backlog (consolidated from P11/P12 pentests + user decisions)
+HIGH (release blocker):
+- F-P12T2-1: gate `CaptureSessionViewModel.applyPairingURL` (:493-512) with `VisionBridgePairingHostPolicy` OR remove the double consumer + characterization test (P12-T2).
+MEDIUM:
+- F-P12T3-4: token rotation/expiry (bridge + client; amplifies F-14/F-KN-4) (P12-T3).
+- F-1: unlink-before-pop or dir-sweep GC for expired /files entries (bridge server.py; P12-T1 CONFIRMED live ×3).
+- NF-2/H-1: hard pixel cap reject-before-decode on bridge upload + client-side downscale (P12-T1; user decision: FIX).
+LOW batch:
+- F-P12T2-2 print() leak (untruncated journal-adjacent text).
+- P11-T2: F-2 unauth /health info · F-3 limiter lockout/IP-eviction · F-4 WS caps · F-6 ?token= access-log · F-11 origin any-port localhost · F-15 REST-branch error swallow.
+- P12-T3: F-P12T3-1 TLS/pinning posture · F-P12T3-2 tailscale posture (token→stdout, unauth /health on tailnet) · F-P12T3-3 backoff jitter.
+DOCUMENTATION-ONLY (user accepted-risk):
+- F-14 plaintext ws+bearer on LAN: keep + document (PRIVACY-SECURITY.md + README); measured exposure in P12-T3 report.
+PRESERVE (positive controls, do not regress): no offline cache · no retry storm on bad token (P12-T3 F-P12T3-5/6).
+RETEST: original reviewers retest each fix (R13); P12-T6 closure doc = docs/MERGE_PENTEST_REPORT.md.
