@@ -1,0 +1,6 @@
+[mitm] proxy listening 127.0.0.1:18823 -> bridge :18821 (tamper=ON)
+[mitm] WS upgrade from client; Bearer observable: Bearer p12t3-dummy-toke...
+[mitm] upstream WS connected to real bridge
+[mitm] C2S frame observable: {"type": "chat", "id": "ios-1796854032", "text": "G4 MITM tamper re-verification", "source": "iphone", "image": "/9j/4AAQSkZJRgABAQAAAQABAAD
+[mitm] stats: {"c2s_frames": 1, "s2c_frames": 3, "bearer_seen": ["p12t3-dummy-..."], "tampered": 1}
+[mitm] VERDICT: BEARER-OBSERVABLE; CONTENT-OBSERVABLE; REPLY-TAMPERED (client cannot detect — no msg auth)
