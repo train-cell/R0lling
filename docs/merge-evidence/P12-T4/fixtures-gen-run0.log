@@ -1,0 +1,13 @@
+SELFCHECK_OK afm/iban/luhn verified against published values
+GEN_OK battery=47 items, journal=7 entries -> fixtures
+  afm_label_adjacent: expect=redact input='ΑΦΜ: 123456783'
+  afm_label_distant: expect=redact input='Το ΑΦΜ μου είναι 123456783'
+  afm_en_label: expect=redact input='AFM 987654324'
+  afm_bare_valid: expect=redact input='Referencia 987654324 ok'
+  afm_public_example: expect=redact input='090000045'
+  afm_bare_invalid: expect=preserve input='123456789'
+  iban_gr_valid: expect=redact input='IBAN GR7901101250000000012305478'
+  iban_invalid_checksum: expect=preserve input='GR7901101250000000012305470'
+  card_luhn_valid_visa: expect=redact input='4111 1111 1111 1111'
+  card_luhn_valid_master: expect=redact input='5555 5555 5555 4444'
+  card_luhn_invalid: expect=preserve input='4111 1111 1111 1112'
