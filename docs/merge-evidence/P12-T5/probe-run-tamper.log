@@ -1,0 +1,8 @@
+[T1] same-size media byte-flip → restore SUCCEEDED entries=2 tamperedBytesInstalled=true
+[PASS] T1 EXPECTED fail-open (F-P7T4-1: no per-file hash, size-only check)
+[PASS] T2 truncated manifest fails closed (typed backup error)
+[PASS] T2 pre-existing journal bytes untouched
+[T3] manifest content injection → restore SUCCEEDED entries=2 injectedContentImported=true
+[PASS] T3 EXPECTED injection accepted (manifest = unauthenticated trust root, by design)
+[PASS] T4 missing bundled media fails closed (typed backup error)
+PROBE RESULT: ALL PASS
