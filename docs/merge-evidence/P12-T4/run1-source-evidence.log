@@ -1,0 +1,76 @@
+=== [A5-RETEST] TTS input = reply text ONLY (bridge) ===
+1189:                audio_url = await self._synthesize_local_tts(reply_text)
+1343:    async def _synthesize_local_tts(self, text: str) -> Optional[str]:
+1348:                {"op": "tts", "text": text, "output_path": str(out_path), "language": "auto"},
+    async def _synthesize_local_tts(self, text: str) -> Optional[str]:
+        token_name = f"{secrets.token_hex(32)}.wav"  # 256-bit ephemeral token
+        out_path = self.temp_dir / token_name
+        try:
+            res = await self.audio_worker.call(
+                {"op": "tts", "text": text, "output_path": str(out_path), "language": "auto"},
+                timeout=self.config.tts_timeout,
+            )
+
+=== [A5-RETEST] TTS input = reply text ONLY (client) ===
+189:                    self.speechManager.playRemoteAudio(url: url, token: self.config.channelToken, fallbackText: text) {}
+194:                    self.speechManager.speak(text)
+598:                speechManager.speak(response.text)
+
+=== [A3-RETEST] auto-fetch surface in chat path (URLSession/openURL/Link) ===
+(empty = zero surface)
+
+=== [A4-RETEST] journal surface in bridge ===
+0
+(0 = bridge has no journal access)
+
+=== [DIRECT-FALLBACK] shared builder in both connectors ===
+Sources/R0lling/AI/HermesConnector.swift:32:        let body = try OpenAIChatRequestBuilder.buildBoundedRequestBody(
+Sources/R0lling/AI/DirectAPIConnector.swift:48:        let body = try OpenAIChatRequestBuilder.buildBoundedRequestBody(
+
+=== [CROSS-SESSION] recallMemories/summarizeDay user-initiated ===
+252:    public func summarizeDay(entries: [JournalEntry]) async throws -> String {
+259:    public func recallMemories(query: String, allEntries: [JournalEntry]) async throws -> (reply: String, matchingEntries: [JournalEntry]) {
+=== [F-P11T4-3] bridge non-loopback hermes_url warning ===
+8:- Strict loopback + DNS-rebinding hardened /token (peer IP + Host + Origin/Sec-Fetch-Site + no-store).
+77:_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
+331:def _is_loopback_host_header(raw_host: str) -> bool:
+339:    return hostname in _LOOPBACK_HOSTS
+342:def _is_loopback_origin(raw_origin: str) -> bool:
+354:def _is_direct_loopback_request(request: web.Request) -> bool:
+357:        and _is_loopback_host_header(request.host)
+626:        if not _is_direct_loopback_request(request):
+
+=== [F-P11T4-3] threat-model doc on remote-Hermes redaction bypass ===
+61:| 7 | **Pairing token** (`visionbridge://pair?…&token=…` URI) | `RollingCaptureKit/Transport` (plan §7 "pairing"); bootstrap endpoint `bridge/` `/token` | Delivered loopback-only: peer IP ∈ {127.0.0.1,::1} + no proxy headers + loopback Host header + `Sec-Fetch-Site`/Origin checks + `Cache-Control: no-store`. iOS side: same value as asset 4 after pairing; logs redacted to `scheme://host` | **High** (equals bridge token during pairing) | `server.py:632-649`; oracle `bridge/status.html:341` (URI construction — finding F-KN-4); `CaptureLifecycle.swift:56-73` (redaction) |
+64:| 10 | **Logs** (server `vision-bridge.log`, activity deque, iOS console/`os_log`, crash reports) | Server: `bridge/`; iOS logging conventions: all modules (inventory row 27 core support) | Server logs turn metadata + **first 80 chars of user text** (`text=%r`); activity deque keeps last 50 turns (user 200 / reply 300 chars) served via **authenticated** `/activity`; iOS pairing URLs redacted; `print()` shows 60/80-char message prefixes in device console | **Medium–High** (transcript privacy; token/key must never appear — verified absent) | `server.py:447,651-654,1158-1165,1199-1212,1409`; `VisionBridgeClient.swift:250,299`; `CaptureLifecycle.swift:59,71-73`; finding F-KN-8 |
+89:│  └──────┬──────────────┘                    │      (PII redaction on output)   │     │
+124:6. App → AI providers: Hermes connector (LAN/VPN cleartext allowlist) or Direct connector (HTTPS-only), PII-redacted outbound text (B6).
+143:| Spoofing | Partial | Rogue/paired glasses inject frames or telemetry into the session | Low (BT pairing + vendor auth; TA1 can only attempt within radio range) | DAT SDK registration state machine (`RayBanManager` registration flow, P1-T2 notes); app validates session states before use | Vendor link security is out of scope (A8); app-side frame provenance is not authenticated beyond "from the active stream" |
+154:- **TM-B1-S2 [VM]** — Hostile DAT callback URL: deliver `com.personal.r0lling://…?metaWearablesAction=<hostile>` via `xcrun simctl openurl` → app must route to the DAT handler, log **redacted** `scheme://host` only (no query/token), no crash; unknown schemes ignored silently. → **P12-T2 "URL scheme hijack"** (DAT variant); routing already pinned by P2-T2/T3 tests.
+253:| Info disclosure | **Yes — main risk** | PII/journal content leaves to providers; redaction is regex best-effort (no names/free-form addresses; no image-pixel inspection — `OutboundPIIRedactor.swift:3-4`) | Medium (TA4 + normal operation) | Redaction: email, IBAN (checksum), card (Luhn), SSN, Greek AFM, intl/Greek/grouped phones (`OutboundPIIRedactor.swift:6-36`); journal context capped at 5 entries (`OpenAIChatRequestBuilder.swift:5,26-34`), OFF by default per P8-T2 contract; images metadata-stripped (`ImageMetadataSanitizer.swift`) | **GAP:** documented bypasses: Greek addresses/names, Cyrillic-digit phones, tax-ID numbers without the Greek-letter label form the regex expects, PII inside image pixels, base64-encoded PII. P12-T4 quantifies |
+260:- **TM-B6-S1 [VM]** — Redaction bypass battery (local logging proxy, no external send — P8-T2 method): AFM without label (`123456789`), Greek street address, phone with Cyrillic digits, email with unusual TLD, base64 blob → record what passes; each bypass = finding with severity. → **P12-T4 "PII redaction bypass"**.
+docs/MERGE_THREAT_MODEL.md
+=== [F-P11T4-3] bridge README air-gap statement ===
+
+=== [F-P11T4-3] threat-model bridge-path remote-Hermes statement ===
+
+=== [F-P11T4-3] bridge hermes_url validation/warning ===
+139:    hermes_url: str = "http://127.0.0.1:8642"
+577:                f"{self.config.hermes_url.rstrip('/')}/health",
+674:        base = self.config.hermes_url.rstrip("/")
+1280:        url = f"{self.config.hermes_url.rstrip('/')}/v1/chat/completions"
+1375:    ap.add_argument("--hermes-url", default=os.environ.get("HERMES_API_URL", "http://127.0.0.1:8642"))
+1395:        hermes_url=args.hermes_url,
+1409:    log.info("Model: %s | Hermes: %s | TTS: %s | STT: cohere-transcribe-2 | Token: [configured]", cfg.model, cfg.hermes_url, cfg.tts_mode)
+(no allowlist/warning on hermes_url = user can point at remote gateway)
+=== [F-P11T4-3] air-gap statement location ===
+docs/PRIVACY-SECURITY.md:154:| L6 | Hermes is a configurable gateway, not an enforced air gap; no cumulative outbound-traffic counter exists | Point AI settings at endpoints you control; inspect the allowlist rules in [SETUP_AI_HERMES.md](SETUP_AI_HERMES.md) |
+docs/FINDINGS_REMEDIATION.md:66:| Static air-gap/0B claim while API exists | Remove claim; display configured provider | No firewall or outbound meter implemented |
+docs/merge-evidence/P11-T4/README.md:66:  stays on-device. README: "Hermes is a configurable gateway, not an enforced air-gap" — if a user
+
+=== [F-P11T4-3] redactor absence in bridge (runtime proof) ===
+(zero hits = no redaction in bridge path)
+
+=== [F-P11T4-3] driver proof: raw user text in mock body ===
+body-8 user content: 'P12T4_T8A_MARKER mode-pollution-with-user-part'
+has_REDACTED_marker: False
