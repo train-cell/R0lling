@@ -1,0 +1,33 @@
+docs/merge-evidence/P12-T5/p12t5-data-at-rest-probe.swift:90:34: warning: instance method 'makeIterator' is unavailable from asynchronous contexts; this is an error in the Swift 6 language mode
+ 88 |     var mediaFiles: [String] = []
+ 89 |     if let en = FileManager.default.enumerator(at: dest.appendingPathComponent("Media"), includingPropertiesForKeys: nil) {
+ 90 |         for case let u as URL in en where u.pathExtension != "" { mediaFiles.append(u.lastPathComponent) }
+    |                                  `- warning: instance method 'makeIterator' is unavailable from asynchronous contexts; this is an error in the Swift 6 language mode
+ 91 |     }
+ 92 |     check("bundle Media/ holds plaintext copies", mediaFiles.count == 2, "files=\(mediaFiles)")
+
+docs/merge-evidence/P12-T5/p12t5-data-at-rest-probe.swift:132:14: warning: immutable value 'dir' was never used; consider replacing with '_' or removing it [#NoUsage]
+130 |         bytes[mid] ^= 0xFF // single-byte flip, size unchanged
+131 |         try bytes.write(to: mediaFile)
+132 |         let (dir, storage, media) = try freshTarget("t1-target")
+    |              `- warning: immutable value 'dir' was never used; consider replacing with '_' or removing it [#NoUsage]
+133 |         let engine = BackupRestoreEngine(storage: storage, mediaStorage: media)
+134 |         do {
+
+docs/merge-evidence/P12-T5/p12t5-data-at-rest-probe.swift:193:14: warning: immutable value 'dir' was never used; consider replacing with '_' or removing it [#NoUsage]
+191 |         let reencoded = try JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys])
+192 |         try reencoded.write(to: manifestURL)
+193 |         let (dir, storage, media) = try freshTarget("t3-target")
+    |              `- warning: immutable value 'dir' was never used; consider replacing with '_' or removing it [#NoUsage]
+194 |         let engine = BackupRestoreEngine(storage: storage, mediaStorage: media)
+195 |         do {
+
+docs/merge-evidence/P12-T5/p12t5-data-at-rest-probe.swift:213:14: warning: immutable value 'dir' was never used; consider replacing with '_' or removing it [#NoUsage]
+211 |         let mediaFile = try bundledMediaFile(bundle)
+212 |         try FileManager.default.removeItem(at: mediaFile)
+213 |         let (dir, storage, media) = try freshTarget("t4-target")
+    |              `- warning: immutable value 'dir' was never used; consider replacing with '_' or removing it [#NoUsage]
+214 |         let engine = BackupRestoreEngine(storage: storage, mediaStorage: media)
+215 |         do {
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>

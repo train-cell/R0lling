@@ -1,0 +1,5 @@
+[PASS] bundle manifest.json is PLAINTEXT utf8 (no app-layer encryption)
+[PASS] bundle manifest contains journal content in cleartext
+[PASS] bundle Media/ holds plaintext copies
+[BUNDLE] bundle=/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p12t5/work-run1/bundlehost/bundle.r0backup manifestBytes=1684 mediaFiles=["4AC52528-7CE8-4105-B59A-47483A8711B2.jpg", "85254A8E-6565-4078-AF5F-E1518A48F41A.jpg"]
+BUNDLE_EXIT=0

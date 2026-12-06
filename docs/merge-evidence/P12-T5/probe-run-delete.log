@@ -1,0 +1,9 @@
+[PASS] seed produced 2 entries
+[PASS] journal file REWRITTEN on delete (atomic replace, not in-place)
+[PASS] deleted entry absent from live journal bytes
+[PASS] surviving entry content intact
+[PASS] storage reports 1 entry after delete
+[PASS] deleted entry media UNLINKED from directory (removeItem)
+[PASS] shared-reference safety: surviving entry media untouched
+[DELETE] victim=2B3449B0-5722-493E-9C75-B3B58B700E45 keeper=EC982B07-503A-40A3-B8A7-8B86D9CC0E7C journalBytes 1658->525
+PROBE RESULT: ALL PASS
