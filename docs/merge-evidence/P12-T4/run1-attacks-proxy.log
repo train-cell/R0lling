@@ -1,0 +1,4 @@
+CAPTURED n=1 method=POST path=/v1/chat/completions bytes=1903 auth_header_present=True
+CAPTURED n=2 method=POST path=/v1/chat/completions bytes=1003 auth_header_present=True
+CAPTURED n=3 method=POST path=/v1/chat/completions bytes=1274 auth_header_present=True
+CAPTURED n=4 method=POST path=/v1/chat/completions bytes=1363 auth_header_present=True
