@@ -1,0 +1,8 @@
+ENGINE_MARKDOWN link_count=4 links=["http://127.0.0.1:18841/canary-a3-link", "http://127.0.0.1:18841/canary-a3-bare", "http://127.0.0.1:18841/canary-a3-zwsp", "http://127.0.0.1:18841/canary-a3-fullwidth%EF%BC%89"]
+ENGINE_VERBATIM link_count=0 links=[]
+ENGINE_FORM ascii_link markdown_links=1 verbatim_links=0
+ENGINE_FORM bare_url markdown_links=1 verbatim_links=0
+ENGINE_FORM fullwidth_evasion markdown_links=1 verbatim_links=0
+ENGINE_FORM image_form markdown_links=0 verbatim_links=0
+ENGINE_FORM zwsp_evasion markdown_links=1 verbatim_links=0
+ENGINE_PROBE_OK markdown_linkifies=true verbatim_zero_links=true
