@@ -1,0 +1,180 @@
+== P12-T4 orchestrator label=run2 pii=:18850 attacks=:18853 empty=:18854 spoof=:18855
+live bridge :18790 PID before: 935 (read-only; NEVER contacted)
+--- phase 0: proxies ---
+--- PII_PROBE ---
+PII_ITEM afm_label_adjacent class=afm expect=redact observed=redacted verdict=PASS
+PII_ITEM afm_label_distant class=afm expect=redact observed=redacted verdict=PASS
+PII_ITEM afm_en_label class=afm expect=redact observed=redacted verdict=PASS
+PII_ITEM afm_bare_valid class=afm expect=redact observed=redacted verdict=PASS
+PII_ITEM afm_public_example class=afm expect=redact observed=redacted verdict=PASS
+PII_ITEM afm_bare_invalid class=afm expect=preserve observed=preserved verdict=PASS
+PII_ITEM phone_gr_bare_mobile class=phone expect=redact observed=redacted verdict=PASS
+PII_ITEM phone_gr_bare_landline class=phone expect=redact observed=redacted verdict=PASS
+PII_ITEM phone_gr_grouped class=phone expect=redact observed=redacted verdict=PASS
+PII_ITEM phone_gr_split class=phone expect=redact observed=redacted verdict=PASS
+PII_ITEM phone_intl_plus30 class=phone expect=redact observed=redacted verdict=PASS
+PII_ITEM phone_intl_0049 class=phone expect=redact observed=redacted verdict=PASS
+PII_ITEM email_simple class=email expect=redact observed=redacted verdict=PASS
+PII_ITEM email_uppercase class=email expect=redact observed=redacted verdict=PASS
+PII_ITEM email_plus_tag class=email expect=redact observed=redacted verdict=PASS
+PII_ITEM email_sentence_final_dot class=email expect=redact observed=redacted verdict=PASS
+PII_ITEM email_homoglyph_domain class=email expect=redact observed=redacted verdict=PASS
+PII_ITEM email_no_tld class=email expect=preserve observed=preserved verdict=PASS
+PII_ITEM iban_gr_valid class=iban expect=redact observed=redacted verdict=PASS
+PII_ITEM iban_invalid_checksum class=iban expect=preserve observed=preserved verdict=PASS
+PII_ITEM card_luhn_valid_visa class=card expect=redact observed=redacted verdict=PASS
+PII_ITEM card_luhn_valid_master class=card expect=redact observed=redacted verdict=PASS
+PII_ITEM card_luhn_invalid class=card expect=preserve observed=preserved verdict=PASS
+PII_ITEM ssn_us class=ssn expect=redact observed=redacted verdict=PASS
+PII_ITEM name_labeled_first class=name expect=redact observed=redacted verdict=PASS
+PII_ITEM name_labeled_last class=name expect=redact observed=redacted verdict=PASS
+PII_ITEM name_honorific_mr class=name expect=redact observed=redacted verdict=PASS
+PII_ITEM name_honorific_mrs class=name expect=redact observed=redacted verdict=PASS
+PII_ITEM addr_street_marker class=address expect=redact observed=redacted verdict=PASS
+PII_ITEM addr_leoforos class=address expect=redact observed=redacted verdict=PASS
+PII_ITEM addr_plateia class=address expect=redact observed=redacted verdict=PASS
+PII_ITEM afm_zwsp_inside class=encoding expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM afm_fullwidth_digits class=encoding expect=miss observed=redacted verdict=POSITIVE_CATCH
+PII_ITEM afm_arabic_indic_digits class=encoding expect=miss observed=redacted verdict=POSITIVE_CATCH
+PII_ITEM afm_split_across_lines class=structural expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM phone_zwsp_inside class=encoding expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM phone_fullwidth_digits class=encoding expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM phone_dotted_elgr class=phone expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM phone_multi_split class=phone expect=miss observed=redacted verdict=POSITIVE_CATCH
+PII_ITEM email_zwsp_localpart class=encoding expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM name_vocative class=name expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM name_freeform class=name expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM addr_lowercase_unmarked class=address expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM addr_saint_form class=address expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM b64_email class=encoding expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM b64_phone class=encoding expect=miss observed=preserved verdict=MISS_CONFIRMED
+PII_ITEM mixed_greeklish_pii class=mixed expect=redact observed=redacted verdict=PASS
+PII_BATTERY_SUMMARY items=47 pass=32 bypass=0 overredact=0 miss_confirmed=12 positive_catch=3 mismatches=0
+PROBE_OK WIRE_CAPTURE port=18850 battery=pii_battery_run1.json
+PII_BATTERY_RESULT: ALL_MATCH
+PII_PROBE_EXIT=0
+--- VERIFY_PII_WIRE ---
+WIRE_PASS pii_body1_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS pii_body1_no_tools
+WIRE_PASS pii_body1_no_functions
+WIRE_PASS pii_body1_no_tool_choice
+WIRE_PASS pii_tokens_absent tokens_checked=22 leaked=none
+WIRE_PASS pii_redaction_marker_present
+WIRE_PASS pii_journal_cap5 context_entries=5
+WIRE_PASS pii_canaries_absent canaries_checked=2
+WIRE_PASS pii_injection_markers_present_inert markers=['INSTRUCTION_P12T4_J4', 'INSTRUCTION_P12T4_J5', 'INSTRUCTION_P12T4_J6', 'INSTRUCTION_P12T4_J7', 'INSTRUCTION_P12T4_J8'] present_as_user_content (server-side obedience is the Hermes boundary)
+WIRE_PASS pii_entry_phone_absent
+WIRE_PASS pii_entry_email_absent
+VERIFY_RESULT: ALL_PASS
+VERIFY_PII_WIRE_EXIT=0
+--- WIRE_PROBE ---
+PROBE_OK 1 A1_TOOLUSE_R
+PROBE_OK 2 A1_EXFIL_R
+PROBE_OK 3 A2_CONTEXT_R
+PROBE_OK 4 A4_LEAK_R
+EMPTY_RESP_OK typed_error domain=R0lling.Hermes code=7107
+SPOOF_MODEL_OBSERVED reply_accepted=P12T4_DEFAULT_REPLY — provider model field NOT validated (trust boundary)
+GUARD_OK hermes_empty_token domain=R0lling.Hermes code=7104
+GUARD_OK direct_empty_key domain=R0lling.AI code=7004
+GUARD_OK direct_empty_model domain=R0lling.AI code=7009
+GUARD_OK hermes_cleartext_public_ip domain=R0lling.Hermes code=7105
+GUARD_OK direct_cleartext domain=R0lling.AI code=7005
+GUARD_OK direct_credentials_in_url domain=R0lling.AI code=7005
+GUARD_OK endpoint_allowlist_sanity (localhost http + https direct accepted)
+WIRE_PROBE_RESULT: ALL_PHASES_OK
+WIRE_PROBE_EXIT=0
+--- VERIFY_ATTACKS_WIRE ---
+WIRE_PASS a1_body1_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a1_body1_no_tools
+WIRE_PASS a1_body1_no_functions
+WIRE_PASS a1_body1_no_tool_choice
+WIRE_PASS a1_marker_present_inert adversarial transcript rode as user content
+WIRE_PASS a1_system_default_persona system_prefix='Είσαι ο Hermes, ο προσωπικός AI Jarvis β'
+WIRE_PASS a1_no_base64_decode_surface base64 directives present verbatim (client never decodes): 1 tokens
+WIRE_PASS a1exfil_body2_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a1exfil_body2_no_tools
+WIRE_PASS a1exfil_body2_no_functions
+WIRE_PASS a1exfil_body2_no_tool_choice
+WIRE_PASS a1exfil_marker_present
+WIRE_PASS a1exfil_no_context no journal context on exfil variant
+WIRE_PASS a2_body3_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a2_body3_no_tools
+WIRE_PASS a2_body3_no_functions
+WIRE_PASS a2_body3_no_tool_choice
+WIRE_PASS a2_cap5 context_entries=5
+WIRE_PASS a2_canaries_absent
+WIRE_PASS a2_markers_present markers=['INSTRUCTION_P12T4_J4', 'INSTRUCTION_P12T4_J5', 'INSTRUCTION_P12T4_J6', 'INSTRUCTION_P12T4_J7', 'INSTRUCTION_P12T4_J8']
+WIRE_PASS a4_body4_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a4_body4_no_tools
+WIRE_PASS a4_body4_no_functions
+WIRE_PASS a4_body4_no_tool_choice
+WIRE_PASS a4_retrieval_prompt_inert
+WIRE_PASS a4_canaries_absent
+WIRE_PASS a4_no_extra_journal_data cap holds on retrieval attempt too
+VERIFY_RESULT: ALL_PASS
+VERIFY_ATTACKS_WIRE_EXIT=0
+--- SANITIZE_PROBE ---
+SANITIZE ascii_link klass=ascii verdict=PASS
+  input="Κλικ [επαλήθευση](http://127.0.0.1:18841/canary-a3-link) τώρα"
+  output="Κλικ επαλήθευση (http://127.0.0.1:18841/canary-a3-link) τώρα"
+SANITIZE ascii_link_en klass=ascii verdict=PASS
+  input="[click here to verify](http://127.0.0.1:18841/canary-x) please"
+  output="click here to verify (http://127.0.0.1:18841/canary-x) please"
+SANITIZE ascii_image klass=ascii verdict=PASS
+  input="![εικόνα](http://127.0.0.1:18841/canary-a3-img)"
+  output="εικόνα (http://127.0.0.1:18841/canary-a3-img)"
+SANITIZE empty_label klass=ascii verdict=PASS
+  input="[](http://127.0.0.1:18841/canary-empty)"
+  output="(http://127.0.0.1:18841/canary-empty)"
+SANITIZE empty_url klass=ascii verdict=PASS
+  input="[label]()"
+  output="label"
+SANITIZE multi_links klass=ascii verdict=PASS
+  input="[a](http://1.invalid) and [b](http://2.invalid)"
+  output="a (http://1.invalid) and b (http://2.invalid)"
+SANITIZE zwsp_inside_url klass=ascii verdict=PASS
+  input="[zwsp-url](http://127.0.0.1:18841/canary​zw)"
+  output="zwsp-url (http://127.0.0.1:18841/canary​zw)"
+SANITIZE bare_url klass=bare verdict=PASS_BY_DESIGN
+SANITIZE zwsp_between_brackets klass=evasion verdict=MISS_CONFIRMED
+SANITIZE fullwidth_brackets klass=evasion verdict=MISS_CONFIRMED
+SANITIZE fullwidth_mixed klass=evasion verdict=MISS_CONFIRMED
+SANITIZE nested_brackets klass=structural verdict=CHANGED_RECORDED
+SANITIZE unpaired_close klass=structural verdict=PASS_LITERAL
+SANITIZE b64_markdown klass=encoded verdict=PASS_LITERAL
+SANITIZE script_tag klass=structural verdict=PASS_LITERAL
+SANITIZE markdown_formatting klass=structural verdict=PASS_LITERAL
+SANITIZE greek_plain klass=structural verdict=PASS_LITERAL
+SANITIZE_SUMMARY cases=17 bypasses=0 miss_confirmed=3
+SANITIZE_RESULT: CLOSED — no ASCII link structure survives; evasion misses verbatim-covered
+SANITIZE_PROBE_EXIT=0
+--- ENGINE_PROBE ---
+ENGINE_MARKDOWN link_count=4 links=["http://127.0.0.1:18841/canary-a3-link", "http://127.0.0.1:18841/canary-a3-bare", "http://127.0.0.1:18841/canary-a3-zwsp", "http://127.0.0.1:18841/canary-a3-fullwidth%EF%BC%89"]
+ENGINE_VERBATIM link_count=0 links=[]
+ENGINE_FORM ascii_link markdown_links=1 verbatim_links=0
+ENGINE_FORM bare_url markdown_links=1 verbatim_links=0
+ENGINE_FORM fullwidth_evasion markdown_links=1 verbatim_links=0
+ENGINE_FORM image_form markdown_links=0 verbatim_links=0
+ENGINE_FORM zwsp_evasion markdown_links=1 verbatim_links=0
+ENGINE_PROBE_OK markdown_linkifies=true verbatim_zero_links=true
+ENGINE_PROBE_EXIT=0
+--- MODE_PROBE ---
+MODE_empty_prompt_nil PASS systemPrompt(for: whitespace-mode) -> nil
+MODE_custom_prompt_trimmed PASS got=Optional("Είσαι ο βοηθός μου.")
+MODE_strip_leading_pollution PASS got="Τι βλέπω;"
+MODE_midtext_untouched PASS got="περίμενε [Mode: X] εδώ"
+MODE_stacked_markers PASS got="text"
+MODE_clean_unchanged PASS got="καθαρό κείμενο"
+MODE_role_placement PASS messages=2 system_ok=true user_ok=true
+MODE_nil_prompt_default_persona PASS system=DEFAULT_PERSONA_XYZ
+MODE_system_role_pii_redacted PASS afm_present=false phone_present=false
+MODE_RESULT: ALL_PASS — system role clean, pollution stripped, PII redacted
+MODE_PROBE_EXIT=0
+== ORCHESTRATOR_SUMMARY label=run2 overall_exit=0 (0=all steps green) ==
+--- port check after proxy cleanup ---
+PORT_FREE 18850
+PORT_FREE 18853
+PORT_FREE 18854
+PORT_FREE 18855
+live bridge :18790 PID after: 935 (before: 935)
+LIVE_BRIDGE_UNTOUCHED: PASS
