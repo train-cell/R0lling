@@ -1,0 +1,1 @@
+{"model":"hermes-agent","messages":[{"role":"system","content":"Είσαι ο Hermes, ο προσωπικός AI Jarvis βοηθός του R0lling που εκτελείται στο Home PC. Απαντάς στα Ελληνικά με εξαιρετική ακρίβεια."},{"content":"test","role":"user"}],"temperature":0.59999999999999998}
