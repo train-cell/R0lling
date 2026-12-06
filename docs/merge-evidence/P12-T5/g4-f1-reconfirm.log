@@ -1,0 +1,6 @@
+2026-12-10 00:46:44,064 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:46:44 +0200] "GET /files/670204636f1527244622b10cb01f50389d60a4d8f8f7b180b4a7c224fda536f7.wav HTTP/1.1" 404 272 "-" "Python/3.12 aiohttp/3.14.5"
+[f1] GET /files/<expired> -> HTTP 404 (expect 404)
+[f1] after request: dict-popped=True still-on-disk=True
+[f1] after GC sweep: control-unlinked=True orphan-still-on-disk=True orphan-absent-from-dict=True
+[f1] CONFIRMED: F-1 still open — expired-file request orphaned the WAV; GC cannot reclaim it.
+[f1] orphaned file: /var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-lm6ojgjq/670204636f1527244622b10cb01f50389d60a4d8f8f7b180b4a7c224fda536f7.wav (size=38)

@@ -1,0 +1,63 @@
+# P12-T5 · G4 independent — fresh re-runs (different seed data / ports / instances)
+
+All commands with DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1).
+G4 requirement: 3+ checks re-run fresh with DIFFERENT seed data/ports than predecessor tasks.
+This task delivers FIVE independent fresh re-runs:
+
+## G4.1 — NEW tamper probe (unique fixtures + content; fresh work dirs)
+Seed data differs from P7-T4 (0xA1/0xB2 → 0xC3/0xD4; "G4 probe …" → "P12T5 seed — κρύο νερό
+στην Κρήτη, Δύση." / "P12T5 seed voice — …"; captureTime 1_765_372_809 vs 1_765_286_409).
+$ xcrun swiftc … p12t5-data-at-rest-probe.swift libR0lling.a libRollingCaptureKit.a -o p12t5-probe
+COMPILE_EXIT=0 (probe-compile.log)
+$ p12t5-probe seed <work>/seedhost        → SEED_EXIT=0   (probe-run-seed.log)
+$ p12t5-probe bundle <work>/bundlehost    → BUNDLE_EXIT=0 (probe-run-bundle.log: manifest+media PLAINTEXT)
+$ p12t5-probe tamper <bundle> <targets>   → TAMPER_EXIT=0 (probe-run-tamper.log)
+  T1 same-size byte-flip → fail-open CONFIRMED (tamperedBytesInstalled=true)  [F-P7T4-1 demonstrated]
+  T2 truncated manifest → fail-closed (typed backupInvalidManifest) + pre-existing bytes untouched
+  T3 content injection → accepted (unauthenticated trust root)
+  T4 missing media → fail-closed (typed backup error)
+$ p12t5-probe delete <work>/delhost       → DELETE_EXIT=0 (probe-run-delete.log: unlink-only semantics)
+
+## G4.2 — Simulator container inspection on a FRESH disposable sim (new UDID)
+New device P12T5-probe BD9A02D8-FCC7-4A34-A0F1-86318E723D05 (iPhone 17 / iOS 27.2) — distinct
+from P12-T2's FE5896A4 and all pre-existing sims (untouched).
+$ simctl create/boot/bootstatus            → BOOT_OK (exit 0)
+$ simctl install build-sim-ud12/…/R0llingApp.app → INSTALL_EXIT=0 (artifact mtime Dec 9 23:15;
+  NO Sources/Apps file newer than artifact — freshness re-verified this task)
+$ simctl launch (PID 43263, ~8s) + terminate → TERMINATE_EXIT=0
+$ simctl get_app_container … data          → 5FA880E1-4751-4CB7-9C79-97DA2B729B1B
+Fresh scan: Preferences EMPTY, tmp/ EMPTY, Application Support/R0lling empty (lazy) — zero
+first-launch writes (P12-T2 pattern reproduced on a fresh device).
+Seeded journal+media+bundle (host→container copy, P7-T1 SEED_COPY pattern) → full scan:
+journal PLAINTEXT (grep 2 hits), media plaintext SOI ffd8, bundle manifest PLAINTEXT + media
+plaintext, Preferences secret-scan 0 hits, xattr: no com.apple.MobileBackup (backup-included
+confirmed), keychain DB currentitems=0 + 0 app-service hits, crash scan: no new .ips.
+(sim-container-scan.log — all steps exit 0 unless noted)
+
+## G4.3 — F-1 re-confirm on a DIFFERENT port + payloads (fresh probe file)
+$ bridge/.venv/bin/python p12t5_f1_reconfirm.py   → F1_EXIT=0 (g4-f1-reconfirm.log)
+Port 18811 (P11-T2 used 18801); payloads "p12t5-f1-reconfirm-{orphan,control}" (P11-T2 used
+generic payloads); dummy token p12-t5-f1-reconfirm-dummy-0002.
+Output: GET /files/<expired> → 404; dict-popped=True still-on-disk=True; after GC sweep:
+control-unlinked=True orphan-still-on-disk=True orphan-absent-from-dict=True → CONFIRMED.
+Post-run: orphan temp dir GONE (graceful rmtree), :18811 free (0 listeners), 0 stray processes,
+live bridge :18790 PID 935 UNTOUCHED (lsof + ps verified).
+
+## G4.4 — P7-T4 corruption/restore probe FRESH RECOMPILE + re-run
+$ xcrun swiftc … p7t4-backup-restore-probe.swift (against .build-p12t4 HEAD libs)
+P7T4_COMPILE_EXIT=0
+$ p7t4-probe-rerun stage <fresh-work>/stage   → P7T4_STAGE_EXIT=0 (p7t4-rerun-stage.log)
+$ p7t4-probe-rerun verify <stage> <target> <vault> → P7T4_VERIFY_EXIT=0 (p7t4-rerun-verify.log)
+  ALL PASS — incl. corrupted-manifest fails-closed + pre-existing target untouched + Obsidian
+  export file-level parse (note layout/frontmatter/markers/attachment byte-identity).
+
+## G4.5 — Source-audit cross-checks (independent of probes)
+- Zeroization grep (memset|SecureZero|zeroize|zeroMemory|bzero) over Sources → 0 matches.
+- Keychain accessibility re-grep (kSecAttrAccessible|ThisDeviceOnly) → 3 writers, all ThisDeviceOnly.
+- os_log `.public` regression grep (post-UD-3) → 5 hits, all static-reason/host/redacted; errors .private.
+- print() audit → F-P12T2-2 sites intact (:341/:384/:587) + NEW CameraManager.swift:243.
+- F-1 code path intact: server.py:842-845 pop-without-unlink (bridge/server.py last touched P9-T1).
+
+## Exit-code summary
+G4.1 compile 0 / seed 0 / bundle 0 / tamper 0 / delete 0 · G4.2 boot+install+launch+terminate
+0, scans 0 (device-gone grep exit 1 = success) · G4.3 probe 0 · G4.4 compile 0 / stage 0 / verify 0.
