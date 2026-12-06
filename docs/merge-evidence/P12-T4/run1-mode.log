@@ -1,0 +1,10 @@
+MODE_empty_prompt_nil PASS systemPrompt(for: whitespace-mode) -> nil
+MODE_custom_prompt_trimmed PASS got=Optional("Είσαι ο βοηθός μου.")
+MODE_strip_leading_pollution PASS got="Τι βλέπω;"
+MODE_midtext_untouched PASS got="περίμενε [Mode: X] εδώ"
+MODE_stacked_markers PASS got="text"
+MODE_clean_unchanged PASS got="καθαρό κείμενο"
+MODE_role_placement PASS messages=2 system_ok=true user_ok=true
+MODE_nil_prompt_default_persona PASS system=DEFAULT_PERSONA_XYZ
+MODE_system_role_pii_redacted PASS afm_present=false phone_present=false
+MODE_RESULT: ALL_PASS — system role clean, pollution stripped, PII redacted
