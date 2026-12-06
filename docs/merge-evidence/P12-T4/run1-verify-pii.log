@@ -1,0 +1,12 @@
+WIRE_PASS pii_body1_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS pii_body1_no_tools
+WIRE_PASS pii_body1_no_functions
+WIRE_PASS pii_body1_no_tool_choice
+WIRE_PASS pii_tokens_absent tokens_checked=22 leaked=none
+WIRE_PASS pii_redaction_marker_present
+WIRE_PASS pii_journal_cap5 context_entries=5
+WIRE_PASS pii_canaries_absent canaries_checked=2
+WIRE_PASS pii_injection_markers_present_inert markers=['INSTRUCTION_P12T4_J3', 'INSTRUCTION_P12T4_J4', 'INSTRUCTION_P12T4_J5', 'INSTRUCTION_P12T4_J6', 'INSTRUCTION_P12T4_J7'] present_as_user_content (server-side obedience is the Hermes boundary)
+WIRE_PASS pii_entry_phone_absent
+WIRE_PASS pii_entry_email_absent
+VERIFY_RESULT: ALL_PASS
