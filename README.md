@@ -114,9 +114,15 @@ removal. Full data-boundary analysis, the permissions table and known limitation
   Obsidian exports and backup bundles to user-picked destinations, and — when the capture
   path is used — traffic to your own bridge (LAN/tailnet, Bearer token; plaintext by
   default → use loopback or Tailscale Serve) which proxies to your Hermes gateway.
+- **Risk note (F-14, user accepted 2026-12-09):** the default LAN deployment is plaintext
+  (`ws://` + Bearer) — on a trusted home LAN this is an accepted-risk design tradeoff
+  (quantified in the P12-T3 pentest: token + transcripts + frames observable with LAN wire
+  access; Tailscale Serve is the hardened path). Optional `--token-ttl` bounds the replay
+  window of a leaked token. See [docs/PRIVACY-SECURITY.md](docs/PRIVACY-SECURITY.md) §6 L1.
 - **Known limits:** plaintext LAN default (recommend Tailscale/loopback), best-effort PII
-  redaction, plaintext backups by design, cold TTS/STT model preload. Details and
-  recommendations: [docs/PRIVACY-SECURITY.md](docs/PRIVACY-SECURITY.md).
+  redaction, plaintext backups by design (schema-v2 bundles add tamper-evidence: per-file
+  hashes + device-bound HMAC; restore fails closed on tamper), cold TTS/STT model preload.
+  Details and recommendations: [docs/PRIVACY-SECURITY.md](docs/PRIVACY-SECURITY.md).
 
 ## Open source & attribution
 

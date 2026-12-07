@@ -4,6 +4,7 @@ import AVFoundation
 import UIKit
 #endif
 import os
+import OSLog
 
 private struct CameraCaptureState: Sendable {
     var frameInterval: TimeInterval = 1.0
@@ -216,6 +217,10 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
 // MARK: - QR/Barcode Metadata Detection
 
 extension CameraManager: AVCaptureMetadataOutputObjectsDelegate {
+    // P12-T6 F-P12T2-2: QR/barcode CONTENT is user-adjacent — os_log .private only,
+    // never print() (console/sysdiagnose leak; P12-T2 item 5 / P12-T5 carry).
+    private static let logger = Logger(subsystem: "com.personal.r0lling", category: "CameraMetadata")
+
     public nonisolated func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         guard let metadataObject = metadataObjects.first,
               let readableObject = metadataObject as? AVMetadataMachineReadableCodeObject,
@@ -240,7 +245,7 @@ extension CameraManager: AVCaptureMetadataOutputObjectsDelegate {
             timestamp: now
         )
 
-        print("[Camera] Detected \(codeType): \(stringValue.prefix(100))")
+        Self.logger.debug("Detected metadata code: type=\(codeType, privacy: .public) value=\(stringValue.prefix(100), privacy: .private)")
 
         Task { @MainActor [weak self] in
             self?.lastDetectedCode = detected
