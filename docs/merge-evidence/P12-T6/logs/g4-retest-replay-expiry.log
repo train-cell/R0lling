@@ -1,0 +1,22 @@
+[R1a pre-expiry WS control] ACCEPTED upgrade-101 first-frame=connected -> ACCEPTED (token valid pre-expiry)
+[R1b pre-expiry HTTP control] status=200 -> 200 (token valid pre-expiry)
+[R3a replay-expired-token WS] REJECTED-401 401, message='Invalid response status', url='ws://127.0.0.1:18865/ws' -> REPLAY-FAILS-POST-EXPIRY (F-P12T3-4 fixed)
+[R3b replay-expired-token HTTP] status=401 body={"error": "unauthorized"} -> REPLAY-FAILS-POST-EXPIRY
+[R4a rotated token served at /token] differs=True -> rotation produced a new token
+[R4b rotated-token WS] ACCEPTED upgrade-101 first-frame=connected -> ACCEPTED (re-pair flow viable)
+[R4c rotated-token HTTP] status=200 -> 200
+[R5 token file v2 + future expiry] token-matches=True -> v2 JSON persisted with future expires_at
+[R6a rotated-token after restart] ACCEPTED upgrade-101 first-frame=connected -> ACCEPTED (rotated token persists — v2 file reloaded)
+[R6b old-token after restart] REJECTED-401 401, message='Invalid response status', url='ws://127.0.0.1:18865/ws' -> REJECTED-401 (old token stays dead)
+
+=== SUMMARY ===
+  PASS R1a pre-expiry WS control: ACCEPTED (token valid pre-expiry)
+  PASS R1b pre-expiry HTTP control: 200 (token valid pre-expiry)
+  PASS R3a replay-expired-token WS: REPLAY-FAILS-POST-EXPIRY (F-P12T3-4 fixed)
+  PASS R3b replay-expired-token HTTP: REPLAY-FAILS-POST-EXPIRY
+  PASS R4a rotated token served at /token: rotation produced a new token
+  PASS R4b rotated-token WS: ACCEPTED (re-pair flow viable)
+  PASS R4c rotated-token HTTP: 200
+  PASS R5 token file v2 + future expiry: v2 JSON persisted with future expires_at
+  PASS R6a rotated-token after restart: ACCEPTED (rotated token persists — v2 file reloaded)
+  PASS R6b old-token after restart: REJECTED-401 (old token stays dead)
