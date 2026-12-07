@@ -133,25 +133,32 @@ The two `plist_bgmode` parity gaps against the upstream Vision Bridge plist stay
 |---|---|---|
 | Bridge channel token (iPhone) | Keychain service `com.personal.r0lling.capture` | In UserDefaults, settings JSON, logs, error strings, pairing URLs after validation |
 | AI provider keys (iPhone) | Keychain (`KeychainSecretStore`) | In UserDefaults or Base URLs (userinfo/query rejected on save) |
-| Bridge Bearer token (Mac) | `VISION_BRIDGE_TOKEN` env or `~/.config/vision-bridge/token` (0600) | In the repo, logs or evidence files |
+| Bridge Bearer token (Mac) | `VISION_BRIDGE_TOKEN` env or `~/.config/vision-bridge/token` (0600); optional TTL/rotation via `--token-ttl` (P12-T6) | In the repo, logs or evidence files (access-log `?token=` values are redacted — P12-T6 F-6) |
+| Backup manifest integrity key (P12-T6) | Keychain service `com.personal.r0lling.backup` (ThisDeviceOnly, 256-bit) | In the bundle, logs or backups (device-bound by design; loss → old v2 bundles fail closed) |
 | Hermes API key (Mac) | `API_SERVER_KEY` env or `~/.hermes/.env` | In the repo |
 | Meta DAT client token | Your Meta Developer Center project → local `Info.plist` (uncommitted) | In any committed file |
 
 Bridge-side hardening (source-verified): constant-time Bearer comparison, rate limiting
-(12 failures/60 s per IP), `/token` loopback-only with reverse-proxy-header rejection and
-DNS-rebinding protection, WebSocket Origin check before auth, ephemeral TTS files with
-random names + 120 s TTL behind auth.
+(12 failures/60 s per IP; a client presenting the CORRECT token is never locked out —
+P12-T6 F-3), `/token` loopback-only with reverse-proxy-header rejection and DNS-rebinding
+protection, WebSocket Origin check before auth (loopback Origins port-pinned to the serving
+port — P12-T6 F-11), ephemeral TTS files with random names + 120 s TTL behind auth
+(expired requests unlink immediately — P12-T6 F-1), unauthenticated `/health` reduced to
+`{status:"ok"}` (P12-T6 F-2), hard 25MP image pixel cap reject-before-decode (P12-T6
+NF-2/H-1), per-IP WebSocket connection cap + message rate limit (P12-T6 F-4), and optional
+channel-token TTL with automatic rotation (`--token-ttl`; P12-T6 F-P12T3-4).
 
 ## 6. Known limitations & recommendations
 
 | ID | Limitation | Recommendation |
 |---|---|---|
-| L1 (F-KN-6 / A3) | **LAN deployment is plaintext by default.** The bridge binds `0.0.0.0:18790` and the iOS client uses `ws://`/`http://` unless the host is `.ts.net`, port 443, or an explicit TLS toggle. Bearer token + transcripts + frames traverse the LAN in cleartext in the default configuration | Bind `--host 127.0.0.1` and pair over loopback/tailnet, or use `bridge/enable-tailscale-serve.sh` (tailnet-only HTTPS; never `funnel`). Never port-forward the bridge to the public internet without TLS. Treat any Wi-Fi you don't control as eavesdroppable |
+| L1 (F-KN-6 / A3 / **F-14**) | **LAN deployment is plaintext by default — USER ACCEPTED-RISK (2026-12-09 grill decision).** The bridge binds `0.0.0.0:18790` and the iOS client uses `ws://`/`http://` unless the host is `.ts.net`, port 443, or an explicit TLS toggle. Bearer token + transcripts + frames traverse the LAN in cleartext in the default configuration. P12-T3 quantified: Bearer observable in the upgrade header, C2S frames unmaskable via the in-frame key, S2C natively cleartext, and active MITM tampering demonstrated end-to-end | **Accepted for the trusted home LAN** (written acceptance: CONTINUITY.md user decisions). Hardened path: bind `--host 127.0.0.1` + pair over loopback/tailnet, or `bridge/enable-tailscale-serve.sh` (tailnet-only HTTPS; never `funnel`). Never port-forward without TLS. Treat any Wi-Fi you don't control as eavesdroppable. `--token-ttl` (P12-T6) bounds the replay window of a one-time token leak but does not encrypt the path |
 | L2 | **Cold TTS/STT preload.** Models load lazily; the first request pays load time | Use `--preload-tts` / `--preload-stt` for warm startup ([SETUP.md](SETUP.md) §4) |
 | L3 | PII redaction is best-effort pattern scrubbing (no pixel inspection, no name/address inference) | Treat redaction as defense-in-depth, not a guarantee; review opt-in context settings |
-| L4 | Backup bundles are plaintext by design (F-KN-9) | Choose backup destinations deliberately; encrypted stores remain the protected path for sensitive content |
+| L4 | Backup bundles are plaintext by design (F-KN-9). P12-T6 adds integrity (schema-v2 per-file SHA-256 + device-bound HMAC sidecar; restore fails closed on tamper) but NOT confidentiality — bundle contents remain readable at the destination | Choose backup destinations deliberately; encrypted stores remain the protected path for sensitive content. v1 (pre-P12-T6) bundles carry no integrity data — restore warns and verifies size only |
 | L5 | Encrypted-store Keychain items are device-bound but not biometry-bound or Secure Enclave-backed; excluded stores have **no recovery on device loss** | Keep Shamir shards or offline copies of anything irreplaceable before relying on encrypted stores |
-| L6 | Hermes is a configurable gateway, not an enforced air gap; no cumulative outbound-traffic counter exists | Point AI settings at endpoints you control; inspect the allowlist rules in [SETUP_AI_HERMES.md](SETUP_AI_HERMES.md) |
+| L6 | Hermes is a configurable gateway, not an enforced air gap; no cumulative outbound-traffic counter exists. The bridge forwards user text to the configured `hermes_url` WITHOUT app-side redaction (loopback-local by default; a remote gateway config bypasses the provider-side redaction chain — F-P11T4-3) | Point AI settings at endpoints you control; inspect the allowlist rules in [SETUP_AI_HERMES.md](SETUP_AI_HERMES.md) |
+| L7 (P12-T6 F-P12T5-1) | **Backup integrity key is device-bound.** Losing the Keychain item (e.g. device migration) makes pre-existing schema-v2 bundles unverifiable → restore fails closed (by design). v1 bundles keep read-compat | After a migration, re-export fresh bundles from the new device; old v2 bundles cannot be restored (fail-closed, not fail-open) |
 
 ## 7. Open-source publication & leak gate
 
