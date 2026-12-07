@@ -1,0 +1,58 @@
+Building for debugging...
+[2 / 4] R0llingTests-product
+[4 / 6] R0llingTests-product
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:70:16: [1;33mwarning: [1;39mstatic property 'statusCode' is not concurrency-safe because it is nonisolated global shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m68 |[0;0m private final class P8T4FixedStatusProtocol: URLProtocol {
+ [0;36m69 |[0;0m     static let counter = P8T4AttemptCounter()
+ [0;36m70 |[0;0m     static var statusCode = 503
+    [0;36m|[0;0m                |- [1;33mwarning: [1;39mstatic property 'statusCode' is not concurrency-safe because it is nonisolated global shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+    [0;36m|[0;0m                |- [1;39mnote: [1;39mconvert 'statusCode' to a 'let' constant to make 'Sendable' shared state immutable[0;0m
+    [0;36m|[0;0m                |- [1;39mnote: [1;39madd '@MainActor' to make static property 'statusCode' part of global actor 'MainActor'[0;0m
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+ [0;36m71 |[0;0m 
+ [0;36m72 |[0;0m     override class func canInit(with request: URLRequest) -> Bool {
+
+[#MutableGlobalVariable]: <https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable>
+[9 / 10] R0llingTests-product
+Build complete! (1,15 sec)
+Test Suite 'Selected tests' started at 2026-12-10 01:06:49.713.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-10 01:06:49.718.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-10 01:06:49.718.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 01:06:49.718.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-12-10 01:06:49.761.
+Test Suite 'R0llingTests.xctest' started at 2026-12-10 01:06:49.766.
+Test Suite 'P12T6RemediationTests' started at 2026-12-10 01:06:49.766.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV1BundleRestoreCompat]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV1BundleRestoreCompat]' passed (0.033 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:243: error: -[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes] : XCTAssertTrue failed - F-P12T5-1: bundle lacks integrity.json sidecar (manifest v2 required)
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:249: error: -[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes] : XCTAssertEqual failed: ("Optional(1)") is not equal to ("Optional(2)") - new bundles must be schema v2
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:250: error: -[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes] : XCTAssertNotNil failed - v2 manifest must carry per-file sha256 hashes
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes]' failed (0.196 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2ManifestContentInjectionFailsClosed]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:225: error: -[R0llingTests.P12T6RemediationTests testBackupV2ManifestContentInjectionFailsClosed] : failed - F-P12T5-1: manifest content injection was ACCEPTED (injected=true) — device-bound HMAC over manifest required
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2ManifestContentInjectionFailsClosed]' failed (0.017 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2MissingIntegrityFailsClosed]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2MissingIntegrityFailsClosed]' passed (0.009 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2SameSizeMediaTamperFailsClosed]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:181: error: -[R0llingTests.P12T6RemediationTests testBackupV2SameSizeMediaTamperFailsClosed] : failed - F-P12T5-1: same-size media tamper was ACCEPTED (fail-open) — manifest v2 per-file hash verification required
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2SameSizeMediaTamperFailsClosed]' failed (0.016 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T21ApplyPairingURLRoutesThroughHostPolicyGate]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:70: error: -[R0llingTests.P12T6RemediationTests testFP12T21ApplyPairingURLRoutesThroughHostPolicyGate] : XCTAssertTrue failed - F-P12T2-1: applyPairingURL applies pairing URLs with NO host-policy gate (ungated double consumer → live gateway redirect + persistence of arbitrary hosts). Route it through SessionPairingGate/VisionBridgePairingParser before applying config.
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T21ApplyPairingURLRoutesThroughHostPolicyGate]' failed (0.001 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoJournalTextPrintInSessionViewModel]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:84: error: -[R0llingTests.P12T6RemediationTests testFP12T22NoJournalTextPrintInSessionViewModel] : XCTAssertTrue failed - F-P12T2-2: print() leaks journal-adjacent sent text to console/sysdiagnose (untruncated). Route through os_log with privacy: .private or remove: ["print(\"[Session] Sent to Vision Bridge: \\\"\\(text)\\\" image=\\(image != nil)\")"]
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoJournalTextPrintInSessionViewModel]' failed (0.001 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoQRBarcodeContentPrintInCameraManager]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/P12T6RemediationTests.swift:96: error: -[R0llingTests.P12T6RemediationTests testFP12T22NoQRBarcodeContentPrintInCameraManager] : XCTAssertTrue failed - F-P12T2-2: print() leaks detected QR/barcode content to console/sysdiagnose. Route through os_log with privacy: .private or remove: ["print(\"[Camera] Detected \\(codeType): \\(stringValue.prefix(100))\")"]
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoQRBarcodeContentPrintInCameraManager]' failed (0.000 seconds).
+Test Suite 'P12T6RemediationTests' failed at 2026-12-10 01:06:50.040.
+	 Executed 8 tests, with 8 failures (0 unexpected) in 0.273 (0.274) seconds
+Test Suite 'R0llingTests.xctest' failed at 2026-12-10 01:06:50.040.
+	 Executed 8 tests, with 8 failures (0 unexpected) in 0.273 (0.274) seconds
+Test Suite 'Selected tests' failed at 2026-12-10 01:06:50.040.
+	 Executed 8 tests, with 8 failures (0 unexpected) in 0.273 (0.278) seconds
+Note: Some test targets reported failures:
+  - R0llingTests (XCTest)
