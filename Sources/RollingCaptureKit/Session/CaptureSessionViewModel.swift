@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import OSLog
 #if canImport(UIKit) && canImport(MWDATCore) && canImport(MWDATCamera)
 import UIKit
 #endif
@@ -14,6 +15,32 @@ public enum SessionState: String {
     case listening = "Listening"
     case thinking = "Thinking"
     case speaking = "Speaking"
+}
+
+// MARK: - P12-T6 F-P12T2-1: pairing host-policy gate (Session consumer)
+
+/// Pure, platform-independent gate for `visionbridge://pair` URLs applied by
+/// `SessionViewModel.applyPairingURL`.
+///
+/// F-P12T2-1 (HIGH, P12-T2): the Session consumer was an UNGATED double consumer —
+/// it applied host/port/token from ANY pairing URL and reconnected + persisted,
+/// while `VisionBridgePairingHandler` (the protected consumer) enforced the host
+/// allowlist on the same notification. This gate routes the Session apply through
+/// the SAME parser/policy (`VisionBridgePairingParser` → `VisionBridgePairingHostPolicy`
+/// allowlist: loopback + RFC1918 + link-local + CGNAT + Tailscale suffixes), so a
+/// non-allowlisted host is rejected before any config apply / reconnect / save.
+///
+/// Declared OUTSIDE the UIKit/DAT platform guard so the macOS test bundle can pin
+/// the rejection behavior (P12-T2 ML-1: SessionViewModel is not instantiable there).
+/// R7/F-KN-4: no URL component (host, port, token) is ever logged or surfaced by
+/// this gate — the handler logs the redacted rejection reason.
+public enum SessionPairingGate {
+    /// Returns the validated pairing request, or `nil` when the URL fails scheme /
+    /// credential / port / token / host-policy validation.
+    public static func validatedRequest(from url: URL) -> VisionBridgePairingRequest? {
+        guard case .success(let request) = VisionBridgePairingParser.parse(url) else { return nil }
+        return request
+    }
 }
 
 // Platform guard (P2-T1 adaptation): the view model wires CameraManager
@@ -74,6 +101,9 @@ public class SessionViewModel: ObservableObject {
     public let speechManager = SpeechManager()
     public let cameraManager = CameraManager()
     public let rayBanManager = RayBanManager()
+    // P12-T6 F-P12T2-2: os_log channel for session diagnostics (user-adjacent text
+    // is .private — print() bypassed os_log privacy markers; P12-T2 item 5).
+    private static let logger = Logger(subsystem: "com.personal.r0lling", category: "CaptureSession")
     private var cancellables = Set<AnyCancellable>()
     private var speechCompletionCancellable: AnyCancellable?
     private var processingTimeoutTask: Task<Void, Never>?
@@ -491,21 +521,16 @@ public class SessionViewModel: ObservableObject {
     }
 
     public func applyPairingURL(_ url: URL) {
-        guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let items = comps.queryItems else { return }
+        // F-P12T2-1 (P12-T6): route through the shared pairing host-policy gate —
+        // the SAME policy VisionBridgePairingHandler enforces on this notification.
+        // A rejected URL is ignored here (the handler logs the redacted reason);
+        // nothing from a rejected URL reaches config, reconnect or persistence.
+        guard let request = SessionPairingGate.validatedRequest(from: url) else { return }
         var updated = config
-        if let host = items.first(where: { $0.name == "host" })?.value, !host.isEmpty {
-            updated.gatewayHost = host
-        }
-        if let portStr = items.first(where: { $0.name == "port" })?.value, let port = Int(portStr) {
-            updated.gatewayPort = port
-        }
-        if let token = items.first(where: { $0.name == "token" })?.value, !token.isEmpty {
-            updated.channelToken = token
-        }
-        if let httpsStr = items.first(where: { $0.name == "https" })?.value {
-            updated.useHTTPS = (httpsStr == "1" || httpsStr.lowercased() == "true")
-        }
+        updated.gatewayHost = request.host
+        updated.gatewayPort = request.port
+        updated.channelToken = request.token
+        updated.useHTTPS = request.useHTTPS
         config = updated
         Task { await connect() }
     }
@@ -584,7 +609,9 @@ public class SessionViewModel: ObservableObject {
                     self?.state = (self?.isConnected == true) ? .idle : .disconnected
                 }
             }
-            print("[Session] Sent to Vision Bridge: \"\(text)\" image=\(image != nil)")
+            // F-P12T2-2 (P12-T6): sent text is user-adjacent content — os_log .private,
+            // never print() (console/sysdiagnose leak).
+            Self.logger.debug("Sent to Vision Bridge: text=\(text, privacy: .private) image=\(image != nil, privacy: .public)")
         } else {
             do {
                 let response = try await bridge.chatREST(text: text, images: image.map { [$0] } ?? [])
