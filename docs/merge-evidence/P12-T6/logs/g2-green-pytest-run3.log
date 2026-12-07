@@ -1,0 +1,9 @@
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+test_remediation.py::test_pixel_cap_rejects_oversized_image_before_decode
+test_remediation.py::test_upload_rejects_oversized_image_with_400
+  ~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (25005000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 passed, 2 warnings in 4.44s
