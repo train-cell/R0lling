@@ -1,0 +1,34 @@
+== F-14 in PRIVACY-SECURITY.md ==
+155:| L1 (F-KN-6 / A3 / **F-14**) | **LAN deployment is plaintext by default — USER ACCEPTED-RISK (2026-12-09 grill decision).** The bridge binds `0.0.0.0:18790` and the iOS client uses `ws://`/`http://` unless the host is `.ts.net`, port 443, or an explicit TLS toggle. Bearer token + transcripts + frames traverse the LAN in cleartext in the default configuration. P12-T3 quantified: Bearer observable in the upgrade header, C2S frames unmaskable via the in-frame key, S2C natively cleartext, and active MITM tampering demonstrated end-to-end | **Accepted for the trusted home LAN** (written acceptance: CONTINUITY.md user decisions). Hardened path: bind `--host 127.0.0.1` + pair over loopback/tailnet, or `bridge/enable-tailscale-serve.sh` (tailnet-only HTTPS; never `funnel`). Never port-forward without TLS. Treat any Wi-Fi you don't control as eavesdroppable. `--token-ttl` (P12-T6) bounds the replay window of a one-time token leak but does not encrypt the path |
+== F-14 in README.md ==
+22:not app-level encryption. Backup contents remain plaintext at the application level, and
+115:  path is used — traffic to your own bridge (LAN/tailnet, Bearer token; plaintext by
+117:- **Risk note (F-14, user accepted 2026-12-09):** the default LAN deployment is plaintext
+122:- **Known limits:** plaintext LAN default (recommend Tailscale/loopback), best-effort PII
+123:  redaction, plaintext backups by design (schema-v2 bundles add tamper-evidence: per-file
+== inventory counts ==
+26
+86
+== parity dirs ==
+P1
+P10
+P11
+P12
+P2
+P3
+P4
+P5
+P6
+P7
+P8
+P9
+== table rows with | VERIFIED | ==
+82
+== table rows with | PORTED | ==
+21
+== VB section header + sample ==
+10:- **Vision Bridge features: 21 γραμμές — μετά το P2: 12 `PORTED` + 9 `MISSING`** (το capture layer μεταφέρθηκε στο P2-T1/T3· τα υπόλοιπα ανήκουν σε P3–P9 — βλ. `docs/merge-evidence/parity/P2/sweep-output.md`: gaps 58→33).
+101:## Πίνακας — Vision Bridge features (πηγή: Vision Bridge · κατάσταση μετά το P2: 12 PORTED / 9 MISSING)
+== any MISSING left? ==
+0
+0

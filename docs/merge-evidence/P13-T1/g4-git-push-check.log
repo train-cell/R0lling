@@ -1,0 +1,20 @@
+== origin/main ==
+d064f28b89c24a7d0f0bc14386ec07eaff9c2f73
+== local main ==
+2d1595107947fa79ea060d5d1a13b90e99e94bf2
+== HEAD ==
+2ad6eaa
+== branch upstream ==
+fatal: no upstream configured for branch 'merge/vision-bridge'
+== commits ahead of origin/main ==
+      75
+== remote refs ==
+refs/remotes/origin/HEAD d064f28
+refs/remotes/origin/claude/beautiful-cannon-6bot68 1daa393
+refs/remotes/origin/feature/multi-agent-production-gates 6fcc114
+refs/remotes/origin/main d064f28
+== remotes ==
+origin	https://github.com/train-cell/R0lling.git (fetch)
+origin	https://github.com/train-cell/R0lling.git (push)
+== config branch section ==
+(no branch.merge* config — no upstream configured)

@@ -1,0 +1,11 @@
+== G4a: swift test --list-tests (no execution) ==
+908
+== G4b: pytest --collect-only ==
+24 tests collected in 0.13s
+== G4c: reflog of refs/remotes/origin/main (plumbing) ==
+d064f28 refs/remotes/origin/main@{0}: fetch origin: fast-forward
+== branch config (plumbing) ==
+(no remote configured — cannot push without explicit action)
+(no merge ref)
+== FETCH_HEAD mtime vs merge start ==
+Nov 10 22:09:25 2026
