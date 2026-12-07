@@ -1,0 +1,8 @@
+[ttl] POST /message -> HTTP 200
+[ttl] ephemeral file created: /files/ffe99a568c527bd10931e120a4b3fe95f450646c2cdc58d2e18d90ea00337489.wav
+[ttl] PRE-EXPIRY token GET -> HTTP 200 wav-magic=True
+[ttl] waiting 123s past TTL expiry...
+[ttl] POST-EXPIRY token GET -> HTTP 404 body='{"error": "expired"}'
+[ttl] POST-EXPIRY disk state: still-on-disk=False
+[ttl] RETEST PASS — F-1 FIXED: expired request left NO orphan (unlink-before-pop)
+TTL_EXIT=0
