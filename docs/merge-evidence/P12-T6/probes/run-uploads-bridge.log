@@ -1,0 +1,17 @@
+2026-12-10 01:40:27,389 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18863 (LAN: 192.168.1.158:18863)
+2026-12-10 01:40:27,389 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18862 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-10 01:40:27,389 INFO [vision-bridge] Open http://127.0.0.1:18863 on this Mac for status & token copy
+2026-12-10 01:40:29,809 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:29 +0200] "GET /health HTTP/1.1" 200 261 "-" "curl/8.7.1"
+2026-12-10 01:40:29,815 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:29 +0200] "GET /health HTTP/1.1" 200 261 "-" "curl/8.7.1"
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+2026-12-10 01:40:41,186 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "POST /upload HTTP/1.1" 400 323 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:41,190 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "POST /upload HTTP/1.1" 400 393 "-" "Python/3.12 aiohttp/3.14.5"
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+2026-12-10 01:40:41,194 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "POST /upload HTTP/1.1" 400 323 "-" "Python/3.12 aiohttp/3.14.5"
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+2026-12-10 01:40:41,195 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "POST /upload HTTP/1.1" 400 323 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:41,195 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "POST /upload HTTP/1.1" 400 323 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:41,410 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "GET /health HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"

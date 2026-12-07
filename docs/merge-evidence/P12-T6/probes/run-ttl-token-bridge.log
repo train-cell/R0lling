@@ -1,0 +1,22 @@
+2026-12-10 01:40:27,384 INFO [vision-bridge] Created/rotated 256-bit bridge token at ~/antigarvity/R0lling/docs/merge-evidence/P12-T6/probes/tmp/token (mode 0600, TTL 6s)
+2026-12-10 01:40:27,389 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18865 (LAN: 192.168.1.158:18865)
+2026-12-10 01:40:27,389 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18862 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-10 01:40:27,389 INFO [vision-bridge] Open http://127.0.0.1:18865 on this Mac for status & token copy
+2026-12-10 01:40:29,833 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:29 +0200] "GET /health HTTP/1.1" 200 261 "-" "curl/8.7.1"
+2026-12-10 01:40:29,840 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:29 +0200] "GET /health HTTP/1.1" 200 261 "-" "curl/8.7.1"
+2026-12-10 01:40:33,386 INFO [vision-bridge] Channel token rotated (TTL expired); previous token now rejected — re-pair via the status page
+2026-12-10 01:40:39,388 INFO [vision-bridge] Channel token rotated (TTL expired); previous token now rejected — re-pair via the status page
+2026-12-10 01:40:41,520 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "GET /token HTTP/1.1" 200 347 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:41,521 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 01:40:41,521 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 01:40:41,521 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:41,522 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:41 +0200] "GET /activity HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:45,391 INFO [vision-bridge] Channel token rotated (TTL expired); previous token now rejected — re-pair via the status page
+2026-12-10 01:40:51,392 INFO [vision-bridge] Channel token rotated (TTL expired); previous token now rejected — re-pair via the status page
+2026-12-10 01:40:53,525 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:53 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:53,526 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:53 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:53,526 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:53 +0200] "GET /token HTTP/1.1" 200 347 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:53,527 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 01:40:53,528 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 01:40:53,528 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:53 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 01:40:53,528 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:53 +0200] "GET /activity HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"
