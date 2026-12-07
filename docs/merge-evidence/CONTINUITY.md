@@ -103,3 +103,8 @@ DOCUMENTATION-ONLY (user accepted-risk):
 - F-14 plaintext ws+bearer on LAN: keep + document (PRIVACY-SECURITY.md + README); measured exposure in P12-T3 report.
 PRESERVE (positive controls, do not regress): no offline cache · no retry storm on bad token (P12-T3 F-P12T3-5/6).
 RETEST: original reviewers retest each fix (R13); P12-T6 closure doc = docs/MERGE_PENTEST_REPORT.md.
+
+## P13-T4 leak-gate prep inventory (orchestrator read-only scan, 2026-12-09)
+- LAN-IP pattern (192.168.x.x): **25 files** — MIXED: real host LAN IPs in bridge startup-banner logs (P12-T1 run-*-bridge.log ×3, P11-T3 run1/run2-bridge.log, P4-T4 g4 log, P5-T3 g2 log, P2-T1 README+g4 log) vs SYNTHETIC boundary fixtures (10.0.0.x / 192.168.x.x/.99 / 172.x in probes/tests — P11-T5 ruled NOT personal, KEEP).
+- ~ absolute paths: **155 files** (evidence logs + some docs).
+- P13-T4 must: distinguish real-host vs synthetic per file; redact real-host IPs + user paths in WORKING TREE; document git-history rewrite (filter-repo/BFG) as the pre-push step (no push inside this goal per R1); re-run secret scan post-redaction; produce docs/MERGE_LEAK_GATE.md verdict.
