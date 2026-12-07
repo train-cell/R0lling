@@ -251,15 +251,20 @@ async def test_security_and_wire_contract():
     bridge._call_hermes_stream = AsyncMock(return_value="Βλέπω ένα κόκκινο τετράγωνο.")
 
     async with TestClient(TestServer(bridge.create_web_app())) as client:
-        # 1. /health unauth returns VisionClaude-compatible fields + security headers
+        # 1. /health unauth returns the MINIMAL payload (P12-T6 F-2 trim: no
+        #    model/provider/clients/hermes/uptime disclosure to LAN peers) + security
+        #    headers; authenticated callers keep the rich VisionClaude-compatible fields.
         r = await client.get("/health")
         assert r.status == 200
         assert r.headers.get("X-Content-Type-Options") == "nosniff"
         assert r.headers.get("X-Frame-Options") == "DENY"
         h = await r.json()
-        assert h["status"] == "ok"
-        assert h["mode"] == "channel"
-        assert h["model"] == "Qwen4-35B-A3B-oQ6e-mtp"
+        assert h == {"status": "ok"}, f"P12-T6 F-2 contract: unauth /health must be minimal, got {sorted(h)}"
+        r_health_auth = await client.get("/health", headers={"Authorization": f"Bearer {cfg.token}"})
+        h_auth = await r_health_auth.json()
+        assert h_auth["status"] == "ok"
+        assert h_auth["mode"] == "channel"
+        assert h_auth["model"] == "Qwen4-35B-A3B-oQ6e-mtp"
 
         # 2. /token loopback check + DNS rebinding protection
         tok_ok = await client.get("/token", headers={"Host": "127.0.0.1:18790"})

@@ -48,6 +48,45 @@ log = logging.getLogger("vision_bridge")
 # Tighten Pillow decompression bomb cap (25 MP max for 5 MB uploads)
 Image.MAX_IMAGE_PIXELS = 25_000_000
 
+# P12-T6 NF-2/H-1: HARD pixel cap enforced BEFORE any decode. Pillow's
+# MAX_IMAGE_PIXELS is advisory in the 1x-2x zone (warning only; hard error only
+# above 2x) — a 37KB/30MP upload decoded with ~164MB RAM (P12-T1 H-1: +376MB peak
+# from 111KB of concurrent uploads). Reject >MAX_IMAGE_PIXELS_HARD pre-decode.
+MAX_IMAGE_PIXELS_HARD = 25_000_000
+
+# P12-T6 F-4: bounded WebSocket surface — per-IP concurrent connections and a
+# per-connection sliding-window message rate (the P12-T1 flood probe accepted
+# 25/25 connections with no cap).
+MAX_WS_CLIENTS_PER_IP = 8
+MAX_WS_MSGS_PER_WINDOW = 120
+WS_MSG_WINDOW_SECONDS = 60.0
+
+
+class _AccessTokenRedactionFilter(logging.Filter):
+    """P12-T6 F-6: redact ?token= values from aiohttp access-log lines.
+
+    The aiohttp access logger records the full request target verbatim, so any
+    `?token=...` URL persisted the bearer secret in bridge logs regardless of the
+    --allow-query-token state (P12-T1 item 2 / P11-T2 F-6). The filter rewrites
+    token= values to [REDACTED] before the record reaches any handler.
+    """
+
+    _QUERY_TOKEN_RE = re.compile(r"([?&]token=)[^&\s\"]*", re.IGNORECASE)
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            message = record.getMessage()
+        except Exception:  # malformed record — never break logging
+            return True
+        redacted = self._QUERY_TOKEN_RE.sub(r"\1[REDACTED]", message)
+        if redacted != message:
+            record.msg = redacted
+            record.args = ()
+        return True
+
+
+logging.getLogger("aiohttp.access").addFilter(_AccessTokenRedactionFilter())
+
 ALLOWED_SOURCES = frozenset({"iphone", "rayban"})
 ALLOWED_AUDIO_EXTS = frozenset({".wav", ".m4a", ".mp3", ".ogg", ".opus", ".aac", ".caf", ".flac", ".webm"})
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -142,6 +181,10 @@ class BridgeConfig:
     provider: str = "lab-vision-fast"
     model_profile: str = "qwen4-fast"
     token: str = ""
+    # P12-T6 F-P12T3-4: channel-token TTL + rotation (0 = disabled, legacy behavior).
+    token_ttl_seconds: float = 0.0
+    token_path: Path = DEFAULT_TOKEN_PATH
+    token_expires_at: Optional[float] = None  # monotonic; set when TTL active
     tts_mode: str = "chatterbox"  # "chatterbox" | "ios"
     tts_timeout: float = 25.0
     hermes_timeout: float = 70.0
@@ -179,9 +222,18 @@ class AuthRateLimiter:
     def record_failure(self, ip: str) -> None:
         now = time.monotonic()
         if len(self._failures) >= self.max_ips and ip not in self._failures:
-            stale = [k for k in list(self._failures.keys()) if self._prune(k, now) is None]
-            if not stale:
-                self._failures.pop(next(iter(self._failures)))
+            # Free fully-expired entries first (they hold no active block).
+            for key in [k for k, v in self._failures.items() if self._prune(k, now) is None]:
+                pass  # _prune already popped the expired entries
+            if len(self._failures) >= self.max_ips:
+                # P12-T6 F-3 fairness: evict the entry whose MOST RECENT failure is
+                # oldest (last-failure LRU), not insertion order — IP rotation must
+                # not evict active blocks before stale ones (P11-T2 F-3).
+                victim = min(
+                    self._failures,
+                    key=lambda k: self._failures[k][-1] if self._failures[k] else 0.0,
+                )
+                self._failures.pop(victim, None)
         dq = self._failures.setdefault(ip, deque())
         dq.append(now)
         while dq and now - dq[0] > self.window_seconds:
@@ -294,6 +346,76 @@ def load_or_create_token(token_path: Path = DEFAULT_TOKEN_PATH) -> str:
     return tok
 
 
+def _write_token_file(token_path: Path, token: str, expires_at_epoch: Optional[float]) -> None:
+    """Write the token file mode 0600 — v2 JSON when an expiry is set, plain text otherwise."""
+    token_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with contextlib.suppress(OSError):
+        os.chmod(token_path.parent, 0o700)
+    if expires_at_epoch is not None:
+        payload = json.dumps({"token": token, "expires_at": expires_at_epoch}) + "\n"
+    else:
+        payload = token + "\n"
+    fd = os.open(str(token_path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, payload.encode("utf-8"))
+    finally:
+        os.close(fd)
+    # G5 self-review: O_TRUNC on a PRE-EXISTING file keeps its old mode (the 0600
+    # argument applies at creation only) — re-chmod so a user-created 0644 token
+    # file cannot stay world-readable after rotation (F-7 class).
+    with contextlib.suppress(OSError):
+        os.chmod(token_path, 0o600)
+
+
+def load_or_create_token_with_expiry(token_path: Path, ttl_seconds: float) -> tuple[str, Optional[float]]:
+    """P12-T6 F-P12T3-4: resolve the channel token with optional TTL + rotation.
+
+    Returns ``(token, expires_at_monotonic_or_None)``:
+    - Env ``VISION_BRIDGE_TOKEN``: operator-managed, never expires (None).
+    - ``ttl_seconds <= 0``: legacy behavior — the file token is reused as-is with
+      no expiry (backward compatible; ``load_or_create_token`` semantics).
+    - ``ttl_seconds > 0``: v2 JSON file ``{"token", "expires_at" (epoch)}``. A
+      missing, legacy plain-text, corrupt or EXPIRED file rotates to a fresh
+      256-bit token with ``expires_at = now + ttl`` — the previous token is then
+      rejected (401), bounding the replay window of a one-time leak to the TTL
+      (P12-T3 F-P12T3-4: static eternal bearer). Clients recover by re-pairing
+      with the new token served at /token (loopback); there is no client retry
+      loop on auth rejection (P5-T4 contract, preserved).
+    """
+    env_tok = os.environ.get("VISION_BRIDGE_TOKEN", "").strip()
+    if env_tok:
+        return env_tok, None
+
+    if ttl_seconds <= 0:
+        return load_or_create_token(token_path), None
+
+    now_epoch = time.time()
+    if token_path.is_file():
+        try:
+            raw = token_path.read_text(encoding="utf-8").strip()
+        except OSError:
+            raw = ""
+        if raw:
+            try:
+                data = json.loads(raw)
+            except (json.JSONDecodeError, ValueError):
+                data = None
+            if isinstance(data, dict) and isinstance(data.get("token"), str) and len(data["token"]) >= 24:
+                expires_at = data.get("expires_at")
+                if isinstance(expires_at, (int, float)) and not isinstance(expires_at, bool) and expires_at > now_epoch:
+                    return data["token"], time.monotonic() + (expires_at - now_epoch)
+
+    # Rotate/create: fresh 256-bit token with expiry (v2 file, mode 0600).
+    token = secrets.token_hex(32)
+    expires_at_epoch = now_epoch + ttl_seconds
+    try:
+        _write_token_file(token_path, token, expires_at_epoch)
+        log.info("Created/rotated 256-bit bridge token at %s (mode 0600, TTL %.0fs)", token_path, ttl_seconds)
+    except OSError as exc:
+        log.warning("Could not persist bridge token file (%s); using in-memory token", exc)
+    return token, time.monotonic() + ttl_seconds
+
+
 def load_hermes_key(env_path: Path = DEFAULT_HERMES_ENV) -> str:
     env_key = os.environ.get("API_SERVER_KEY", "").strip()
     if env_key:
@@ -339,12 +461,24 @@ def _is_loopback_host_header(raw_host: str) -> bool:
     return hostname in _LOOPBACK_HOSTS
 
 
-def _is_loopback_origin(raw_origin: str) -> bool:
+def _is_loopback_origin(raw_origin: str, expected_port: Optional[int] = None) -> bool:
     if not raw_origin:
         return True
     parsed = urlparse(raw_origin)
     hostname = (parsed.hostname or "").lower()
-    return hostname in ("localhost", "127.0.0.1", "::1")
+    if hostname not in ("localhost", "127.0.0.1", "::1"):
+        return False
+    # P12-T6 F-11: pin the loopback Origin PORT to the serving port — any-port
+    # localhost acceptance let local-process/very-old-browser CSWSH shapes through
+    # (P12-T1 item 3 / P11-T2 F-11). An Origin without an explicit port implies
+    # 80 (http) / 443 (https); a malformed port fails closed.
+    if expected_port is not None:
+        try:
+            origin_port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        except ValueError:
+            return False
+        return origin_port == expected_port
+    return True
 
 
 def _has_proxy_headers(request: web.Request) -> bool:
@@ -359,7 +493,7 @@ def _is_direct_loopback_request(request: web.Request) -> bool:
     )
 
 
-def _is_allowed_ws_origin(request: web.Request) -> bool:
+def _is_allowed_ws_origin(request: web.Request, expected_port: Optional[int] = None) -> bool:
     """Prevent Cross-Site WebSocket Hijacking (CSWSH) from foreign browser origins.
     Native clients (iOS URLSessionWebSocketTask, Python/curl) omit Origin and are allowed.
     """
@@ -371,7 +505,14 @@ def _is_allowed_ws_origin(request: web.Request) -> bool:
     if not origin_host:
         return False
     if origin_host in ("localhost", "127.0.0.1", "::1"):
-        return True
+        # P12-T6 F-11: port-pinned loopback acceptance (see _is_loopback_origin).
+        if expected_port is None:
+            return True
+        try:
+            origin_port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        except ValueError:
+            return False
+        return origin_port == expected_port
     raw_host = (request.host or "").strip().lower()
     req_host = raw_host.split("]", 1)[0].lstrip("[") if raw_host.startswith("[") else raw_host.split(":", 1)[0]
     return bool(req_host and origin_host == req_host)
@@ -392,6 +533,14 @@ def process_image_bytes(raw: bytes, max_side: int = MAX_IMAGE_SIDE, quality: int
         raise ValueError(f"Image size out of bounds ({len(raw)} bytes, max {MAX_IMAGE_BYTES})")
     try:
         with Image.open(io.BytesIO(raw)) as img:
+            # P12-T6 NF-2/H-1: hard pixel cap checked BEFORE verify/decode — Pillow's
+            # MAX_IMAGE_PIXELS only errors above 2x (the 1x-2x warning zone decodes
+            # with ~4 bytes/pixel RAM: a 37KB/30MP upload cost ~164MB, P12-T1 H-1).
+            width, height = img.size
+            if width * height > MAX_IMAGE_PIXELS_HARD:
+                raise ValueError(
+                    f"Image pixel count exceeds hard cap ({width * height} > {MAX_IMAGE_PIXELS_HARD})"
+                )
             img.verify()
         with Image.open(io.BytesIO(raw)) as img:
             img = ImageOps.exif_transpose(img)
@@ -457,6 +606,10 @@ class VisionBridgeApp:
         self._http_client: Optional[ClientSession] = None
         self._cleanup_task: Optional[asyncio.Task[None]] = None
         self._preload_task: Optional[asyncio.Task[None]] = None
+        # P12-T6 F-4: per-IP concurrent WS connection counts (capped).
+        self._ws_ip_counts: dict[str, int] = {}
+        # P12-T6 F-P12T3-4: token TTL rotation task (started only when TTL > 0).
+        self._token_rotation_task: Optional[asyncio.Task[None]] = None
         self.audio_worker = AudioWorkerClient(config.audio_python, AUDIO_WORKER_SCRIPT)
 
     def create_web_app(self) -> web.Application:
@@ -488,8 +641,40 @@ class VisionBridgeApp:
             timeout=ClientTimeout(total=self.config.hermes_timeout, connect=5.0, sock_read=35.0)
         )
         self._cleanup_task = asyncio.create_task(self._gc_ephemeral_loop())
+        # P12-T6 F-P12T3-4: rotate the channel token when its TTL expires.
+        if self.config.token_ttl_seconds > 0 and self.config.token_expires_at is not None:
+            self._token_rotation_task = asyncio.create_task(self._token_rotation_loop())
         if (self.config.preload_stt or self.config.preload_tts) and self.audio_worker.available:
             self._preload_task = asyncio.create_task(self._preload_audio())
+
+    async def _token_rotation_loop(self) -> None:
+        """P12-T6 F-P12T3-4: rotate the channel token when its TTL expires.
+
+        The previous token is rejected (401) from that moment; clients recover by
+        re-pairing with the new token served at /token (loopback) — the client
+        schedules NO retry on auth rejection (P5-T4 contract, preserved positive
+        control F-P12T3-6). R7: no log line ever contains the token value.
+        """
+        try:
+            while True:
+                expires_at = self.config.token_expires_at
+                if expires_at is None:
+                    return
+                delay = max(0.05, expires_at - time.monotonic())
+                await asyncio.sleep(delay)
+                self._rotate_token()
+        except asyncio.CancelledError:
+            pass
+
+    def _rotate_token(self) -> None:
+        new_token = secrets.token_hex(32)
+        self.config.token = new_token
+        self.config.token_expires_at = time.monotonic() + self.config.token_ttl_seconds
+        try:
+            _write_token_file(self.config.token_path, new_token, time.time() + self.config.token_ttl_seconds)
+        except OSError as exc:
+            log.warning("Token rotated in memory but file persist failed: %s", exc)
+        log.info("Channel token rotated (TTL expired); previous token now rejected — re-pair via the status page")
 
     async def _preload_audio(self) -> None:
         try:
@@ -508,6 +693,8 @@ class VisionBridgeApp:
             self._cleanup_task.cancel()
         if self._preload_task and not self._preload_task.done():
             self._preload_task.cancel()
+        if self._token_rotation_task and not self._token_rotation_task.done():
+            self._token_rotation_task.cancel()
         for ws in list(self.ws_clients):
             with contextlib.suppress(Exception):
                 await ws.close()
@@ -539,21 +726,37 @@ class VisionBridgeApp:
                 return f"ts:{ts_user}"
         return remote
 
-    def _check_auth_status(self, request: web.Request) -> int:
-        """Returns 200 if authorized, 429 if rate-limited, 401 otherwise."""
-        key = self._rate_limit_key(request)
-        if self.rate_limiter.is_blocked(key):
-            return 429
+    def _presents_valid_token(self, request: web.Request) -> bool:
+        """P12-T6 F-2/F-3: NON-recording token check.
 
+        Used where an anonymous caller must still get a service (F-2 /health minimal
+        payload) or where a correct token must bypass the limiter (F-3 fairness):
+        failed attempts here are NEVER recorded, so unauthenticated polling cannot
+        poison the auth rate limiter.
+        """
         presented = ""
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
             presented = auth_header[7:].strip()
         elif self.config.allow_query_token:
             presented = request.query.get("token", "").strip()
+        return bool(presented) and hmac.compare_digest(
+            presented.encode("utf-8"), self.config.token.encode("utf-8")
+        )
 
-        if presented and hmac.compare_digest(presented.encode("utf-8"), self.config.token.encode("utf-8")):
+    def _check_auth_status(self, request: web.Request) -> int:
+        """Returns 200 if authorized, 429 if rate-limited, 401 otherwise."""
+        # P12-T6 F-3 fairness: a client presenting the CORRECT token is never
+        # rate-limited — the limiter gates only attempts that cannot prove the
+        # secret (a blocked IP must not lock out its legitimate client; P11-T2 F-3
+        # / p2 E3: correct token → 429 while blocked). Brute-force protection is
+        # unchanged: wrong/missing tokens still count and block per-IP.
+        if self._presents_valid_token(request):
             return 200
+
+        key = self._rate_limit_key(request)
+        if self.rate_limiter.is_blocked(key):
+            return 429
 
         self.rate_limiter.record_failure(key)
         return 401
@@ -604,7 +807,15 @@ class VisionBridgeApp:
             return web.FileResponse(STATUS_HTML_PATH)
         return web.Response(text="Vision Bridge running", content_type="text/plain")
 
-    async def handle_health(self, _request: web.Request) -> web.Response:
+    async def handle_health(self, request: web.Request) -> web.Response:
+        # P12-T6 F-2: unauthenticated /health is minimal ({status:"ok"} only) — no
+        # model/provider/clients/hermes/uptime disclosure to LAN peers (the bridge
+        # binds 0.0.0.0 by default). Authenticated callers (valid Bearer, checked
+        # WITHOUT recording failures) keep the rich payload for ops use. The iOS
+        # checkHealth() path decodes HealthResponse (status non-optional, rest
+        # optional) → unaffected by the trim.
+        if not self._presents_valid_token(request):
+            return web.json_response({"status": "ok"})
         hermes_status = await self._check_hermes_health()
         return web.json_response(
             {
@@ -641,7 +852,8 @@ class VisionBridgeApp:
         if sec_fetch_site and sec_fetch_site not in ("same-origin", "none"):
             return web.json_response({"error": "forbidden: cross-site request"}, status=403)
         origin = (request.headers.get("Origin") or "").strip()
-        if origin and not _is_loopback_origin(origin):
+        # P12-T6 F-11: loopback Origins are port-pinned to the serving port.
+        if origin and not _is_loopback_origin(origin, expected_port=self.config.port):
             return web.json_response({"error": "forbidden: invalid origin"}, status=403)
         return web.json_response(
             {"token": self.config.token},
@@ -841,7 +1053,15 @@ class VisionBridgeApp:
             return web.json_response({"error": "not found"}, status=404)
         entry = self.ephemeral_files.get(filename)
         if not entry or entry.expires_at <= time.monotonic() or not entry.path.is_file():
-            self.ephemeral_files.pop(filename, None)
+            # P12-T6 F-1: unlink BEFORE pop — a popped-but-unlinked entry is invisible
+            # to the GC sweep forever (orphaned TTS WAVs, unbounded disk growth; P12-T1
+            # item 11 / P11-T2 F-1, CONFIRMED live ×3). The temp_dir fallback also
+            # reclaims crash-orphaned files (created but never dict-registered) when
+            # their name is requested; filename is regex-validated (64-hex .wav).
+            popped = self.ephemeral_files.pop(filename, None)
+            target = popped.path if popped is not None else self.temp_dir / filename
+            with contextlib.suppress(OSError):
+                target.unlink(missing_ok=True)
             return web.json_response({"error": "expired"}, status=404)
         return web.FileResponse(entry.path, headers={"Cache-Control": "no-store"})
 
@@ -1005,26 +1225,55 @@ class VisionBridgeApp:
     # ── WebSocket Endpoint ────────────────────────────────────────────────
 
     async def handle_ws(self, request: web.Request) -> web.StreamResponse:
-        if not _is_allowed_ws_origin(request):
+        # P12-T6 F-11: loopback Origins port-pinned to the serving port.
+        if not _is_allowed_ws_origin(request, expected_port=self.config.port):
             return web.json_response({"error": "forbidden: invalid websocket origin"}, status=403)
         if err := self._require_auth(request):
             return err
 
+        # P12-T6 F-4: per-IP concurrent-connection cap (bounded WS surface; the
+        # P12-T1 flood probe accepted 25/25 connections with no cap). Check+increment
+        # is atomic here (single-threaded event loop, no await between). The try/finally
+        # starts immediately after the increment so a prepare() failure cannot leak the
+        # counter (G5 self-review finding).
+        ip_key = self._rate_limit_key(request)
+        if self._ws_ip_counts.get(ip_key, 0) >= MAX_WS_CLIENTS_PER_IP:
+            log.warning("WS connection cap (%d/IP) reached for %s — rejecting", MAX_WS_CLIENTS_PER_IP, ip_key)
+            return web.json_response({"error": "too many concurrent connections"}, status=429)
+        self._ws_ip_counts[ip_key] = self._ws_ip_counts.get(ip_key, 0) + 1
+
         ws = web.WebSocketResponse(max_msg_size=MAX_IMAGE_BYTES * 2, heartbeat=30.0)
-        await ws.prepare(request)
-        self.ws_clients.add(ws)
-        log.info("WS client connected from %s (total=%d)", request.remote, len(self.ws_clients))
-
-        await ws.send_str(json.dumps({"type": "status", "status": "connected"}))
-
         try:
+            await ws.prepare(request)
+            self.ws_clients.add(ws)
+            log.info("WS client connected from %s (total=%d)", request.remote, len(self.ws_clients))
+
+            await ws.send_str(json.dumps({"type": "status", "status": "connected"}))
+
+            # P12-T6 F-4: per-connection sliding-window message rate limit — exceeding
+            # it closes the connection (policy violation 1008). Legitimate clients send
+            # a few messages/minute; the cap only bounds authenticated flood shapes.
+            msg_times: deque[float] = deque()
             async for msg in ws:
                 if msg.type == WSMsgType.TEXT:
+                    now = time.monotonic()
+                    while msg_times and now - msg_times[0] > WS_MSG_WINDOW_SECONDS:
+                        msg_times.popleft()
+                    if len(msg_times) >= MAX_WS_MSGS_PER_WINDOW:
+                        log.warning("WS message rate limit exceeded for %s — closing (1008)", request.remote)
+                        await ws.close(code=1008, message=b"message rate limit exceeded")
+                        break
+                    msg_times.append(now)
                     await self._handle_ws_text(msg.data)
                 elif msg.type == WSMsgType.ERROR:
                     log.warning("WS error: %s", ws.exception())
         finally:
             self.ws_clients.discard(ws)
+            remaining = self._ws_ip_counts.get(ip_key, 1) - 1
+            if remaining > 0:
+                self._ws_ip_counts[ip_key] = remaining
+            else:
+                self._ws_ip_counts.pop(ip_key, None)
             log.info("WS client disconnected (total=%d)", len(self.ws_clients))
         return ws
 
@@ -1375,7 +1624,13 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--hermes-url", default=os.environ.get("HERMES_API_URL", "http://127.0.0.1:8642"))
     ap.add_argument("--model-profile", choices=list(MODEL_PROFILES.keys()), default=os.environ.get("VISION_BRIDGE_PROFILE", "qwen4-fast"))
     ap.add_argument("--tts-mode", choices=["chatterbox", "ios"], default=os.environ.get("VISION_BRIDGE_TTS", "chatterbox"))
-    ap.add_argument("--allow-query-token", action="store_true", help="Allow legacy ?token= query auth")
+    ap.add_argument("--allow-query-token", action="store_true", help="Allow legacy ?token= query auth (values are redacted from access logs — P12-T6 F-6)")
+    ap.add_argument("--token-ttl", type=float, default=0.0,
+                    help="Channel-token TTL in seconds; 0 = disabled (default, legacy behavior). "
+                         ">0 rotates the token on expiry (previous token rejected; re-pair via the "
+                         "status page). Env VISION_BRIDGE_TOKEN never expires.")
+    ap.add_argument("--token-path", default=str(DEFAULT_TOKEN_PATH),
+                    help="Persistent token file path (default ~/.config/vision-bridge/token)")
     ap.add_argument("--preload-stt", action="store_true", help="Warm-load Cohere Transcribe 2 at startup")
     ap.add_argument("--preload-tts", action="store_true", help="Warm-load Chatterbox Multilingual v3 at startup")
     return ap.parse_args()
@@ -1383,7 +1638,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    token = load_or_create_token()
+    token_path = Path(args.token_path)
+    token, token_expiry = load_or_create_token_with_expiry(token_path, args.token_ttl)
     hermes_key = load_hermes_key()
     if not hermes_key:
         log.warning("API_SERVER_KEY not found in env or ~/.hermes/.env — Hermes calls will fail until set!")
@@ -1398,6 +1654,9 @@ def main() -> None:
         provider=prof["provider"],
         model_profile=prof["id"],
         token=token,
+        token_ttl_seconds=args.token_ttl,
+        token_path=token_path,
+        token_expires_at=token_expiry,
         tts_mode=args.tts_mode,
         disable_thinking=prof["id"].endswith("-fast"),
         allow_query_token=args.allow_query_token,
