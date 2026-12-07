@@ -1,0 +1,52 @@
+# G4 Independent check — P12-T6 retest matrix (R13: original pentest probe mechanics re-run)
+
+Method: every fixed finding re-probed with the ORIGINAL pentest probe mechanics (probes copied/
+adapted from docs/merge-evidence/P12-T*/ — read-only references) against FINAL-code disposable
+instances on :18861-:18865 (R14; dummy tokens; live bridge :18790 PID 935 NEVER touched —
+verified LISTEN pre-work and post-cleanup). Swift probes compiled against .build-p12t6 HEAD libs.
+
+All runs exit 0 = retest PASS (probes are designed to exit non-zero on any failed assertion).
+
+═══════════════════════════════════════════════════════════════════════════════════════
+MATRIX (finding → original probe → retest run → verdict)
+═══════════════════════════════════════════════════════════════════════════════════════
+
+| # | Finding | Original probe (source) | Retest run (this task) | Verdict | Exit |
+|---|---|---|---|---|---|
+| 1 | F-P12T2-1 (HIGH) pairing host-policy bypass | P12-T2 probe_p12t2_pairing_bypass.swift (10/10: handler protected, store accepts, session consumer UNGATED) | probes/retest_pairing_gate.swift → logs/g4-retest-pairing-gate.log | **13/13 PASS — evil-host URL REJECTED at the session-consumer gate (bypass flipped); handler path unchanged; store characteristics documented** | 0 |
+| 2 | F-P12T5-1 backup manifest trust root | P12-T5 p12t5-data-at-rest-probe.swift tamper (T1 flip ACCEPTED, T3 injection ACCEPTED) | probes/retest_tamper.swift → logs/g4-retest-tamper.log | **11/11 PASS — T1 REJECTED (tampered bytes NOT installed), T3 REJECTED (marker NOT imported); T2/T4 unchanged; v1 compat restores; v2-no-sidecar fails closed** | 0 |
+| 3 | F-2/F-6/F-11/F-4/F-3 Low batch | P11-T2 p2 matrix (B1/B2, A6/C2, E-series) + P12-T1 attack_http/ws items 2/3/8 + P12-T3 storm S3 | probes/retest_low_batch.py → logs/g4-retest-low-batch-final.log | **12/12 PASS — unauth /health minimal; ?token= ABSENT from access log + [REDACTED] present; foreign-port origins 403 (/token+/ws) + serving-port controls 200; 9th WS conn 429; 12 wrong→401s, 13th→429, CORRECT-token-while-blocked→200** | 0 |
+| 4 | NF-2/H-1 upload decode amplification | P12-T1 attack_uploads.py (30MP DECODED 204 +164MB; H-1 ×3 concurrent +376MB) | probes/retest_uploads.py → logs/g4-retest-uploads-final.log | **4/4 PASS — 30MP → 400 in 0.01s (reject-before-decode); H-1 ×3 all 400, RSS amplification +80KB (CAPPED); 56MP unchanged; server healthy** | 0 |
+| 5 | F-P12T3-4 token replay/expiry | P12-T3 attack_replay.py (R1a/R1b/R1c/R2/R4 ALL REPLAY-SUCCESS — static eternal bearer) | probes/retest_replay_expiry.py → logs/g4-retest-replay-expiry-final.log | **10/10 PASS — captured-token replay FAILS post-expiry (WS REJECTED-401 + HTTP 401); rotated token works (re-pair flow); v2 file refreshed; restart closes secure (rotated persists, old dead)** | 0 |
+| 6 | F-1 expired /files orphan | P12-T1 attack_files_ttl.py (LIVE ORPHAN CONFIRMED ×3: post-expiry file STILL on disk) | probes/retest_ttl_orphan.py → logs/g4-retest-ttl-orphan-final.log | **PASS — post-expiry GET 404 + still-on-disk=False (NO orphan; unlink-before-pop)** | 0 |
+
+Run order note: rows 3-6 were re-run against the FINAL code (after the two G5 corrections) —
+logs/g4-retest-{low-batch,uploads,replay-expiry,ttl-orphan}-final.log. Rows 1-2 test library
+code (unchanged by the G5 bridge corrections). The earlier pre-G5 runs are preserved as
+logs/g4-retest-{low-batch,uploads,replay-expiry,ttl-orphan}.log — identical verdicts; the
+final-code runs are authoritative.
+
+═══════════════════════════════════════════════════════════════════════════════════════
+POSITIVE CONTROLS (preserve mandate — no regression)
+═══════════════════════════════════════════════════════════════════════════════════════
+
+| Control | Verification | Result |
+|---|---|---|
+| No offline cache (F-P12T3-5) | Static: zero file-write sinks added to Transport/Session (diff review); Session changes = gate + os_log line only | PRESERVED |
+| No retry storm on bad token (F-P12T3-6) | VisionBridgeClient untouched (handleAuthRejection: no retry — read-only verified); bridge live probe F-3a: 12 wrong tokens → 401×12 (no amplification), F-3b: 13th → 429 | PRESERVED |
+| Existing wire contract | bridge pytest 24/24 (10 old incl. the documented /health contract change); Swift suite 908/908 | PRESERVED |
+| Handler pairing path | Retest G4.2a-d identical to P12-T2 originals (A1-A4/D1 equivalents) | UNCHANGED |
+
+═══════════════════════════════════════════════════════════════════════════════════════
+INFRASTRUCTURE / CLEANUP EVIDENCE
+═══════════════════════════════════════════════════════════════════════════════════════
+
+- Launch: probes/launch_p12t6.sh → logs/g4-launch.log (4 bridges + mock hermes; unauth /health
+  minimal on all — F-2 live; TTL token file mode 600 at disposable path; :18790 PID 935 LISTEN).
+- Kill: probes/kill_p12t6.sh → ports 18861-18865 ALL FREE; NO STRAY PROCESSES; :18790 PID 935
+  still LISTEN (final cleanup verification appended to this log at closure).
+- R7: all tokens dummies (p12t6-dummy-*); host LAN IP appears only in bridge startup banners
+  (PD-1 class, same as P12-T1/T3 precedent — masked in this document; logs preserved unmodified).
+- Swift probe compiles: xcrun swiftc -sdk macosx -target arm64-apple-macos14.0
+  -I .build-p12t6/out/Products/Debug <probe> .build-p12t6/debug/lib{R0lling,RollingCaptureKit}.a
+  → exit 0 ×2 (DEV-1 toolchain).
