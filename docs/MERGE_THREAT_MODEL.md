@@ -387,4 +387,67 @@ Every scenario above maps to a P12 checklist item. Execution rules (R14/A5): dis
 - **R7 compliance:** no secret values appear in this document. The Keychain service name `com.johnak.visionbridge` is a functional identifier already present in the repo (citable per task contract); token *handling* is described, never reproduced. No real tokens/keys were read (the oracle token file and `~/.hermes/.env` were never opened).
 - **R10 compliance:** `~/vision-bridge` was read only; all citations are file:line from the oracle as it exists at analysis time.
 
+---
+
+## 8. P12-T6 remediation status (2026-12-10)
+
+Post-pentest remediation landed under task P12-T6 (evidence: `docs/merge-evidence/P12-T6/`,
+closure report: `docs/MERGE_PENTEST_REPORT.md`). Status changes to the boundaries/findings
+above, recorded here so this model reflects the CURRENT state:
+
+### 8.1 Fixed + retested (original probes re-run, R13 retest matrix in P12-T6 g4-independent.log)
+
+| Finding | Boundary | Fix (P12-T6) | Retest verdict |
+|---|---|---|---|
+| **F-P12T2-1 (HIGH)** — ungated Session pairing consumer | B2/B5 | `SessionPairingGate` (pure seam → `VisionBridgePairingParser` host allowlist) now gates `SessionViewModel.applyPairingURL`; rejected URLs never reach config/reconnect/save | evil-host URL → **REJECTED** (probe G4.1a); handler path unchanged; store-level syntax-only policy remains a documented defense-in-depth note (G4.3) |
+| **F-P12T3-4 (Medium)** — static eternal bearer token | B2 | Bridge token TTL + rotation: `--token-ttl`/`--token-path`; v2 token file (JSON + epoch expiry); expired → rotate (old token 401); env token never expires; client 401 behavior unchanged (no silent retry — P5-T4 contract preserved, F-P12T3-6 positive control) | captured token replay **FAILS post-expiry** on WS + HTTP planes (R3a/R3b); rotated token works (re-pair flow); restart dimension closes secure (R6) |
+| **F-1 (Medium)** — expired `/files` pop-without-unlink orphans | B7/B8 | `handle_file` unlink-before-pop (+ temp_dir fallback reclaims crash-orphans on request) | expired request leaves **NO orphan** (live TTL probe); GC blind-spot closed for the demonstrated path |
+| **NF-2/H-1 (Medium)** — PIL warning-zone decode amplification | B2 | Hard 25MP pixel cap checked from header dims BEFORE verify/decode (`MAX_IMAGE_PIXELS_HARD`) → 400 reject | 30MP bomb → **400 in 0.01s** (was: 204 decoded +164MB); H-1 concurrent ×3 amplification **+80KB** (was +376MB) |
+| **F-P12T5-1 (Medium per dispatch)** — backup manifest unauthenticated trust root | B7 | Manifest v2: per-file SHA-256 (`mediaHashes`) + `integrity.json` sidecar (SHA-256 + device-bound Keychain HMAC-SHA256 over exact manifest bytes); restore FAILS CLOSED on same-size tamper + content injection; v1 read-compat (warn-if-absent, size-only) | T1 same-size flip → **REJECTED**; T3 injection → **REJECTED**; T2/T4 unchanged fail-closed; v1 downgrade restores (compat); v2-without-sidecar fails closed |
+| F-2 (Low) — unauth `/health` disclosure | B2/B8 | Dual-mode: unauth → `{status:"ok"}` only (NON-recording check — never pollutes the limiter); Bearer → rich payload | unauth keys == `{status}`; auth rich ✓ (live probe F-2a/b) |
+| F-3 (Low) — limiter lockout/eviction fairness | B2 | Correct token bypasses the block (limiter gates only unproven attempts); eviction = last-failure LRU (expired pruned first) | correct-token-while-blocked → **200** (was 429); eviction order pinned by unit test |
+| F-4 (Low) — no WS caps | B2 | `MAX_WS_CLIENTS_PER_IP=8` (429 beyond) + per-conn 120 msgs/60s window → close(1008) | 9th conn → **429**; rate limit closes connection (live probes) |
+| F-6 (Low) — `?token=` in access log | B8 | `_AccessTokenRedactionFilter` on `aiohttp.access` (token= → [REDACTED]) | live curl: token **ABSENT** from log, `[REDACTED]` present (F-6 probe) |
+| F-11 (Low) — any-port localhost origin | B2 | Loopback Origin port pinned to the serving port (malformed port fails closed) on `/token` + `/ws` | foreign-port origin → **403** (was 200); serving-port control 200 (F-11a-e) |
+| F-P12T2-2 (Low, owned instances) — print() leaks | B8 | CaptureSessionViewModel sent-text + CameraManager QR/barcode value → os_log `.private` (VisionBridgeClient:341/:384 remain — NOT owned, residual in closure report) | source-contract tests pin zero `print(` with user content in owned files |
+
+### 8.2 Documentation-only (user accepted-risk / posture)
+
+- **F-14 / F-KN-6 (plaintext ws+bearer on LAN)** — **USER ACCEPTED-RISK** (2026-12-09 grill
+  decision, CONTINUITY.md): trusted home LAN; Tailscale Serve = hardened path. P12-T3
+  quantified the exposure (Bearer in cleartext upgrade header; C2S unmaskable via in-frame
+  key; S2C natively cleartext; active MITM tamper demonstrated). Documented in
+  `docs/PRIVACY-SECURITY.md` §6 L1 + README risk note. The new `--token-ttl` option (8.1)
+  bounds the replay window of a one-time token leak but does NOT encrypt the LAN path.
+- **F-P12T3-1 (TLS/pinning posture)** — no certificate pinning exists client-side; wss is
+  Tailscale-only (default trust, ts.net cert). LAN path has no TLS at all (= F-14 accepted).
+  Posture recorded here; optional `NSPinnedDomains`/pinning setting remains a backlog item
+  (owner: Transport, non-blocking). The `HermesEndpointAsfaleia` cleartext allowlist
+  (RFC1918/loopback/CGNAT) remains the effective app-layer control.
+- **F-P11T4-3 (bridge→Hermes unredacted)** — CONFIRMED by P12-T4 runtime (raw user text to
+  the configured `hermes_url`; no bridge-side redaction). Default `hermes_url` is
+  loopback-local (`127.0.0.1:8642`); a user-configured REMOTE gateway bypasses app-side
+  redaction (the redaction chain applies to provider requests, not the Hermes hop). B3
+  boundary note stands: loopback-local by default; remote configuration is a user decision.
+- **F-P12T4-3 (P8-T2 honest-table staleness)** — positive correction folded in: multi-split
+  phones + fullwidth/Arabic-Indic labeled AFM are now CAUGHT by the PII redactor (the P8-T2
+  table listed multi-split as "NOT caught"; robustness improved beyond documentation). No
+  code change; this note supersedes the stale table row for future readers.
+
+### 8.3 Residual (documented, non-blocking — owners in the closure report)
+
+- VisionBridgeClient.swift:341/:384 print() reply/sent-text prefixes (Transport — not owned
+  by P12-T6; F-P12T2-2 family, Low).
+- F-15 dead `.gateway` REST branch error-swallow (VisionBridgeClient.swift:355-358 —
+  currently UNREACHABLE: `bridge.mode` pinned `.channel`; Transport owner).
+- F-P12T3-3 reconnect backoff jitter (ReconnectBackoff.swift — Transport owner; deterministic
+  schedule, single-client impact bounded).
+- F-P12T3-2 tailscale script: `--show-pair-link` prints token to stdout
+  (enable-tailscale-serve.sh — not owned by P12-T6; the /health-tailnet part IS fixed via
+  the F-2 trim).
+- Store-level `CaptureGatewayPolicy` remains syntax-only (defense-in-depth note; the pairing
+  exploit chain is broken at BOTH consumers — handler allowlist + session gate).
+- Backup integrity key loss (device migration) → old v2 bundles fail closed (documented
+  tradeoff; v1 bundles keep read-compat).
+
 *End of document — P11-T1.*
