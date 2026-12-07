@@ -1,0 +1,26 @@
+[F-2a unauth /health minimal] status=200 keys=['status'] body={'status': 'ok'} -> PASS
+[F-2b auth /health rich] keys=['clients', 'hermes', 'mode', 'model', 'model_profile', 'provider', 'status', 'stt_engine', 'tts', 'tts_engine', 'uptime'] -> PASS
+[F-6 ?token= access-log redaction] HTTP 401 token-in-log=False redacted-present=True -> PASS
+[F-11a /token foreign-port origin] HTTP 403 -> PASS
+[F-11b /token serving-port origin] HTTP 200 -> PASS
+[F-11c /token no-origin native] HTTP 200 -> PASS
+[F-11d WS foreign-port origin] REJECTED-403 -> PASS
+[F-11e WS serving-port origin] first-frame=connected -> PASS
+[F-4 WS per-IP conn cap] 9th-conn status=429 -> PASS
+[F-3a 12 wrong tokens → 401×12] statuses={401} -> PASS
+[F-3b 13th wrong token → 429 (blocked)] HTTP True -> PASS
+[F-3c CORRECT token while blocked → 200] HTTP 200 -> PASS
+
+=== SUMMARY ===
+  PASS F-2a unauth /health minimal: status=200 keys=['status'] body={'status': 'ok'}
+  PASS F-2b auth /health rich: keys=['clients', 'hermes', 'mode', 'model', 'model_profile', 'provider', 'status', 'stt_engine', 'tts', 'tts_engine', 'uptime']
+  PASS F-6 ?token= access-log redaction: HTTP 401 token-in-log=False redacted-present=True
+  PASS F-11a /token foreign-port origin: HTTP 403
+  PASS F-11b /token serving-port origin: HTTP 200
+  PASS F-11c /token no-origin native: HTTP 200
+  PASS F-11d WS foreign-port origin: REJECTED-403
+  PASS F-11e WS serving-port origin: first-frame=connected
+  PASS F-4 WS per-IP conn cap: 9th-conn status=429
+  PASS F-3a 12 wrong tokens → 401×12: statuses={401}
+  PASS F-3b 13th wrong token → 429 (blocked): HTTP True
+  PASS F-3c CORRECT token while blocked → 200: HTTP 200

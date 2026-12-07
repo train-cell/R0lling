@@ -1,0 +1,10 @@
+--- health checks (unauth /health is now minimal {status:ok} — P12-T6 F-2) ---
+bridge :18861 /health -> 200 body={"status": "ok"}
+bridge :18863 /health -> 200 body={"status": "ok"}
+bridge :18864 /health -> 200 body={"status": "ok"}
+bridge :18865 /health -> 200 body={"status": "ok"}
+mock   :18862 /health -> 200
+--- TTL token file created (v2 JSON, disposable path) ---
+token file exists: mode 600
+--- live :18790 untouched check (must still be PID 935) ---
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
