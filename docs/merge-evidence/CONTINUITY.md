@@ -108,3 +108,9 @@ RETEST: original reviewers retest each fix (R13); P12-T6 closure doc = docs/MERG
 - LAN-IP pattern (192.168.x.x): **25 files** — MIXED: real host LAN IPs in bridge startup-banner logs (P12-T1 run-*-bridge.log ×3, P11-T3 run1/run2-bridge.log, P4-T4 g4 log, P5-T3 g2 log, P2-T1 README+g4 log) vs SYNTHETIC boundary fixtures (10.0.0.x / 192.168.x.x/.99 / 172.x in probes/tests — P11-T5 ruled NOT personal, KEEP).
 - ~ absolute paths: **155 files** (evidence logs + some docs).
 - P13-T4 must: distinguish real-host vs synthetic per file; redact real-host IPs + user paths in WORKING TREE; document git-history rewrite (filter-repo/BFG) as the pre-push step (no push inside this goal per R1); re-run secret scan post-redaction; produce docs/MERGE_LEAK_GATE.md verdict.
+
+## GOAL COMPLETE (2026-12-10)
+- ALL phases P0–P13 CLOSED + UD-1/2/3 DONE. Plan tasks: 57 DONE + 2 BLOCKED-documented (P1-T3, P3-T4 — DEV-3 VM-only hardware probes, never faked).
+- Final state: suite **908/908** · bridge pytest **24/24** · guards **5/5** · parity sweeps P1–P13 committed (final: 13 gaps, all attributed/policy-justified) · inventory **21/21 PORTED + 82 VERIFIED, 0 MISSING**.
+- Version **1.1.0 (build 2)**; unsigned xcarchive+IPA local-only OUTSIDE repo; **NO push (R1)** — leak gate G7 CONDITIONAL PASS: push requires redaction commit + history rewrite (filter-repo) + explicit user authorization.
+- Evidence: docs/merge-evidence/** (per-task + parity P1–P13) · §13 ledger · CONTINUITY (this file) · MERGE_FINAL_AUDIT · MERGE_HANDOFF · MERGE_LEAK_GATE · MERGE_PENTEST_REPORT · MERGE_RED_TEAM_REPORT.
