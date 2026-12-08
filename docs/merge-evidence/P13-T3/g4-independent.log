@@ -1,0 +1,18 @@
+# G4 Independent — P13-T3: evidence index re-verification (folder + README on disk)
+# Method: file-existence test loop over 8 index entries (different from primary ls listing)
+# Date: 2026-12-10 00:13 UTC
+
+PASS docs/merge-evidence/P0-T1/ (folder + README.md present)
+PASS docs/merge-evidence/P9-T2/ (folder + README.md present)
+PASS docs/merge-evidence/P12-T6/ (folder + README.md present)
+PASS docs/merge-evidence/UD-1-2/ (folder + README.md present)
+PASS docs/merge-evidence/UD-3/ (folder + README.md present)
+PASS docs/merge-evidence/parity/P12/ (folder + README.md present)
+PASS docs/merge-evidence/P13-T1/ (folder + README.md present)
+PASS docs/merge-evidence/P13-T2/ (folder + README.md present)
+
+loop-exit=0 (0 = all 8/8 index entries verified)
+
+# Handoff doc final state check:
+PASS docs/MERGE_HANDOFF.md exists (179 lines)
+doc-check-exit=0
