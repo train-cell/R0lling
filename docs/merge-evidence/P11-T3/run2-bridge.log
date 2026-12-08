@@ -1,4 +1,4 @@
-2026-12-09 16:10:51,442 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18823 (LAN: 192.168.1.158:18823)
+2026-12-09 16:10:51,442 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18823 (LAN: [REDACTED-LAN-IP]:18823)
 2026-12-09 16:10:51,442 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18824 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
 2026-12-09 16:10:51,443 INFO [vision-bridge] Open http://127.0.0.1:18823 on this Mac for status & token copy
 2026-12-09 16:10:51,825 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:16:10:51 +0200] "GET /health HTTP/1.1" 200 502 "-" "Python/3.12 aiohttp/3.14.5"
