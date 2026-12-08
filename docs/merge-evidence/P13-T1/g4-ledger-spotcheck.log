@@ -1,0 +1,12 @@
+P1-T1    README:Y logs:0 files:5
+P4-T2    README:Y logs:0 files:4
+P6-T1    README:Y logs:0 files:12
+P9-T2    README:Y logs:0 files:3
+P11-T5   README:Y logs:0 files:7
+P12-T6   README:Y logs:25 files:50
+== total task evidence dirs ==
+      58
+MISSING EVIDENCE DIR: UD-1
+MISSING EVIDENCE DIR: UD-2
+ledger tasks checked (excl P13-T*): 58
+missing dirs: 2
