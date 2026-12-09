@@ -1,4 +1,4 @@
-2026-12-09 23:25:23,940 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18805 (LAN: 192.168.1.158:18805)
+2026-12-09 23:25:23,940 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18805 (LAN: [REDACTED-LAN-IP]:18805)
 2026-12-09 23:25:23,940 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18806 | TTS: chatterbox | STT: cohere-transcribe-2 | Token: [configured]
 2026-12-09 23:25:23,940 INFO [vision-bridge] Open http://127.0.0.1:18805 on this Mac for status & token copy
 2026-12-09 23:25:26,352 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:25:26 +0200] "GET /health HTTP/1.1" 200 508 "-" "curl/8.7.1"
