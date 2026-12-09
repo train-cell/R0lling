@@ -1,5 +1,5 @@
 2026-12-10 01:40:27,384 INFO [vision-bridge] Created/rotated 256-bit bridge token at ~/antigarvity/R0lling/docs/merge-evidence/P12-T6/probes/tmp/token (mode 0600, TTL 6s)
-2026-12-10 01:40:27,389 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18865 (LAN: 192.168.1.158:18865)
+2026-12-10 01:40:27,389 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18865 (LAN: [REDACTED-LAN-IP]:18865)
 2026-12-10 01:40:27,389 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18862 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
 2026-12-10 01:40:27,389 INFO [vision-bridge] Open http://127.0.0.1:18865 on this Mac for status & token copy
 2026-12-10 01:40:29,833 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:01:40:29 +0200] "GET /health HTTP/1.1" 200 261 "-" "curl/8.7.1"
