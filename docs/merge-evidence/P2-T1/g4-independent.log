@@ -23,7 +23,7 @@ Session/CaptureSessionViewModel.swift                         628    644     16
 
 --- G4d · logic-equivalence proof (normalize: strip comments/guards/public keywords; reverse IP redaction on source side) ---
 All 11 files LOGIC-EQUIV except the 3 documented adaptations:
-  1. CaptureConfig.swift: gatewayHost default 192.168.1.158 -> 127.0.0.1 (R7 redaction, 2 sites)
+  1. CaptureConfig.swift: gatewayHost default [REDACTED-LAN-IP] -> 127.0.0.1 (R7 redaction, 2 sites)
   2. SpeechManager.swift: 'private enum WAVEncoder' -> 'enum WAVEncoder' (internal test seam)
   3. CaptureSessionViewModel.swift: +Notification.Name.visionBridgePairingURL block (moved from ClaudeVisionApp.swift, not in P2-T1 move list)
 Line-count deltas equal documented adaptation lines exactly:
