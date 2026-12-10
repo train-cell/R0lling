@@ -102,7 +102,10 @@ public struct SettingsView: View {
                             .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 precedent: 7.21:1 on card
                     }
 
-                    if MetaDATStreamBridge.einaiLiveYlopoiimeno {
+                    // BND-1: gate reads the CaptureKit-mediated availability (no direct MWDAT
+                    // reference in R0lling). On DAT-linked builds the simulation toggle is
+                    // shown (live opt-in via GlassesAdapterFactory); elsewhere "simulation only".
+                    if GlassesAdapterFactory.isLiveGlassesAvailable {
                         // UD-1: full Greek (was «Simulation Mode (Δοκιμή χωρίς γυαλιά)»).
                         Toggle("Λειτουργία Προσομοίωσης (Δοκιμή χωρίς γυαλιά)", isOn: $simulationMode)
                             .onChange(of: simulationMode) { _, val in
