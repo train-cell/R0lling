@@ -389,6 +389,13 @@ public final class AppState: ObservableObject {
         }
     }
 
+    /// DAT maintenance: ανοίγει την οθόνη ενημέρωσης του DAT app στα γυαλιά μέσω Meta AI
+    /// (μέσω του ενεργού adapter· false όταν τρέχει simulation ή δεν υπάρχει DAT platform).
+    @discardableResult
+    public func openGlassesAppUpdate() async -> Bool {
+        await activeGlassesAdapter.openGlassesAppUpdateInMetaAI()
+    }
+
     public func toggleGlassesConnection() async {
         isSimulationMode = await activeGlassesAdapter.isSimulationMode
         switch glassesState {

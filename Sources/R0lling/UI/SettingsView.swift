@@ -102,6 +102,22 @@ public struct SettingsView: View {
                             .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 precedent: 7.21:1 on card
                     }
 
+                    // DAT maintenance handoff: opens Meta AI's glasses DAT app update screen
+                    // (Wearables.openDATGlassesAppUpdate()). Required when the glasses report
+                    // `datAppOnTheGlassesUpdateRequired` before a camera stream can start.
+                    Button(action: {
+                        Task {
+                            let opened = await appState.openGlassesAppUpdate()
+                            if !opened {
+                                appState.showToast("Η ενημέρωση DAT app απαιτεί iOS build με DAT και πραγματικά γυαλιά.")
+                            }
+                        }
+                    }) {
+                        Text("Ενημέρωση εφαρμογής γυαλιών DAT στο Meta AI")
+                            .foregroundColor(R0llingTheme.accentLavender)
+                    }
+                    .disabled(appState.glassesState.isConnectionAttemptInProgress)
+
                     // BND-1: gate reads the CaptureKit-mediated availability (no direct MWDAT
                     // reference in R0lling). On DAT-linked builds the simulation toggle is
                     // shown (live opt-in via GlassesAdapterFactory); elsewhere "simulation only".

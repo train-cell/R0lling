@@ -101,4 +101,14 @@ public protocol MetaGlassesAdapterProtocol: Sendable {
     func setSensorFeedSink(_ sink: (any GlassesSensorFeedSink)?) async
     /// Ενημέρωση πολιτικής reconnect / background.
     func setReconnectPolicy(_ policy: GlassesReconnectPolicy) async
+    /// DAT maintenance: ανοίγει την οθόνη του Meta AI για ενημέρωση του DAT app πάνω στα γυαλιά
+    /// (`Wearables.openDATGlassesAppUpdate()`). Επιστρέφει `false` όταν ο ενεργός adapter δεν
+    /// έχει DAT path (simulation / macOS test build).
+    func openGlassesAppUpdateInMetaAI() async -> Bool
+}
+
+public extension MetaGlassesAdapterProtocol {
+    /// Default: no DAT path. The simulation adapter (D4) stays untouched and the iOS live
+    /// adapter overrides this with the real Meta AI update handoff.
+    func openGlassesAppUpdateInMetaAI() async -> Bool { false }
 }

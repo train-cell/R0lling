@@ -74,7 +74,13 @@
 	<array>
 		<string>fb-viewapp</string>
 	</array>
-	<!-- Developer Mode configuration; production credentials must come from the user's Meta Developer Center project. -->
+	<!-- Developer Mode configuration; production credentials must come from the user's Meta Developer Center project.
+	     PURE Developer Mode: with MetaAppID=0 and an empty ClientToken, TeamID must stay ABSENT.
+	     A TeamID without a ClientToken is a partial attestation configuration and the DAT SDK
+	     rejects registration with RegistrationError.configurationInvalid (error 1) before
+	     Meta AI can even show the approval sheet (verified in the vision-bridge device session).
+	     Add MetaAppID + ClientToken + TeamID together only when real Meta Developer Center
+	     credentials are available. -->
 	<key>MWDAT</key>
 	<dict>
 		<key>AppLinkURLScheme</key>
@@ -83,8 +89,6 @@
 		<string>0</string>
 		<key>ClientToken</key>
 		<string></string>
-		<key>TeamID</key>
-		<string>$(DEVELOPMENT_TEAM)</string>
 		<key>Analytics</key>
 		<dict>
 			<key>OptOut</key>
