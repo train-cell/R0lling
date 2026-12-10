@@ -27,6 +27,13 @@ verification used Xcode 27.2) and Swift 5 language mode with the StrictConcurren
 feature. The iOS host targets iOS 17.2. These settings do not establish Swift 6 concurrency
 compliance.
 
+## Documentation & Release Notes
+
+* **[Changelog](CHANGELOG.md):** Full release notes — Vision Bridge merge milestone (v1.3.0), Multi-Agent production gates, structured telemetry, and the 20 strategic innovations.
+* **[Agent Engineering Handoff Report](docs/AGENT_HANDOFF_REPORT.md):** Detailed architectural structure breakdown, subsystem invariants, and multi-agent lane handoffs.
+* **[Grand Security & Local-Only Audit Report](docs/GRAND_SECURITY_AND_LOCAL_AUDIT_REPORT.md):** Formal Zero-Trust verification of 100% Local-First / Air-Gap compliance, Zero-PII observability, hardware crypto vault, and edge-case fuzzing defense.
+* **[Master Smoke Test Runner](verification/run_all_smoke_tests.py):** Unified 6-gate zero-trust quality gate runner (`python verification/run_all_smoke_tests.py`).
+
 ## Quick start
 
 Full walkthrough (verified command-by-command in the P9-T3 documentation walkthrough):
