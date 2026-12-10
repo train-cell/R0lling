@@ -47,3 +47,8 @@ bridge/*.log
 .env
 .env.*
 
+
+# build scratch — never commit
+Apps/R0llingApp/build-sim*/
+*.o
+.build-*/
