@@ -44,3 +44,15 @@ Product: build-sim-bnd1/Debug-iphonesimulator/R0llingApp.app/R0llingApp — Mach
 Note: the two earlier sub-agent sim-build attempts died on host Metal/GPU OOM (oMLX ~37GB +
   concurrency). This orchestrator-run attempt succeeded with 50% free memory and a single
   process, so the DEV-16 env blocker did NOT materialize for BND-1.
+
+## DoD-6 re-verification addendum (final audit, post-BND-1 commit): Release config SUCCEEDED
+$ cd Apps/R0llingApp && DEVELOPER_DIR=$DEVELOPER_DIR xcodebuild build \
+    -project R0llingApp.xcodeproj -scheme R0llingApp -configuration Release \
+    -destination "generic/platform=iOS Simulator" \
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+    BUILD_DIR="${PWD}/build-sim-bnd1-release"
+** BUILD SUCCEEDED **   (RELEASE_SIMBUILD_EXIT=0; 0 real compile-error diagnostics)
+Product: build-sim-bnd1-release/Release-iphonesimulator/R0llingApp.app/R0llingApp (+ .dSYM).
+DoD-6 now fully re-verified after BND-1: BOTH Debug (above) and Release iOS-Simulator
+configurations build green; the P13-T2 device Release archive predates BND-1 but the source
+surface it covered is unchanged except the Glasses adapter/gate (compile-proven here).

@@ -42,11 +42,11 @@ No `.env`, token/key/hermes/cohere credential files tracked (`git ls-files` grep
 | Logs | bridge startup-banner LAN IPs + build-log user paths were the exposure vector | redacted in tree; history rewrite §6 |
 | Screenshots (74 tracked PNGs) | app icons + simulator UI evidence; journal screenshot visually verified = synthetic probe content ("G4 probe capture" entry), no personal data | KEEP — synthetic UI evidence |
 
-## 4. Redaction log (DEV-15 candidate — orchestrator-authorized narrow amendment)
+## 4. Redaction log (DEV-15 — orchestrator-authorized narrow amendment)
 
 Amendment: mechanical masked redaction of REAL host LAN IPs + `/Users/<name>` absolute paths in
 `docs/merge-evidence/**` and `docs/**` only; synthetic fixtures, source/tests code and Info.plist
-placeholders explicitly excluded. Recorded here as **DEV-15 candidate** for the deviations ledger.
+placeholders explicitly excluded. Formally logged as **DEV-15** in `docs/MERGE_DEVIATIONS.md`.
 
 - **Files changed:** 192 (full list: `docs/merge-evidence/P13-T4/redaction-filelist.txt`; every path under `docs/**` — zero non-docs edits).
 - **Replacements:** 13,418 × `/Users/<username>` → `~/` · 22 × real-host LAN IP → `[REDACTED-LAN-IP]` · 2 × doc-example `.50`-class → `192.0.2.50` (TEST-NET-1). **Total 13,442.**
