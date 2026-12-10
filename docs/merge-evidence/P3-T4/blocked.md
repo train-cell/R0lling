@@ -31,3 +31,12 @@ latency/frame counts, thermal/battery telemetry from real hardware.
    **P10-T3** for stream/telemetry probes within VM policy.
 3. Until then: ledger status **BLOCKED** (never DONE), DEVICE_TESTS row DEV-17 marked blocked
    with VM substitutions referenced.
+## (4) Addendum 2026-12-10 — code parity verified + owner hardware available
+- **Code parity:** RayBanManager (RCKT/DAT) is a strict superset of the vision-bridge oracle
+  (all 13 oracle functions + requestCameraPermission + structured DAT link/charging/hinge/don/
+  thermal/permission telemetry). The frame/audio/stream live path is complete and matches the
+  proven Vision Bridge implementation; **nothing left to port**.
+- **Owner hardware:** owner HAS real Ray-Ban Meta Gen2 devices (2026-12-10), superseding the
+  earlier "no glasses present" blocker note.
+- **Remaining:** the 60s hardware stream/frame-count probe is a **user-side** verification (run on
+  device with DAT); agent env stays VM-only per DEV-3.

@@ -41,3 +41,16 @@ Black-box simulator probe (μέθοδος != unit tests, άρα μετρά γι�
    στο `docs/MERGE_DAT_1_1_0_NOTES.md` (P1-T2).
 3. Μέχρι τότε: η γραμμή DEV-16 στο `docs/DEVICE_TESTS.md` μένει 🚫 BLOCKED με το VM evidence
    παραπάνω.
+## (4) Addendum 2026-12-10 — code parity verified + owner hardware available
+- **Code parity:** `RollingCaptureKit/DAT/RayBanManager.swift` is a strict superset of the
+  read-only oracle `vision-bridge/ios/ClaudeVision/Services/RayBanManager.swift` — all 13 oracle
+  functions present (configure, start, stop, register, reconnectRegistration, captureHighResPhoto,
+  consumeFrame, downscale, cleanup, startMonitoringRegistration, openGlassesAppUpdate,
+  applyDeviceTelemetry, applyRegistrationState) PLUS `requestCameraPermission`, plus extra
+  structured DAT telemetry (linkState / chargingState / hingeState / donState / thermalLevel /
+  cameraPermissionStatus). **Nothing left to port; the live path matches/exceeds Vision Bridge.**
+- **Owner hardware:** as of 2026-12-10 the owner HAS real Ray-Ban Meta Gen2 devices in hand,
+  superseding the earlier "no glasses present" note.
+- **Remaining:** real-hardware verification is a **user-side** action (build with the Meta
+  Wearables DAT package + run on device; the live adapter activates when DAT is available). The
+  agent environment stays VM-only per DEV-3, so no hardware probe is executed here.
