@@ -10,10 +10,11 @@ import RollingCaptureKit
 // real-DAT paths stay #if-guarded in Sources).
 //
 // Contract oracles (read, not invented):
-//   - MetaGlassesComplianceTests.swift: fail-closed DAT hooks + honest battery (nil when
-//     disconnected) + A06 generation semantics (stale handshake must not overwrite a newer
-//     attempt; cancellation clears .connecting → .disconnected). The simulation adapter and
-//     MetaDATStreamBridge pins stay untouched (D4) — this file only adds the live adapter.
+//   - MetaGlassesComplianceTests.swift: honest battery (nil when disconnected) + A06
+//     generation semantics (stale handshake must not overwrite a newer attempt; cancellation
+//     clears .connecting → .disconnected). The simulation adapter pins stay untouched (D4) —
+//     this file only adds the live adapter. (BND-1: the former fail-closed MetaDATStreamBridge
+//     hook pins were removed with the superseded bridge; see BND1BoundaryGuardTests.)
 //   - FrameSourceContractTests.swift: fake-source lifecycle semantics (idempotent start,
 //     non-destructive consumeFrame, .connecting before async work).
 //   - MetaGlassesAdapter.swift (simulation): error taxonomy shape, A07 lifecycle behavior
