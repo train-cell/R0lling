@@ -114,3 +114,24 @@ RETEST: original reviewers retest each fix (R13); P12-T6 closure doc = docs/MERG
 - Final state: suite **908/908** · bridge pytest **24/24** · guards **5/5** · parity sweeps P1–P13 committed (final: 13 gaps, all attributed/policy-justified) · inventory **21/21 PORTED + 82 VERIFIED, 0 MISSING**.
 - Version **1.1.0 (build 2)**; unsigned xcarchive+IPA local-only OUTSIDE repo; **NO push (R1)** — leak gate G7 CONDITIONAL PASS: push requires redaction commit + history rewrite (filter-repo) + explicit user authorization.
 - Evidence: docs/merge-evidence/** (per-task + parity P1–P13) · §13 ledger · CONTINUITY (this file) · MERGE_FINAL_AUDIT · MERGE_HANDOFF · MERGE_LEAK_GATE · MERGE_PENTEST_REPORT · MERGE_RED_TEAM_REPORT.
+
+## Post-audit §4 boundary remediation — BND-1 (2026-12-10, orchestrator-executed)
+- Trigger: user-requested full-plan re-audit ("read the ENTIRE plan from line 1 … from every angle")
+  found ONE real §4 violation: `Sources/R0lling/Glasses/MetaDATStreamBridge.swift:4-5` imported
+  MWDATCore + MWDATCamera directly (the only such file in Sources/R0lling).
+- Approach (b) EXECUTED: bridge DELETED (+ its private MetaDATH264Encoder); `MetaGlassesAdapter`
+  rewritten simulation-only (D4 — no `#if canImport(MWDAT*)` live branches, `isSimulationMode==true`,
+  `toggleSimulationMode` a factory-owned no-op); SettingsView:105 gate repointed to
+  `GlassesAdapterFactory.isLiveGlassesAvailable`; superseded bridge fail-closed test removed from
+  MetaGlassesComplianceTests; NEW `BND1BoundaryGuardTests` (3 source-scan/behavior pins) locks the
+  invariant. Live capability PRESERVED via `LiveMetaGlassesAdapter`/`RayBanManager` (unchanged).
+- Two sub-agent attempts died on host Metal/GPU OOM during sim builds; orchestrator completed it
+  personally (user: "Δεν χρησιμοποιείς sub-agent. Τα κάνεις όλα μόνος σου").
+- Verification: suite **910/910** (RCKT 304 + R0lling 606 = 604 +3 BND1 −1 removed) · guards **5/5** ·
+  portable cancellation probe PASS · **sim BUILD SUCCEEDED** (iOS Simulator, single attempt, .app
+  universal binary — DEV-16 env blocker did NOT materialize) · boundary grep zero hits.
+- PRE-EXISTING finding (NOT BND-1, deferred out of scope): `verification/run_portable_source_probes.sh`
+  ai-privacy block fails to compile AIRouter.swift (imports RollingCaptureKit since P8; the standalone
+  swiftc probe never provides that module). Never caught because CI is PENDING/never-pushed (R1) and
+  the 5 verify_*.py guards don't run it. Recommended separate follow-up.
+- Ledger: §13 row BND-1 = DONE (63 task rows: 61 DONE + 2 BLOCKED). Evidence: docs/merge-evidence/BND-1/.
