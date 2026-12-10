@@ -1,4 +1,4 @@
-2026-12-09 12:16:37,924 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18800 (LAN: 192.168.1.159:18800)
+2026-12-09 12:16:37,924 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18800 (LAN: [REDACTED-LAN-IP]:18800)
 2026-12-09 12:16:37,924 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18801 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
 2026-12-09 12:16:37,924 INFO [vision-bridge] Open http://127.0.0.1:18800 on this Mac for status & token copy
 2026-12-09 12:16:44,926 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
