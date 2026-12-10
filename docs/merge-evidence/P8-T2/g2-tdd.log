@@ -1,0 +1,809 @@
+=== P8-T2 G2 RED — 2026-12-09T10:30:14Z ===
+Command: swift test --scratch-path .build-p8t2 --filter PIIRedactionBypassTests
+State: tests written FIRST; production sources UNCHANGED (OutboundPIIRedactor/OpenAIChatRequestBuilder at HEAD 316d3c9)
+
+Building for debugging...
+[1 / 31] R0lling
+[3 / 25] RollingCaptureKitTests-product
+[22 / 63] R0llingTests-product
+[30 / 63] R0llingTests-product
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TelemetryMappingTests.swift:170:66: [1;33mwarning: [1;39massuming you mean 'Optional<DATThermalLevel>.none'; did you mean 'DATThermalLevel.none' instead?[0;0m
+[0;36m168 |[0;0m         // light/none/unknown produce no WARNING (light stays visible via thermalDisplay).
+[0;36m169 |[0;0m         XCTAssertNil(GlassesTelemetryMapping.thermalWarningText(.light))
+[0;36m170 |[0;0m         XCTAssertNil(GlassesTelemetryMapping.thermalWarningText(.none))
+    [0;36m|[0;0m                                                                 |`- [1;33mwarning: [1;39massuming you mean 'Optional<DATThermalLevel>.none'; did you mean 'DATThermalLevel.none' instead?[0;0m
+    [0;36m|[0;0m                                                                 |- [1;39mnote: [1;39mexplicitly specify 'Optional' to silence this warning[0;0m
+    [0;36m|[0;0m                                                                 `- [1;39mnote: [1;39muse 'DATThermalLevel.none' instead[0;0m
+[0;36m171 |[0;0m         XCTAssertNil(GlassesTelemetryMapping.thermalWarningText(.unknown))
+[0;36m172 |[0;0m         XCTAssertNil(GlassesTelemetryMapping.thermalWarningText(nil))
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/ConfigMigrationTests.swift:430:28: [1;33mwarning: [1;39mreference to static property 'testOverride' is not concurrency-safe because it involves shared mutable state; this is an error in the Swift 6 language mode[0;0m
+[0;36m428 |[0;0m         let persisting = FakeSettingsPersisting()
+[0;36m429 |[0;0m         let secrets = FakeSecretsStoring()
+[0;36m430 |[0;0m         CaptureConfigStore.testOverride = CaptureConfigStore(persisting: persisting, secrets: secrets)
+    [0;36m|[0;0m                            `- [1;33mwarning: [1;39mreference to static property 'testOverride' is not concurrency-safe because it involves shared mutable state; this is an error in the Swift 6 language mode[0;0m
+[0;36m431 |[0;0m         defer { CaptureConfigStore.testOverride = nil }
+[0;36m432 |[0;0m 
+
+RollingCaptureKit.CaptureConfigStore.testOverride:2:21: [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m1 |[0;0m struct CaptureConfigStore {
+[0;36m2 |[0;0m internal static var testOverride: RollingCaptureKit.CaptureConfigStore?}
+  [0;36m|[0;0m                     `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m3 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/ConfigMigrationTests.swift:431:36: [1;33mwarning: [1;39mreference to static property 'testOverride' is not concurrency-safe because it involves shared mutable state; this is an error in the Swift 6 language mode[0;0m
+[0;36m429 |[0;0m         let secrets = FakeSecretsStoring()
+[0;36m430 |[0;0m         CaptureConfigStore.testOverride = CaptureConfigStore(persisting: persisting, secrets: secrets)
+[0;36m431 |[0;0m         defer { CaptureConfigStore.testOverride = nil }
+    [0;36m|[0;0m                                    `- [1;33mwarning: [1;39mreference to static property 'testOverride' is not concurrency-safe because it involves shared mutable state; this is an error in the Swift 6 language mode[0;0m
+[0;36m432 |[0;0m 
+[0;36m433 |[0;0m         var config = ClaudeConfig()
+
+RollingCaptureKit.CaptureConfigStore.testOverride:2:21: [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m1 |[0;0m struct CaptureConfigStore {
+[0;36m2 |[0;0m internal static var testOverride: RollingCaptureKit.CaptureConfigStore?}
+  [0;36m|[0;0m                     `- [1;39mnote: [1;39mstatic property declared here[0;0m
+[0;36m3 |[0;0m 
+[39 / 63] RollingCaptureKitTests-product
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CameraSourceSwitchingTests.swift:266:43: [1;33mwarning: [1;39mimmutable value 'log' was never used; consider replacing with '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m264 |[0;0m     @MainActor
+[0;36m265 |[0;0m     func testTeardownIncompleteRefusesToStartSecondSession() throws {
+[0;36m266 |[0;0m         let (coordinator, iphone, rayBan, log) = makeCoordinator()
+    [0;36m|[0;0m                                           `- [1;33mwarning: [1;39mimmutable value 'log' was never used; consider replacing with '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m267 |[0;0m         try coordinator.activate(.rayBan)
+[0;36m268 |[0;0m         rayBan.zombieOnStop = true
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:98:21: [1;33mwarning: [1;39mimmutable value 'expected' was never used; consider replacing with '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m96 |[0;0m 
+ [0;36m97 |[0;0m         let expectedDelays: [TimeInterval] = [2.0, 4.0, 8.0]
+ [0;36m98 |[0;0m         for (index, expected) in expectedDelays.enumerated() {
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mimmutable value 'expected' was never used; consider replacing with '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+ [0;36m99 |[0;0m             fake.fail(NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "unreachable \(index)"]))
+[0;36m100 |[0;0m             fake.close() // same generation — must be deduplicated, not double-scheduled
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:349:13: [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m347 |[0;0m         bridge.onStatus = { statuses.append($0) }
+[0;36m348 |[0;0m 
+[0;36m349 |[0;0m         var rotated = makeConfig(token: "token-B-not-real")
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m350 |[0;0m         bridge.updateConfig(rotated)
+[0;36m351 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:413:13: [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m411 |[0;0m         let connectsAfterDisconnect = fake.connectCalls.count
+[0;36m412 |[0;0m 
+[0;36m413 |[0;0m         var rotated = makeConfig(token: "token-B-not-real")
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m414 |[0;0m         bridge.updateConfig(rotated)
+[0;36m415 |[0;0m 
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:433:13: [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m431 |[0;0m         let bridge = ClaudeBridge(config: makeConfig(token: "token-A-not-real"), transport: fake, retryScheduler: scheduler.scheduler)
+[0;36m432 |[0;0m 
+[0;36m433 |[0;0m         var rotated = makeConfig(token: "token-B-not-real")
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m434 |[0;0m         bridge.updateConfig(rotated)
+[0;36m435 |[0;0m         XCTAssertEqual(fake.connectCalls.count, 0, "cold client must not auto-connect on config change")
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:451:13: [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m449 |[0;0m         waitUntil { !scheduler.delays.isEmpty }
+[0;36m450 |[0;0m 
+[0;36m451 |[0;0m         var rotated = makeConfig(token: "token-B-not-real")
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mvariable 'rotated' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m452 |[0;0m         bridge.updateConfig(rotated)
+[0;36m453 |[0;0m         let connects = fake.connectCalls.count
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[44 / 63] R0llingTests-product
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/PairingTests.swift:421:13: [1;33mwarning: [1;39mvariable 'second' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m419 |[0;0m         // Second pass with an EMPTY field: SettingsView keeps the stored token
+[0;36m420 |[0;0m         // (load-then-modify), so saving preserves it.
+[0;36m421 |[0;0m         var second = store.load()
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mvariable 'second' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m422 |[0;0m         XCTAssertEqual(second.channelToken, PairingTestToken.dummy) // loaded from seam
+[0;36m423 |[0;0m         _ = second // field empty → no overwrite in the UI path
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportTests.swift:381:9: [1;33mwarning: [1;39mcall to main actor-isolated instance method 'waitForExpectations(timeout:handler:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m368 |[0;0m     /// reply.audio_url is a server path; the client resolves it against baseURL
+[0;36m369 |[0;0m     /// (VisionBridgeClient.swift:245-249 pre-P5; server.py:1356 emits "/files/<hex>.wav").
+[0;36m370 |[0;0m     func testReplyAudioURLResolvedAgainstBaseURL() {
+    [0;36m|[0;0m          `- [1;39mnote: [1;39madd '@MainActor' to make instance method 'testReplyAudioURLResolvedAgainstBaseURL()' part of global actor 'MainActor'[0;0m
+[0;36m371 |[0;0m         let fake = FakeVisionBridgeTransport()
+[0;36m372 |[0;0m         let scheduler = FakeRetryScheduler()
+    [0;36m:[0;0m
+[0;36m379 |[0;0m         bridge.onReply = { text, audioURL in received = (text, audioURL); done.fulfill() }
+[0;36m380 |[0;0m         fake.deliver(#"{"type":"reply","id":"x","text":"apo se","audio_url":"/files/abc123.wav"}"#)
+[0;36m381 |[0;0m         waitForExpectations(timeout: 2.0)
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mcall to main actor-isolated instance method 'waitForExpectations(timeout:handler:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m382 |[0;0m 
+[0;36m383 |[0;0m         XCTAssertEqual(received?.0, "apo se")
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/XCTest.framework/Headers/XCTestCase+AsynchronousTesting.h:73:1: [1;39mnote: [1;39mcalls to instance method 'waitForExpectations(timeout:handler:)' from outside of its actor context are implicitly asynchronous[0;0m
+ [0;36m71 |[0;0m  * loop while using this API.
+ [0;36m72 |[0;0m  */
+ [0;36m73 |[0;0m - (void)waitForExpectationsWithTimeout:(NSTimeInterval)timeout handler:(nullable XCT_SWIFT_SENDABLE XCWaitCompletionHandler)handler XCT_SWIFT_MAIN_ACTOR XCT_SWIFT_UNAVAILABLE_FROM_ASYNC("Use await fulfillment(of:timeout:enforceOrder:) instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39mcalls to instance method 'waitForExpectations(timeout:handler:)' from outside of its actor context are implicitly asynchronous[0;0m
+ [0;36m74 |[0;0m 
+ [0;36m75 |[0;0m /*!
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportTests.swift:489:21: [1;33mwarning: [1;39mimmutable value 'expectedDelay' was never used; consider replacing with '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m487 |[0;0m 
+[0;36m488 |[0;0m         let expectedDelays: [TimeInterval] = [2.0, 4.0, 8.0, 15.0, 30.0]
+[0;36m489 |[0;0m         for (index, expectedDelay) in expectedDelays.enumerated() {
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mimmutable value 'expectedDelay' was never used; consider replacing with '_' or removing it[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m490 |[0;0m             fake.fail(NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "drop \(index)"]))
+[0;36m491 |[0;0m             waitUntil { scheduler.delays.count == index + 1 }
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportTests.swift:381:9: [1;33mwarning: [1;39msending value of non-Sendable type 'TransportTests' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m379 |[0;0m         bridge.onReply = { text, audioURL in received = (text, audioURL); done.fulfill() }
+[0;36m380 |[0;0m         fake.deliver(#"{"type":"reply","id":"x","text":"apo se","audio_url":"/files/abc123.wav"}"#)
+[0;36m381 |[0;0m         waitForExpectations(timeout: 2.0)
+    [0;36m|[0;0m         |- [1;33mwarning: [1;39msending value of non-Sendable type 'TransportTests' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m         `- [1;39mnote: [1;39msending value of non-Sendable type 'TransportTests' to main actor-isolated instance method 'waitForExpectations(timeout:handler:)' risks causing races in between code in the current isolation context and main actor-isolated uses[0;0m
+[0;36m382 |[0;0m 
+[0;36m383 |[0;0m         XCTAssertEqual(received?.0, "apo se")
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendingRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race>
+[46 / 63] RollingCaptureKitTests-product
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:44:14: [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m42 |[0;0m 
+ [0;36m43 |[0;0m     func transcribe(wavData: Data, language: String) async throws -> ServerSTTResult {
+ [0;36m44 |[0;0m         lock.lock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m45 |[0;0m         recorded.append((wavData.count, language))
+ [0;36m46 |[0;0m         lock.unlock()
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:15:1: [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m13 |[0;0m 
+ [0;36m14 |[0;0m /// Attempts to acquire a lock, blocking a thread's execution until the lock can be acquired.
+ [0;36m15 |[0;0m - (void)lock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:46:14: [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m44 |[0;0m         lock.lock()
+ [0;36m45 |[0;0m         recorded.append((wavData.count, language))
+ [0;36m46 |[0;0m         lock.unlock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m47 |[0;0m         switch behavior {
+ [0;36m48 |[0;0m         case .result(let value): return value
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:18:1: [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+ [0;36m18 |[0;0m - (void)unlock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m19 |[0;0m 
+ [0;36m20 |[0;0m @end
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:86:14: [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m84 |[0;0m 
+ [0;36m85 |[0;0m     func fetch(url: URL, token: String) async throws -> Data {
+ [0;36m86 |[0;0m         lock.lock(); recorded.append((url.absoluteString, token)); lock.unlock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m87 |[0;0m         switch behavior {
+ [0;36m88 |[0;0m         case .success(let data): return data
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:15:1: [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m13 |[0;0m 
+ [0;36m14 |[0;0m /// Attempts to acquire a lock, blocking a thread's execution until the lock can be acquired.
+ [0;36m15 |[0;0m - (void)lock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:86:73: [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m84 |[0;0m 
+ [0;36m85 |[0;0m     func fetch(url: URL, token: String) async throws -> Data {
+ [0;36m86 |[0;0m         lock.lock(); recorded.append((url.absoluteString, token)); lock.unlock()
+    [0;36m|[0;0m                                                                         `- [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+ [0;36m87 |[0;0m         switch behavior {
+ [0;36m88 |[0;0m         case .success(let data): return data
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:18:1: [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+ [0;36m18 |[0;0m - (void)unlock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m19 |[0;0m 
+ [0;36m20 |[0;0m @end
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:126:14: [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m124 |[0;0m 
+[0;36m125 |[0;0m     func play(wavData: Data) async throws {
+[0;36m126 |[0;0m         lock.lock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m127 |[0;0m         if let failure { lock.unlock(); throw failure }
+[0;36m128 |[0;0m         recorded.append(wavData)
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:15:1: [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m13 |[0;0m 
+ [0;36m14 |[0;0m /// Attempts to acquire a lock, blocking a thread's execution until the lock can be acquired.
+ [0;36m15 |[0;0m - (void)lock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:127:31: [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m125 |[0;0m     func play(wavData: Data) async throws {
+[0;36m126 |[0;0m         lock.lock()
+[0;36m127 |[0;0m         if let failure { lock.unlock(); throw failure }
+    [0;36m|[0;0m                               `- [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m128 |[0;0m         recorded.append(wavData)
+[0;36m129 |[0;0m         lock.unlock()
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:18:1: [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+ [0;36m18 |[0;0m - (void)unlock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m19 |[0;0m 
+ [0;36m20 |[0;0m @end
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:129:14: [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m127 |[0;0m         if let failure { lock.unlock(); throw failure }
+[0;36m128 |[0;0m         recorded.append(wavData)
+[0;36m129 |[0;0m         lock.unlock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m130 |[0;0m     }
+[0;36m131 |[0;0m 
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:18:1: [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+ [0;36m18 |[0;0m - (void)unlock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m19 |[0;0m 
+ [0;36m20 |[0;0m @end
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:149:14: [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m147 |[0;0m 
+[0;36m148 |[0;0m     func synthesize(text: String, language: String) async throws -> Data {
+[0;36m149 |[0;0m         lock.lock(); recorded.append((text, language)); lock.unlock()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39minstance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m150 |[0;0m         switch behavior {
+[0;36m151 |[0;0m         case .success(let data): return data
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:15:1: [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m13 |[0;0m 
+ [0;36m14 |[0;0m /// Attempts to acquire a lock, blocking a thread's execution until the lock can be acquired.
+ [0;36m15 |[0;0m - (void)lock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'lock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:149:62: [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m147 |[0;0m 
+[0;36m148 |[0;0m     func synthesize(text: String, language: String) async throws -> Data {
+[0;36m149 |[0;0m         lock.lock(); recorded.append((text, language)); lock.unlock()
+    [0;36m|[0;0m                                                              `- [1;33mwarning: [1;39minstance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode[0;0m
+[0;36m150 |[0;0m         switch behavior {
+[0;36m151 |[0;0m         case .success(let data): return data
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSLock.h:18:1: [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m16 |[0;0m 
+ [0;36m17 |[0;0m /// Relinquishes a previously acquired lock.
+ [0;36m18 |[0;0m - (void)unlock NS_SWIFT_UNAVAILABLE_FROM_ASYNC("Use async-safe scoped locking instead");
+    [0;36m|[0;0m `- [1;39mnote: [1;39m'unlock()' declared here[0;0m
+ [0;36m19 |[0;0m 
+ [0;36m20 |[0;0m @end
+[53 / 63] R0llingTests-product
+[53 / 63] RollingCaptureKitTests-product
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:109:26: [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m107 |[0;0m         let router = AIRouter(settings: AISettings(), connectorOverrideForTesting: connector)
+[0;36m108 |[0;0m 
+[0;36m109 |[0;0m         try await router.askAssistant(prompt: "ερώτημα", contextEntries: entries, agentMemory: memory)
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m110 |[0;0m 
+[0;36m111 |[0;0m         let captured = await connector.capturedPayload()
+
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:132:26: [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m130 |[0;0m         let router = AIRouter(settings: settings, connectorOverrideForTesting: connector)
+[0;36m131 |[0;0m 
+[0;36m132 |[0;0m         try await router.askAssistant(prompt: "σύνοψη", contextEntries: entries, agentMemory: nil)
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m133 |[0;0m 
+[0;36m134 |[0;0m         let captured = await connector.capturedPayload()
+
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:165:26: [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m163 |[0;0m         )
+[0;36m164 |[0;0m 
+[0;36m165 |[0;0m         try await router.askAssistant(prompt: "σύνοψη", contextEntries: entries, agentMemory: nil)
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m166 |[0;0m         let captured = await connector.capturedPayload()
+[0;36m167 |[0;0m         let payload = try XCTUnwrap(captured)
+
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:178:30: [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m176 |[0;0m             connectorOverrideForTesting: zeroConnector
+[0;36m177 |[0;0m         )
+[0;36m178 |[0;0m         try await zeroRouter.askAssistant(prompt: "σύνοψη", contextEntries: entries, agentMemory: nil)
+    [0;36m|[0;0m                              `- [1;33mwarning: [1;39mresult of call to 'askAssistant(prompt:contextEntries:agentMemory:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m179 |[0;0m         let zeroCaptured = await zeroConnector.capturedPayload()
+[0;36m180 |[0;0m         let zeroPayload = try XCTUnwrap(zeroCaptured)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[57 / 63] R0llingTests-product
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:34:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m32 |[0;0m     override func setUp() {
+ [0;36m33 |[0;0m         super.setUp()
+ [0;36m34 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m35 |[0;0m     }
+ [0;36m36 |[0;0m 
+    [0;36m:[0;0m
+ [0;36m40 |[0;0m     }
+ [0;36m41 |[0;0m 
+ [0;36m42 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+ [0;36m43 |[0;0m         let defaults = UserDefaults.standard
+ [0;36m44 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:38:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m36 |[0;0m 
+ [0;36m37 |[0;0m     override func tearDown() {
+ [0;36m38 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m39 |[0;0m         super.tearDown()
+ [0;36m40 |[0;0m     }
+ [0;36m41 |[0;0m 
+ [0;36m42 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+ [0;36m43 |[0;0m         let defaults = UserDefaults.standard
+ [0;36m44 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:213:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m211 |[0;0m     override func setUp() {
+[0;36m212 |[0;0m         super.setUp()
+[0;36m213 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m214 |[0;0m     }
+[0;36m215 |[0;0m 
+    [0;36m:[0;0m
+[0;36m219 |[0;0m     }
+[0;36m220 |[0;0m 
+[0;36m221 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m222 |[0;0m         let defaults = UserDefaults.standard
+[0;36m223 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/ModePromptSystemRoleTests.swift:218:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m216 |[0;0m     override func tearDown() {
+[0;36m217 |[0;0m         super.tearDown()
+[0;36m218 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m219 |[0;0m     }
+[0;36m220 |[0;0m 
+[0;36m221 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m222 |[0;0m         let defaults = UserDefaults.standard
+[0;36m223 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/ObservationGameEngineTests.swift:20:17: [1;33mwarning: [1;39msending 'defaults' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+ [0;36m18 |[0;0m         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+ [0;36m19 |[0;0m         let key = "score"
+ [0;36m20 |[0;0m         return (ObservationGameEngine(visionEvaluator: evaluator, userDefaults: defaults, scoreStorageKey: key), defaults, suiteName)
+    [0;36m|[0;0m                 |- [1;33mwarning: [1;39msending 'defaults' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39msending 'defaults' to actor-isolated initializer 'init(visionEvaluator:userDefaults:scoreStorageKey:)' risks causing data races between actor-isolated and local nonisolated uses[0;0m
+ [0;36m21 |[0;0m     }
+    [0;36m|[0;0m     `- [1;39mnote: [1;39maccess can happen concurrently[0;0m
+ [0;36m22 |[0;0m 
+ [0;36m23 |[0;0m     private func waitForEvaluation(_ engine: ObservationGameEngine) async {
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendingRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race>
+~/antigarvity/R0lling/Tests/R0llingTests/SovereignOSFeaturesTests.swift:226:22: [1;33mwarning: [1;39m'DecisionJournalEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product decision records.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m224 |[0;0m 
+[0;36m225 |[0;0m     func testDecisionJournalEngine() async {
+[0;36m226 |[0;0m         let engine = DecisionJournalEngine()
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39m'DecisionJournalEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product decision records.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m227 |[0;0m         let pastDate = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+[0;36m228 |[0;0m         let record = DecisionRecord(
+
+~/antigarvity/R0lling/Tests/R0llingTests/SovereignOSFeaturesTests.swift:348:22: [1;33mwarning: [1;39m'FutureLetterboxEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product future letters.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m346 |[0;0m 
+[0;36m347 |[0;0m     func testFutureLetterboxEngine() async {
+[0;36m348 |[0;0m         let engine = FutureLetterboxEngine()
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39m'FutureLetterboxEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product future letters.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m349 |[0;0m         let futureDate = Calendar.current.date(byAdding: .day, value: 30, to: Date())!
+[0;36m350 |[0;0m         let letter = SealedLetter(titleHint: "Γράμμα στα 30 μου", unlockDate: futureDate, payloadText: "Μείνε πιστός στις αξίες σου.")
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:59:9: [1;33mwarning: [1;39mmain actor-isolated property 'persisting' can not be mutated from a nonisolated context[0;0m
+ [0;36m51 |[0;0m final class CaptureSettingsIntegrationTests: XCTestCase {
+ [0;36m52 |[0;0m 
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mmutation of this property is only permitted within the actor[0;0m
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+    [0;36m:[0;0m
+ [0;36m57 |[0;0m     override func setUp() {
+ [0;36m58 |[0;0m         super.setUp()
+ [0;36m59 |[0;0m         persisting = FakeCaptureSettingsPersisting()
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mmain actor-isolated property 'persisting' can not be mutated from a nonisolated context[0;0m
+ [0;36m60 |[0;0m         secrets = FakeCaptureSecrets()
+ [0;36m61 |[0;0m         store = CaptureConfigStore(persisting: persisting, secrets: secrets)
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:60:9: [1;33mwarning: [1;39mmain actor-isolated property 'secrets' can not be mutated from a nonisolated context[0;0m
+ [0;36m52 |[0;0m 
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mmutation of this property is only permitted within the actor[0;0m
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+ [0;36m56 |[0;0m 
+    [0;36m:[0;0m
+ [0;36m58 |[0;0m         super.setUp()
+ [0;36m59 |[0;0m         persisting = FakeCaptureSettingsPersisting()
+ [0;36m60 |[0;0m         secrets = FakeCaptureSecrets()
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mmain actor-isolated property 'secrets' can not be mutated from a nonisolated context[0;0m
+ [0;36m61 |[0;0m         store = CaptureConfigStore(persisting: persisting, secrets: secrets)
+ [0;36m62 |[0;0m         Self.clearModeManagerPersistence()
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:61:9: [1;33mwarning: [1;39mmain actor-isolated property 'store' can not be mutated from a nonisolated context[0;0m
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mmutation of this property is only permitted within the actor[0;0m
+ [0;36m56 |[0;0m 
+ [0;36m57 |[0;0m     override func setUp() {
+    [0;36m:[0;0m
+ [0;36m59 |[0;0m         persisting = FakeCaptureSettingsPersisting()
+ [0;36m60 |[0;0m         secrets = FakeCaptureSecrets()
+ [0;36m61 |[0;0m         store = CaptureConfigStore(persisting: persisting, secrets: secrets)
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mmain actor-isolated property 'store' can not be mutated from a nonisolated context[0;0m
+ [0;36m62 |[0;0m         Self.clearModeManagerPersistence()
+ [0;36m63 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:61:48: [1;33mwarning: [1;39mmain actor-isolated property 'persisting' can not be referenced from a nonisolated context[0;0m
+ [0;36m51 |[0;0m final class CaptureSettingsIntegrationTests: XCTestCase {
+ [0;36m52 |[0;0m 
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mproperty declared here[0;0m
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+    [0;36m:[0;0m
+ [0;36m59 |[0;0m         persisting = FakeCaptureSettingsPersisting()
+ [0;36m60 |[0;0m         secrets = FakeCaptureSecrets()
+ [0;36m61 |[0;0m         store = CaptureConfigStore(persisting: persisting, secrets: secrets)
+    [0;36m|[0;0m                                                `- [1;33mwarning: [1;39mmain actor-isolated property 'persisting' can not be referenced from a nonisolated context[0;0m
+ [0;36m62 |[0;0m         Self.clearModeManagerPersistence()
+ [0;36m63 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:61:69: [1;33mwarning: [1;39mmain actor-isolated property 'secrets' can not be referenced from a nonisolated context[0;0m
+ [0;36m52 |[0;0m 
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mproperty declared here[0;0m
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+ [0;36m56 |[0;0m 
+    [0;36m:[0;0m
+ [0;36m59 |[0;0m         persisting = FakeCaptureSettingsPersisting()
+ [0;36m60 |[0;0m         secrets = FakeCaptureSecrets()
+ [0;36m61 |[0;0m         store = CaptureConfigStore(persisting: persisting, secrets: secrets)
+    [0;36m|[0;0m                                                                     `- [1;33mwarning: [1;39mmain actor-isolated property 'secrets' can not be referenced from a nonisolated context[0;0m
+ [0;36m62 |[0;0m         Self.clearModeManagerPersistence()
+ [0;36m63 |[0;0m     }
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:62:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m60 |[0;0m         secrets = FakeCaptureSecrets()
+ [0;36m61 |[0;0m         store = CaptureConfigStore(persisting: persisting, secrets: secrets)
+ [0;36m62 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m63 |[0;0m     }
+ [0;36m64 |[0;0m 
+    [0;36m:[0;0m
+[0;36m288 |[0;0m     ]
+[0;36m289 |[0;0m 
+[0;36m290 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m291 |[0;0m         let defaults = UserDefaults.standard
+[0;36m292 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:66:9: [1;33mwarning: [1;39mmain actor-isolated property 'persisting' can not be mutated from a nonisolated context[0;0m
+ [0;36m51 |[0;0m final class CaptureSettingsIntegrationTests: XCTestCase {
+ [0;36m52 |[0;0m 
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mmutation of this property is only permitted within the actor[0;0m
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+    [0;36m:[0;0m
+ [0;36m64 |[0;0m 
+ [0;36m65 |[0;0m     override func tearDown() {
+ [0;36m66 |[0;0m         persisting = nil
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mmain actor-isolated property 'persisting' can not be mutated from a nonisolated context[0;0m
+ [0;36m67 |[0;0m         secrets = nil
+ [0;36m68 |[0;0m         store = nil
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:67:9: [1;33mwarning: [1;39mmain actor-isolated property 'secrets' can not be mutated from a nonisolated context[0;0m
+ [0;36m52 |[0;0m 
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mmutation of this property is only permitted within the actor[0;0m
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+ [0;36m56 |[0;0m 
+    [0;36m:[0;0m
+ [0;36m65 |[0;0m     override func tearDown() {
+ [0;36m66 |[0;0m         persisting = nil
+ [0;36m67 |[0;0m         secrets = nil
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mmain actor-isolated property 'secrets' can not be mutated from a nonisolated context[0;0m
+ [0;36m68 |[0;0m         store = nil
+ [0;36m69 |[0;0m         Self.clearModeManagerPersistence()
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:68:9: [1;33mwarning: [1;39mmain actor-isolated property 'store' can not be mutated from a nonisolated context[0;0m
+ [0;36m53 |[0;0m     private var persisting: FakeCaptureSettingsPersisting!
+ [0;36m54 |[0;0m     private var secrets: FakeCaptureSecrets!
+ [0;36m55 |[0;0m     private var store: CaptureConfigStore!
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mmutation of this property is only permitted within the actor[0;0m
+ [0;36m56 |[0;0m 
+ [0;36m57 |[0;0m     override func setUp() {
+    [0;36m:[0;0m
+ [0;36m66 |[0;0m         persisting = nil
+ [0;36m67 |[0;0m         secrets = nil
+ [0;36m68 |[0;0m         store = nil
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mmain actor-isolated property 'store' can not be mutated from a nonisolated context[0;0m
+ [0;36m69 |[0;0m         Self.clearModeManagerPersistence()
+ [0;36m70 |[0;0m         super.tearDown()
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureSettingsIntegrationTests.swift:69:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m67 |[0;0m         secrets = nil
+ [0;36m68 |[0;0m         store = nil
+ [0;36m69 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m70 |[0;0m         super.tearDown()
+ [0;36m71 |[0;0m     }
+    [0;36m:[0;0m
+[0;36m288 |[0;0m     ]
+[0;36m289 |[0;0m 
+[0;36m290 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m291 |[0;0m         let defaults = UserDefaults.standard
+[0;36m292 |[0;0m         for key in modePersistenceKeys {
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureAssistantViewTests.swift:109:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m107 |[0;0m     override func setUp() {
+[0;36m108 |[0;0m         super.setUp()
+[0;36m109 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m110 |[0;0m     }
+[0;36m111 |[0;0m 
+    [0;36m:[0;0m
+[0;36m115 |[0;0m     }
+[0;36m116 |[0;0m 
+[0;36m117 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m118 |[0;0m         let defaults = UserDefaults.standard
+[0;36m119 |[0;0m         for key in modePersistenceKeys {
+
+~/antigarvity/R0lling/Tests/R0llingTests/CaptureAssistantViewTests.swift:113:14: [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m111 |[0;0m 
+[0;36m112 |[0;0m     override func tearDown() {
+[0;36m113 |[0;0m         Self.clearModeManagerPersistence()
+    [0;36m|[0;0m              `- [1;33mwarning: [1;39mcall to main actor-isolated static method 'clearModeManagerPersistence()' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m114 |[0;0m         super.tearDown()
+[0;36m115 |[0;0m     }
+[0;36m116 |[0;0m 
+[0;36m117 |[0;0m     private static func clearModeManagerPersistence() {
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39mcalls to static method 'clearModeManagerPersistence()' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m118 |[0;0m         let defaults = UserDefaults.standard
+[0;36m119 |[0;0m         for key in modePersistenceKeys {
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+~/antigarvity/R0lling/Tests/R0llingTests/BevelInspiredThemeTests.swift:28:70: [1;33mwarning: [1;39mmain actor-isolated property 'cornerRadius' can not be referenced from a nonisolated autoclosure[0;0m
+[0;36m26 |[0;0m 
+[0;36m27 |[0;0m     func testRaisedBevelSurfaceModifierIsAvailable() {
+[0;36m28 |[0;0m         XCTAssertEqual(R0llingBevelSurfaceModifier(cornerRadius: 22).cornerRadius, 22)
+   [0;36m|[0;0m                                                                      `- [1;33mwarning: [1;39mmain actor-isolated property 'cornerRadius' can not be referenced from a nonisolated autoclosure[0;0m
+[0;36m29 |[0;0m     }
+[0;36m30 |[0;0m 
+
+R0lling.R0llingBevelSurfaceModifier.cornerRadius:2:23: [1;39mnote: [1;39mproperty declared here[0;0m
+[0;36m1 |[0;0m struct R0llingBevelSurfaceModifier {
+[0;36m2 |[0;0m @MainActor public let cornerRadius: CGFloat}
+  [0;36m|[0;0m                       `- [1;39mnote: [1;39mproperty declared here[0;0m
+[0;36m3 |[0;0m 
+
+~/antigarvity/R0lling/Tests/R0llingTests/BevelInspiredThemeTests.swift:28:24: [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(cornerRadius:fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m26 |[0;0m 
+[0;36m27 |[0;0m     func testRaisedBevelSurfaceModifierIsAvailable() {
+[0;36m28 |[0;0m         XCTAssertEqual(R0llingBevelSurfaceModifier(cornerRadius: 22).cornerRadius, 22)
+   [0;36m|[0;0m                        `- [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(cornerRadius:fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m29 |[0;0m     }
+[0;36m30 |[0;0m 
+
+R0lling.R0llingBevelSurfaceModifier.init:2:19: [1;39mnote: [1;39mcalls to initializer 'init(cornerRadius:fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m1 |[0;0m struct R0llingBevelSurfaceModifier {
+[0;36m2 |[0;0m @MainActor public init(cornerRadius: CGFloat = 20, fillColor: Color = R0llingTheme.bgSurface)}
+  [0;36m|[0;0m                   `- [1;39mnote: [1;39mcalls to initializer 'init(cornerRadius:fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m3 |[0;0m 
+
+~/antigarvity/R0lling/Tests/R0llingTests/BevelInspiredThemeTests.swift:32:25: [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m30 |[0;0m 
+[0;36m31 |[0;0m     func testRaisedBevelCapsuleModifierIsAvailable() {
+[0;36m32 |[0;0m         XCTAssertNotNil(R0llingBevelCapsuleModifier())
+   [0;36m|[0;0m                         `- [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m33 |[0;0m     }
+[0;36m34 |[0;0m 
+
+R0lling.R0llingBevelCapsuleModifier.init:2:19: [1;39mnote: [1;39mcalls to initializer 'init(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m1 |[0;0m struct R0llingBevelCapsuleModifier {
+[0;36m2 |[0;0m @MainActor public init(fillColor: Color = R0llingTheme.heroCardFill)}
+  [0;36m|[0;0m                   `- [1;39mnote: [1;39mcalls to initializer 'init(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m3 |[0;0m 
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+~/antigarvity/R0lling/Tests/R0llingTests/ObsidianBridgeTests.swift:101:26: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+ [0;36m99 |[0;0m         }
+[0;36m100 |[0;0m 
+[0;36m101 |[0;0m         let exportTask = Task {
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m102 |[0;0m             do {
+[0;36m103 |[0;0m                 let outcome = try await switchingBridge.exportEntry(entry, mediaStorage: mediaStorage)
+    [0;36m|[0;0m                                                                                          `- [1;39mnote: [1;39mclosure captures 'self' which is accessible to code in the current isolation context[0;0m
+[0;36m104 |[0;0m                 await barrier.exportEnded()
+[0;36m105 |[0;0m                 return outcome
+
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+[59 / 63] R0llingTests-product
+Build complete! (3,34 sec)
+Test Suite 'Selected tests' started at 2026-12-09 12:30:19.755.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 12:30:19.760.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 12:30:19.761.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 12:30:19.761.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds
+Test Suite 'Selected tests' started at 2026-12-09 12:30:19.814.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 12:30:19.820.
+Test Suite 'PIIRedactionBypassTests' started at 2026-12-09 12:30:19.820.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testBareAFMWithValidChecksumIsRedactedAndInvalidOnesPreserved]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:250: error: -[R0llingTests.PIIRedactionBypassTests testBareAFMWithValidChecksumIsRedactedAndInvalidOnesPreserved] : XCTAssertFalse failed - Checksum-valid bare AFM must be redacted: 090000045
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:250: error: -[R0llingTests.PIIRedactionBypassTests testBareAFMWithValidChecksumIsRedactedAndInvalidOnesPreserved] : XCTAssertFalse failed - Checksum-valid bare AFM must be redacted: 999999993
+Test Case '-[R0llingTests.PIIRedactionBypassTests testBareAFMWithValidChecksumIsRedactedAndInvalidOnesPreserved]' failed (0.357 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCaptureTranscriptsAreRedactedOnOutboundPath]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:424: error: -[R0llingTests.PIIRedactionBypassTests testCaptureTranscriptsAreRedactedOnOutboundPath] : XCTAssertFalse failed - Capture transcript leaked: synthetic.user@example.com
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:424: error: -[R0llingTests.PIIRedactionBypassTests testCaptureTranscriptsAreRedactedOnOutboundPath] : XCTAssertFalse failed - Capture transcript leaked: 2310 123456
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCaptureTranscriptsAreRedactedOnOutboundPath]' failed (0.019 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCardVariantsAreRedactedAndLuhnInvalidOnesPreserved]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCardVariantsAreRedactedAndLuhnInvalidOnesPreserved]' passed (0.007 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testConfiguredLimitIsClampedToHardMaximumFive]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testConfiguredLimitIsClampedToHardMaximumFive]' passed (0.005 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testDefaultPayloadEmitsNoJournalContextMessages]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testDefaultPayloadEmitsNoJournalContextMessages]' passed (0.006 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEmailVariantsAreRedacted]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:193: error: -[R0llingTests.PIIRedactionBypassTests testEmailVariantsAreRedacted] : XCTAssertFalse failed
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEmailVariantsAreRedacted]' failed (0.002 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEnabledJournalContextIsCappedAtFiveInSerializedBody]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEnabledJournalContextIsCappedAtFiveInSerializedBody]' passed (0.035 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:316: error: -[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers] : XCTAssertFalse failed - Street-marker address must be redacted: Οδός Παπανδρέου 25
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:316: error: -[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers] : XCTAssertFalse failed - Street-marker address must be redacted: Λεωφόρος Βασιλίσσης Όλγας 48
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:316: error: -[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers] : XCTAssertFalse failed - Street-marker address must be redacted: Πλατεία Κολωνακίου
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers]' failed (0.006 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:291: error: -[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific] : XCTAssertFalse failed
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:292: error: -[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific] : XCTAssertFalse failed
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:296: error: -[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific] : XCTAssertFalse failed - Honorific-anchored name must be redacted
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:297: error: -[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific] : XCTAssertFalse failed
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific]' failed (0.005 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekPhoneFormatsAreRedacted]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:269: error: -[R0llingTests.PIIRedactionBypassTests testGreekPhoneFormatsAreRedacted] : XCTAssertFalse failed - GR phone must be redacted: 210 1234567
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:269: error: -[R0llingTests.PIIRedactionBypassTests testGreekPhoneFormatsAreRedacted] : XCTAssertFalse failed - GR phone must be redacted: 2310 123456
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekPhoneFormatsAreRedacted]' failed (0.010 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testIBANVariantsAreRedactedAndChecksumInvalidOnesPreserved]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:211: error: -[R0llingTests.PIIRedactionBypassTests testIBANVariantsAreRedactedAndChecksumInvalidOnesPreserved] : XCTAssertEqual failed: ("IBAN GR12 0110 1250 [REDACTED] και GB83 WEST 1234 5698 7654 32") is not equal to ("IBAN GR12 0110 1250 0000 0001 2345 679 και GB83 WEST 1234 5698 7654 32")
+Test Case '-[R0llingTests.PIIRedactionBypassTests testIBANVariantsAreRedactedAndChecksumInvalidOnesPreserved]' failed (0.007 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testInternationalPhoneFormatsAreRedacted]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testInternationalPhoneFormatsAreRedacted]' passed (0.006 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testLabeledAFMIsRedacted]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testLabeledAFMIsRedacted]' passed (0.004 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testNonPIITextIsPreservedByteIdentical]' started.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:341: error: -[R0llingTests.PIIRedactionBypassTests testNonPIITextIsPreservedByteIdentical] : XCTAssertEqual failed: ("Παράσταση [REDACTED] και έτος 2026.") is not equal to ("Παράσταση 12.03.2026 και έτος 2026.") - Non-PII text corrupted: Παράσταση 12.03.2026 και έτος 2026.
+~/antigarvity/R0lling/Tests/R0llingTests/PIIRedactionBypassTests.swift:341: error: -[R0llingTests.PIIRedactionBypassTests testNonPIITextIsPreservedByteIdentical] : XCTAssertEqual failed: ("Απόθεμα [REDACTED] μονάδες και ποσότητα 1.234 τεμαχίων.") is not equal to ("Απόθεμα 12.345.678 μονάδες και ποσότητα 1.234 τεμαχίων.") - Non-PII text corrupted: Απόθεμα 12.345.678 μονάδες και ποσότητα 1.234 τεμαχίων.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testNonPIITextIsPreservedByteIdentical]' failed (0.011 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRedactionIsIdempotent]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRedactionIsIdempotent]' passed (0.003 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRouterDefaultSettingsSendNoJournalContextToEndOfBody]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRouterDefaultSettingsSendNoJournalContextToEndOfBody]' passed (0.007 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testSerializedBodyContainsNoPIIAndCarriesRedactionMarkers]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testSerializedBodyContainsNoPIIAndCarriesRedactionMarkers]' passed (0.020 seconds).
+Test Suite 'PIIRedactionBypassTests' failed at 2026-12-09 12:30:20.331.
+	 Executed 17 tests, with 17 failures (0 unexpected) in 0.510 (0.511) seconds
+Test Suite 'R0llingTests.xctest' failed at 2026-12-09 12:30:20.331.
+	 Executed 17 tests, with 17 failures (0 unexpected) in 0.510 (0.511) seconds
+Test Suite 'Selected tests' failed at 2026-12-09 12:30:20.331.
+	 Executed 17 tests, with 17 failures (0 unexpected) in 0.510 (0.517) seconds
+Note: Some test targets reported failures:
+  - R0llingTests (XCTest)
+RED_EXIT=1
+
+=== P8-T2 G2 GREEN — 2026-12-09T10:38:13Z ===
+State: OutboundPIIRedactor extended (bare-AFM checksum gate, E.164 country-code fix, card run-start guard, GR split-phone, dotted-separator exclusion from grouped phone, sentence-final email lookahead, best-effort anchored Greek names/addresses). Tests NOT touched since RED.
+
+Command: swift test --scratch-path .build-p8t2 --filter "PIIRedactionBypassTests|OpenAIChatRequestBuilderTests"
+Building for debugging...
+[1 / 2] RollingCaptureKitTests-product
+Build complete! (0,21 sec)
+Test Suite 'Selected tests' started at 2026-12-09 12:38:14.572.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 12:38:14.577.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 12:38:14.577.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 12:38:14.577.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-12-09 12:38:14.627.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 12:38:14.632.
+Test Suite 'OpenAIChatRequestBuilderTests' started at 2026-12-09 12:38:14.632.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyAcceptsNormalPromptAndContext]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyAcceptsNormalPromptAndContext]' passed (0.017 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyRejectsLargeJournalContextBeforeBuildingMessages]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyRejectsLargeJournalContextBeforeBuildingMessages]' passed (0.004 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testContextUsesNewestFiveEntriesInChronologicalOrder]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testContextUsesNewestFiveEntriesInChronologicalOrder]' passed (0.022 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testLowLevelBodyBuilderRejectsOversizedMessagesBeforeSerialization]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testLowLevelBodyBuilderRejectsOversizedMessagesBeforeSerialization]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testMalformedProviderBodyUsesInvalidResponseError]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testMalformedProviderBodyUsesInvalidResponseError]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testNoteLocationRequiresSeparateContextOptIn]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testNoteLocationRequiresSeparateContextOptIn]' passed (0.009 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testOutboundPIIRedactorScrubsCommonIdentifiersAndPreservesOrdinaryText]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testOutboundPIIRedactorScrubsCommonIdentifiersAndPreservesOrdinaryText]' passed (0.002 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testProviderBoundTextIsRedactedAcrossPromptMemoryJournalAndLocation]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testProviderBoundTextIsRedactedAcrossPromptMemoryJournalAndLocation]' passed (0.026 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testRecallSourceSummaryContainsStableJournalIDs]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testRecallSourceSummaryContainsStableJournalIDs]' passed (0.001 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testSelectionHandlesNewestFirstStorageOrderAndSmallerLimit]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testSelectionHandlesNewestFirstStorageOrderAndSmallerLimit]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionFramesAreCappedBeforeBase64Expansion]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionFramesAreCappedBeforeBase64Expansion]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionPromptIsRedactedAndImagePayloadIsKept]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionPromptIsRedactedAndImagePayloadIsKept]' passed (0.008 seconds).
+Test Suite 'OpenAIChatRequestBuilderTests' passed at 2026-12-09 12:38:14.723.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.090 (0.091) seconds
+Test Suite 'PIIRedactionBypassTests' started at 2026-12-09 12:38:14.723.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testBareAFMWithValidChecksumIsRedactedAndInvalidOnesPreserved]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testBareAFMWithValidChecksumIsRedactedAndInvalidOnesPreserved]' passed (0.006 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCaptureTranscriptsAreRedactedOnOutboundPath]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCaptureTranscriptsAreRedactedOnOutboundPath]' passed (0.022 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCardVariantsAreRedactedAndLuhnInvalidOnesPreserved]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testCardVariantsAreRedactedAndLuhnInvalidOnesPreserved]' passed (0.009 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testConfiguredLimitIsClampedToHardMaximumFive]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testConfiguredLimitIsClampedToHardMaximumFive]' passed (0.005 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testDefaultPayloadEmitsNoJournalContextMessages]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testDefaultPayloadEmitsNoJournalContextMessages]' passed (0.007 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEmailVariantsAreRedacted]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEmailVariantsAreRedacted]' passed (0.002 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEnabledJournalContextIsCappedAtFiveInSerializedBody]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testEnabledJournalContextIsCappedAtFiveInSerializedBody]' passed (0.046 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekAddressesBestEffortStreetMarkers]' passed (0.008 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekNamesBestEffortLabeledAndHonorific]' passed (0.006 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekPhoneFormatsAreRedacted]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testGreekPhoneFormatsAreRedacted]' passed (0.013 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testIBANVariantsAreRedactedAndChecksumInvalidOnesPreserved]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testIBANVariantsAreRedactedAndChecksumInvalidOnesPreserved]' passed (0.009 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testInternationalPhoneFormatsAreRedacted]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testInternationalPhoneFormatsAreRedacted]' passed (0.007 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testLabeledAFMIsRedacted]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testLabeledAFMIsRedacted]' passed (0.006 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testNonPIITextIsPreservedByteIdentical]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testNonPIITextIsPreservedByteIdentical]' passed (0.015 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRedactionIsIdempotent]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRedactionIsIdempotent]' passed (0.004 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRouterDefaultSettingsSendNoJournalContextToEndOfBody]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testRouterDefaultSettingsSendNoJournalContextToEndOfBody]' passed (0.008 seconds).
+Test Case '-[R0llingTests.PIIRedactionBypassTests testSerializedBodyContainsNoPIIAndCarriesRedactionMarkers]' started.
+Test Case '-[R0llingTests.PIIRedactionBypassTests testSerializedBodyContainsNoPIIAndCarriesRedactionMarkers]' passed (0.026 seconds).
+Test Suite 'PIIRedactionBypassTests' passed at 2026-12-09 12:38:14.922.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.198 (0.199) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 12:38:14.922.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.289 (0.290) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 12:38:14.922.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 0.289 (0.296) seconds
+GREEN_EXIT=0

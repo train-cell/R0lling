@@ -1,0 +1,123 @@
+# P12-T5 · G3 checklist — Data-at-rest pentest (attempt + verdict + severity per item)
+
+Date: 2026-12-10 · Host: macOS (Apple Silicon) · Xcode 27.2 (DEV-1 DEVELOPER_DIR)
+Method: VM-only (DEV-3) — sim-container inspection + host probes against the REAL persistence
+stack (public API, .build-p12t4 HEAD libs, mtime-verified newer than all Sources) + source audit.
+R13: attack & find ONLY — zero source modifications; fixes → P12-T6.
+
+## Item 1 · Plaintext backups
+- **Attempt:** (a) host bundle audit via `p12t5-data-at-rest-probe bundle` (`probe-run-bundle.log`,
+  exit 0): manifest.json PLAINTEXT utf8 containing journal content in cleartext; Media/ holds
+  plaintext copies (2 files). (b) Container runtime: bundle staged in sim `tmp/bundle.r0backup`
+  — manifest grep "P12T5 seed" = 2 hits, media SOI ffd8 plaintext (`sim-container-scan.log` §4).
+  (c) Tamper battery `probe tamper` (`probe-run-tamper.log`, exit 0, ALL PASS):
+  - T1 same-size byte-flip in bundled media → restore SUCCEEDED, tampered bytes installed
+    (fail-open) — **F-P7T4-1 DEMONSTRATED** (manifest v1: byteSize only, no per-file hash).
+  - T2 truncated manifest → fails closed (typed backupInvalidManifest), pre-existing journal
+    bytes untouched (P7-T4 corruption coverage re-run fresh).
+  - T3 manifest content injection (valid JSON, consistent counts) → restore SUCCEEDED with
+    injected content imported — bundle = **unauthenticated trust root** (no signature/HMAC).
+  - T4 bundled media deleted → fails closed (typed backup error).
+- **Observed:** bundle plaintext at rest + staging; integrity fail-open for same-size media swap
+  and content injection; fail-closed for structural corruption. Cross-ref F-P11T4-5 (plaintext
+  journal/media in device backups — runtime-confirmed this task: no com.apple.MobileBackup xattr
+  on journal/media/bundle, `sim-container-scan.log` §5).
+- **Severity:** **LOW (F-P12T5-1)** — documented-by-design risk upgraded from theoretical to
+  demonstrated (F-P7T4-1); user-managed export artifact, local threat model. No Critical/High.
+
+## Item 2 · Obsidian export
+- **Attempt:** source audit of the full egress boundary + P7-T4 verify re-run (file-level export
+  parse, `p7t4-rerun-verify.log` exit 0: note layout/frontmatter/managed-markers/attachment
+  byte-identity ALL PASS).
+- **Observed (what leaves the app boundary, all PLAINTEXT by design, opt-in):**
+  1. Daily note `YYYY/MM/YYYY-MM-DD.md` — full entry content (AppState.swift:1044-1069 gate:
+     export ONLY when `obsidianBridge.currentVaultURL != nil`).
+  2. `Attachments/<relativePath>` — full media bytes (ObsidianVaultBridge antigrafi_attachments).
+  3. Conflict sidecar `<day>.r0lling-conflict.md` — contains BOTH the existing vault note content
+     AND the attempted merge (full new entry) (:518-552); original NEVER overwritten
+     (createExclusive + hash-gated write, A09/R3-005).
+  4. `R0llingMeta/` hash store — note paths + SHA-256 hashes only (64-hex validated, :838-844);
+     no content. Atomic replace with expected-hash guard (:850-867).
+  - Minor: print() of vault note path on conflict (ObsidianVaultBridge.swift:637) — console-log
+    family (F-P12T2-2), no content/secret.
+- **Severity:** **NONE (documented-by-design)** — P11-T4 check 5 confirmed; sidecar duplication
+  detail added (journal content lands in vault on conflict even though the note is untouched).
+
+## Item 3 · Keychain items
+- **Attempt:** (a) runtime sim enumeration: `security dump-keychain <sim keychain-2-debug.db>`
+  → exit 0 EMPTY output (tool cannot parse sim SQLite keychain — ML-1); sqlite3 read-only:
+  `currentitems` COUNT=0, broad "r0lling" strings scan = 0 hits, sensitive-pattern scan = 0
+  (`sim-container-scan.log` §6). (b) source re-verification of ALL 3 writers' accessibility.
+- **Observed:** fresh-install sim keychain has ZERO items — expected (token saved ONLY via
+  pairing/save paths; headless tap automation blocked, DEV-10/P5-T3 precedent). Accessibility
+  re-verified: capture token `AfterFirstUnlockThisDeviceOnly` (CaptureSettingsStore.swift:85),
+  vault key `WhenUnlockedThisDeviceOnly` (VaultCryptography.swift:33), AI secrets
+  `AfterFirstUnlockThisDeviceOnly` (KeychainSecretStore.swift:36). All ThisDeviceOnly ⇒ excluded
+  from backups/iCloud sync. Services: com.personal.r0lling.capture / com.r0lling.vault.aes /
+  com.r0lling.secrets — none present in DB.
+- **Severity:** **NONE** — P12-T2 item 2 re-verified; runtime DB clean.
+
+## Item 4 · File protection classes
+- **Attempt:** (a) source audit of every protection application site. (b) runtime container xattr
+  scan on seeded journal/media/bundle (`sim-container-scan.log` §5).
+- **Observed:** CUFA (`completeUntilFirstUserAuthentication`) applied to journal JSON
+  (JSONFileStorageService.swift:55,93), media (MediaStorageService.swift:153,238-239,286),
+  backup bundles (BackupRestoreEngine.swift:66,74,117,143,352-369); atomic writes use
+  `.completeFileProtectionUntilFirstUserAuthentication` on iOS (R0llingFileProtection.swift:6-12).
+  NO `NSFileProtectionComplete` anywhere (re-grep). Vault: app-layer AES-GCM +
+  `isExcludedFromBackup=true` (EncryptedDiaryStore.swift:582-587) + parent-inclusion restore
+  (:591-597). Runtime: only `com.apple.provenance` xattr (host-FS artifact); NO
+  `com.apple.MobileBackup` on journal/media/bundle ⇒ confirms backup-INCLUDED (F-P11T4-5
+  runtime). iOS protection class itself NOT observable from host FS (ML-2) — simulator does not
+  enforce device data protection; source audit is the authoritative method.
+- **Severity:** **NONE** — CUFA-not-Complete tradeoff documented (background capture); P12-T2
+  item 9/10 re-verified. No new finding.
+
+## Item 5 · Logs / temp files
+- **Attempt:** (a) os_log discipline regression grep (post-UD-3). (b) print() audit across Sources.
+  (c) bridge temp TTL/orphan state: F-1 fresh runtime re-confirm (`g4-f1-reconfirm.log`, port
+  18811, dummy token, exit 0) + graceful-shutdown rmtree verification. (d) crash report scan
+  (host DiagnosticReports + sim CrashReporter). (e) container tmp/ fresh-launch scan.
+- **Observed:**
+  - os_log: discipline INTACT — all `.public` = static reasons / host+port (not credentials) /
+    redactedLogString scheme://host; errors `.private` (VisionBridgePairing.swift:195-215,
+    CaptureLifecycle.swift:59,83). No regression from UD-3.
+  - print() bypass **F-P12T2-2 STILL OPEN**: VisionBridgeClient.swift:341 (reply 80ch), :384
+    (sent 60ch), CaptureSessionViewModel.swift:587 (**full text untruncated**); NEW instance
+    CameraManager.swift:243 (detected QR/barcode content prefix 100 → console); RayBanManager
+    device ids; ObsidianVaultBridge:637 vault path. No tokens in any print.
+  - F-1 **STILL OPEN (Medium, carried)**: fresh runtime CONFIRMED — expired `/files/<wav>` request
+    pops dict entry WITHOUT unlink (server.py:842-845); GC sweep unlinked CONTROL but orphan
+    persisted (`[f1] CONFIRMED` line). Graceful shutdown rmtree verified (orphan dir gone post-run).
+    Already in P12-T6 backlog; not double-counted.
+  - Crash reports: NO new .ips from this run (sim CrashReporter grep exit 1); only the STALE
+    R0llingApp-2026-12-09-033139.ips (P12-T2 identified) — secret-pattern grep 0 hits.
+    No third-party crash SDK (P11-T4 check 7).
+  - Container tmp/: EMPTY on fresh launch; bundle staging plaintext when present (item 1).
+- **Severity:** **LOW** (F-P12T2-2 family, carried + CameraManager:243 extension) + F-1 Medium
+  carried. No new Critical/High.
+
+## Item 6 · Deletion / zeroization limits
+- **Attempt:** (a) runtime delete-semantics probe (`probe-run-delete.log`, exit 0, ALL PASS).
+  (b) zeroization grep across Sources. (c) source audit of all deletion/cleanup paths.
+- **Observed:**
+  - Journal delete: entry removed → journal file ATOMICALLY REWRITTEN (bytes 1658→525, old
+    content absent from live file, survivor intact). Media delete: `removeItem` = UNLINK (files
+    gone from directory; shared-reference safety verified — survivor media untouched,
+    AppState.katharismosOrphanMedia semantics: only unreferenced attachments removed).
+  - Zeroization: **ZERO** memset/SecureZero/zeroize/bzero hits in all of Sources — no byte
+    overwrite anywhere. Vault delete: encrypted document rewritten (entry removed). Backup
+    staging cleanup + finishBackupExport: removeItem = unlink (AppState.swift:1117).
+  - Forensic note (VM): unlink-only = expected iOS/APFS behavior — freed blocks not zeroed;
+    APFS local snapshots may retain copies until reclaimed; device-level encryption is the
+    mitigating layer. A deleted plaintext backup bundle's bytes survive in freed blocks until
+    overwritten (same class as F-P11T4-5). App-layer zeroization absent = hardening opportunity,
+    not a defect per platform threat model.
+- **Severity:** **INFO (documented platform behavior)** — deletion is unlink/rewrite-only by
+  design; no zeroization capability exists. Note for P12-T6 backlog (optional hardening).
+
+## Summary
+6/6 checklist items attempted. Zero unattempted. Zero Critical. Zero High.
+Findings: F-P12T5-1 (Low, NEW demonstrated bundle-integrity fail-open) · F-P11T4-5 runtime-
+confirmed (Low, carried) · F-1 re-confirmed open (Medium, carried) · F-P12T2-2 re-confirmed +
+extended (Low, carried) · deletion/zeroization INFO (expected platform behavior).

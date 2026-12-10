@@ -1,0 +1,548 @@
+2026-12-09 23:25:10,791 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18801 (LAN: [REDACTED-LAN-IP]:18801)
+2026-12-09 23:25:10,791 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18802 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 23:25:10,791 INFO [vision-bridge] Open http://127.0.0.1:18801 on this Mac for status & token copy
+2026-12-09 23:25:13,077 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:25:13 +0200] "GET /health HTTP/1.1" 200 502 "-" "curl/8.7.1"
+2026-12-09 23:26:50,932 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /activity HTTP/1.1" 200 261 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,934 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /local-ip HTTP/1.1" 200 301 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,934 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 288 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,935 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 200 322 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,935 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 200 322 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,935 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 288 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,935 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 310 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,935 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 310 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,936 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 310 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,936 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 310 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,936 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 294 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,936 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 403 290 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,936 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 200 322 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,936 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /token HTTP/1.1" 200 322 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,937 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,937 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/..%2F..%2Fetc%2Fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,937 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/..%2F..%2Fetc%2Fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,937 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/....//....//etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files//etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/..%252f..%252fetc%252fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav HTTP/1.1" 404 272 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.wav HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,938 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,939 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,939 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /files/deadbeef.wav HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,939 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,939 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,939 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 287 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,940 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 287 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,940 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,941 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,941 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,941 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,941 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /config/model HTTP/1.1" 400 279 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,942 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /config/model HTTP/1.1" 400 385 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,954 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET / HTTP/1.1" 200 463 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,955 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /health HTTP/1.1" 200 504 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,955 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "GET /nonexistent-route HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:50,956 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 309 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,007 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:50 +0200] "POST /message HTTP/1.1" 400 368 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,008 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /upload HTTP/1.1" 400 295 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,008 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /transcribe HTTP/1.1" 400 295 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,009 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /health HTTP/1.1" 200 504 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,009 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,009 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /models HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,009 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /hermes/info HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,010 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /upload HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,010 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /transcribe HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,010 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /message HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,010 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /config/audio HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,010 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "POST /config/model HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,010 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,011 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,011 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,011 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,011 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 429 302 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,011 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 429 302 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,011 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 429 302 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,012 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity?token=p12t1-dummy-main-token-0000000000000001 HTTP/1.1" 429 302 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,012 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /Activity HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,012 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /UPLOAD HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,012 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity/ HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,012 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /message/ HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:26:51,012 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:26:51 +0200] "GET /activity HTTP/1.1" 429 302 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:27:53,944 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:27:53 +0200] "GET /ws HTTP/1.1" 403 300 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:27,075 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:27 +0200] "GET /activity HTTP/1.1" 200 261 "-" "curl/8.7.1"
+2026-12-09 23:29:29,612 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:29 +0200] "GET /ws HTTP/1.1" 403 300 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:29,613 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:29 +0200] "GET /ws HTTP/1.1" 403 300 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:29,616 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:29:29,616 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:29:29,616 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:29 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:29,616 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:29:29,617 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:29:29,617 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:29 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:29,617 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:29 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:29,617 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:29:29,617 WARNING [vision-bridge] Ignoring non-JSON WS message
+2026-12-09 23:29:30,819 WARNING [vision-bridge] Ignoring non-object WS JSON message
+2026-12-09 23:29:32,022 WARNING [vision-bridge] Ignoring non-object WS JSON message
+2026-12-09 23:29:33,225 WARNING [vision-bridge] Ignoring non-object WS JSON message
+2026-12-09 23:29:34,429 WARNING [vision-bridge] Ignoring non-object WS JSON message
+2026-12-09 23:29:35,634 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:29:35,635 ERROR [vision-bridge] Error handling request from 127.0.0.1
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/web_protocol.py", line 577, in _handle_request
+    resp = await request_handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/web_app.py", line 563, in _handle
+    return await handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/web_middlewares.py", line 117, in impl
+    return await handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/server.py", line 428, in security_headers_middleware
+    resp = await handler(request)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/server.py", line 1023, in handle_ws
+    await self._handle_ws_text(msg.data)
+  File "~/antigarvity/R0lling/bridge/server.py", line 1033, in _handle_ws_text
+    data = json.loads(raw)
+           ^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/json/decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+2026-12-09 23:29:35,837 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:29:35,844 WARNING [vision-bridge] WS error: Message size 11534336 exceeds limit 10485760
+2026-12-09 23:29:35,845 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:29:35,845 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,848 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /health HTTP/1.1" 200 504 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,848 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-09 23:29:35,849 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=2)
+2026-12-09 23:29:35,850 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=3)
+2026-12-09 23:29:35,850 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=4)
+2026-12-09 23:29:35,851 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=5)
+2026-12-09 23:29:35,851 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=6)
+2026-12-09 23:29:35,852 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=7)
+2026-12-09 23:29:35,853 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=8)
+2026-12-09 23:29:35,853 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=9)
+2026-12-09 23:29:35,853 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=10)
+2026-12-09 23:29:35,854 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=11)
+2026-12-09 23:29:35,854 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=12)
+2026-12-09 23:29:35,855 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=13)
+2026-12-09 23:29:35,856 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=14)
+2026-12-09 23:29:35,857 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=15)
+2026-12-09 23:29:35,857 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=16)
+2026-12-09 23:29:35,858 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=17)
+2026-12-09 23:29:35,858 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=18)
+2026-12-09 23:29:35,859 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=19)
+2026-12-09 23:29:35,859 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=20)
+2026-12-09 23:29:35,860 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=21)
+2026-12-09 23:29:35,860 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=22)
+2026-12-09 23:29:35,860 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=23)
+2026-12-09 23:29:35,861 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=24)
+2026-12-09 23:29:35,861 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=25)
+2026-12-09 23:29:35,862 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /health HTTP/1.1" 200 505 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,862 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,862 INFO [vision-bridge] Turn start id=flood-1 source=iphone has_image=False img_kb=0.0 text='burst message 1'
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Turn cancelled id=flood-1 source=iphone
+2026-12-09 23:29:35,863 INFO [vision-bridge] Turn start id=flood-8 source=iphone has_image=False img_kb=0.0 text='burst message 8'
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,863 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,864 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Turn cancelled id=flood-8 source=iphone
+2026-12-09 23:29:35,865 INFO [vision-bridge] Turn start id=flood-72 source=iphone has_image=False img_kb=0.0 text='burst message 72'
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,865 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,866 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,867 INFO [vision-bridge] Turn cancelled id=flood-72 source=iphone
+2026-12-09 23:29:35,867 INFO [vision-bridge] Turn start id=flood-266 source=iphone has_image=False img_kb=0.0 text='burst message 266'
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:35,868 INFO [vision-bridge] Turn cancelled id=flood-266 source=iphone
+2026-12-09 23:29:35,868 INFO [vision-bridge] Turn start id=flood-299 source=iphone has_image=False img_kb=0.0 text='burst message 299'
+2026-12-09 23:29:35,869 INFO [vision-bridge] Turn done id=flood-299 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-09 23:29:35,869 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /health HTTP/1.1" 200 505 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=24)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=23)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=22)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=21)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=20)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=19)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,870 INFO [vision-bridge] WS client disconnected (total=18)
+2026-12-09 23:29:35,870 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=17)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=16)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=15)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=14)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=13)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=12)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=11)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=10)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,871 INFO [vision-bridge] WS client disconnected (total=9)
+2026-12-09 23:29:35,871 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=8)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=7)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=6)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=5)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=4)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=3)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=2)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=1)
+2026-12-09 23:29:35,872 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:35,872 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 23:29:35,873 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:35 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:36,377 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:36 +0200] "GET /health HTTP/1.1" 200 504 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,047 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 413 303 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,052 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 413 304 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,055 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 413 303 "-" "Python/3.12 aiohttp/3.14.5"
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+2026-12-09 23:29:47,195 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,195 INFO [vision-bridge] Turn start id=upload-1796851787060 source=iphone has_image=True img_kb=5.3 text='30mp bomb'
+2026-12-09 23:29:47,195 INFO [vision-bridge] Turn done id=upload-1796851787060 total=0ms (stt=0ms hermes=0ms tts=0ms) audio=False
+2026-12-09 23:29:47,199 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 400 393 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,200 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 400 352 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,205 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,205 INFO [vision-bridge] Turn start id=upload-1796851787200 source=iphone has_image=True img_kb=0.3 text='ext spoof'
+2026-12-09 23:29:47,206 INFO [vision-bridge] Turn done id=upload-1796851787200 total=0ms (stt=0ms hermes=0ms tts=0ms) audio=False
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (30000000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+2026-12-09 23:29:47,342 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,344 INFO [vision-bridge] Turn start id=upload-1796851787209 source=iphone has_image=True img_kb=5.3 text='concurrent bomb 0'
+2026-12-09 23:29:47,344 INFO [vision-bridge] Cancelling in-flight turn for source=iphone (barge-in)
+2026-12-09 23:29:47,344 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,344 INFO [vision-bridge] Turn cancelled id=upload-1796851787209 source=iphone
+2026-12-09 23:29:47,344 INFO [vision-bridge] Turn start id=upload-1796851787209 source=iphone has_image=True img_kb=5.3 text='concurrent bomb 1'
+2026-12-09 23:29:47,345 INFO [vision-bridge] Turn done id=upload-1796851787209 total=0ms (stt=0ms hermes=0ms tts=0ms) audio=False
+2026-12-09 23:29:47,348 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "POST /upload HTTP/1.1" 204 186 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:29:47,348 INFO [vision-bridge] Turn start id=upload-1796851787210 source=iphone has_image=True img_kb=5.3 text='concurrent bomb 2'
+2026-12-09 23:29:47,348 INFO [vision-bridge] Turn done id=upload-1796851787210 total=0ms (stt=0ms hermes=0ms tts=0ms) audio=False
+2026-12-09 23:29:47,417 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:29:47 +0200] "GET /health HTTP/1.1" 200 504 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:30:06,502 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:30:06 +0200] "GET /health HTTP/1.1" 200 523 "-" "-"
+2026-12-09 23:37:04,510 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:04 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:04,510 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:04 +0200] "GET /files/..%2F..%2Fetc%2Fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:04,510 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:04 +0200] "GET /files/..%252f..%252fetc%252fpasswd HTTP/1.1" 404 274 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:04,511 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:04 +0200] "GET /etc/passwd HTTP/1.1" 404 174 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 23:37:04,512 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:04 +0200] "GET /files/../../etc/passwd HTTP/1.1" 404 193 "-" "-"
+2026-12-09 23:37:34,226 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:34 +0200] "GET /files/..%2f..%2fetc%2fpasswd HTTP/1.1" 401 280 "-" "curl/8.7.1"
+2026-12-09 23:37:34,234 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:37:34 +0200] "GET /files/../../etc/passwd HTTP/1.1" 404 174 "-" "curl/8.7.1"
+2026-12-09 23:38:01,620 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:38:01 +0200] "POST /upload HTTP/1.1" 400 293 "-" "curl/8.7.1"
+2026-12-09 23:38:01,711 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:38:01 +0200] "POST /upload HTTP/1.1" 400 295 "-" "Python/3.12 aiohttp/3.14.5"

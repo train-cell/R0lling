@@ -1,0 +1,22 @@
+== MERGE_PERFORMANCE.md sections ==
+11:## Audio (P4-T4)
+17:### Environment
+29:### Methodology (benchmark_methodology)
+50:### Results — warm (10 runs ανά σενάριο· ms)
+81:### Cold observations (n=1 — εκτός warm stats)
+90:### Quality (S5)
+106:### Baseline status & regression verdicts
+138:### Reproducibility check
+150:### Limitations & honest labels
+170:### Evidence pointers
+182:## Performance & resources (P10-T4)
+189:### Environment
+== P10-T4 verdict lines ==
+108:**ΔΕΝ υπάρχει αριθμητικό Vision Bridge baseline** στα repo docs ούτε στο
+115:καταγράφονται τα παραπάνω μετρημένα internals ως **new baseline για P10-T4**.
+117:**Internal baseline (warm medians, client-side ms):**
+144:| S1 en warm (client) | 127.2ms (n=10) | 130.8ms (n=10) | +2.8% | **WITHIN ~10%** |
+145:| S4 en E2E (post→reply) | 1731.5ms (n=10) | 1677.8ms (n=10) | −3.1% | **WITHIN ~10%** |
+187:baseline· accept ≤10% χειρότερο ή τεκμηριωμένος λόγος.
+205:  wait process gone → baseline screenshot → `launch` → poll screenshots (~0.4s/cadence)
+206:  έως το hash differs από baseline = first rendered screenshot. WARM (resume) = launch

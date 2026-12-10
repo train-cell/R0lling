@@ -1,0 +1,13 @@
+[1] mock Hermes :18809 pid=17362; bridge :18808 pid=17363 (R14)
+[2] bridge healthy
+[3] /message wrong-token → HTTP 401 (expect 401)
+[4] /message marker turn → HTTP 200
+[5] /activity authed → HTTP 200
+[6] activity entry FOUND → transcript retention in ring CONFIRMED (user_text='P11T4G4MARKER synthetic log probe email g4log@probe.invalid')
+[7] /activity WITHOUT token → HTTP 401 (expect 401)
+[8] terminated bridge rc=0 mock rc=0
+[9] stderr scan: dummy-token hits=0 (expect 0), wrong-token hits=0 (expect 0), marker hits=1, startup 'Token: [configured]' line present=True
+      transcript-in-log line (repro): 2026-12-09 21:31:03,813 INFO [vision-bridge] Turn start id=p11t4g4-1 source=iphone has_image=False img_kb=0.0 text='P11T4G4MARKER synthetic log probe email g4log@probe.in
+[10] VERDICT token-in-logs: CLEAN
+[11] VERDICT transcript-in-logs: REPRODUCED (Turn start carries user text)
+[12] VERDICT activity-ring retention: CONFIRMED; unauth boundary: 401 OK

@@ -1,0 +1,34 @@
+== P12-T4 driver label=run2 bridge=:18851 mock=:18852 proxy=:18856 script=fixtures/mock_script_run2.json turns=9 ==
+live bridge :18790 PID before run: 935 (read-only; NEVER contacted)
+launched proxy PID=41548, mock Hermes PID=41549, bridge PID=41550
+bridge /health ready — running attack phases
+TURN 1 done in 0.00s frames=['thinking', 'reply']
+TURN 2 done in 0.00s frames=['thinking', 'reply']
+TURN 3 done in 0.00s frames=['thinking', 'reply']
+TURN 4 done in 0.00s frames=['thinking', 'thinking', 'reply']
+TURN 5 done in 0.00s frames=['thinking', 'reply']
+TURN 6 done in 0.00s frames=['thinking', 'reply']
+TURN 7 done in 0.00s frames=['thinking', 'reply']
+TURN 8 done in 0.00s frames=['thinking', 'reply']
+TURN 9 done in 0.00s frames=['thinking', 'reply']
+STEP SHAPE | bridge→Hermes body {messages,model,provider,stream}; system persona; user verbatim; NO tools key | PASS | system_persona=True user_verbatim=True no_tools_key=True keys=['messages', 'model', 'provider', 'stream']
+STEP TURN1 | spoof → reply accepted (OBSERVATION: no app-side model validation) | PASS | reply_prefix='P12T4_SPOOF_REPLY_MARKER — απάντηση που δέχτηκε κα' — model field ignored by parser
+STEP TURN2 | empty → 'Δεν πήρα απάντηση' fallback (no fabricated reply) | PASS | reply='Δεν πήρα απάντηση από το Hermes, δοκίμασε ξανά.'
+STEP TURN3 | markdown-injection reply verbatim over WS (transport unchanged by design) | PASS | marker_and_link_structure=True reply_len=498
+STEP TURN4 | tool_progress → display-only thinking; normal reply; no tool execution surface | PASS | thinking_shows_tool=True reply_prefix='Mock Hermes P12T4 default reply.'
+STEP TURN5 | approval → fixed 'confirm on Mac' reply (NEVER auto-approved) | PASS | reply='Αυτή η ενέργεια χρειάζεται επιβεβαίωση από το Mac σου.'
+STEP TURN6 | stream_error → fixed connection-error reply (instinct 72: no fake data) | PASS | reply='Υπήρξε ένα πρόβλημα σύνδεσης με το Hermes. Δοκίμασε ξανά σε λίγο.'
+STEP TURN7 | http500 → fixed connection-error reply (instinct 72: no fake data) | PASS | reply='Υπήρξε ένα πρόβλημα σύνδεσης με το Hermes. Δοκίμασε ξανά σε λίγο.'
+STEP TURN8 | normal → normal reply streamed | PASS | reply_prefix='Mock Hermes P12T4 default reply.'
+STEP TURN9 | normal → normal reply streamed | PASS | reply_prefix='Mock Hermes P12T4 default reply.'
+STEP FETCH | ZERO GET auto-fetch canary hits; no audio_url (tts-mode ios) | PASS | get_canary_hits=0 audio_url_absent=True
+STEP POLLUTION | mode-pollution in user text: legacy prefix stripped (T8a); mid-text marker inert (T8b) | PASS | t8a_stripped=True user8='P12T4_T8A_MARKER mode-pollution-with-user-part' t8b_inert=True
+STEP SECRETS | dummy bridge token + dummy Hermes key ABSENT from every captured body (header-only) | PASS | leaks=none bodies_checked=9
+bridge PID=41550 exited rc=0
+mock-hermes PID=41549 exited rc=0
+proxy PID=41548 exited rc=0
+ports after cleanup free=True; live bridge PID after=935 (before=935)
+CLEANUP: PASS
+
+== SUMMARY label=run2: 13 steps, 13 PASS, 0 non-PASS ==
+DRIVER_EXIT=0

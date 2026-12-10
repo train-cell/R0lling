@@ -1,0 +1,38 @@
+== P10-T7 driver label=run1 bridge=:18805 mock-hermes=:18806 ==
+live bridge :18790 PID before run: 935 (read-only inspection; NEVER contacted)
+launched mock Hermes PID=2707, bridge PID=2708 (run.sh)
+bridge /health ready — running phases A–I
+STEP A1 | GET /health no-auth | PASS | status=200 hermes=connected tts=True stt=cohere-transcribe-2 model=Qwen4-35B-A3B-oQ6e-mtp profile=qwen4-fast uptime=0.4 (0.00s)
+STEP A2 | GET / status page no-auth | PASS | status=200 bytes=16145 content-type=text/html
+STEP B1 | WS handshake no-token | PASS | status=401 (expect 401)
+STEP B2 | WS handshake wrong-token | PASS | status=401 (expect 401)
+STEP B3 | WS handshake correct-token | PASS | first frame={"type": "status", "status": "connected"}
+STEP C1 | POST /upload image+text (token) | PASS | status=204 (expect 204 No Content)
+STEP C2 | WS image turn: thinking+reply (mock saw image) | PASS | thinking=['Βλέπω την εικόνα...', 'Δημιουργία φωνής...'] reply_text='Mock Hermes reply: I see the test frame with a red rectangle and a blue circle.' audio_url=yes (4.03s)
+STEP D1 | POST /upload audio (token) | PASS | status=204 (expect 204 No Content)
+STEP D2 | WS audio turn: transcript (real STT)+reply | PASS | transcript='Hello world. This is a test of the speech pipeline.' reply_text='Mock Hermes reply: text-only turn acknowledged.' (1.65s)
+STEP E1 | POST /transcribe WAV auto (token) | PASS | status=200 engine=cohere-transcribe-2 text='Hello world. This is a test of the speech pipeline.' ms=138 (0.14s) | language field='auto' echoes requested 'auto' — PRE-EXISTING P4-T4 finding (audio_worker.py:165), documented, bridge DO-NOT-EDIT
+STEP E1b | POST /transcribe WAV explicit en-US (token) | PASS | status=200 language='en' (expect 'en' — P4-T2 normalization) text='Hello world. This is a test of the speech pipeline.'
+STEP E2 | POST /transcribe no-auth | PASS | status=401 (expect 401)
+STEP F1 | WS text turn -> TTS file fetch | PASS | reply_text='Mock Hermes reply: text-only turn acknowledged.' audio_url=/files/f093883256cbf7542f4635da7e5c2c763ced09d8d4d242cefcb63e4a41cab1b0.wav fetch_status=200 bytes=158444 riff=True saved=run1-tts-reply.wav (1.76s)
+STEP F2 | GET TTS file no-auth | PASS | status=401 (expect 401)
+STEP G1 | GET /activity (token) | PASS | status=200 entries=3 img_entry_has_image=True aud_stt_ms=173
+STEP G2 | GET /models (token) | PASS | status=200 active=qwen4-fast/Qwen4-35B-A3B-oQ6e-mtp profiles=5
+STEP G3 | GET /hermes/info (token) | PASS | status=200 ok=True reachable=True version='mock-1' model=Qwen4-35B-A3B-oQ6e-mtp
+STEP H1 | GET /activity no-auth | PASS | status=401 (expect 401)
+STEP H2 | GET /models no-auth | PASS | status=401 (expect 401)
+STEP H3 | POST /message no-auth | PASS | status=401 (expect 401)
+STEP H4 | POST /upload no-auth | PASS | status=401 (expect 401)
+STEP H5 | GET /files/<64hex>.wav no-auth | PASS | status=401 (expect 401)
+STEP H6 | GET /health no-auth (public) | PASS | status=200 (expect 200)
+STEP H7 | GET / no-auth (public) | PASS | status=200 (expect 200)
+STEP I1 | Hermes-down: graceful typed reply + bridge alive | PASS | mock_port_free=True reply_text='Υπήρξε ένα πρόβλημα σύνδεσης με το Hermes. Δοκίμασε ξανά σε λίγο.' bridge_health_200=True hermes=unreachable (0.00s)
+bridge PID=2708 exited rc=0
+mock-hermes PID=2707 exited rc=-15
+ports after cleanup: bridge:18805 free=True mock:18806 free=True
+live bridge :18790 PID after run: 935 (before=935)
+CLEANUP: PASS
+
+== SUMMARY label=run1: 25 steps, 25 PASS, 0 non-PASS ==
+DRIVER_EXIT=0
+RUN1_DRIVER_EXIT=0

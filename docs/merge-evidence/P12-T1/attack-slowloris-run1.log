@@ -1,0 +1,6 @@
+[slowloris] opening 3 partial-header connections, holding 8s
+[slowloris] conn 0: partial head sent
+[slowloris] conn 1: partial head sent
+[slowloris] conn 2: partial head sent
+[slowloris] post-hold /health responsive: True
+[slowloris] RESULT: SLOWLORIS-VULN: partial conns held without timeout BUT event loop remained responsive (impact bounded to socket exhaustion)

@@ -1,0 +1,16 @@
+=== P8-T1 G3 REGRESSION LOG ===
+
+--- FULL suite: 2026-12-09T09:34:34Z ---
+$ DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer swift test --scratch-path .build-p8t1
+	 Executed 296 tests, with 0 failures (0 unexpected) in 1.394 (1.411) seconds
+	 Executed 296 tests, with 0 failures (0 unexpected) in 1.394 (1.418) seconds
+	 Executed 474 tests, with 0 failures (0 unexpected) in 14.539 (14.564) seconds
+	 Executed 474 tests, with 0 failures (0 unexpected) in 14.539 (14.569) seconds
+G3_EXIT=0
+Test Suite 'All tests' passed at 2026-12-09 11:33:21.248.
+Test Suite 'All tests' passed at 2026-12-09 11:33:36.046.
+
+Suite totals: RollingCaptureKitTests 296/296 + R0llingTests 474/474 = 770/770, 0 failures (baseline 756 + 14 new AIRoutingPolicyTests).
+Note: 'error:' lines inside the log are test-fixture strings (Bridge resilience tests), not build errors — exit 0.
+
+--- Baseline pre-change check: background full-suite run at task start → exit 0 (count truncated by tail; confirmed arithmetically: 770 - 14 new = 756) ---

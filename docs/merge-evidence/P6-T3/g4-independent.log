@@ -1,0 +1,120 @@
+# G4 Independent Check — P6-T3 (2026-12-09)
+# Method: source verification of every current-state claim in docs/MERGE_UI_DECISIONS.md (R9 zero guessing).
+
+## 1. MainDestination enum cases (R0llingApp.swift)
+359:    case assistant
+360:    case studio
+361:    case vault
+362:    case settings
+394:    case today
+395:    case journal
+396:    case fitness
+397:    case wellness
+exit=0
+-> 8 cases confirmed; .assistant present (line 400).
+
+## 2. primaryDestinations list (assistant NOT a primary tab)
+76:    private let primaryDestinations: [MainDestination] = [.today, .journal, .fitness, .wellness]
+150:                ForEach(primaryDestinations, id: \.self) { destination in
+exit=0
+-> line 76: [.today, .journal, .fitness, .wellness] — assistant excluded from floating nav.
+
+## 3. .assistant destination renders CaptureAssistantView
+        case .assistant:
+            // P6-T1 (master plan §8): the assistant destination shows the Vision Bridge
+            // integration surface. The existing journal AssistantView stays reachable from
+            // inside CaptureAssistantView (R8/D4 — no feature lost; see evidence README).
+            CaptureAssistantView()
+exit=0
+
+## 4. Quick-action entry 'Βοηθός' -> selectedDestination = .assistant
+137:        case .assistant:
+339:        case .assistant:
+368:        case .assistant: "Βοηθός"
+379:        case .assistant: "sparkles"
+411:        case .assistant: "Βοηθός"
+424:        case .assistant: "sparkles"
+exit=0
+-> lines 339-340 (openQuickAction) + QuickAction enum 356-385.
+
+## 5. AssistantView sheet route inside CaptureAssistantView (R8/D4)
+97:        .sheet(isPresented: $isShowingJournalAssistant) {
+99:            AssistantView()
+exit=0
+
+## 6. TodayView has ZERO assistant references (delta fact for option b)
+0
+exit=1 (grep -c exit 1 = zero matches)
+-> 0 matches: option (b) needs a NEW entry point in TodayView.
+
+## 7. P6-T1 screenshot files exist (referenced by path, not duplicated)
+294730 docs/merge-evidence/P6-T1/g4-assistant-iphone17.png
+286684 docs/merge-evidence/P6-T1/g4-assistant-narrow-iphone17e.png
+308757 docs/merge-evidence/P6-T1/g4-assistant-wide-iphone18promax.png
+345525 docs/merge-evidence/P6-T1/g4-nav-fitness-iphone17.png
+328600 docs/merge-evidence/P6-T1/g4-nav-journal-iphone17.png
+711658 docs/merge-evidence/P6-T1/g4-nav-today-iphone17.png
+498635 docs/merge-evidence/P6-T1/g4-nav-wellness-iphone17.png
+exit=0
+-> 7 PNGs present (3 assistant shots incl. WIDE/NARROW + 4 nav shots).
+
+## 8. App source unchanged since P6-T1 commit 3ec9be2 (screenshots still valid)
+diff-exit=0
+status-exit=0
+-> empty diff + clean status: R0llingApp.swift identical to P6-T1 state.
+
+## 9. Oracle Info.plist background modes (read-only, R10)
+		<string>audio</string>
+		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+		<string>external-accessory</string>
+		<string>processing</string>
+exit=0
+-> oracle declares: audio, bluetooth-central, bluetooth-peripheral, external-accessory, processing.
+
+## 10. Merged Info.plist background modes
+		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+		<string>external-accessory</string>
+exit=0
+-> merged declares 3: bluetooth-central, bluetooth-peripheral, external-accessory. audio+processing ABSENT (2 parity gaps).
+
+## 11. No BGTask/background-task consumer in either codebase
+       0
+       0
+-> 0 hits merged / 0 hits oracle: 'processing' would be a declaration with no consumer.
+
+## 12. Honest-pause lifecycle policy (no background-audio continuation path)
+    public func handleScenePhaseChange(_ phase: ScenePhase) async {
+        let event: GlassesAppLifecycleEvent
+        switch phase {
+        case .background:
+            event = .willEnterBackground
+        case .inactive:
+            event = .willResignActiveForLock
+        case .active:
+            event = .didBecomeActive
+        @unknown default:
+            return
+        }
+
+        let outcome = await glassesAdapter.handleAppLifecycle(event)
+        glassesState = await glassesAdapter.connectionState
+        isStreaming = glassesState.isLive
+exit=0
+-> background/lock -> GlassesAppLifecycleEvent (A07 honest pause/resume).
+
+## 13. Parity attribution records (P3/P5)
+docs/merge-evidence/parity/P3/README.md:16:| plist_bgmode | 2 | **2** | `audio` + `processing` background modes. **Attribution pending — written justification:** no plan task owns Info.plist background-mode additions; adding `audio` bgmode requires a real background use case (assistant voice sessions in background) or Apple-guideline risk. **Recommendation:** decide with the P6-T3 user checkpoint (assistant placement/behavior); add only when the background flow is defined. Flagged for user grill batch. |
+docs/merge-evidence/parity/P5/README.md:12:| plist_bgmode | 2 | `audio` + `processing` — attribution pending; recommendation: user decision at the P6-T3 checkpoint (background use case must be defined first). Flagged for grill batch. |
+exit=0
+
+## 14. Re-verification at HEAD be443ee (P6-T2 committed mid-task)
+git diff --stat 3ec9be2..HEAD -- Sources/R0lling/App/R0llingApp.swift -> empty (exit 0)
+git status --short Sources/R0lling/App/R0llingApp.swift -> clean (exit 0)
+-> Check 8 holds at the new HEAD: app source still identical to P6-T1 state.
+
+## Verdict
+All 13 checks pass (plus re-verification at be443ee). Every current-state claim in docs/MERGE_UI_DECISIONS.md is source-verified.
+Fresh simulator shot SKIPPED (documented in doc §1): no booted sim at analysis time; P6-T1 artifact
+same-day; app source provably unchanged (check 8); memory-constrained host.

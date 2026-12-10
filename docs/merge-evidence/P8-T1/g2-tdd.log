@@ -1,0 +1,66 @@
+=== P8-T1 G2 TDD LOG ===
+
+--- RED-A: 2026-12-09T09:29:54Z — tests written FIRST, sources unchanged (expected: compile-fail, API absent) ---
+$ swift test --scratch-path .build-p8t1 --filter AIRoutingPolicyTests
+error: SwiftCompile normal arm64 ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift failed with a nonzero exit code. Command line:     cd ~/antigarvity
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:22:24: [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:24:27: [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+    [0;36m|[0;0m                           `- [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:30:35: [1;31merror: [1;39mtype 'Equatable' has no member 'hermes'[0;0m
+    [0;36m|[0;0m                                   `- [1;31merror: [1;39mtype 'Equatable' has no member 'hermes'[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:36:24: [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:38:27: [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+    [0;36m|[0;0m                           `- [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:44:35: [1;31merror: [1;39mtype 'Equatable' has no member 'hermes'[0;0m
+    [0;36m|[0;0m                                   `- [1;31merror: [1;39mtype 'Equatable' has no member 'hermes'[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:50:24: [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:52:27: [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+    [0;36m|[0;0m                           `- [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:58:35: [1;31merror: [1;39mtype 'Equatable' has no member 'direct'[0;0m
+    [0;36m|[0;0m                                   `- [1;31merror: [1;39mtype 'Equatable' has no member 'direct'[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:64:24: [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+    [0;36m|[0;0m                        `- [1;31merror: [1;39mcannot find 'AIRoutingPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:66:27: [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+    [0;36m|[0;0m                           `- [1;31merror: [1;39mcannot find 'AIRoutingAvailability' in scope[0;0m
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:72:35: [1;31merror: [1;39mtype 'Equatable' has no member 'error'[0;0m
+    [0;36m|[0;0m                                   `- [1;31merror: [1;39mtype 'Equatable' has no member 'error'[0;0m
+RED_A_EXIT=1
+
+--- RED-B: 2026-12-09T09:30:24Z — stub phase (decide() always .hermes); expected: assertion-level failures on every non-hermes row ---
+$ swift test --scratch-path .build-p8t1 --filter AIRoutingPolicyTests
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:90: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testTextDecisionIsIndependentOfBridgeReachability] : XCTAssertEqual failed: ("hermes") is not equal to ("direct")
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:91: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testTextDecisionIsIndependentOfBridgeReachability] : XCTAssertEqual failed: ("hermes") is not equal to ("error(RollingCaptureKit.AIRoutingFailureReason.noTextProviderConfigured)")
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testTextDecisionIsIndependentOfBridgeReachability]' failed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testTextHermesAvailableRoutesToHermes]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testTextHermesAvailableWithDirectDownRoutesToHermes]' passed (0.000 seconds).
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:58: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testTextHermesDownWithDirectAvailableFallsBackToDirect] : XCTAssertEqual failed: ("hermes") is not equal to ("direct")
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testTextHermesDownWithDirectAvailableFallsBackToDirect]' failed (0.000 seconds).
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:155: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testVisionBridgeDownReturnsTypedError] : XCTAssertEqual failed: ("hermes") is not equal to ("error(RollingCaptureKit.AIRoutingFailureReason.bridgeUnavailable)")
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testVisionBridgeDownReturnsTypedError]' failed (0.000 seconds).
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:140: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testVisionBridgeReachableRoutesToBridgeVision] : XCTAssertEqual failed: ("hermes") is not equal to ("bridgeVision")
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testVisionBridgeReachableRoutesToBridgeVision]' failed (0.000 seconds).
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:125: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testVoiceBridgeDownReturnsTypedError] : XCTAssertEqual failed: ("hermes") is not equal to ("error(RollingCaptureKit.AIRoutingFailureReason.bridgeUnavailable)")
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testVoiceBridgeDownReturnsTypedError]' failed (0.000 seconds).
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AIRoutingPolicyTests.swift:110: error: -[RollingCaptureKitTests.AIRoutingPolicyTests testVoiceBridgeReachableRoutesToBridgeVoice] : XCTAssertEqual failed: ("hermes") is not equal to ("bridgeVoice")
+Test Case '-[RollingCaptureKitTests.AIRoutingPolicyTests testVoiceBridgeReachableRoutesToBridgeVoice]' failed (0.000 seconds).
+	 Executed 14 tests, with 34 failures (0 unexpected) in 0.071 (0.072) seconds
+	 Executed 14 tests, with 34 failures (0 unexpected) in 0.071 (0.072) seconds
+	 Executed 14 tests, with 34 failures (0 unexpected) in 0.071 (0.077) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+RED_B_EXIT=1
+
+--- GREEN: 2026-12-09T09:31:14Z — full AIRoutingPolicy implementation (stub replaced; tests NOT touched) ---
+$ swift test --scratch-path .build-p8t1 --filter AIRoutingPolicyTests
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 11:31:17.126.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 11:31:17.126.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.002 (0.007) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 11:31:17.202.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 11:31:17.202.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+GREEN_EXIT=0

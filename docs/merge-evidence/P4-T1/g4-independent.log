@@ -1,0 +1,190 @@
+===============================================================================
+G4 INDEPENDENT CHECK — P4-T1 (single AVAudioSession owner)
+Date: 2026-12-08 22:29 UTC
+Method: independent of the unit-test pass/fail verdicts — static grep proof,
+runtime sequence-trace artifact, scope proof, English-compliance scan, and the
+manual matrix (blocked per DEV-3, substitution documented).
+===============================================================================
+
+=== G4a static proof: direct setCategory/setActive in owned R0lling files ===
+$ grep -rn "setCategory\|setActive" Sources/R0lling/Speech/ Sources/R0lling/Core/SovereignOSServices.swift
+grep exit=1 (1 = ZERO matches — all audio-session configuration routed through the CaptureKit owner)
+
+=== Repo-wide: which files still contain the strings ===
+Sources/RollingCaptureKit/Modes/ModeManager.swift
+Sources/RollingCaptureKit/Audio/AudioSessionManager.swift
+(ModeManager.swift:54 'setActiveMode' is a VisionMode false positive — not AVAudioSession; AudioSessionManager.swift is the single owner/configurator)
+
+=== Blocker evidence: parallel-agent in-progress files block main-tree test compile ===
+-rw-r--r--@ 1 john_ak  staff  15961 Dec  9 00:09 Tests/RollingCaptureKitTests/TransportTests.swift
+BridgeMultipartBody grep exit=1 (1 = undefined — P5-T1 mid-TDD; NOT an owned path, cannot fix per R12)
+
+===============================================================================
+G4b — Sequence-trace artifact (verbose simulated session calls)
+===============================================================================
+
+Command: P4T1_TRACE=1 swift test --scratch-path .build-p4t1 --filter
+         'AudioSessionSequenceTests/testFullSequenceVoiceChatTTSResumeMicInterruptionDeactivate'
+Env:     DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Location: isolated verification copy (see g3-regression.log isolation note). EXIT=0.
+
+Single-owner ordering for the plan's full sequence (activate → TTS → activate →
+mic, interruption begun/ended, deactivate): one snapshot at first activation;
+apply per profile change with NO redundant re-activation while active; one
+re-apply + re-activate on interruption resume; release + restore exactly once.
+
+Test Case '-[RollingCaptureKitTests.AudioSessionSequenceTests testFullSequenceVoiceChatTTSResumeMicInterruptionDeactivate]' passed (0.001 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.006) seconds
+[AudioSessionTrace] snapshot
+[AudioSessionTrace] apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+[AudioSessionTrace] setActive(true)
+[AudioSessionTrace] apply(category=playback, mode=default, options=[mixWithOthers])
+[AudioSessionTrace] apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+[AudioSessionTrace] apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+[AudioSessionTrace] setActive(true)
+[AudioSessionTrace] setActive(false, notifyOthersOnDeactivation=true)
+[AudioSessionTrace] restore(categoryRawValue=AVAudioSessionCategorySoloAmbient, modeRawValue=AVAudioSessionModeDefault, optionsRawValue=0)
+
+Full 10-test trace run (P4T1_TRACE=1, --filter AudioSessionSequence, EXIT=0):
+37 trace lines captured; XCTest buffers print() separately from test-case markers,
+so the per-test grouping below is in completion order. Notable blocks:
+  - testActivationFailureDoesNotCommitState: two consecutive apply(voiceChat) lines
+    = the FAILED attempt (trace records the call before it throws) + the retry that
+    reuses the kept snapshot (no second snapshot, no restore) — failure path clean.
+  - testRepeatedSameProfileActivationDoesNotDoubleConfigure: single apply + single
+    setActive(true) for three activations — the no-double-setCategory invariant.
+
+== testActivationFailureDoesNotCommitState [started]
+== testActivationFailureDoesNotCommitState [passed]
+== testDeactivateIdleIsNoOpAndRestoreHappensOnce [started]
+== testDeactivateIdleIsNoOpAndRestoreHappensOnce [passed]
+== testFirstActivationCapturesSnapshotThenAppliesAndActivates [started]
+== testFirstActivationCapturesSnapshotThenAppliesAndActivates [passed]
+== testFullSequenceVoiceChatTTSResumeMicInterruptionDeactivate [started]
+== testFullSequenceVoiceChatTTSResumeMicInterruptionDeactivate [passed]
+== testInterruptionEndedWithoutShouldResumeDoesNotReapply [started]
+== testInterruptionEndedWithoutShouldResumeDoesNotReapply [passed]
+== testInterruptionEventsOnIdleOwnerAreNoOps [started]
+== testInterruptionEventsOnIdleOwnerAreNoOps [passed]
+== testMissingSnapshotSkipsRestoreOnDeactivate [started]
+== testMissingSnapshotSkipsRestoreOnDeactivate [passed]
+== testProfileSwitchAppliesNewCategoryWithoutRedundantActivation [started]
+== testProfileSwitchAppliesNewCategoryWithoutRedundantActivation [passed]
+== testR0llingServiceFilesHaveNoDirectAudioSessionCalls [started]
+== testR0llingServiceFilesHaveNoDirectAudioSessionCalls [passed]
+== testRepeatedSameProfileActivationDoesNotDoubleConfigure [started]
+== testRepeatedSameProfileActivationDoesNotDoubleConfigure [passed]
+   snapshot
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   snapshot
+   apply(category=record, mode=measurement, options=[duckOthers])
+   setActive(true)
+   setActive(false, notifyOthersOnDeactivation=true)
+   restore(categoryRawValue=AVAudioSessionCategorySoloAmbient, modeRawValue=AVAudioSessionModeDefault, optionsRawValue=0)
+   snapshot
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   snapshot
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   apply(category=playback, mode=default, options=[mixWithOthers])
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   setActive(false, notifyOthersOnDeactivation=true)
+   restore(categoryRawValue=AVAudioSessionCategorySoloAmbient, modeRawValue=AVAudioSessionModeDefault, optionsRawValue=0)
+   snapshot
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   snapshot
+   apply(category=playback, mode=default, options=[mixWithOthers])
+   setActive(true)
+   setActive(false, notifyOthersOnDeactivation=true)
+   snapshot
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+   apply(category=playback, mode=default, options=[mixWithOthers])
+   snapshot
+   apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+   setActive(true)
+
+===============================================================================
+G4c — Manual matrix: BLOCKED per DEV-3 (user policy: VM-only environment)
+===============================================================================
+
+Plan §8 P4-T1 independent check: 'Manual matrix: ομιλία την ώρα TTS, μετά από
+κλήση, με AirPods, με γυαλιά' (speech during TTS, after a call, with AirPods,
+with glasses). BLOCKED — never faked: this VM has no iPhone hardware, no cellular
+calls, no AirPods and no Meta Ray-Ban glasses, and DEV-3 policy forbids hardware/
+call/AirPods/glasses testing in the VM. Recorded as blocked-style note per task
+prompt; P3-T4/P4-T3 device probes remain the venue for hardware validation.
+
+Unit-level substitution coverage (what the sequence tests DO prove instead):
+  - speech-during-TTS ordering: activate(voiceChat) → activate(playback) →
+    activate(voiceChat) produces apply-per-change with no redundant activation and
+    a single final release+restore (testFullSequence..., testProfileSwitch...).
+  - after-a-call: interruption began → ended(shouldResume) re-applies the active
+    profile once and re-activates once; ended WITHOUT shouldResume does nothing
+    (testInterruptionEndedWithout..., testFullSequence...). Interruption events on
+    an idle owner never activate the session (testInterruptionEventsOnIdleOwner...).
+  - AirPods/glasses routing: routeToBluetoothMicIfAvailable() logic is unchanged
+    from the oracle (pure move) and stays outside the session-configuration seam;
+    real Bluetooth route changes need hardware — future alternative: MockDevice or
+    simulator audio-route injection noted for P4-T3.
+
+===============================================================================
+G4d — Scope proof (owned paths only, R12)
+===============================================================================
+
+Tracked changes authored by P4-T1 (git diff --stat):
+  Sources/RollingCaptureKit/Audio/AudioSessionManager.swift  +311/-... (rewrite)
+  Sources/R0lling/Speech/SpeechTranscriptionService.swift    (routed through owner)
+  Sources/R0lling/Core/SovereignOSServices.swift             (routed through owner)
+Untracked authored by P4-T1:
+  Tests/RollingCaptureKitTests/AudioSessionSequenceTests.swift (NEW)
+  docs/merge-evidence/P4-T1/**                                (this folder)
+
+NOT touched by P4-T1 (other owners' in-flight changes present in the tree):
+  .gitignore (+10), docs/MERGE_PLAN_R0LLING_VISION_BRIDGE.md (4 lines) — orchestrator;
+  Tests/RollingCaptureKitTests/TransportTests.swift, bridge/, docs/MERGE_THREAT_MODEL.md,
+  docs/RESEARCH-AND-PLAN.md, docs/visionclaude-feasibility.txt-equivalents — P5-T1/P9-T1/P11-T1.
+  No commits/push/state-changing git performed (R1).
+
+===============================================================================
+G4e — English-compliance scan (authored content)
+===============================================================================
+
+Greek-char scan: 0 hits in fully-authored files (AudioSessionManager.swift rewrite,
+AudioSessionSequenceTests.swift). Added lines in the two service files: 7 + 14 lines,
+0 Greek hits (pre-existing Greek source comments preserved per task instruction).
+
+===============================================================================
+G4f — iOS SDK typecheck of the #if os(iOS) path (bonus; macOS build cannot cover it)
+===============================================================================
+
+Command: xcrun -sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios17.2-simulator
+         -sdk $(xcrun --sdk iphonesimulator --show-sdk-path)
+         Sources/RollingCaptureKit/Audio/AudioSessionManager.swift
+Env:     DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Result:  EXIT=0 — the iOS-only backend + facade (AVAudioSessionBackend, AudioSessionManager)
+         typecheck against the real iOS 17.2 simulator SDK. The file is self-contained
+         (Foundation + AVFoundation only), so a standalone typecheck is valid coverage.
+
+One warning (PRE-EXISTING, kept for oracle parity — observation, not a P4-T1 finding):
+  AudioSessionManager.swift:270 '.allowBluetooth' deprecated in iOS 8.0, renamed
+  '.allowBluetoothHFP'. The oracle (vision-bridge AudioSessionManager.swift:22) and the
+  P2-T1 pure move use the same deprecated spelling; semantically identical option.
+  Left unchanged to keep exact merge parity (R15) and avoid unverified audio-adjacent
+  changes (R12 scope). Suggested future cleanup: adopt .allowBluetoothHFP in the backend
+  mapping (one word, no behavior change) — candidate for P4-T3 or a parity-sweep task.
+
+Simulator app build SKIPPED with justification: P4-T1 changes no app-target/Package/Apps
+inputs beyond the two Sources files already proven by (a) the full SwiftPM suite in the
+isolated copy and (b) this iOS SDK typecheck; the shared tree is mid-flight with parallel-
+agent source changes, so an xcodebuild app build could fail for unattributable reasons.

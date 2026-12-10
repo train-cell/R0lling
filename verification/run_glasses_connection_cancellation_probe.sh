@@ -36,29 +36,14 @@ public protocol RollingBufferServiceProtocol: AnyObject, Sendable {
     func triggerClip(requestedSeconds: Double) async throws -> ClipExportResult
     func clearBuffer() async
 }
-// Mirrors the non-DAT (no MWDATCore) surface of Sources/R0lling/Glasses/MetaDATStreamBridge.swift
-// that MetaGlassesAdapter uses outside its `#if canImport(MWDATCore)` blocks.
-public enum MetaDATStreamBridge {
-    public static let einaiSDKDiathesimo = false
-    public static let einaiLiveYlopoiimeno = false
-    public static let errorDomain = "R0lling.Glasses.DAT"
-    public static let kodikosSDKMiDiathesimo = 4010
-    public static let kodikosSessionApotyxia = 4011
-    public struct LiveSessionHandle: Sendable {
-        public let deviceName: String
-        public let batteryPercent: Int?
-    }
-    private static func unavailable() -> NSError {
-        NSError(domain: errorDomain, code: kodikosSDKMiDiathesimo, userInfo: [NSLocalizedDescriptionKey: "DAT unavailable in probe"])
-    }
-    public static func anoixeLiveSession() async throws -> LiveSessionHandle { throw unavailable() }
-    public static func kleiseLiveSession() async {}
-    public static func zitaCameraPermissionMetaAIHandoff() async throws { throw unavailable() }
-    public static func arxiseLiveCameraStream() async throws { throw unavailable() }
-    public static func stamataLiveCameraStream() async {}
-    public static func diavaseEpomenoVideoFrame() async throws -> BufferedSample? { throw unavailable() }
-    public static func diavaseEpomenoAudioSample() async throws -> BufferedSample? { throw unavailable() }
-    public static func diavaseEpomenoIMU() async throws -> HeadGestureDetector.IMUSample? { throw unavailable() }
+// BND-1: mirrors the CaptureKit-mediated availability surface of
+// Sources/R0lling/Glasses/GlassesAdapterFactory.swift that MetaGlassesAdapter reads via
+// `einaiDatSDKDiathesimo` (§4 boundary: no direct MWDAT import in R0lling; live availability
+// is mediated by RollingCaptureKit). On this portable probe (no DAT modules) live glasses are
+// never available — the simulation adapter is the only path. The former MetaDATStreamBridge
+// shim was removed together with the superseded bridge (the adapter no longer references it).
+public enum GlassesAdapterFactory {
+    public static var isLiveGlassesAvailable: Bool { false }
 }
 SWIFT
 
@@ -71,4 +56,9 @@ swiftc -strict-concurrency=complete \
   "$repo_root/verification/glasses_connection_cancellation_probe.swift" \
   -o "$scratch_dir/glasses-probe"
 
-timeout 5 "$scratch_dir/glasses-probe"
+# Portable timeout: GNU `timeout` on Linux CI; direct run where it is unavailable (macOS host).
+if command -v timeout >/dev/null 2>&1; then
+  timeout 5 "$scratch_dir/glasses-probe"
+else
+  "$scratch_dir/glasses-probe"
+fi

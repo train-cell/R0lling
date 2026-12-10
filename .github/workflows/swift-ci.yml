@@ -97,7 +97,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 26.4+ (Swift 6.3 required by Meta DAT 1.0.1)
+      - name: Select Xcode 26.4+ (Swift 6.3 required by Meta DAT 1.1.0)
         run: |
           for candidate in /Applications/Xcode_26.6.app /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.4.app; do
             if [ -d "$candidate" ]; then
@@ -106,7 +106,7 @@ jobs:
               exit 0
             fi
           done
-          echo "::error::Xcode 26.4 or newer is required by swift-tools-version 6.3 and Meta DAT 1.0.1."
+          echo "::error::Xcode 26.4 or newer is required by swift-tools-version 6.3 and Meta DAT 1.1.0."
           ls -d /Applications/Xcode*.app || true
           exit 1
 
@@ -155,7 +155,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 26.4+ (Swift 6.3 required by Meta DAT 1.0.1)
+      - name: Select Xcode 26.4+ (Swift 6.3 required by Meta DAT 1.1.0)
         run: |
           for candidate in /Applications/Xcode_26.6.app /Applications/Xcode_26.5.app /Applications/Xcode_26.4.1.app /Applications/Xcode_26.4.app; do
             if [ -d "$candidate" ]; then
@@ -164,7 +164,7 @@ jobs:
               exit 0
             fi
           done
-          echo "::error::Xcode 26.4 or newer is required by swift-tools-version 6.3 and Meta DAT 1.0.1."
+          echo "::error::Xcode 26.4 or newer is required by swift-tools-version 6.3 and Meta DAT 1.1.0."
           ls -d /Applications/Xcode*.app || true
           exit 1
 

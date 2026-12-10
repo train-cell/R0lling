@@ -1,0 +1,4 @@
+MOCK_HERMES_CAPTURED n=1 path=/v1/chat/completions bytes=1341 auth_header_present=True session_id_present=True
+MOCK_HERMES_CAPTURED n=2 path=/v1/chat/completions bytes=8471 auth_header_present=True session_id_present=True
+MOCK_HERMES_CAPTURED n=3 path=/v1/chat/completions bytes=679 auth_header_present=True session_id_present=True
+MOCK_HERMES_CAPTURED n=4 path=/v1/chat/completions bytes=757 auth_header_present=True session_id_present=True

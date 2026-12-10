@@ -1,9 +1,24 @@
 import Foundation
+import OSLog
+import Security
+#if canImport(CryptoKit)
+import CryptoKit
+#else
+import Crypto
+#endif
+import CommonCrypto
 
 /// Μηχανή δημιουργίας αντιγράφων ασφαλείας (Backup) και ασφαλούς επαναφοράς (Restore).
 /// A15 DoD: no-dupe IDs · clean sandbox restore · media + Agent memory · PathAsfaleia.
+///
+/// P12-T6 F-P12T5-1: schema-v2 bundles carry per-file SHA-256 hashes (manifest
+/// `mediaHashes`) + a device-bound HMAC integrity sidecar (`integrity.json`).
+/// Restore FAILS CLOSED on same-size media tamper and manifest content injection;
+/// v1 bundles keep read-compat (warn-if-absent, size-only verification).
 public actor BackupRestoreEngine: BackupRestoreProtocol {
+    private static let logger = Logger(subsystem: "com.personal.r0lling", category: "BackupRestore")
     private static let maximumManifestBytes = 16 * 1024 * 1024
+    private static let maximumIntegritySidecarBytes = 64 * 1024
     private static let maximumEntryCount = 50_000
     private static let maximumAttachmentsPerEntry = 256
     private static let maximumAttachmentCount = 100_000
@@ -12,6 +27,9 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
     private let mediaStorage: MediaStorageProtocol
     private let agentManager: AgentFolderManager?
     private let mediaReferenceMutationGate: MediaReferenceMutationGate
+    /// P12-T6 F-P12T5-1: device-bound integrity key seam (Keychain in production;
+    /// injectable for tests/probes — hermetic, no Keychain side effects).
+    private let integrityKeys: BackupIntegrityKeyStoring
     var beforeBundleMediaLeafOpenForTesting: (@Sendable () -> Void)?
 
     public struct BackupManifest: Codable {
@@ -21,14 +39,19 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
         public let entriesCount: Int
         public let entries: [JournalEntry]
         public let agentMemory: AgentMemory?
+        /// P12-T6 F-P12T5-1 (schema v2): per-attachment SHA-256 (hex) keyed by
+        /// attachment.relativePath. `nil` for legacy v1 bundles — restore then
+        /// verifies size only and logs a warning (read-compat, warn-if-absent).
+        public let mediaHashes: [String: String]?
 
-        public init(entries: [JournalEntry], agentMemory: AgentMemory? = nil) {
-            self.schemaVersion = 1
+        public init(entries: [JournalEntry], agentMemory: AgentMemory? = nil, mediaHashes: [String: String]? = nil) {
+            self.schemaVersion = mediaHashes == nil ? 1 : 2
             self.backupTimestamp = Date()
             self.appVersion = "1.0.0"
             self.entriesCount = entries.count
             self.entries = entries
             self.agentMemory = agentMemory
+            self.mediaHashes = mediaHashes
         }
     }
 
@@ -36,12 +59,14 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
         storage: JournalStorageProtocol,
         mediaStorage: MediaStorageProtocol,
         agentManager: AgentFolderManager? = nil,
-        mediaReferenceMutationGate: MediaReferenceMutationGate = MediaReferenceMutationGate()
+        mediaReferenceMutationGate: MediaReferenceMutationGate = MediaReferenceMutationGate(),
+        integrityKeys: BackupIntegrityKeyStoring = KeychainBackupIntegrityKeyStoring()
     ) {
         self.storage = storage
         self.mediaStorage = mediaStorage
         self.agentManager = agentManager
         self.mediaReferenceMutationGate = mediaReferenceMutationGate
+        self.integrityKeys = integrityKeys
     }
 
     func setBeforeBundleMediaLeafOpenForTesting(_ hook: (@Sendable () -> Void)?) {
@@ -74,6 +99,8 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
         try FileManager.default.createDirectory(at: mediaBundleDir, withIntermediateDirectories: true)
         try R0llingFileProtection.apply(to: mediaBundleDir)
         var backupEntries = entries
+        // P12-T6 F-P12T5-1: per-file SHA-256 of every bundled media file (schema v2).
+        var mediaHashes: [String: String] = [:]
 
         for entryIndex in backupEntries.indices {
             for attachmentIndex in backupEntries[entryIndex].attachments.indices {
@@ -124,10 +151,12 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
                     }
                 }
                 backupEntries[entryIndex].attachments[attachmentIndex].byteSize = sourceSize
+                // Hash the VERIFIED bundle copy (bytes equal to source at this point).
+                mediaHashes[attachment.relativePath] = try Self.sha256HexOfFile(at: destURL)
             }
         }
 
-        let manifest = BackupManifest(entries: backupEntries, agentMemory: agentMemory)
+        let manifest = BackupManifest(entries: backupEntries, agentMemory: agentMemory, mediaHashes: mediaHashes)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
@@ -142,6 +171,22 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
         let manifestURL = tempDir.appendingPathComponent("manifest.json")
         try manifestData.write(to: manifestURL, options: R0llingFileProtection.atomicWriteOptions)
         try R0llingFileProtection.apply(to: manifestURL)
+
+        // P12-T6 F-P12T5-1: integrity sidecar over the EXACT manifest.json bytes.
+        // The HMAC key is device-bound (Keychain) and never part of the bundle, so a
+        // writer with access to the export location cannot forge manifestSha256/hmac.
+        let writtenManifestBytes = try Data(contentsOf: manifestURL)
+        let integrityKeyData = try integrityKeys.integrityKey()
+        let sidecar = BackupIntegritySidecar(
+            manifestSha256: Self.sha256Hex(writtenManifestBytes),
+            hmac: Self.hmacHex(key: integrityKeyData, data: writtenManifestBytes)
+        )
+        let sidecarEncoder = JSONEncoder()
+        sidecarEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let sidecarData = try sidecarEncoder.encode(sidecar)
+        let integrityURL = tempDir.appendingPathComponent("integrity.json")
+        try sidecarData.write(to: integrityURL, options: R0llingFileProtection.atomicWriteOptions)
+        try R0llingFileProtection.apply(to: integrityURL)
 
         completed = true
         await self.ekkatharisiPalaionBackups()
@@ -244,7 +289,7 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
             )
         }
 
-        guard manifest.schemaVersion == 1,
+        guard manifest.schemaVersion == 1 || manifest.schemaVersion == 2,
               manifest.entriesCount == manifest.entries.count,
               Set(manifest.entries.map(\.id)).count == manifest.entries.count else {
             throw AppErrorTaxonomy.makeError(
@@ -252,6 +297,19 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
                 code: AppErrorTaxonomy.backupInvalidManifest,
                 message: "Μη υποστηριζόμενο schema ή ασυνεπές manifest."
             )
+        }
+
+        // P12-T6 F-P12T5-1: schema-v2 integrity verification — FAIL CLOSED on any
+        // mismatch (sidecar missing/malformed, SHA-256 or HMAC mismatch, key loss).
+        // v1 read-compat: no integrity data exists → warn + size-only verification.
+        if manifest.schemaVersion == 2 {
+            try Self.verifyBundleIntegrity(
+                bundleURL: bundleURL,
+                manifestData: manifestData,
+                integrityKeys: integrityKeys
+            )
+        } else {
+            Self.logger.warning("Restoring schema-v1 bundle without integrity hashes — size checks only (F-P12T5-1 read-compat)")
         }
         try Self.validateManifestBounds(entries: manifest.entries)
 
@@ -321,6 +379,22 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
                     throw NSError(domain: AppErrorTaxonomy.backupDomain, code: 5, userInfo: [
                         NSLocalizedDescriptionKey: "Η επαναφορά διακόπηκε: λείπει, δεν είναι κανονικό αρχείο ή έχει λάθος μέγεθος το συνημμένο \(attachment.relativePath)."
                     ])
+                }
+
+                // P12-T6 F-P12T5-1: schema-v2 per-file hash verification — the size
+                // check above cannot see same-size byte flips (F-P12T5-1 T1 dimension).
+                // FAIL CLOSED on mismatch or a missing hash record.
+                if manifest.schemaVersion == 2 {
+                    let expectedHash = manifest.mediaHashes?[attachment.relativePath]?.lowercased()
+                    let bundledHash = try Self.sha256HexOfFile(
+                        relativePath: backupRelativePath,
+                        relativeTo: bundleURL
+                    )
+                    guard let expectedHash, bundledHash == expectedHash else {
+                        throw NSError(domain: AppErrorTaxonomy.backupDomain, code: 5, userInfo: [
+                            NSLocalizedDescriptionKey: "Η επαναφορά διακόπηκε: το συνημμένο \(attachment.relativePath) δεν επαληθεύτηκε (SHA-256 mismatch ή λείπει καταγραφή ακεραιότητας)."
+                        ])
+                    }
                 }
 
                 if let mappedPath = mappedMediaPaths[attachment.relativePath] {
@@ -589,5 +663,208 @@ public actor BackupRestoreEngine: BackupRestoreProtocol {
                 return candidate
             }
         }
+    }
+
+    // MARK: - P12-T6 F-P12T5-1: integrity helpers (manifest v2)
+
+    /// Verifies the `integrity.json` sidecar against the exact manifest bytes with
+    /// the device-bound key. FAILS CLOSED (typed backup error) on: missing/malformed
+    /// sidecar, unsupported sidecar schema, SHA-256 mismatch, HMAC mismatch, or
+    /// integrity-key unavailability. Static UI-safe messages — never bundle content.
+    private static func verifyBundleIntegrity(
+        bundleURL: URL,
+        manifestData: Data,
+        integrityKeys: BackupIntegrityKeyStoring
+    ) throws {
+        func integrityError(_ message: String, underlying: Error? = nil) -> NSError {
+            AppErrorTaxonomy.makeError(
+                domain: AppErrorTaxonomy.backupDomain,
+                code: AppErrorTaxonomy.backupInvalidManifest,
+                message: message,
+                underlying: underlying
+            )
+        }
+
+        let integrityURL: URL
+        do {
+            integrityURL = try PathAsfaleia.asfalhs_resolved_url(
+                relativePath: "integrity.json",
+                baseDirectory: bundleURL
+            )
+        } catch {
+            throw integrityError("Μη έγκυρο backup: Λείπει το αρχείο integrity.json (schema v2).", underlying: error)
+        }
+        guard let integritySize = try? BoundedRegularFileReader.fileSize(
+            relativePath: "integrity.json",
+            relativeTo: bundleURL
+        ), integritySize <= maximumIntegritySidecarBytes else {
+            throw integrityError("Μη έγκυρο backup: Το integrity.json λείπει ή υπερβαίνει το όριο των 64 KiB.")
+        }
+
+        let integrityData: Data
+        do {
+            integrityData = try BoundedRegularFileReader.readData(
+                at: integrityURL,
+                relativeTo: bundleURL,
+                maximumBytes: maximumIntegritySidecarBytes
+            )
+        } catch {
+            throw integrityError("Αδυναμία ανάγνωσης integrity.json", underlying: error)
+        }
+
+        let sidecar: BackupIntegritySidecar
+        do {
+            sidecar = try JSONDecoder().decode(BackupIntegritySidecar.self, from: integrityData)
+        } catch {
+            throw integrityError("Μη έγκυρο περιεχόμενο integrity.json", underlying: error)
+        }
+        guard sidecar.schemaVersion == 2 else {
+            throw integrityError("Μη υποστηριζόμενο schema στο integrity.json.")
+        }
+
+        let keyData = try integrityKeys.integrityKey()
+        guard sidecar.manifestSha256.lowercased() == sha256Hex(manifestData) else {
+            throw integrityError("Η επαναφορά διακόπηκε: το manifest δεν επαληθεύτηκε (SHA-256 mismatch — το backup έχει τροποποιηθεί).")
+        }
+        guard sidecar.hmac.lowercased() == hmacHex(key: keyData, data: manifestData) else {
+            throw integrityError("Η επαναφορά διακόπηκε: το manifest δεν φέρει έγκυρη υπογραφή συσκευής (HMAC mismatch).")
+        }
+    }
+
+    private static func sha256Hex(_ data: Data) -> String {
+        #if canImport(CryptoKit)
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        #else
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        #endif
+    }
+
+    private static func hmacHex(key: Data, data: Data) -> String {
+        #if canImport(CryptoKit)
+        let code = HMAC<SHA256>.authenticationCode(for: data, using: SymmetricKey(data: key))
+        return Data(code).map { String(format: "%02x", $0) }.joined()
+        #else
+        let code = HMAC<SHA256>.authenticationCode(for: data, using: SymmetricKey(data: key))
+        return Data(code).map { String(format: "%02x", $0) }.joined()
+        #endif
+    }
+
+    /// Streaming SHA-256 (hex) of a bundle-relative regular file — 64 KiB chunks,
+    /// constant memory (mirrors BoundedRegularFileReader.copyRegularFile I/O shape).
+    private static func sha256HexOfFile(
+        relativePath: String,
+        relativeTo baseDirectory: URL
+    ) throws -> String {
+        let url = try PathAsfaleia.asfalhs_resolved_url(relativePath: relativePath, baseDirectory: baseDirectory)
+        return try sha256HexOfFile(at: url)
+    }
+
+    private static func sha256HexOfFile(at url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var context = CC_SHA256_CTX()
+        CC_SHA256_Init(&context)
+        while true {
+            guard let chunk = try handle.read(upToCount: 64 * 1024), !chunk.isEmpty else { break }
+            chunk.withUnsafeBytes { raw in
+                _ = CC_SHA256_Update(&context, raw.baseAddress, CC_LONG(chunk.count))
+            }
+        }
+        var digest = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
+        CC_SHA256_Final(&digest, &context)
+        return digest.map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+// MARK: - P12-T6 F-P12T5-1: backup bundle integrity types (manifest v2)
+
+/// Integrity sidecar (`integrity.json`) for schema-v2 bundles. `manifestSha256` and
+/// `hmac` cover the EXACT manifest.json bytes; the HMAC key is device-bound (Keychain,
+/// ThisDeviceOnly) and never part of the bundle, so an attacker with write access to
+/// the export location cannot forge it:
+/// - same-size media tamper → caught by per-file `mediaHashes` inside the SIGNED manifest;
+/// - manifest content injection → caught by the signature over the manifest bytes.
+/// Both FAIL CLOSED at restore (typed backup error). v1 bundles keep read-compat
+/// (no sidecar → warn + size-only verification).
+public struct BackupIntegritySidecar: Codable, Equatable, Sendable {
+    public let schemaVersion: Int
+    /// Hex SHA-256 of the manifest.json bytes.
+    public let manifestSha256: String
+    /// Hex HMAC-SHA256(deviceKey, manifest.json bytes).
+    public let hmac: String
+
+    public init(schemaVersion: Int = 2, manifestSha256: String, hmac: String) {
+        self.schemaVersion = schemaVersion
+        self.manifestSha256 = manifestSha256
+        self.hmac = hmac
+    }
+}
+
+/// Seam for the device-bound integrity key (injectable in tests/probes — hermetic,
+/// no Keychain side effects). Production conformer: `KeychainBackupIntegrityKeyStoring`.
+public protocol BackupIntegrityKeyStoring: Sendable {
+    /// 32-byte integrity key; created and persisted on first use, stable afterwards.
+    func integrityKey() throws -> Data
+}
+
+/// Production key store — Keychain generic password, `AfterFirstUnlockThisDeviceOnly`
+/// (backup-excluded, no iCloud sync; same accessibility class as the capture token /
+/// AI secrets). Documented tradeoff (MERGE_PENTEST_REPORT.md): losing the Keychain
+/// item (e.g. device migration) makes OLD v2 bundles unverifiable → restore fails
+/// closed; v1 bundles keep read-compat and new exports re-create the key.
+public struct KeychainBackupIntegrityKeyStoring: BackupIntegrityKeyStoring {
+    public static let serviceName = "com.personal.r0lling.backup"
+    public static let accountName = "manifest-integrity-key"
+
+    public init() {}
+
+    public func integrityKey() throws -> Data {
+        func keyError(_ message: String, status: OSStatus) -> NSError {
+            NSError(domain: AppErrorTaxonomy.backupDomain, code: AppErrorTaxonomy.backupInvalidManifest, userInfo: [
+                NSLocalizedDescriptionKey: message,
+                "NSDebugDescription": "Keychain status \(status)"
+            ])
+        }
+
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.serviceName,
+            kSecAttrAccount as String: Self.accountName
+        ]
+        var readQuery = query
+        readQuery[kSecReturnData as String] = true
+        readQuery[kSecMatchLimit as String] = kSecMatchLimitOne
+
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(readQuery as CFDictionary, &item)
+        switch status {
+        case errSecSuccess:
+            if let data = item as? Data, data.count == 32 { return data }
+            // Corrupt/malformed item: replace it (old v2 bundles become unverifiable →
+            // restore fails closed; documented tradeoff).
+            _ = SecItemDelete(query as CFDictionary)
+        case errSecItemNotFound:
+            break
+        default:
+            throw keyError("Αδυναμία ανάγνωσης του κλειδιού ακεραιότητας backup.", status: status)
+        }
+
+        var key = Data(count: 32)
+        let generated = key.withUnsafeMutableBytes { buffer -> Int32 in
+            guard let baseAddress = buffer.baseAddress else { return errSecParam }
+            return SecRandomCopyBytes(kSecRandomDefault, buffer.count, baseAddress)
+        }
+        guard generated == errSecSuccess else {
+            throw keyError("Αποτυχία δημιουργίας κλειδιού ακεραιότητας backup.", status: generated)
+        }
+
+        var addQuery = query
+        addQuery[kSecValueData as String] = key
+        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        let addStatus = SecItemAdd(addQuery as CFDictionary, nil)
+        guard addStatus == errSecSuccess else {
+            throw keyError("Αποτυχία αποθήκευσης του κλειδιού ακεραιότητας backup.", status: addStatus)
+        }
+        return key
     }
 }

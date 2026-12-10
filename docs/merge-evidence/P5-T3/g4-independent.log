@@ -1,0 +1,62 @@
+=== P5-T3 G4 INDEPENDENT CHECK LOG ===
+Date: 2026-12-09T00:3x UTC · Agent: sub-agent general local-qwen/qwen4-35b-a3b
+Contract (plan §8): "Pairing με τοπικό bridge· έλεγχος logs (log stream) για token" — VM-feasible adaptation per task prompt.
+
+== G4a: local bridge instance (repo bridge/, R10 read-only) ==
+Instance: repo bridge/ on 127.0.0.1:18799, dummy token via VISION_BRIDGE_TOKEN=P5T3-DUMMY-LOGSCAN-TOKEN-NOT-REAL-e4f9 (R14: live :18790 NEVER touched; R7: obviously-fake dummy only).
+Mock Hermes on 127.0.0.1:18798 (P9-T1 tool mock_hermes.py, copied read-only to temp). --tts-mode ios avoids MLX worker spawn (RAM-capped host, 3-agent concurrency).
+$ curl -s http://127.0.0.1:18799/health → 200 {"status": "ok", ..., "hermes": "connected"}
+$ curl -s http://127.0.0.1:18799/activity (no token) → 401
+$ curl -s -H "Authorization: Bearer P5T3-DUMMY-..." http://127.0.0.1:18799/activity → 200
+Bridge log tail: "Open http://127.0.0.1:18799 on this Mac for status & token copy" — instance healthy.
+
+== G4b: sim boot + install + launch + openurl ==
+Sim: iPhone 17 EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 (boot → bootstatus OK).
+Build: build-sim-p5t3 CLEAN isolated-copy build (main tree blocked by P4-T2 in-flight AudioSessionManager.swift:430 — file NOT owned, R12; see g3-simbuild.log). xcodebuild BUILD SUCCEEDED exit 0.
+Binary verification: R0llingApp.debug.dylib (Xcode debug-dylib split; the 124KB R0llingApp executable is the thin launcher stub — same pattern as prior P3-T1 build) contains 179 Pairing symbols + "pairing applied" log strings → the P5-T3 handler IS in the shipped binary.
+$ xcrun simctl install <sim> build-sim-p5t3/.../R0llingApp.app → OK
+$ xcrun simctl launch <sim> com.personal.r0lling → PID 37018
+$ xcrun simctl openurl <sim> "visionbridge://pair?host=127.0.0.1&port=18799&token=P5T3-DUMMY-LOGSCAN-TOKEN-NOT-REAL-e4f9" → exit 0
+App alive after openurl: PID 37018 unchanged (pgrep) → PASS.
+App-process log evidence the NEW binary runs: subsystem com.personal.r0lling shows "[com.personal.r0lling:MetaDAT] DAT SDK configured" (CaptureLifecycle.configure via R0llingApp.init — P5-T3 wiring present).
+
+== G4c: OS-level scheme resolution + delivery gate (honest interpretation) ==
+CoreSimulatorBridge log: "Found application: com.personal.r0lling to handle url scheme: visionbridge" + "Opening URL (visionbridge://pair?...) with com.personal.r0lling" → the Info.plist visionbridge scheme declaration (P5-T3) IS resolved by LaunchServices at OS level: PASS.
+SpringBoard log: SBUserNotificationAlert "Open in “R0lling”?" (source: lsd) — the standard iOS user-confirmation gate for externally-initiated scheme opens. In a headless sim there is no user to tap, so scene-level delivery (.onOpenURL → CaptureLifecycle.handleURL → handler) does NOT complete. Attempted mitigations: (1) relaunch + retry openurl — alert again; (2) visible Simulator.app window + foreground launch — alert again; (3) AppleScript click of the alert button — blocked (AppleEvent timeout, no accessibility permission; NOT forced further per R11).
+Consequence: the sim run proves OS-level scheme resolution + app-alive + redaction, but NOT in-sim handler execution. In-sim handler execution is covered by unit tests (testObserverPathAppliesPairingURL — the exact notification path CaptureLifecycle uses). Manual tap-through = BLOCKED (requires human interaction; documented, never faked — DEV-3 discipline). Precedent: P2-T2 G4d used the same honest-interpretation standard for its openurl bonus.
+
+== G4d: TOKEN LOG SCAN (the redaction proof — contract core) ==
+Dummy token: P5T3-DUMMY-LOGSCAN-TOKEN-NOT-REAL-e4f9 (obviously fake, R7).
+$ xcrun simctl spawn <sim> log show --last 4m --predicate 'process == "R0llingApp"' --info --debug | grep -c "<token>" → 0
+$ xcrun simctl spawn <sim> log show --last 4m --info --debug | grep "<token>" (full device) → 1 hit, EXCLUSIVELY "CoreSimulatorBridge: Opening URL (...token=...)" — the simulator's OWN harness process logging the `simctl openurl` invocation issued FROM THE MAC (test tooling input, not app code; unavoidable and out of the app's control). App-side hits: 0.
+$ grep -c "<token>" bridge.log → 0 (bridge logs requests, never Authorization header values).
+Full-device rescan after hostile battery (all 5 dummy tokens, excluding CoreSimulatorBridge harness lines): 0 hits.
+VERDICT: token NEVER appears in any R0llingApp log line or bridge log — redaction contract PASS.
+
+== G4e: hostile-URL battery (sim survival + unit-level rejection) ==
+Sim (openurl exit codes + app survival; delivery gated per G4c, so these prove no-crash robustness):
+| URL | openurl exit | app alive |
+|---|---|---|
+| visionbridge://pair?host=evil.com&port=18799&token=P5T3-HOSTILE-2-NOT-REAL | 0 | yes (PID 37018) |
+| visionbridge://pair@evil.com/?host=127.0.0.1&port=18799&token=P5T3-HOSTILE-3-NOT-REAL | 0 | yes |
+| visionbridge://pair.evil.com?host=127.0.0.1&port=18799&token=P5T3-HOSTILE-4-NOT-REAL | 0 | yes |
+| visionbridge://%2570air?host=127.0.0.1&port=18799&token=P5T3-HOSTILE-5-NOT-REAL | 0 | yes |
+Token scan after battery (all HOSTILE dummy tokens): 0 hits.
+Unit-level rejection (the authoritative policy proof — PairingTests, green): disallowed host / userinfo pair@evil.com / credentials u:p@pair / subdomain pair.evil.com / double-encoded %2570air / unicode host / percent residue / leading-zero octets / IPv6 → ALL rejected with static reasons, zero store writes (testRejectedURLWritesNothing). Full matrix in g5-review.md §4.
+
+== G4f: manual-entry path (unit-level proof via seams; SettingsView NOT edited) ==
+SettingsView.swift (P5-T2, read-only verification, lines 440-465): saveCaptureGatewaySettings() does load-then-modify (stored token preserved), overwrites channelToken ONLY when the field is non-empty, strict store.save (throws → toast with static reason), clears the UI field after save. NO SettingsView edit needed → no handoff required for manual entry.
+Pinned by PairingManualEntrySeamTests (3/3 green): testManualEntryWritesTokenThroughSecretsSeam, testEmptyFieldPreservesStoredToken, testManualEntryRejectsInvalidGatewayWithoutPersisting — same seam semantics the UI relies on.
+
+== G4 summary ==
+(a) bridge :18799 + dummy token: PASS (health 200; auth matrix 401/200).
+(b) sim install/launch/openurl: PASS (exit 0, app alive, new binary confirmed in dylib).
+(c) OS scheme resolution: PASS (LaunchServices line); scene delivery gated by iOS "Open in R0lling?" confirmation alert — headless-sim limitation, documented, manual tap BLOCKED (never faked).
+(d) TOKEN LOG SCAN: PASS — 0 app-side hits (valid + 4 hostile dummy tokens); only harness-process echo excluded with evidence.
+(e) hostile battery: PASS (survival + unit-level rejection matrix).
+(f) manual entry: PASS (seam tests + read-only SettingsView verification).
+
+== Cleanup ==
+$ xcrun simctl shutdown EAE185CF-... → exit 0
+Killed bridge (:18799) + mock hermes (:18798); lsof both ports → 0 listeners; pgrep R0llingApp → 0 processes.
+Live :18790 bridge NEVER contacted (R14). All tokens in this log are obviously-fake dummies (R7). Simulator.app opened for one delivery experiment, quit afterwards.

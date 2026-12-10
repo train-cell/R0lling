@@ -1,0 +1,13 @@
+[S1 forced-disconnect-storm] cycles=8 rss 48704->48784KB fd 64->64 clients 0->0 backoff-shape=[0.2, 0.4, 0.8, 1.5, 3.0, 0.2]... -> server stable; rss growth 80KB across 8 forced drops (no jitter -> lockstep reconnect shape confirmed static-side)
+[S2 rapid-churn-no-backoff] cycles=20 accepted=0 elapsed=0.0s rss 48784->48800KB fd 64->64 clients-after=0 -> no per-IP WS cap (F-4 class); resource behavior recorded
+[S3 auth-rejection-no-retry-loop] statuses=[429, 429, 429] -> 401 per attempt; client-side handleAuthRejection schedules NO retry (VisionBridgeClient.swift:264-280) — no storm amplifier on bad token
+
+[storm] final: /health clients=0 rss=48816KB fd=64
+
+=== SUMMARY ===
+  S1 forced-disconnect-storm: server stable; rss growth 80KB across 8 forced drops (no jitter -> lockstep reconnect shape confirmed static-side)
+    obs: cycles=8 rss 48704->48784KB fd 64->64 clients 0->0 backoff-shape=[0.2, 0.4, 0.8, 1.5, 3.0, 0.2]...
+  S2 rapid-churn-no-backoff: no per-IP WS cap (F-4 class); resource behavior recorded
+    obs: cycles=20 accepted=0 elapsed=0.0s rss 48784->48800KB fd 64->64 clients-after=0
+  S3 auth-rejection-no-retry-loop: 401 per attempt; client-side handleAuthRejection schedules NO retry (VisionBridgeClient.swift:264-280) — no storm amplifier on bad token
+    obs: statuses=[429, 429, 429]

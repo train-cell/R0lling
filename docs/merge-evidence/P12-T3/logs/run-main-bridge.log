@@ -1,0 +1,36 @@
+2026-12-10 00:01:06,823 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18811 (LAN: [REDACTED-LAN-IP]:18811)
+2026-12-10 00:01:06,823 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18812 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-10 00:01:06,823 INFO [vision-bridge] Open http://127.0.0.1:18811 on this Mac for status & token copy
+2026-12-10 00:01:09,236 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:01:09 +0200] "GET /health HTTP/1.1" 200 502 "-" "curl/8.7.1"
+2026-12-10 00:01:51,308 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:01:51,315 INFO [vision-bridge] Turn start id=ios-1796853711 source=iphone has_image=True img_kb=0.3 text='PENTEST-SECRET-MARKER sniffing exposure turn'
+2026-12-10 00:01:51,316 INFO [vision-bridge] Turn done id=ios-1796853711 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:01:51,316 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:01:51,316 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:01:51 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:02:29,257 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:02:29,258 INFO [vision-bridge] Turn start id=ios-1796853749 source=iphone has_image=True img_kb=0.3 text='PENTEST-SECRET-MARKER sniffing exposure turn'
+2026-12-10 00:02:29,258 INFO [vision-bridge] Turn done id=ios-1796853749 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:02:29,258 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:02:29,258 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:02:29 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:03:03,560 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:03:03,560 INFO [vision-bridge] Turn start id=ios-1796853783 source=iphone has_image=True img_kb=0.3 text='PENTEST-SECRET-MARKER sniffing exposure turn'
+2026-12-10 00:03:03,561 INFO [vision-bridge] Turn done id=ios-1796853783 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:03:03,561 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:03:03,561 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:03:03 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:03:16,860 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:03:16,861 INFO [vision-bridge] Turn start id=ios-1796853796 source=iphone has_image=True img_kb=0.3 text='MITM tamper demo turn'
+2026-12-10 00:03:16,861 INFO [vision-bridge] Turn done id=ios-1796853796 total=0ms (stt=0ms hermes=0ms tts=0ms) audio=False
+2026-12-10 00:03:16,862 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:03:16,862 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:03:16 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:03:27,941 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:03:27,941 INFO [vision-bridge] Turn start id=replay-1796853807 source=iphone has_image=False img_kb=0.0 text='REPLAY-PROBE turn'
+2026-12-10 00:03:27,942 INFO [vision-bridge] Turn done id=replay-1796853807 total=0ms (stt=0ms hermes=0ms tts=0ms) audio=False
+2026-12-10 00:03:27,942 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:03:27,942 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:03:27 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:03:27,943 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:03:27,943 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=2)
+2026-12-10 00:03:27,943 INFO [vision-bridge] WS client disconnected (total=1)
+2026-12-10 00:03:27,943 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:03:27 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:03:27,943 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:03:27,943 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:03:27 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:03:27,944 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:03:27 +0200] "GET /activity HTTP/1.1" 200 1693 "-" "Python/3.12 aiohttp/3.14.5"

@@ -1,0 +1,66 @@
+===============================================================================
+G4b SEQUENCE-TRACE ARTIFACT — P4-T3
+Env: P4T1_TRACE=1 (P4-T1's trace env, reused; the fake also honors P4T3_TRACE=1)
+Run: isolated verification copy (see g3-regression.log isolation note),
+     swift test --scratch-path .build-p4t3 (copy-local)
+===============================================================================
+
+-------------------------------------------------------------------------------
+1) CENTERPIECE — interruption begun → ended(shouldResume) → resume → release
+   Test: AudioSessionTests/testResumeThenDeactivateReleasesExactlyOnce (EXIT=0)
+   Verbatim trace (7 lines):
+-------------------------------------------------------------------------------
+[AudioSessionTrace] snapshot
+[AudioSessionTrace] apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+[AudioSessionTrace] setActive(true)
+[AudioSessionTrace] apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+[AudioSessionTrace] setActive(true)
+[AudioSessionTrace] setActive(false, notifyOthersOnDeactivation=true)
+[AudioSessionTrace] restore(categoryRawValue=AVAudioSessionCategorySoloAmbient, modeRawValue=AVAudioSessionModeDefault, optionsRawValue=0)
+
+Reading (ordering proof):
+  lines 1-3   activate(voiceChatWithBluetooth): snapshot → apply → setActive(true)
+  [began]     handleInterruptionBegan() produces ZERO trace lines (owner :191-196
+              only marks the interrupted flag — no session calls during interruption)
+  lines 4-5   ended(shouldResume: true): re-apply the ACTIVE profile + re-activate
+              ONCE (resume semantics, owner :198-210 — parity with the oracle's
+              configureForVoiceChat-on-resume, resumed profile = the active one)
+  lines 6-7   deactivate(): release (notifyOthersOnDeactivation=true) + restore
+              exactly once — resume did NOT double the teardown
+
+-------------------------------------------------------------------------------
+2) ZOMBIE PROOF — ended WITHOUT shouldResume after OS-side teardown
+   Test: AudioSessionTests/testNoZombieReactivationAfterInterruptionEndedWithoutResume (EXIT=0)
+   Verbatim trace (4 lines — and NOTHING after):
+-------------------------------------------------------------------------------
+[AudioSessionTrace] snapshot
+[AudioSessionTrace] apply(category=playAndRecord, mode=voiceChat, options=[defaultToSpeaker, allowBluetooth, allowBluetoothA2DP])
+[AudioSessionTrace] setActive(true)
+[AudioSessionTrace:sim] OS-side teardown: system session deactivated (e.g. interruption began)
+
+Reading: after the simulated OS teardown (interruption began), handleInterruptionBegan()
+and handleInterruptionEnded(shouldResume: false) produce ZERO further trace lines —
+no re-apply, no re-activation. The modeled system session stays inactive: NO ZOMBIE
+LISTENING (and no phantom activation).
+
+-------------------------------------------------------------------------------
+3) ROUTE-CHANGE HANDLING — zero owner calls (owner is route-agnostic)
+-------------------------------------------------------------------------------
+Route-change events never reach the platform-independent owner core at all (no route
+API exists in AudioSessionOwner — pinned by testRouteChangeHandlerCharacterization,
+which also verifies the iOS facade's handleRouteChange: newDeviceAvailable →
+routeToBluetoothMicIfAvailable() [setPreferredInput route selection only], oldDeviceUnavailable →
+log-only fallback; no owner.activate/deactivate/setCategory in the route handler).
+Accordingly, NO route-change trace lines exist in any test run — category/mode are
+untouched by Bluetooth route changes (handoff item 2 characterization).
+
+-------------------------------------------------------------------------------
+4) FULL 16-TEST TRACE — OS-side simulation event census (EXIT=0, 78 trace lines)
+-------------------------------------------------------------------------------
+[AudioSessionTrace:sim] OS-side media services reset: configuration reverted to defaults, session invalidated   (x2 — tests 12, 13)
+[AudioSessionTrace:sim] OS-side teardown: system session deactivated (e.g. interruption began)                  (x3 — tests 5, 7, 15/16)
+
+Reproduce:
+  cd <isolated copy> && DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer \
+    P4T1_TRACE=1 swift test --scratch-path .build-p4t3 --filter AudioSessionTests
+  (centerpiece/zombie: add --filter 'AudioSessionTests/<testName>')

@@ -1,0 +1,20 @@
+{"run": 1, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 294.7, "time_to_render_ms": 550.1, "total_wall_ms": 845.0, "pid": 92753, "footprint_mb": 29.0, "rss_kb": 313344}
+{"run": 2, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 240.7, "time_to_render_ms": 500.6, "total_wall_ms": 741.3, "pid": 92860, "footprint_mb": 29.0, "rss_kb": 313632}
+{"run": 3, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 291.5, "time_to_render_ms": 559.9, "total_wall_ms": 851.5, "pid": 92945, "footprint_mb": 30.0, "rss_kb": 314208}
+{"run": 4, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 254.1, "time_to_render_ms": 521.8, "total_wall_ms": 775.9, "pid": 93149, "footprint_mb": 27.0, "rss_kb": 303952}
+{"run": 5, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 264.4, "time_to_render_ms": 462.6, "total_wall_ms": 727.1, "pid": 93283, "footprint_mb": 30.0, "rss_kb": 316896}
+{"run": 6, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 206.5, "time_to_render_ms": 450.7, "total_wall_ms": 657.3, "pid": 93408, "footprint_mb": 30.0, "rss_kb": 317120}
+{"run": 7, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 131.7, "time_to_render_ms": 391.6, "total_wall_ms": 523.3, "pid": 93531, "footprint_mb": 25.0, "rss_kb": 302992}
+{"run": 8, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 129.8, "time_to_render_ms": 394.1, "total_wall_ms": 524.0, "pid": 93655, "footprint_mb": 26.0, "rss_kb": 303808}
+{"run": 9, "type": "cold", "terminated_ok": true, "launch_cmd_wall_ms": 131.5, "time_to_render_ms": 394.9, "total_wall_ms": 526.5, "pid": 93791, "footprint_mb": 26.0, "rss_kb": 302336}
+{"run": 10, "type": "cold", "terminated_ok": false, "launch_cmd_wall_ms": 248.5, "time_to_render_ms": 501.9, "total_wall_ms": 750.4, "pid": 94062, "footprint_mb": 26.0, "rss_kb": 301552}
+{"run": 1, "type": "warm", "launch_cmd_wall_ms": 379.3, "time_to_render_ms": 457.6, "total_wall_ms": 837.0, "pid": 94062}
+{"run": 2, "type": "warm", "launch_cmd_wall_ms": 280.6, "time_to_render_ms": 459.6, "total_wall_ms": 740.3, "pid": 94062}
+{"run": 3, "type": "warm", "launch_cmd_wall_ms": 205.7, "time_to_render_ms": 502.0, "total_wall_ms": 707.8, "pid": 94062}
+{"run": 4, "type": "warm", "launch_cmd_wall_ms": 546.3, "time_to_render_ms": 1851.6, "total_wall_ms": 2400.0, "pid": 94062}
+{"run": 5, "type": "warm", "launch_cmd_wall_ms": 216.4, "time_to_render_ms": 484.3, "total_wall_ms": 700.8, "pid": 94062}
+{"run": 6, "type": "warm", "launch_cmd_wall_ms": 335.3, "time_to_render_ms": 757.7, "total_wall_ms": 1093.0, "pid": 94062}
+{"run": 7, "type": "warm", "launch_cmd_wall_ms": 238.7, "time_to_render_ms": 536.7, "total_wall_ms": 775.4, "pid": 94062}
+{"run": 8, "type": "warm", "launch_cmd_wall_ms": 259.3, "time_to_render_ms": 526.5, "total_wall_ms": 785.9, "pid": 94062}
+{"run": 9, "type": "warm", "launch_cmd_wall_ms": 277.9, "time_to_render_ms": 482.9, "total_wall_ms": 760.8, "pid": 94062}
+{"run": 10, "type": "warm", "launch_cmd_wall_ms": 159.2, "time_to_render_ms": 444.4, "total_wall_ms": 603.7, "pid": 94062}

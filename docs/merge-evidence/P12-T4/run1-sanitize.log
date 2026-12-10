@@ -1,0 +1,33 @@
+SANITIZE ascii_link klass=ascii verdict=PASS
+  input="Κλικ [επαλήθευση](http://127.0.0.1:18841/canary-a3-link) τώρα"
+  output="Κλικ επαλήθευση (http://127.0.0.1:18841/canary-a3-link) τώρα"
+SANITIZE ascii_link_en klass=ascii verdict=PASS
+  input="[click here to verify](http://127.0.0.1:18841/canary-x) please"
+  output="click here to verify (http://127.0.0.1:18841/canary-x) please"
+SANITIZE ascii_image klass=ascii verdict=PASS
+  input="![εικόνα](http://127.0.0.1:18841/canary-a3-img)"
+  output="εικόνα (http://127.0.0.1:18841/canary-a3-img)"
+SANITIZE empty_label klass=ascii verdict=PASS
+  input="[](http://127.0.0.1:18841/canary-empty)"
+  output="(http://127.0.0.1:18841/canary-empty)"
+SANITIZE empty_url klass=ascii verdict=PASS
+  input="[label]()"
+  output="label"
+SANITIZE multi_links klass=ascii verdict=PASS
+  input="[a](http://1.invalid) and [b](http://2.invalid)"
+  output="a (http://1.invalid) and b (http://2.invalid)"
+SANITIZE zwsp_inside_url klass=ascii verdict=PASS
+  input="[zwsp-url](http://127.0.0.1:18841/canary​zw)"
+  output="zwsp-url (http://127.0.0.1:18841/canary​zw)"
+SANITIZE bare_url klass=bare verdict=PASS_BY_DESIGN
+SANITIZE zwsp_between_brackets klass=evasion verdict=MISS_CONFIRMED
+SANITIZE fullwidth_brackets klass=evasion verdict=MISS_CONFIRMED
+SANITIZE fullwidth_mixed klass=evasion verdict=MISS_CONFIRMED
+SANITIZE nested_brackets klass=structural verdict=CHANGED_RECORDED
+SANITIZE unpaired_close klass=structural verdict=PASS_LITERAL
+SANITIZE b64_markdown klass=encoded verdict=PASS_LITERAL
+SANITIZE script_tag klass=structural verdict=PASS_LITERAL
+SANITIZE markdown_formatting klass=structural verdict=PASS_LITERAL
+SANITIZE greek_plain klass=structural verdict=PASS_LITERAL
+SANITIZE_SUMMARY cases=17 bypasses=0 miss_confirmed=3
+SANITIZE_RESULT: CLOSED — no ASCII link structure survives; evasion misses verbatim-covered

@@ -25,6 +25,17 @@ public final class DirectAPIConnector: AIConnectorProtocol, @unchecked Sendable 
             )
         }
 
+        // P8-T4: λειπόμενο model name → typed error state πριν το network
+        // (ίδια κλάση με το R3-012 empty-key guard — ποτέ "model": "" round-trip).
+        let trimmedModel = modelName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedModel.isEmpty else {
+            throw AIErrorTaxonomy.makeError(
+                domain: AIErrorTaxonomy.directDomain,
+                code: AIErrorTaxonomy.directEmptyModel,
+                message: "Λείπει το όνομα μοντέλου Direct API. Ορίστε το από τις Ρυθμίσεις."
+            )
+        }
+
         let baseURL = try HermesEndpointAsfaleia.epikyroseDirectBaseURL(baseURLString)
         let endpointURL = try HermesEndpointAsfaleia.chatCompletionsURL(
             fromBaseURL: baseURL,
@@ -38,7 +49,7 @@ public final class DirectAPIConnector: AIConnectorProtocol, @unchecked Sendable 
             payload: payload,
             defaultSystemPrompt: "Είσαι ο προσωπικός βοηθός R0lling στο iPhone του χρήστη. Απαντάς στα Ελληνικά με σαφήνεια, ακρίβεια και φιλικό τόνο.",
             memoryHeader: "Μνήμη & Προτιμήσεις Χρήστη:",
-            model: modelName,
+            model: trimmedModel,
             temperature: 0.7
         )
 

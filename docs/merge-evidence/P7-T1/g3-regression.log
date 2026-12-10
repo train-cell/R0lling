@@ -1,0 +1,159 @@
+=== P7-T1 G3 full suite — 2026-12-09T09:41:04Z ===
+$ swift test --scratch-path .build-p7t1
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 11:41:05.227.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.224 (0.226) seconds
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.782 (0.786) seconds
+	 Executed 44 tests, with 0 failures (0 unexpected) in 0.359 (0.364) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 11:41:06.653.
+	 Executed 296 tests, with 0 failures (0 unexpected) in 1.409 (1.426) seconds
+	 Executed 296 tests, with 0 failures (0 unexpected) in 1.409 (1.431) seconds
+[Bridge] WebSocket receive error: unreachable 0
+[Bridge] WebSocket receive error: unreachable 1
+[Bridge] WebSocket receive error: unreachable 2
+[Bridge] WebSocket receive error: offline drop
+[Bridge] WebSocket receive error: d1
+[Bridge] WebSocket receive error: d2
+[Bridge] WebSocket receive error: d3
+[Bridge] WebSocket receive error: old route died
+[Bridge] WebSocket receive error: drop under A
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: connection lost mid-turn
+[Bridge] WebSocket receive error: drop 0
+[Bridge] WebSocket receive error: drop 1
+[Bridge] WebSocket receive error: drop 2
+[Bridge] WebSocket receive error: drop 3
+[Bridge] WebSocket receive error: drop 4
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop2
+[Bridge] WebSocket receive error: cannot reach 127.0.0.1:18799
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 11:41:06.736.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.227 (1.227) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.240 (0.241) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.433 (0.434) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.050 (0.050) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.784 (1.784) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.224 (1.225) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.628 (0.631) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.227 (0.228) seconds
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.178 (0.180) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.181 (4.183) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.071 (0.072) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.015 (0.016) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.386 (0.387) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.538 (3.538) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.015 (0.015) seconds
+	 Executed 36 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 11:41:21.087.
+	 Executed 486 tests, with 0 failures (0 unexpected) in 14.326 (14.352) seconds
+	 Executed 486 tests, with 0 failures (0 unexpected) in 14.326 (14.357) seconds
+EXIT=0
+
+=== P7-T1 G3 guards — 2026-12-09T09:42:21Z ===
+$ python3 verification/verify_all_subsystems.py
+EXIT=0
+======================================================================
+$ python3 verification/verify_assistant_chat_context.py
+EXIT=0
+PASS: chat context is selected-date independent and capped by the configured newest-entry limit
+$ python3 verification/verify_theme_apple_meta_compliance.py
+EXIT=0
+======================================================================
+$ python3 verification/verify_transcript_keyword_tagging.py
+EXIT=0
+PASS: addNote wires explicitly disclosed transcript keyword cues; no voice-prosody claim
+$ python3 verification/verify_ui_source_contracts.py
+EXIT=0
+UI source contracts passed (113 Swift files; 6 QuickAction cases; Today share composer/header, controls, and Obsidian watcher status).
+
+=== P7-T1 G3 sim build — 2026-12-09T09:42:45Z ===
+$ xcodegen generate (Apps/R0llingApp) -> exit 0 (above)
+$ xcodebuild build -scheme R0llingApp -destination 'generic/platform=iOS Simulator' BUILD_DIR=${PWD}/build-sim-p7t1 CODE_SIGNING_ALLOWED=NO
+377 |                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+377 |                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+377 |                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+377 |                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+377 |                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+377 |                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+436 |             case .connected, .error:
+436 |             case .connected, .error:
+436 |             case .connected, .error:
+436 |             case .connected, .error:
+** BUILD SUCCEEDED **
+XCODEBUILD_EXIT=0
+
+=== P7-T1 G3 guards — FINAL tree (HEAD 1e8ff0d incl. parallel P8-T1 commit + my diff) — 2026-12-09T09:56:12Z ===
+verify_all_subsystems EXIT=0
+verify_assistant_chat_context EXIT=0
+verify_theme_apple_meta_compliance EXIT=0
+verify_transcript_keyword_tagging EXIT=0
+verify_ui_source_contracts EXIT=0
+
+=== P7-T1 G3 FINAL full suite (HEAD 1e8ff0d + my diff) — 2026-12-09T09:56:25Z ===
+$ swift test --scratch-path .build-p7t1
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.017 (0.018) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 11:56:42.315.
+	 Executed 486 tests, with 0 failures (0 unexpected) in 14.509 (14.534) seconds
+	 Executed 486 tests, with 0 failures (0 unexpected) in 14.509 (14.539) seconds
+EXIT=0
+
+## Suite reconciliation (final run, 11:56Z)
+- Final `swift test --scratch-path .build-p7t1` on HEAD 1e8ff0d (incl. parallel P8-T1 commit) +
+  my diff: EXIT=0 — SwiftPM exits non-zero if ANY bundle fails, so both bundles are green.
+- R0llingTests 486/486 captured explicitly (baseline 474 at P6-T4 + my 12 new tests).
+- RollingCaptureKitTests 296/296 captured in the 11:41Z run (baseline 282 + P8-T1's 14
+  AIRoutingPolicyTests, which were already in-flight in the tree at 11:41Z); test-file set
+  unchanged between runs (P8-T1's commit records the same files), final-run EXIT=0 covers it.
+- P8-T1 commit 1e8ff0d touches ONLY Sources/R0lling/AI/**, Sources/RollingCaptureKit/Transport/**
+  and their own docs/evidence — zero overlap with P7-T1 owned paths (git show --stat verified).

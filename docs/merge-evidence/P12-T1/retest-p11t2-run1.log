@@ -1,0 +1,19 @@
+2026-12-09 23:30:11,925 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:30:11 +0200] "GET /files/ea84373297311566c458c8ffa1b0dee7ad88bbf514f1cc7e4395cf9b12989ac1.wav HTTP/1.1" 404 272 "-" "Python/3.12 aiohttp/3.14.5"
+[R1/F-1-handler] status=404 dict-popped=True still-on-disk=True
+[R1/F-1-handler] CONFIRMED
+[R2/F-1-e2e] GET /files/<expired> -> HTTP 404 (expect 404)
+[R2/F-1-e2e] after request: dict-popped=True still-on-disk=True
+[R2/F-1-e2e] after GC sweep: control-unlinked=True orphan-still-on-disk=True
+[R2/F-1-e2e] CONFIRMED
+[R3/F-3-eviction] blocked_before=5 blocked_after_rotation=4 evicted=['10.0.0.1']
+[R3/F-3-eviction] CONFIRMED (IP rotation evicts legit blocks)
+[R4/F-6-live] curl /activity?token=<dummy> -> HTTP 401 (expect 401)
+[R4/F-6-live] token occurrences in access log: 1
+[R4/F-6-live] masked line: '2026-12-09 23:30:42,439 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:23:30:42 +0200] "GET /activity?token=[REDACTED-DUMMY] HTTP/1.1" 401 280 "-" "curl/8.7.1"'
+[R4/F-6-live] CONFIRMED (query token logged verbatim)
+
+=== RETEST SUMMARY ===
+R1/F-1-handler: CONFIRMED
+R2/F-1-e2e-gcwait: CONFIRMED
+R3/F-3-eviction: CONFIRMED
+R4/F-6-token-log: CONFIRMED

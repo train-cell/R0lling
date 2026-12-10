@@ -1,0 +1,38 @@
+=== P8-T2 G4 INDEPENDENT CHECK — 2026-12-09T10:42:06Z ===
+Method: production HermesConnector (real builder + real AIHTTPClient/URLSession) -> LOCAL loopback logging proxy 127.0.0.1:18803 (R14: never :18790/:18800; dummy token; NO external sends).
+Endpoint override seam: HermesConnector(baseURLString:) + HermesEndpointAsfaleia allowlists 127.0.0.1 cleartext — supported config seam, no substitution needed.
+
+--- 1. start proxy ---
+proxy PID=72548
+LISTENING 127.0.0.1:18803 (loopback only)
+
+--- 2. run probe (production connector, synthetic PII payload) ---
+PROBE_REPLY_OK: ok
+PROBE_EXIT=0
+LISTENING 127.0.0.1:18803 (loopback only)
+CAPTURED path=/v1/chat/completions bytes=640 auth_header_present=True -> docs/merge-evidence/P8-T2/g4-captured-hermes-payload.json
+
+--- 3. byte-level verification of captured wire body ---
+captured bytes: 640
+STRUCTURE OK: valid JSON, messages array present
+ABSENT: 'synthetic.user@example.com'
+ABSENT: '6912345678'
+ABSENT: 'Μαρία Παπαδοπούλου'
+ABSENT: 'Οδός Παπανδρέου 25'
+ABSENT: '999999993'
+ABSENT: '4111 1111 1111 1111'
+ABSENT: 'GR12 0110 1250 0000 0001 2345 678'
+ABSENT: '090000045'
+ABSENT: '+30 210 123 4567'
+PRESENT: '[REDACTED]'
+PRESENT: 'Επικοινώνησε'
+PRESENT: '[Καταγραφή'
+PRESENT: 'hermes-agent'
+RESULT: PASS — no PII on the wire
+VERIFY_EXIT=0
+
+--- 4. cleanup ---
+       0
+(0 lines = port free)
+1
+(live bridge :18790 untouched — only checked, never contacted)

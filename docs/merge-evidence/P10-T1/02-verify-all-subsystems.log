@@ -1,0 +1,84 @@
+~/antigarvity/R0lling/verification/verify_all_subsystems.py:30: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "timestamp": datetime.utcnow().isoformat() + "Z",
+~/antigarvity/R0lling/verification/verify_all_subsystems.py:47: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "lastModified": datetime.utcnow().isoformat() + "Z"
+~/antigarvity/R0lling/verification/verify_all_subsystems.py:53: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "lastUpdated": datetime.utcnow().isoformat() + "Z",
+~/antigarvity/R0lling/verification/verify_all_subsystems.py:206: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  "backupTimestamp": datetime.utcnow().isoformat() + "Z",
+~/antigarvity/R0lling/verification/verify_all_subsystems.py:310: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.utcnow().timestamp()
+======================================================================
+R0lling Python Model Examples (no Swift execution)
+WARNING: independent Python examples; no Swift modules or hardware are exercised.
+======================================================================
+[1] Testing JournalEntry & Schema Versioning v1...
+    [OK] PASS: Journal container serialized & parsed with 100% integrity.
+[2] Testing Greek & English Voice Command Parser...
+    [OK] PASS: All 9 voice command variations recognized accurately.
+[3] Testing Rolling Buffer Window & Keyframe Snapping Math...
+    [OK] PASS: Keyframe alignment & warm-up buffer math example assertions completed.
+[4] Testing Obsidian Vault Export & Conflict Hash...
+    [OK] PASS: Idempotent markdown merging & SHA256 hashing example assertions completed.
+[5] Testing Backup Manifest & Deduplication Logic...
+    [OK] PASS: Deduplication prevented collision & restored clean entry.
+[6] Running 20 illustrative Python examples for feature concepts (not Swift tests)...
+    [OK] PASS [1/20] AcousticTrigger: RMS dBFS (-4.7 dBFS) calculation & threshold example assertions completed.
+    [OK] PASS [2/20] HeadGestureDetector: Pitch oscillation double-nod detector example assertions completed.
+    [OK] PASS [3/20] SpatialAudioProcessor: Equal-power stereo spatialization math example assertions completed.
+    [OK] PASS [4/20] AdaptiveBatterySaver: Dynamic framerate and bitrate scaling example assertions completed.
+    [OK] PASS [5/20] EarconFeedbackService: System sound mappings example assertions completed.
+    [OK] PASS [6/20] OnDeviceVisionService: OCR confidence thresholding and token cleaning example assertions completed.
+    [OK] PASS [7/20] MultiFrameSynthesizer: Uniform temporal keyframe sampling example assertions completed.
+    [OK] PASS [8/20] ProximityAlertManager: Deduplication cooldown mechanics example assertions completed.
+    [OK] PASS [9/20] TranscriptKeywordTagger: explicit text-cue example assertions completed (not production Swift coverage).
+    [OK] PASS [10/20] IllustrativePIIPatternExample: phone/IBAN regex assertions completed (not production Swift coverage).
+    [OK] PASS [11/20] ObsidianCanvasGenerator: Valid JSON Canvas specification generated.
+    [OK] PASS [12/20] ObsidianFileWatcher: Hash-based content difference detection example assertions completed.
+    [OK] PASS [13/20] DataviewYAMLFrontmatter: Standard Obsidian YAML metadata compliance example assertions completed.
+    [OK] PASS [14/20] DailyPodcastGenerator: Script synthesis and narration flow example assertions completed.
+    [OK] PASS [15/20] ScavengerHuntStreakManager: Daily continuity, streak break, & badge rewards example assertions completed.
+    [OK] PASS [16/20] TimeCapsuleEngine: 'Σαν Σήμερα' anniversary lookup example assertions completed.
+    [OK] PASS [17/20] HighlightReelMuxer: Top-rated clips composition algorithm example assertions completed.
+    [OK] PASS [18/20] ClipWatermarkExporter: Metadata burn-in schema and positioning example assertions completed.
+    [OK] PASS [19/20] MetalFrameBufferPool: Circular zero-copy allocation & release example assertions completed.
+    [OK] PASS [20/20] WatchConnectivityCoordinator: Binary/JSON WCSession packet contract example assertions completed.
+[7] Running 7 illustrative Python examples for next-gen concepts (not Swift tests)...
+    [OK] PASS [1/7] PseudoLexicalVectorSearchEngine: 512-dim Cosine similarity & ranking example assertions completed.
+    [OK] PASS [2/7] TurnTakingGuard: Natural pause silence window (600ms) logic example assertions completed.
+    [OK] PASS [3/7] RemoteMirrorStreamServer: Low-latency frame framing & wire protocol example assertions completed.
+    [OK] PASS [4/7] AssociativeKnowledgeGraphEngine: Semantic RDF Triples & Mermaid graph syntax example assertions completed.
+    [OK] PASS [5/7] HyperlapseTripCompressor: GPS geographic decimation (12m filter) example assertions completed.
+    [OK] PASS [6/7] LocalWhisperOfflineService: 16kHz PCM audio buffer duration math example assertions completed.
+    [OK] PASS [7/7] MealNutritionVisionLogger: Macronutrient aggregation (615 kcal) example assertions completed.
+[8] Running 15 illustrative Python examples for Sovereign Life OS concepts (not active feature tests)...
+    [OK] PASS [1/15] ChiefOfStaffService: Stream of consciousness priority classification example assertions completed.
+    [OK] PASS [2/15] ZettelkastenLinkerActor: Lexical Jaccard association indexing example assertions completed.
+    [OK] PASS [3/15] CognitiveReadinessCalculator: Bevel 3-Ring strain (11.2) & readiness (58%) telemetry example assertions completed.
+    [OK] PASS [4/15] DecisionJournalEngine: 90-day bias audit calendar scheduling example assertions completed.
+    [OK] PASS [5/15] FutureLetterboxEngine: Temporal sealed cryptographic gating example assertions completed.
+    [OK] PASS [6/15] CircadianRhythmCoach: Light exposure & caffeine cutoff intervals example assertions completed.
+    [OK] PASS [7/15] GymVoiceLoggerService: Rep-by-weight iron tonnage (2,160 kg) example assertions completed.
+    [OK] PASS [8/15] BoxBreathingGuide: 4x4 cyclic autonomic regulation sequence example assertions completed.
+    [OK] PASS [9/15] HealthKitTelemetryCoordinator: Biomarker telemetry normalization example assertions completed.
+    [OK] PASS [10/15] ChronoPaletteEngine: Diurnal circadian accent color shifting example assertions completed.
+    [OK] PASS [11/15] ContentFormatTransformer: 3-way multi-platform syntax generation example assertions completed.
+    [OK] PASS [12/15] GeoAudioMemoryCoordinator: 2D Spatial distance earcon triggering example assertions completed.
+    [OK] PASS [13/15] DreamPatternMatcher: Subconscious recurrent keyword clustering example assertions completed.
+    [OK] PASS [14/15] LogicFallacyChecker: Black-or-white & Sunk-cost bias detection example assertions completed.
+    [OK] PASS [15/15] R0llingTheme: Full Bevel x Discord token adherence (0 orange in UI) example assertions completed.
+[9] Running 40 illustrative Python examples for Extended feature concepts (not Swift actor tests)...
+    [OK] PASS [Cat 1: 8/8] Neuro-Cognitive model examples completed.
+    [OK] PASS [Cat 2: 8/8] Biomechanical & Athletic model examples completed.
+    [OK] PASS [Cat 3: 8/8] Cryptography & Defensive model examples completed.
+    [OK] PASS [Cat 4: 8/8] Executive Operations model examples completed.
+    [OK] PASS [Cat 5: 8/8] Sensory & Creative model examples completed.
+[10] Running 40 illustrative Python examples for Personalized concepts (not Swift actor tests)...
+    [OK] PASS [Pillar 1: 8/8] Swim & Kinetic Mastery model examples completed.
+    [OK] PASS [Pillar 2: 8/8] ECE & System Architecture model examples completed.
+    [OK] PASS [Pillar 3: 8/8] Sovereign OS Core model examples completed.
+    [OK] PASS [Pillar 4: 8/8] Circadian & Autonomic Telemetry model examples completed.
+    [OK] PASS [Pillar 5: 8/8] Wearable Augmentation model examples completed.
+======================================================================
+Python example assertions completed. Swift behavior, security, UI and hardware remain unverified by this script.
+======================================================================

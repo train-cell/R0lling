@@ -1,0 +1,11 @@
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at ~/antigarvity/R0lling/Apps/R0llingApp/R0llingApp.xcodeproj
+XCODEGEN_EXIT=0
+
+warning: Stale file '~/antigarvity/R0lling/Apps/R0llingApp/build-sim-ci/Debug-iphonesimulator/R0lling.swiftmodule/x86_64-apple-ios-simulator.swiftmodule' is located outside of the allowed root paths.
+
+** BUILD SUCCEEDED **
+
+XCODEBUILD_PIPE_EXIT=0

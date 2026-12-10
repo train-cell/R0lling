@@ -1,0 +1,125 @@
+# P8-T4 G4 Independent Check — black-box failure injection (R4)
+
+Date: 2026-12-09 (UTC ~13:05–13:25) · Agent: sub-agent P8-T4
+Method: production AI stack executed OUTSIDE XCTest — real `AIRouter` /
+`HermesConnector` / `DirectAPIConnector` / `AIHTTPClient` from the built archive
+(`.build-p8t4/debug`, public API only), real `KeychainSecretStore` with unique
+probe keys (`p8t4.probe.*`, deleted at exit; user's real keys never touched),
+mock OpenAI-compatible provider on **127.0.0.1:18804** (`p8t4_mock_provider.py`,
+R14 disposable, dummy token `p8t4-dummy-token-not-real`), disposable repo bridge
+on **127.0.0.1:18800** (`VISION_BRIDGE_TOKEN=p8t4-dummy-token-not-real`, killed
+after). **Live bridge :18790 NEVER contacted** (R14) — confirmed listening
+throughout (PID 935), ports :18800/:18804 free after cleanup (lsof 0 lines).
+
+Probe: `p8t4_failure_probe.swift` compiled against the production archives:
+`swiftc -parse-as-library -I .build-p8t4/debug -L .build-p8t4/debug -lR0lling
+-lRollingCaptureKit docs/merge-evidence/P8-T4/p8t4_failure_probe.swift
+-o /tmp/p8t4-failure-probe` → exit 0 (DEVELOPER_DIR per DEV-1).
+
+---
+
+## Phase `router` — exit 0 (7/7 PASS)
+
+```
+PASS no-provider domain
+PASS no-provider code (promoted 7204)
+PASS no-provider honest message
+PASS voice bridge-down decision
+PASS vision bridge-down decision
+PASS empty-model domain
+PASS empty-model code (new 7009)
+PROBE: ALL PASS
+```
+- No provider configured → `askAssistant` THROWS typed 7204 (`R0lling.AI`) with
+  the static secret-free policy message — **no fabricated reply** (instinct 72).
+- Bridge-down voice/vision → typed `.error(.bridgeUnavailable)` decisions.
+- `DirectAPIConnector` empty model name → typed **7009** BEFORE any network
+  (valid-looking URL on purpose; guard fires first — no DNS/socket activity).
+
+## Phase `mock` — exit 0 (12/12 PASS)
+
+```
+PASS wiring reply from mock
+PASS wire first role is system
+PASS wire system prompt is the mode prompt (H-P8T3-2)
+PASS wire user text has no [Mode: pollution
+PASS wire user text present
+PASS empty-content domain
+PASS empty-content code
+PASS malformed code
+PASS 503 code
+PASS 503 bounded attempts (server-observed)
+PASS dead-port domain
+PASS dead-port code (retryExhausted)
+PROBE: ALL PASS
+```
+- **H-P8T3-2 end-to-end wire proof:** production `AIRouter.askAssistant(mode:
+  .translate)` → HermesConnector → HTTP POST captured by the mock (exact wire
+  bytes): first message role `system` carries the mode prompt ("Greek <->
+  English translation"), user text clean (no `[Mode:` pollution), reply parsed.
+- Empty provider content → typed **7107** (never silent success, no fallback text).
+- Malformed (non-JSON) provider body → typed **7107**.
+- Always-503 endpoint → typed **7102** after **exactly 3 server-observed
+  requests** (bounded retry policy end-to-end through production AIHTTPClient).
+- Dead port (connection refused) → typed **7106** retryExhausted (bounded).
+
+## Phase `timeout` — exit 0 (5/5 PASS) — slow-network simulation via proxy delay
+
+```
+PASS timeout domain
+PASS timeout code (retryExhausted)
+timeout phase elapsed: 64.2s (expect >= 60: 3 x 20s timeout + backoff)
+PASS timeout bounded wall time
+PASS timeout attempts reached server
+PROBE: ALL PASS
+```
+- Mock sleeps 21s > Hermes 20s timeout → REAL URLSession timeouts on every
+  attempt; production loop retries within the bound (3 attempts + 0.4/0.8s
+  backoff ≈ 61–64s wall) then throws typed **7106** — no infinite loop, no
+  fabricated answer. (Dispatch's "proxy delay if cheap" option executed; the
+  unit-level URLProtocol timeout test in AIFailureBehaviorRetryPolicyTests
+  pins the same branch deterministically.)
+
+## Phase `signal` — disposable bridge lifecycle — exit 0 (2/2 PASS)
+
+Bridge UP (repo `bridge/server.py` :18800, dummy token, health 200):
+```
+signal port=18800 reachable=true
+PASS bridge UP voice decision        (.bridgeVoice)
+PROBE: ALL PASS                      SIGNAL_UP_EXIT=0
+```
+Bridge KILLED → same port now dead:
+```
+signal port=18800 reachable=false
+PASS bridge DOWN voice decision      (.error(.bridgeUnavailable))
+bridge-down user message: Το Vision Bridge δεν είναι διαθέσιμο. Η φωνητική και η οπτική ανάλυση απαιτούν σύνδεση με το bridge (Home PC).
+PROBE: ALL PASS                      SIGNAL_DOWN_EXIT=0
+```
+- Bridge-down → AI-layer error state is a TYPED decision with an honest,
+  static user message — aligned with the P4-T2 contract (runtime Apple-STT
+  fallback stays owned by SpeechManager; unit-level `ServerSTTPipeline.classify`
+  alignment pinned in AIFailureBehaviorVoiceBridgeDownTests).
+
+---
+
+## Totals & cleanup
+
+- Probe checks: **26/26 PASS** across 5 phase runs (router 7, mock 12, timeout 5,
+  signal UP 1, signal DOWN 1); every phase exit 0.
+- Cleanup: mock PID 76691 killed, bridge PID 76708 killed; `lsof -i :18804`
+  0 lines, `lsof -i :18800` 0 lines; live `:18790` (PID 935) still listening,
+  never contacted. Probe Keychain keys deleted by the probe itself (defer).
+- R7: dummy token/keys only; captured wire body contained synthetic probe text
+  only (deleted after the run); no real credentials read/written/deleted.
+
+## BLOCKED (never faked)
+
+- Manual device matrix (bridge down / oMLX down / slow network ON DEVICE):
+  **BLOCKED per DEV-3** (user policy: VM-only testing). Substituted by the
+  black-box phases above (real sockets, real timeouts, real bridge lifecycle)
+  + unit-level pins. Documented here, not claimed as done.
+- WS-layer bridge-down behavior (session-lost UI state, reconnect backoff) is
+  owned by Transport/P5-T4 (read-only context this task); P8-T4 pins the AI-layer
+  error state and proves it against the real bridge lifecycle. The P8-T2 boundary
+  note stands: bridge WS frames bypass `OpenAIChatRequestBuilder` by design —
+  P8-T4 failure paths do NOT touch that boundary (documented, not silently claimed).

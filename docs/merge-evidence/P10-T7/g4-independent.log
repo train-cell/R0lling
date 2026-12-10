@@ -1,0 +1,59 @@
+== G4 INDEPENDENT CHECK — P10-T7 (second fresh full end-to-end run) ==
+Method: the ENTIRE contract sequence re-run from scratch on DIFFERENT disposable ports
+  run1: bridge :18805 + mock Hermes :18806 (run1-e2e.log)
+  run2: bridge :18807 + mock Hermes :18808 (run2-e2e.log)
+Requirement: identical per-step verdicts. Exit codes logged below.
+
+-- exit codes --
+DRIVER_EXIT=0
+RUN1_DRIVER_EXIT=0
+DRIVER_EXIT=0
+RUN2_DRIVER_EXIT=0
+
+-- verdict comparison (STEP id | name | verdict — timing/hex details excluded) --
+VERDICTS IDENTICAL: run1 == run2 (25 steps)
+
+-- verdict table (identical in both runs) --
+STEP A1 | GET /health no-auth | PASS
+STEP A2 | GET / status page no-auth | PASS
+STEP B1 | WS handshake no-token | PASS
+STEP B2 | WS handshake wrong-token | PASS
+STEP B3 | WS handshake correct-token | PASS
+STEP C1 | POST /upload image+text (token) | PASS
+STEP C2 | WS image turn: thinking+reply (mock saw image) | PASS
+STEP D1 | POST /upload audio (token) | PASS
+STEP D2 | WS audio turn: transcript (real STT)+reply | PASS
+STEP E1 | POST /transcribe WAV auto (token) | PASS
+STEP E1b | POST /transcribe WAV explicit en-US (token) | PASS
+STEP E2 | POST /transcribe no-auth | PASS
+STEP F1 | WS text turn -> TTS file fetch | PASS
+STEP F2 | GET TTS file no-auth | PASS
+STEP G1 | GET /activity (token) | PASS
+STEP G2 | GET /models (token) | PASS
+STEP G3 | GET /hermes/info (token) | PASS
+STEP H1 | GET /activity no-auth | PASS
+STEP H2 | GET /models no-auth | PASS
+STEP H3 | POST /message no-auth | PASS
+STEP H4 | POST /upload no-auth | PASS
+STEP H5 | GET /files/<64hex>.wav no-auth | PASS
+STEP H6 | GET /health no-auth (public) | PASS
+STEP H7 | GET / no-auth (public) | PASS
+STEP I1 | Hermes-down: graceful typed reply + bridge alive | PASS
+
+-- cleanup proofs (both runs) --
+live bridge :18790 PID before run: 935 (read-only inspection; NEVER contacted)
+ports after cleanup: bridge:18805 free=True mock:18806 free=True
+live bridge :18790 PID after run: 935 (before=935)
+CLEANUP: PASS
+live bridge :18790 PID before run: 935 (read-only inspection; NEVER contacted)
+ports after cleanup: bridge:18807 free=True mock:18808 free=True
+live bridge :18790 PID after run: 935 (before=935)
+CLEANUP: PASS
+
+-- R14: live bridge :18790 never contacted (lsof read-only inspection only; PID stable across both runs) --
+COMMAND   PID    USER   FD   TYPE            DEVICE SIZE/OFF NODE NAME
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
+LSOF_EXIT=0 (0 = live bridge still listening, untouched)
+
+-- ports free after both runs --
+LSOF_EXIT=1 (1 = no listeners = all free)

@@ -1,0 +1,10 @@
+2026-12-09 21:31:03,664 INFO [vision-bridge] Starting Vision Bridge on http://0.0.0.0:18808 (LAN: [REDACTED-IP]:18808)
+2026-12-09 21:31:03,664 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18809 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 21:31:03,666 INFO [vision-bridge] Open http://127.0.0.1:18808 on this Mac for status & token copy
+2026-12-09 21:31:03,812 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:21:31:03 +0200] "GET /health HTTP/1.1" 200 521 "-" "Python-urllib/3.12"
+2026-12-09 21:31:03,813 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:21:31:03 +0200] "POST /message HTTP/1.1" 401 299 "-" "Python-urllib/3.12"
+2026-12-09 21:31:03,813 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:21:31:03 +0200] "POST /message HTTP/1.1" 200 309 "-" "Python-urllib/3.12"
+2026-12-09 21:31:03,813 INFO [vision-bridge] Turn start id=p11t4g4-1 source=iphone has_image=False img_kb=0.0 text='P11T4G4MARKER synthetic log probe email g4log@probe.invalid'
+2026-12-09 21:31:03,814 INFO [vision-bridge] Turn done id=p11t4g4-1 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-09 21:31:04,319 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:21:31:04 +0200] "GET /activity HTTP/1.1" 200 560 "-" "Python-urllib/3.12"
+2026-12-09 21:31:04,320 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:21:31:04 +0200] "GET /activity HTTP/1.1" 401 299 "-" "Python-urllib/3.12"

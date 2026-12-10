@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>1.3.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>3</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -52,6 +52,27 @@
 				<string>com.personal.r0lling</string>
 			</array>
 		</dict>
+		<!-- P5-T3: Vision Bridge 1-tap pairing URI (visionbridge://pair?host=…&port=…&token=…).
+		     Scheme declaration parity with the oracle (ios/ClaudeVision/Info.plist); routing +
+		     host policy + token redaction live in RollingCaptureKit (P2-T2 route, P5-T3 sink). -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>visionbridge</string>
+			</array>
+		</dict>
+	</array>
+	<!-- P5-T3: fb-viewapp parity with the oracle Info.plist. No first-party code calls
+	     canOpenURL/openURL with it (verified by grep over the oracle Swift sources); the
+	     declaration exists for the MWDAT SDK's Meta AI app deep-link queries (the SDK binary
+	     references the scheme). Whitelisting is non-permissional: it only allows the query. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fb-viewapp</string>
 	</array>
 	<!-- Developer Mode configuration; production credentials must come from the user's Meta Developer Center project. -->
 	<key>MWDAT</key>
@@ -65,11 +86,6 @@
 		<key>TeamID</key>
 		<string>$(DEVELOPMENT_TEAM)</string>
 		<key>Analytics</key>
-		<dict>
-			<key>OptOut</key>
-			<true/>
-		</dict>
-		<key>CrashReporting</key>
 		<dict>
 			<key>OptOut</key>
 			<true/>

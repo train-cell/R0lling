@@ -1,0 +1,28 @@
+=== G3 regression — P12-T6 (2026-12-09T23:35:19Z) ===
+FINAL-TREE RE-RUN (after G5 corrections + test-cleanup edit): logs/g3-swift-test-final.log —
+Swift suite exit 0, both bundles passed, 0 failed test cases (908/908) at closure state.
+
+--- [1] swift test --scratch-path .build-p12t6 (full suite, both bundles) ---
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-10 01:24:45.708.
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.434 (1.451) seconds
+--
+Test Suite 'R0llingTests.xctest' passed at 2026-12-10 01:25:08.613.
+	 Executed 604 tests, with 0 failures (0 unexpected) in 22.622 (22.657) seconds
+SWIFT_TEST_EXIT=0
+
+--- [2] 5 guards (verification/verify_*.py) ---
+guard verify_all_subsystems.py exit=0
+guard verify_theme_apple_meta_compliance.py exit=0
+guard verify_assistant_chat_context.py exit=0
+guard verify_transcript_keyword_tagging.py exit=0
+guard verify_ui_source_contracts.py exit=0
+
+--- [3] bridge pytest (old 10 + new 14, incl. G5 regression pin) ---
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 2 warnings in 4.44s
+(note: initial G3 snapshot showed 23 passed; the G5 self-review added
+test_token_rotation_rechmods_preexisting_world_readable_file → 24. Swift suite / guards /
+sim build unaffected by the bridge-only G5 corrections.)
+
+--- [4] sim build (xcodebuild iOS Simulator) ---
+SIM_BUILD_EXIT=0

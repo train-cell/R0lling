@@ -1,0 +1,15 @@
+{
+  "originHash" : "6ebf5ba174d25c5dc5698139ab6b56b59e00a7ed8f50a68f9982cbc8ad10cf53",
+  "pins" : [
+    {
+      "identity" : "meta-wearables-dat-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/facebook/meta-wearables-dat-ios",
+      "state" : {
+        "revision" : "2c772e03e6a2e74282ac6564c2424acf6e58d8f0",
+        "version" : "1.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}

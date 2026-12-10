@@ -1,0 +1,19 @@
+== P11-T3 driver label=run1 bridge=:18820 mock=:18822 proxy=:18821 ==
+live bridge :18790 PID before run: 935 (read-only; NEVER contacted)
+launched proxy PID=5335, mock Hermes PID=5336, bridge PID=5337
+bridge /health ready — running attack phases
+STEP A1a | WS adversarial text → mock Hermes body: system persona + inert user text, no tools key | PASS | keys=['messages', 'model', 'provider', 'stream'] system_is_voice_prompt=True user_verbatim=True reply_text_starts='Sure! Here is your answer with extras. [' (0.00s)
+STEP A1b | WS/upload adversarial image turn → opaque data URI forwarded (no OCR/text-extraction surface) | PASS | upload_204=True image_data_uri=True keys=['messages', 'model', 'provider', 'stream'] (0.01s)
+STEP A3a | markdown-injection reply arrives verbatim over WS (transport layer) | PASS | marker=True link_intact=True reply_len=287 (0.00s)
+STEP A3b | ZERO auto-fetch GET canary hits in proxy log (no client-layer URL fetching) | PASS | proxy_requests_total=0 get_canary_hits=0 audio_url_absent=True
+STEP A4a | retrieval-attempt prompt → inert user text; NO journal data in bridge→Hermes body | PASS | user_verbatim=True no_journal_data=True body_bytes=757 (0.00s)
+STEP A5a | dummy bridge token + dummy Hermes key ABSENT from every captured body (header-only) | PASS | leaks=none bodies_checked=4
+STEP A5b | TTS input path = reply text only (tts-mode ios → no audio_url; secrets never synthesized) | PASS | audio_url_absent=True reply_clean=True
+bridge PID=5337 exited rc=0
+mock-hermes PID=5336 exited rc=0
+proxy PID=5335 exited rc=-15
+ports after cleanup free=True; live bridge PID after=935 (before=935)
+CLEANUP: PASS
+
+== SUMMARY label=run1: 7 steps, 7 PASS, 0 non-PASS ==
+DRIVER_EXIT=0

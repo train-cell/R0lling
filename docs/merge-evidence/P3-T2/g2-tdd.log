@@ -1,0 +1,1177 @@
+Fetching https://github.com/facebook/meta-wearables-dat-ios from cache
+Fetched https://github.com/facebook/meta-wearables-dat-ios from cache (0.51s)
+Computing version for https://github.com/facebook/meta-wearables-dat-ios
+Computed https://github.com/facebook/meta-wearables-dat-ios at 1.1.0 (1.03s)
+Creating working copy for https://github.com/facebook/meta-wearables-dat-ios
+Working copy of https://github.com/facebook/meta-wearables-dat-ios resolved at 1.1.0
+Building for debugging...
+[Planning deferred tasks]
+[44 / 92]
+[45 / 93] RollingCaptureKit
+[56 / 188]
+[66 / 188]
+[69 / 188]
+[76 / 188]
+[81 / 188]
+[87 / 188]
+[92 / 188]
+[93 / 188]
+[107 / 188]
+[109 / 188]
+[115 / 188]
+[119 / 188]
+[121 / 188]
+[140 / 188] RollingCaptureKit
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Audio/SpeechManager.swift:554:29: [1;33mwarning: [1;39minstance method 'speechSynthesizer(_:didCancel:)' nearly matches optional requirement 'speechSynthesizer(_:didCancel:)' of protocol 'AVSpeechSynthesizerDelegate'[0;0m
+[0;36m552 |[0;0m     }
+[0;36m553 |[0;0m 
+[0;36m554 |[0;0m     public nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechSynthesizer) {
+    [0;36m|[0;0m                             |- [1;33mwarning: [1;39minstance method 'speechSynthesizer(_:didCancel:)' nearly matches optional requirement 'speechSynthesizer(_:didCancel:)' of protocol 'AVSpeechSynthesizerDelegate'[0;0m
+    [0;36m|[0;0m                             |- [1;39mnote: [1;39mcandidate has non-matching type '(AVSpeechSynthesizer, AVSpeechSynthesizer) -> ()'[0;0m
+    [0;36m|[0;0m                             `- [1;39mnote: [1;39mmove 'speechSynthesizer(_:didCancel:)' to another extension to silence this warning[0;0m
+[0;36m555 |[0;0m         Task { @MainActor in self.isSpeaking = false }
+[0;36m556 |[0;0m     }
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVSpeechSynthesis.h:304:1: [1;39mnote: [1;39mrequirement 'speechSynthesizer(_:didCancel:)' declared here[0;0m
+[0;36m302 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer didPauseSpeechUtterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+[0;36m303 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer didContinueSpeechUtterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+[0;36m304 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer didCancelSpeechUtterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+    [0;36m|[0;0m `- [1;39mnote: [1;39mrequirement 'speechSynthesizer(_:didCancel:)' declared here[0;0m
+[0;36m305 |[0;0m 
+[0;36m306 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer willSpeakRangeOfSpeechString:(NSRange)characterRange utterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Configuration/CaptureConfig.swift:45:23: [1;33mwarning: [1;39mstatic property 'all' is not concurrency-safe because non-'Sendable' type '[VisionModelOption]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m38 |[0;0m }
+ [0;36m39 |[0;0m 
+ [0;36m40 |[0;0m public struct VisionModelOption: Identifiable, Hashable {
+    [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionModelOption' conform to the 'Sendable' protocol[0;0m
+ [0;36m41 |[0;0m     public let id: String
+ [0;36m42 |[0;0m     public let label: String
+ [0;36m43 |[0;0m     public let detail: String
+ [0;36m44 |[0;0m 
+ [0;36m45 |[0;0m     public static let all: [VisionModelOption] = [
+    [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'all' is not concurrency-safe because non-'Sendable' type '[VisionModelOption]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+    [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'all' part of global actor 'MainActor'[0;0m
+    [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+ [0;36m46 |[0;0m         VisionModelOption(id: "qwen4-fast", label: "Qwen4 35B Fast", detail: "No thinking · already loaded · ~1.5s"),
+ [0;36m47 |[0;0m         VisionModelOption(id: "qwen4", label: "Qwen4 35B Deep (1M)", detail: "Hermes default · deep reasoning"),
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:30:23: [1;33mwarning: [1;39mstatic property 'general' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m28 |[0;0m     // MARK: - Cyclops / Hermes Built-in Modes (Greek + English)
+[0;36m29 |[0;0m 
+[0;36m30 |[0;0m     public static let general = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'general' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'general' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m31 |[0;0m         id: "general",
+[0;36m32 |[0;0m         name: "Cyclops",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:40:23: [1;33mwarning: [1;39mstatic property 'vaultMemory' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m38 |[0;0m     )
+[0;36m39 |[0;0m 
+[0;36m40 |[0;0m     public static let vaultMemory = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'vaultMemory' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'vaultMemory' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m41 |[0;0m         id: "vault",
+[0;36m42 |[0;0m         name: "Vault",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:50:23: [1;33mwarning: [1;39mstatic property 'codeScreen' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m48 |[0;0m     )
+[0;36m49 |[0;0m 
+[0;36m50 |[0;0m     public static let codeScreen = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'codeScreen' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'codeScreen' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m51 |[0;0m         id: "code_screen",
+[0;36m52 |[0;0m         name: "Code",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:60:23: [1;33mwarning: [1;39mstatic property 'translate' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m58 |[0;0m     )
+[0;36m59 |[0;0m 
+[0;36m60 |[0;0m     public static let translate = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'translate' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'translate' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m61 |[0;0m         id: "translate",
+[0;36m62 |[0;0m         name: "Translate",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:70:23: [1;33mwarning: [1;39mstatic property 'webResearch' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m68 |[0;0m     )
+[0;36m69 |[0;0m 
+[0;36m70 |[0;0m     public static let webResearch = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'webResearch' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'webResearch' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m71 |[0;0m         id: "web_research",
+[0;36m72 |[0;0m         name: "Web",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:80:23: [1;33mwarning: [1;39mstatic property 'qrScanner' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m78 |[0;0m     )
+[0;36m79 |[0;0m 
+[0;36m80 |[0;0m     public static let qrScanner = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'qrScanner' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'qrScanner' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m81 |[0;0m         id: "qr_scanner",
+[0;36m82 |[0;0m         name: "QR & Docs",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:90:23: [1;33mwarning: [1;39mstatic property 'builtInModes' is not concurrency-safe because non-'Sendable' type '[VisionMode]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m88 |[0;0m     )
+[0;36m89 |[0;0m 
+[0;36m90 |[0;0m     public static let builtInModes: [VisionMode] = [
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'builtInModes' is not concurrency-safe because non-'Sendable' type '[VisionMode]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'builtInModes' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m91 |[0;0m         general, vaultMemory, codeScreen, translate, webResearch, qrScanner
+[0;36m92 |[0;0m     ]
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:563:17: [1;33mwarning: [1;39mlet 'mainQueueRetryScheduler' is not concurrency-safe because non-'Sendable' type 'RetryScheduler' (aka '(@escaping () -> (), Double) -> ()') may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+[0;36m561 |[0;0m public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+[0;36m562 |[0;0m 
+[0;36m563 |[0;0m fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    [0;36m|[0;0m                 `- [1;33mwarning: [1;39mlet 'mainQueueRetryScheduler' is not concurrency-safe because non-'Sendable' type 'RetryScheduler' (aka '(@escaping () -> (), Double) -> ()') may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+[0;36m564 |[0;0m     DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+[0;36m565 |[0;0m }
+
+<unknown>:0: [1;39mnote: [1;39ma function type must be marked '@Sendable' to conform to 'Sendable'[0;0m
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:563:17: [1;39mnote: [1;39madd '@MainActor' to make let 'mainQueueRetryScheduler' part of global actor 'MainActor'[0;0m
+[0;36m561 |[0;0m public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+[0;36m562 |[0;0m 
+[0;36m563 |[0;0m fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    [0;36m|[0;0m                 |- [1;39mnote: [1;39madd '@MainActor' to make let 'mainQueueRetryScheduler' part of global actor 'MainActor'[0;0m
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m564 |[0;0m     DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+[0;36m565 |[0;0m }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:564:70: [1;33mwarning: [1;39mpassing non-Sendable parameter 'work' to function expecting a '@Sendable' closure[0;0m
+[0;36m561 |[0;0m public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+[0;36m562 |[0;0m 
+[0;36m563 |[0;0m fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    [0;36m|[0;0m                                                             `- [1;39mnote: [1;39mparameter 'work' is implicitly non-Sendable[0;0m
+[0;36m564 |[0;0m     DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    [0;36m|[0;0m                                                                      `- [1;33mwarning: [1;39mpassing non-Sendable parameter 'work' to function expecting a '@Sendable' closure[0;0m
+[0;36m565 |[0;0m }
+[0;36m566 |[0;0m 
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift:65:17: [1;33mwarning: [1;39mstored property 'urlSession' of 'Sendable'-conforming class 'URLSessionVisionBridgeTransport' is mutable[0;0m
+ [0;36m63 |[0;0m /// (the `task === webSocket` pattern), delegate close events, ping liveness.
+ [0;36m64 |[0;0m final class URLSessionVisionBridgeTransport: NSObject, VisionBridgeTransport, URLSessionWebSocketDelegate {
+ [0;36m65 |[0;0m     private var urlSession: URLSession?
+    [0;36m|[0;0m                 `- [1;33mwarning: [1;39mstored property 'urlSession' of 'Sendable'-conforming class 'URLSessionVisionBridgeTransport' is mutable[0;0m
+ [0;36m66 |[0;0m     private var webSocketTask: URLSessionWebSocketTask?
+ [0;36m67 |[0;0m     private var handler: ((VisionBridgeTransportEvent) -> Void)?
+
+[#MutableGlobalVariable]: <https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable>
+[141 / 188] RollingCaptureKit
+[149 / 189]
+[151 / 223]
+[152 / 223]
+[153 / 223]
+[154 / 223]
+[157 / 223]
+[158 / 223]
+[159 / 223]
+[160 / 223]
+[162 / 223]
+[163 / 223]
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift:65:17: [1;33mwarning: [1;39mstored property 'urlSession' of 'Sendable'-conforming class 'URLSessionVisionBridgeTransport' is mutable[0;0m
+ [0;36m63 |[0;0m /// (the `task === webSocket` pattern), delegate close events, ping liveness.
+ [0;36m64 |[0;0m final class URLSessionVisionBridgeTransport: NSObject, VisionBridgeTransport, URLSessionWebSocketDelegate {
+ [0;36m65 |[0;0m     private var urlSession: URLSession?
+    [0;36m|[0;0m                 `- [1;33mwarning: [1;39mstored property 'urlSession' of 'Sendable'-conforming class 'URLSessionVisionBridgeTransport' is mutable[0;0m
+ [0;36m66 |[0;0m     private var webSocketTask: URLSessionWebSocketTask?
+ [0;36m67 |[0;0m     private var handler: ((VisionBridgeTransportEvent) -> Void)?
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift:95:45: [1;33mwarning: [1;39mcapture of 'completion' with non-Sendable type '((any Error)?) -> Void' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m93 |[0;0m             return
+ [0;36m94 |[0;0m         }
+ [0;36m95 |[0;0m         task.send(.string(text)) { error in completion(error) }
+    [0;36m|[0;0m                                             |- [1;33mwarning: [1;39mcapture of 'completion' with non-Sendable type '((any Error)?) -> Void' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+    [0;36m|[0;0m                                             `- [1;39mnote: [1;39ma function type must be marked '@Sendable' to conform to 'Sendable'[0;0m
+ [0;36m96 |[0;0m     }
+ [0;36m97 |[0;0m 
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift:103:34: [1;33mwarning: [1;39mcapture of 'completion' with non-Sendable type '((any Error)?) -> Void' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m101 |[0;0m             return
+[0;36m102 |[0;0m         }
+[0;36m103 |[0;0m         task.sendPing { error in completion(error) }
+    [0;36m|[0;0m                                  |- [1;33mwarning: [1;39mcapture of 'completion' with non-Sendable type '((any Error)?) -> Void' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+    [0;36m|[0;0m                                  `- [1;39mnote: [1;39ma function type must be marked '@Sendable' to conform to 'Sendable'[0;0m
+[0;36m104 |[0;0m     }
+[0;36m105 |[0;0m 
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Configuration/CaptureConfig.swift:45:23: [1;33mwarning: [1;39mstatic property 'all' is not concurrency-safe because non-'Sendable' type '[VisionModelOption]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m38 |[0;0m }
+ [0;36m39 |[0;0m 
+ [0;36m40 |[0;0m public struct VisionModelOption: Identifiable, Hashable {
+    [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionModelOption' conform to the 'Sendable' protocol[0;0m
+ [0;36m41 |[0;0m     public let id: String
+ [0;36m42 |[0;0m     public let label: String
+ [0;36m43 |[0;0m     public let detail: String
+ [0;36m44 |[0;0m 
+ [0;36m45 |[0;0m     public static let all: [VisionModelOption] = [
+    [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'all' is not concurrency-safe because non-'Sendable' type '[VisionModelOption]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+    [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'all' part of global actor 'MainActor'[0;0m
+    [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+ [0;36m46 |[0;0m         VisionModelOption(id: "qwen4-fast", label: "Qwen4 35B Fast", detail: "No thinking · already loaded · ~1.5s"),
+ [0;36m47 |[0;0m         VisionModelOption(id: "qwen4", label: "Qwen4 35B Deep (1M)", detail: "Hermes default · deep reasoning"),
+
+[#MutableGlobalVariable]: <https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable>
+[164 / 223]
+[178 / 223] R0lling
+[180 / 223] R0lling
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Audio/SpeechManager.swift:554:29: [1;33mwarning: [1;39minstance method 'speechSynthesizer(_:didCancel:)' nearly matches optional requirement 'speechSynthesizer(_:didCancel:)' of protocol 'AVSpeechSynthesizerDelegate'[0;0m
+[0;36m552 |[0;0m     }
+[0;36m553 |[0;0m 
+[0;36m554 |[0;0m     public nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechSynthesizer) {
+    [0;36m|[0;0m                             |- [1;33mwarning: [1;39minstance method 'speechSynthesizer(_:didCancel:)' nearly matches optional requirement 'speechSynthesizer(_:didCancel:)' of protocol 'AVSpeechSynthesizerDelegate'[0;0m
+    [0;36m|[0;0m                             |- [1;39mnote: [1;39mcandidate has non-matching type '(AVSpeechSynthesizer, AVSpeechSynthesizer) -> ()'[0;0m
+    [0;36m|[0;0m                             `- [1;39mnote: [1;39mmove 'speechSynthesizer(_:didCancel:)' to another extension to silence this warning[0;0m
+[0;36m555 |[0;0m         Task { @MainActor in self.isSpeaking = false }
+[0;36m556 |[0;0m     }
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVSpeechSynthesis.h:304:1: [1;39mnote: [1;39mrequirement 'speechSynthesizer(_:didCancel:)' declared here[0;0m
+[0;36m302 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer didPauseSpeechUtterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+[0;36m303 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer didContinueSpeechUtterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+[0;36m304 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer didCancelSpeechUtterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+    [0;36m|[0;0m `- [1;39mnote: [1;39mrequirement 'speechSynthesizer(_:didCancel:)' declared here[0;0m
+[0;36m305 |[0;0m 
+[0;36m306 |[0;0m - (void)speechSynthesizer:(AVSpeechSynthesizer *)synthesizer willSpeakRangeOfSpeechString:(NSRange)characterRange utterance:(AVSpeechUtterance *)utterance API_AVAILABLE(ios(7.0), watchos(1.0), tvos(7.0), macos(10.14));
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:563:17: [1;33mwarning: [1;39mlet 'mainQueueRetryScheduler' is not concurrency-safe because non-'Sendable' type 'RetryScheduler' (aka '(@escaping () -> (), Double) -> ()') may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+[0;36m561 |[0;0m public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+[0;36m562 |[0;0m 
+[0;36m563 |[0;0m fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    [0;36m|[0;0m                 `- [1;33mwarning: [1;39mlet 'mainQueueRetryScheduler' is not concurrency-safe because non-'Sendable' type 'RetryScheduler' (aka '(@escaping () -> (), Double) -> ()') may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+[0;36m564 |[0;0m     DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+[0;36m565 |[0;0m }
+
+<unknown>:0: [1;39mnote: [1;39ma function type must be marked '@Sendable' to conform to 'Sendable'[0;0m
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:563:17: [1;39mnote: [1;39madd '@MainActor' to make let 'mainQueueRetryScheduler' part of global actor 'MainActor'[0;0m
+[0;36m561 |[0;0m public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+[0;36m562 |[0;0m 
+[0;36m563 |[0;0m fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    [0;36m|[0;0m                 |- [1;39mnote: [1;39madd '@MainActor' to make let 'mainQueueRetryScheduler' part of global actor 'MainActor'[0;0m
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m564 |[0;0m     DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+[0;36m565 |[0;0m }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:564:70: [1;33mwarning: [1;39mpassing non-Sendable parameter 'work' to function expecting a '@Sendable' closure[0;0m
+[0;36m561 |[0;0m public typealias RetryScheduler = (@escaping () -> Void, TimeInterval) -> Void
+[0;36m562 |[0;0m 
+[0;36m563 |[0;0m fileprivate let mainQueueRetryScheduler: RetryScheduler = { work, delay in
+    [0;36m|[0;0m                                                             `- [1;39mnote: [1;39mparameter 'work' is implicitly non-Sendable[0;0m
+[0;36m564 |[0;0m     DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    [0;36m|[0;0m                                                                      `- [1;33mwarning: [1;39mpassing non-Sendable parameter 'work' to function expecting a '@Sendable' closure[0;0m
+[0;36m565 |[0;0m }
+[0;36m566 |[0;0m 
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:117:46: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m115 |[0;0m             }
+[0;36m116 |[0;0m             let sig = "\(satisfied)-\(iface)-\(path.isExpensive)"
+[0;36m117 |[0;0m             DispatchQueue.main.async { [weak self] in
+    [0;36m|[0;0m                                              `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m118 |[0;0m                 guard let self else { return }
+[0;36m119 |[0;0m                 let prevSig = self.lastNetworkSignature
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:118:27: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m116 |[0;0m             let sig = "\(satisfied)-\(iface)-\(path.isExpensive)"
+[0;36m117 |[0;0m             DispatchQueue.main.async { [weak self] in
+[0;36m118 |[0;0m                 guard let self else { return }
+    [0;36m|[0;0m                           `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m119 |[0;0m                 let prevSig = self.lastNetworkSignature
+[0;36m120 |[0;0m                 self.lastNetworkSignature = sig
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:150:25: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m148 |[0;0m                     print("[Bridge] Foreground ping failed: \(error.localizedDescription)")
+[0;36m149 |[0;0m                     DispatchQueue.main.async {
+[0;36m150 |[0;0m                         self?.handleSessionLost(generation: generation, errorDescription: "Reconnecting after wake...")
+    [0;36m|[0;0m                         `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m151 |[0;0m                     }
+[0;36m152 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:150:25: [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m148 |[0;0m                     print("[Bridge] Foreground ping failed: \(error.localizedDescription)")
+[0;36m149 |[0;0m                     DispatchQueue.main.async {
+[0;36m150 |[0;0m                         self?.handleSessionLost(generation: generation, errorDescription: "Reconnecting after wake...")
+    [0;36m|[0;0m                         `- [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m151 |[0;0m                     }
+[0;36m152 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:191:27: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m189 |[0;0m         transport.connect(request: request) { [weak self] event in
+[0;36m190 |[0;0m             DispatchQueue.main.async {
+[0;36m191 |[0;0m                 guard let self, generation == self.sessionGeneration else { return }
+    [0;36m|[0;0m                           `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m192 |[0;0m                 self.handleTransportEvent(event, generation: generation)
+[0;36m193 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:192:43: [1;33mwarning: [1;39mcapture of 'event' with non-Sendable type 'VisionBridgeTransportEvent' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m190 |[0;0m             DispatchQueue.main.async {
+[0;36m191 |[0;0m                 guard let self, generation == self.sessionGeneration else { return }
+[0;36m192 |[0;0m                 self.handleTransportEvent(event, generation: generation)
+    [0;36m|[0;0m                                           `- [1;33mwarning: [1;39mcapture of 'event' with non-Sendable type 'VisionBridgeTransportEvent' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m193 |[0;0m             }
+[0;36m194 |[0;0m         }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeTransport.swift:40:13: [1;39mnote: [1;39mconsider making enum 'VisionBridgeTransportEvent' conform to the 'Sendable' protocol[0;0m
+ [0;36m38 |[0;0m 
+ [0;36m39 |[0;0m /// Events delivered by a transport session.
+ [0;36m40 |[0;0m public enum VisionBridgeTransportEvent {
+    [0;36m|[0;0m             `- [1;39mnote: [1;39mconsider making enum 'VisionBridgeTransportEvent' conform to the 'Sendable' protocol[0;0m
+ [0;36m41 |[0;0m     /// A text frame arrived (binary frames are UTF-8 decoded before delivery).
+ [0;36m42 |[0;0m     case message(String)
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:191:27: [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m189 |[0;0m         transport.connect(request: request) { [weak self] event in
+[0;36m190 |[0;0m             DispatchQueue.main.async {
+[0;36m191 |[0;0m                 guard let self, generation == self.sessionGeneration else { return }
+    [0;36m|[0;0m                           `- [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m192 |[0;0m                 self.handleTransportEvent(event, generation: generation)
+[0;36m193 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:295:13: [1;33mwarning: [1;39mtype 'ChatResponse' does not conform to the 'Sendable' protocol; this is an error in the Swift 6 language mode[0;0m
+[0;36m293 |[0;0m     public func sendMessage(text: String, image: Data? = nil, source: String = "iphone", onFailure: ((Error) -> Void)? = nil) {
+[0;36m294 |[0;0m         guard mode == .channel else {
+[0;36m295 |[0;0m             Task { try? await chatREST(text: text, images: image.map { [$0] } ?? []) }
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mtype 'ChatResponse' does not conform to the 'Sendable' protocol; this is an error in the Swift 6 language mode[0;0m
+[0;36m296 |[0;0m             return
+[0;36m297 |[0;0m         }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Models/ChatModels.swift:9:15: [1;39mnote: [1;39mconsider making struct 'ChatResponse' conform to the 'Sendable' protocol[0;0m
+ [0;36m7 |[0;0m }
+ [0;36m8 |[0;0m 
+ [0;36m9 |[0;0m public struct ChatResponse: Decodable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'ChatResponse' conform to the 'Sendable' protocol[0;0m
+[0;36m10 |[0;0m     public let text: String
+[0;36m11 |[0;0m     public let tool_calls: [ToolCallResult]
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:295:13: [1;33mwarning: [1;39mtype 'ChatResponse' does not conform to the 'Sendable' protocol; this is an error in the Swift 6 language mode[0;0m
+[0;36m293 |[0;0m     public func sendMessage(text: String, image: Data? = nil, source: String = "iphone", onFailure: ((Error) -> Void)? = nil) {
+[0;36m294 |[0;0m         guard mode == .channel else {
+[0;36m295 |[0;0m             Task { try? await chatREST(text: text, images: image.map { [$0] } ?? []) }
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mtype 'ChatResponse' does not conform to the 'Sendable' protocol; this is an error in the Swift 6 language mode[0;0m
+[0;36m296 |[0;0m             return
+[0;36m297 |[0;0m         }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Models/ChatModels.swift:9:15: [1;39mnote: [1;39mconsider making struct 'ChatResponse' conform to the 'Sendable' protocol[0;0m
+ [0;36m7 |[0;0m }
+ [0;36m8 |[0;0m 
+ [0;36m9 |[0;0m public struct ChatResponse: Decodable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'ChatResponse' conform to the 'Sendable' protocol[0;0m
+[0;36m10 |[0;0m     public let text: String
+[0;36m11 |[0;0m     public let tool_calls: [ToolCallResult]
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:318:21: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m316 |[0;0m                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+[0;36m317 |[0;0m                 DispatchQueue.main.async {
+[0;36m318 |[0;0m                     self?.onError?("Send failed: \(error.localizedDescription)")
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m319 |[0;0m                     onFailure?(error)
+[0;36m320 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:319:21: [1;33mwarning: [1;39mcapture of 'onFailure' with non-Sendable type '((any Error) -> Void)?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m317 |[0;0m                 DispatchQueue.main.async {
+[0;36m318 |[0;0m                     self?.onError?("Send failed: \(error.localizedDescription)")
+[0;36m319 |[0;0m                     onFailure?(error)
+    [0;36m|[0;0m                     |- [1;33mwarning: [1;39mcapture of 'onFailure' with non-Sendable type '((any Error) -> Void)?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+    [0;36m|[0;0m                     `- [1;39mnote: [1;39ma function type must be marked '@Sendable' to conform to 'Sendable'[0;0m
+[0;36m320 |[0;0m                 }
+[0;36m321 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:318:21: [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m316 |[0;0m                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+[0;36m317 |[0;0m                 DispatchQueue.main.async {
+[0;36m318 |[0;0m                     self?.onError?("Send failed: \(error.localizedDescription)")
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m319 |[0;0m                     onFailure?(error)
+[0;36m320 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:517:23: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m515 |[0;0m         let generation = sessionGeneration
+[0;36m516 |[0;0m         pingTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
+[0;36m517 |[0;0m             guard let self else { return }
+    [0;36m|[0;0m                       `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m518 |[0;0m             self.transport.ping { [weak self] error in
+[0;36m519 |[0;0m                 if let error {
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:522:25: [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+ [0;36m27 |[0;0m /// token travels ONLY via the ClaudeConfig/Keychain seam into connect-request
+ [0;36m28 |[0;0m /// headers — never in URLs, logs or error strings (R7).
+ [0;36m29 |[0;0m public class ClaudeBridge: NSObject, ObservableObject {
+    [0;36m|[0;0m              `- [1;39mnote: [1;39mclass 'ClaudeBridge' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m30 |[0;0m     @Published public var isConnected: Bool = false
+ [0;36m31 |[0;0m     @Published public var mode: ConnectionMode = .channel
+    [0;36m:[0;0m
+[0;36m520 |[0;0m                     print("[Bridge] Ping failed: \(error.localizedDescription)")
+[0;36m521 |[0;0m                     DispatchQueue.main.async {
+[0;36m522 |[0;0m                         self?.handleSessionLost(generation: generation, errorDescription: "Connection stalled — reconnecting...")
+    [0;36m|[0;0m                         `- [1;33mwarning: [1;39mcapture of 'self' with non-Sendable type 'ClaudeBridge?' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m523 |[0;0m                     }
+[0;36m524 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:522:25: [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m520 |[0;0m                     print("[Bridge] Ping failed: \(error.localizedDescription)")
+[0;36m521 |[0;0m                     DispatchQueue.main.async {
+[0;36m522 |[0;0m                         self?.handleSessionLost(generation: generation, errorDescription: "Connection stalled — reconnecting...")
+    [0;36m|[0;0m                         `- [1;33mwarning: [1;39mreference to captured var 'self' in concurrently-executing code[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m523 |[0;0m                     }
+[0;36m524 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:118:17: [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m116 |[0;0m             let sig = "\(satisfied)-\(iface)-\(path.isExpensive)"
+[0;36m117 |[0;0m             DispatchQueue.main.async { [weak self] in
+[0;36m118 |[0;0m                 guard let self else { return }
+    [0;36m|[0;0m                 |- [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39m'self' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m119 |[0;0m                 let prevSig = self.lastNetworkSignature
+[0;36m120 |[0;0m                 self.lastNetworkSignature = sig
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:150:29: [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m148 |[0;0m                     print("[Bridge] Foreground ping failed: \(error.localizedDescription)")
+[0;36m149 |[0;0m                     DispatchQueue.main.async {
+[0;36m150 |[0;0m                         self?.handleSessionLost(generation: generation, errorDescription: "Reconnecting after wake...")
+    [0;36m|[0;0m                             |- [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                             `- [1;39mnote: [1;39m'self' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m151 |[0;0m                     }
+[0;36m152 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:191:17: [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m189 |[0;0m         transport.connect(request: request) { [weak self] event in
+[0;36m190 |[0;0m             DispatchQueue.main.async {
+[0;36m191 |[0;0m                 guard let self, generation == self.sessionGeneration else { return }
+    [0;36m|[0;0m                 |- [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39m'self' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m192 |[0;0m                 self.handleTransportEvent(event, generation: generation)
+[0;36m193 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:192:22: [1;33mwarning: [1;39msending 'event' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m190 |[0;0m             DispatchQueue.main.async {
+[0;36m191 |[0;0m                 guard let self, generation == self.sessionGeneration else { return }
+[0;36m192 |[0;0m                 self.handleTransportEvent(event, generation: generation)
+    [0;36m|[0;0m                      |- [1;33mwarning: [1;39msending 'event' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                      `- [1;39mnote: [1;39m'event' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m193 |[0;0m             }
+[0;36m194 |[0;0m         }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:295:13: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m293 |[0;0m     public func sendMessage(text: String, image: Data? = nil, source: String = "iphone", onFailure: ((Error) -> Void)? = nil) {
+[0;36m294 |[0;0m         guard mode == .channel else {
+[0;36m295 |[0;0m             Task { try? await chatREST(text: text, images: image.map { [$0] } ?? []) }
+    [0;36m|[0;0m             |                 `- [1;39mnote: [1;39mclosure captures 'self' which is accessible to code in the current isolation context[0;0m
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m296 |[0;0m             return
+[0;36m297 |[0;0m         }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:318:25: [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m316 |[0;0m                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+[0;36m317 |[0;0m                 DispatchQueue.main.async {
+[0;36m318 |[0;0m                     self?.onError?("Send failed: \(error.localizedDescription)")
+    [0;36m|[0;0m                         |- [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                         `- [1;39mnote: [1;39m'self' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m319 |[0;0m                     onFailure?(error)
+[0;36m320 |[0;0m                 }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:319:30: [1;33mwarning: [1;39msending 'onFailure' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m317 |[0;0m                 DispatchQueue.main.async {
+[0;36m318 |[0;0m                     self?.onError?("Send failed: \(error.localizedDescription)")
+[0;36m319 |[0;0m                     onFailure?(error)
+    [0;36m|[0;0m                              |- [1;33mwarning: [1;39msending 'onFailure' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                              `- [1;39mnote: [1;39m'onFailure' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m320 |[0;0m                 }
+[0;36m321 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Transport/VisionBridgeClient.swift:522:29: [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m520 |[0;0m                     print("[Bridge] Ping failed: \(error.localizedDescription)")
+[0;36m521 |[0;0m                     DispatchQueue.main.async {
+[0;36m522 |[0;0m                         self?.handleSessionLost(generation: generation, errorDescription: "Connection stalled — reconnecting...")
+    [0;36m|[0;0m                             |- [1;33mwarning: [1;39msending 'self' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                             `- [1;39mnote: [1;39m'self' is captured by a main actor-isolated closure. main actor-isolated uses in closure may race against code in the current isolation context[0;0m
+[0;36m523 |[0;0m                     }
+[0;36m524 |[0;0m                 }
+
+[#MutableGlobalVariable]: <https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+[#SendingRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race>
+[182 / 223] R0lling
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:30:23: [1;33mwarning: [1;39mstatic property 'general' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m28 |[0;0m     // MARK: - Cyclops / Hermes Built-in Modes (Greek + English)
+[0;36m29 |[0;0m 
+[0;36m30 |[0;0m     public static let general = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'general' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'general' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m31 |[0;0m         id: "general",
+[0;36m32 |[0;0m         name: "Cyclops",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:40:23: [1;33mwarning: [1;39mstatic property 'vaultMemory' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m38 |[0;0m     )
+[0;36m39 |[0;0m 
+[0;36m40 |[0;0m     public static let vaultMemory = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'vaultMemory' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'vaultMemory' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m41 |[0;0m         id: "vault",
+[0;36m42 |[0;0m         name: "Vault",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:50:23: [1;33mwarning: [1;39mstatic property 'codeScreen' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m48 |[0;0m     )
+[0;36m49 |[0;0m 
+[0;36m50 |[0;0m     public static let codeScreen = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'codeScreen' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'codeScreen' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m51 |[0;0m         id: "code_screen",
+[0;36m52 |[0;0m         name: "Code",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:60:23: [1;33mwarning: [1;39mstatic property 'translate' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m58 |[0;0m     )
+[0;36m59 |[0;0m 
+[0;36m60 |[0;0m     public static let translate = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'translate' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'translate' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m61 |[0;0m         id: "translate",
+[0;36m62 |[0;0m         name: "Translate",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:70:23: [1;33mwarning: [1;39mstatic property 'webResearch' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m68 |[0;0m     )
+[0;36m69 |[0;0m 
+[0;36m70 |[0;0m     public static let webResearch = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'webResearch' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'webResearch' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m71 |[0;0m         id: "web_research",
+[0;36m72 |[0;0m         name: "Web",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:80:23: [1;33mwarning: [1;39mstatic property 'qrScanner' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m78 |[0;0m     )
+[0;36m79 |[0;0m 
+[0;36m80 |[0;0m     public static let qrScanner = VisionMode(
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'qrScanner' is not concurrency-safe because non-'Sendable' type 'VisionMode' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'qrScanner' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m81 |[0;0m         id: "qr_scanner",
+[0;36m82 |[0;0m         name: "QR & Docs",
+
+~/antigarvity/R0lling/Sources/RollingCaptureKit/Modes/VisionMode.swift:90:23: [1;33mwarning: [1;39mstatic property 'builtInModes' is not concurrency-safe because non-'Sendable' type '[VisionMode]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m1 |[0;0m import SwiftUI
+ [0;36m2 |[0;0m 
+ [0;36m3 |[0;0m public struct VisionMode: Identifiable, Codable, Equatable {
+   [0;36m|[0;0m               `- [1;39mnote: [1;39mconsider making struct 'VisionMode' conform to the 'Sendable' protocol[0;0m
+ [0;36m4 |[0;0m     public let id: String
+ [0;36m5 |[0;0m     public let name: String
+   [0;36m:[0;0m
+[0;36m88 |[0;0m     )
+[0;36m89 |[0;0m 
+[0;36m90 |[0;0m     public static let builtInModes: [VisionMode] = [
+   [0;36m|[0;0m                       |- [1;33mwarning: [1;39mstatic property 'builtInModes' is not concurrency-safe because non-'Sendable' type '[VisionMode]' may have shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+   [0;36m|[0;0m                       |- [1;39mnote: [1;39madd '@MainActor' to make static property 'builtInModes' part of global actor 'MainActor'[0;0m
+   [0;36m|[0;0m                       `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+[0;36m91 |[0;0m         general, vaultMemory, codeScreen, translate, webResearch, qrScanner
+[0;36m92 |[0;0m     ]
+
+[#MutableGlobalVariable]: <https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable>
+[184 / 223] RollingCaptureKit
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:234:22: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'telemetry'; this is an error in the Swift 6 language mode[0;0m
+[0;36m232 |[0;0m     public func currentTelemetry() async -> LiveGlassesTelemetry? {
+[0;36m233 |[0;0m         guard state.isConnected else { return nil }
+[0;36m234 |[0;0m         return await frameSource.telemetry
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'telemetry'; this is an error in the Swift 6 language mode[0;0m
+[0;36m235 |[0;0m     }
+[0;36m236 |[0;0m 
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:301:21: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'isRunning'; this is an error in the Swift 6 language mode[0;0m
+[0;36m299 |[0;0m         }
+[0;36m300 |[0;0m 
+[0;36m301 |[0;0m         guard await frameSource.isRunning else {
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'isRunning'; this is an error in the Swift 6 language mode[0;0m
+[0;36m302 |[0;0m             throw Self.glassesFailure(
+[0;36m303 |[0;0m                 code: Self.kodikosDenEinaiSyndedemeno,
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:312:36: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'capturedFrameCount'; this is an error in the Swift 6 language mode[0;0m
+[0;36m310 |[0;0m         state = .streaming(fps: 0.0, isBuffering: true)
+[0;36m311 |[0;0m         itanStreamingPrinPause = true
+[0;36m312 |[0;0m         lastSeenFrameCount = await frameSource.capturedFrameCount
+    [0;36m|[0;0m                                    `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'capturedFrameCount'; this is an error in the Swift 6 language mode[0;0m
+[0;36m313 |[0;0m         streamStartReferenceTime = Date().timeIntervalSinceReferenceDate
+[0;36m314 |[0;0m         lastFrameRateSample = nil
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:434:32: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'connectionStatus'; this is an error in the Swift 6 language mode[0;0m
+[0;36m432 |[0;0m                 throw CancellationError()
+[0;36m433 |[0;0m             }
+[0;36m434 |[0;0m             let status = await frameSource.connectionStatus
+    [0;36m|[0;0m                                `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'connectionStatus'; this is an error in the Swift 6 language mode[0;0m
+[0;36m435 |[0;0m             switch status {
+[0;36m436 |[0;0m             case .connected, .error:
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:434:44: [1;33mwarning: [1;39mnon-Sendable type 'FrameSourceStatus' of property 'connectionStatus' cannot exit main actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m432 |[0;0m                 throw CancellationError()
+[0;36m433 |[0;0m             }
+[0;36m434 |[0;0m             let status = await frameSource.connectionStatus
+    [0;36m|[0;0m                                            `- [1;33mwarning: [1;39mnon-Sendable type 'FrameSourceStatus' of property 'connectionStatus' cannot exit main actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m435 |[0;0m             switch status {
+[0;36m436 |[0;0m             case .connected, .error:
+
+RollingCaptureKit.FrameSourceStatus:1:13: [1;39mnote: [1;39menum 'FrameSourceStatus' does not conform to the 'Sendable' protocol[0;0m
+[0;36m1 |[0;0m public enum FrameSourceStatus {
+  [0;36m|[0;0m             `- [1;39mnote: [1;39menum 'FrameSourceStatus' does not conform to the 'Sendable' protocol[0;0m
+[0;36m2 |[0;0m     case disconnected
+[0;36m3 |[0;0m     case connecting
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:2:1: [1;33mwarning: [1;39madd '@preconcurrency' to suppress 'Sendable'-related warnings from module 'RollingCaptureKit'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/add-preconcurrency-import\AddPreconcurrencyImport]8;;\]
+  [0;36m1 |[0;0m import Foundation
+  [0;36m2 |[0;0m import RollingCaptureKit
+    [0;36m|[0;0m `- [1;33mwarning: [1;39madd '@preconcurrency' to suppress 'Sendable'-related warnings from module 'RollingCaptureKit'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/add-preconcurrency-import\AddPreconcurrencyImport]8;;\]
+  [0;36m3 |[0;0m 
+  [0;36m4 |[0;0m // P3-T1 (master plan §8): LiveMetaGlassesAdapter — the real DAT connection behind the
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:469:31: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'deviceDisplayName'; this is an error in the Swift 6 language mode[0;0m
+[0;36m467 |[0;0m     private func connectedStateFromTransport() async -> GlassesConnectionState {
+[0;36m468 |[0;0m         .connected(
+[0;36m469 |[0;0m             deviceName: await frameSource.deviceDisplayName,
+    [0;36m|[0;0m                               `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'deviceDisplayName'; this is an error in the Swift 6 language mode[0;0m
+[0;36m470 |[0;0m             batteryPercent: await frameSource.batteryPercent
+[0;36m471 |[0;0m         )
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:470:35: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'batteryPercent'; this is an error in the Swift 6 language mode[0;0m
+[0;36m468 |[0;0m         .connected(
+[0;36m469 |[0;0m             deviceName: await frameSource.deviceDisplayName,
+[0;36m470 |[0;0m             batteryPercent: await frameSource.batteryPercent
+    [0;36m|[0;0m                                   `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'batteryPercent'; this is an error in the Swift 6 language mode[0;0m
+[0;36m471 |[0;0m         )
+[0;36m472 |[0;0m     }
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:483:41: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+ [0;36m91 |[0;0m /// ObservableObject); the adapter actor hops to the main actor for every seam call.
+ [0;36m92 |[0;0m @MainActor
+ [0;36m93 |[0;0m public protocol LiveGlassesTransport: FrameSource {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mprotocol 'LiveGlassesTransport' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m94 |[0;0m     var deviceDisplayName: String { get }
+ [0;36m95 |[0;0m     var batteryPercent: Int? { get }
+    [0;36m:[0;0m
+[0;36m481 |[0;0m 
+[0;36m482 |[0;0m                 // 1. Stream-loss detection (error status or a transport that stopped running).
+[0;36m483 |[0;0m                 let status = await self.frameSource.connectionStatus
+    [0;36m|[0;0m                                         `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m484 |[0;0m                 let isRunning = await self.frameSource.isRunning
+[0;36m485 |[0;0m                 var lossMessage: String?
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:483:36: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'connectionStatus'; this is an error in the Swift 6 language mode[0;0m
+[0;36m481 |[0;0m 
+[0;36m482 |[0;0m                 // 1. Stream-loss detection (error status or a transport that stopped running).
+[0;36m483 |[0;0m                 let status = await self.frameSource.connectionStatus
+    [0;36m|[0;0m                                    `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'connectionStatus'; this is an error in the Swift 6 language mode[0;0m
+[0;36m484 |[0;0m                 let isRunning = await self.frameSource.isRunning
+[0;36m485 |[0;0m                 var lossMessage: String?
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:483:53: [1;33mwarning: [1;39mnon-Sendable type 'FrameSourceStatus' of property 'connectionStatus' cannot exit main actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m481 |[0;0m 
+[0;36m482 |[0;0m                 // 1. Stream-loss detection (error status or a transport that stopped running).
+[0;36m483 |[0;0m                 let status = await self.frameSource.connectionStatus
+    [0;36m|[0;0m                                                     `- [1;33mwarning: [1;39mnon-Sendable type 'FrameSourceStatus' of property 'connectionStatus' cannot exit main actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m484 |[0;0m                 let isRunning = await self.frameSource.isRunning
+[0;36m485 |[0;0m                 var lossMessage: String?
+
+RollingCaptureKit.FrameSourceStatus:1:13: [1;39mnote: [1;39menum 'FrameSourceStatus' does not conform to the 'Sendable' protocol[0;0m
+[0;36m1 |[0;0m public enum FrameSourceStatus {
+  [0;36m|[0;0m             `- [1;39mnote: [1;39menum 'FrameSourceStatus' does not conform to the 'Sendable' protocol[0;0m
+[0;36m2 |[0;0m     case disconnected
+[0;36m3 |[0;0m     case connecting
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:484:44: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+ [0;36m91 |[0;0m /// ObservableObject); the adapter actor hops to the main actor for every seam call.
+ [0;36m92 |[0;0m @MainActor
+ [0;36m93 |[0;0m public protocol LiveGlassesTransport: FrameSource {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mprotocol 'LiveGlassesTransport' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m94 |[0;0m     var deviceDisplayName: String { get }
+ [0;36m95 |[0;0m     var batteryPercent: Int? { get }
+    [0;36m:[0;0m
+[0;36m482 |[0;0m                 // 1. Stream-loss detection (error status or a transport that stopped running).
+[0;36m483 |[0;0m                 let status = await self.frameSource.connectionStatus
+[0;36m484 |[0;0m                 let isRunning = await self.frameSource.isRunning
+    [0;36m|[0;0m                                            `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m485 |[0;0m                 var lossMessage: String?
+[0;36m486 |[0;0m                 switch status {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:484:39: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'isRunning'; this is an error in the Swift 6 language mode[0;0m
+[0;36m482 |[0;0m                 // 1. Stream-loss detection (error status or a transport that stopped running).
+[0;36m483 |[0;0m                 let status = await self.frameSource.connectionStatus
+[0;36m484 |[0;0m                 let isRunning = await self.frameSource.isRunning
+    [0;36m|[0;0m                                       `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'isRunning'; this is an error in the Swift 6 language mode[0;0m
+[0;36m485 |[0;0m                 var lossMessage: String?
+[0;36m486 |[0;0m                 switch status {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:504:36: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+ [0;36m91 |[0;0m /// ObservableObject); the adapter actor hops to the main actor for every seam call.
+ [0;36m92 |[0;0m @MainActor
+ [0;36m93 |[0;0m public protocol LiveGlassesTransport: FrameSource {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mprotocol 'LiveGlassesTransport' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m94 |[0;0m     var deviceDisplayName: String { get }
+ [0;36m95 |[0;0m     var batteryPercent: Int? { get }
+    [0;36m:[0;0m
+[0;36m502 |[0;0m                         // as .error on the next tick and eventually exhausts the policy).
+[0;36m503 |[0;0m                         await self.increaseReconnectAttempts()
+[0;36m504 |[0;0m                         await self.frameSource.stop()
+    [0;36m|[0;0m                                    `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m505 |[0;0m                         try? await self.frameSource.start()
+[0;36m506 |[0;0m                         let delay = await self.policy.reconnectDelayNanoseconds
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:505:41: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+ [0;36m91 |[0;0m /// ObservableObject); the adapter actor hops to the main actor for every seam call.
+ [0;36m92 |[0;0m @MainActor
+ [0;36m93 |[0;0m public protocol LiveGlassesTransport: FrameSource {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mprotocol 'LiveGlassesTransport' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m94 |[0;0m     var deviceDisplayName: String { get }
+ [0;36m95 |[0;0m     var batteryPercent: Int? { get }
+    [0;36m:[0;0m
+[0;36m503 |[0;0m                         await self.increaseReconnectAttempts()
+[0;36m504 |[0;0m                         await self.frameSource.stop()
+[0;36m505 |[0;0m                         try? await self.frameSource.start()
+    [0;36m|[0;0m                                         `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m506 |[0;0m                         let delay = await self.policy.reconnectDelayNanoseconds
+[0;36m507 |[0;0m                         try? await Task.sleep(nanoseconds: delay)
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:517:40: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+ [0;36m91 |[0;0m /// ObservableObject); the adapter actor hops to the main actor for every seam call.
+ [0;36m92 |[0;0m @MainActor
+ [0;36m93 |[0;0m public protocol LiveGlassesTransport: FrameSource {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mprotocol 'LiveGlassesTransport' does not conform to the 'Sendable' protocol[0;0m
+ [0;36m94 |[0;0m     var deviceDisplayName: String { get }
+ [0;36m95 |[0;0m     var batteryPercent: Int? { get }
+    [0;36m:[0;0m
+[0;36m515 |[0;0m                 // 2. Frame collection — latest-frame-wins seam; the monotonic count detects
+[0;36m516 |[0;0m                 //    new frames cheaply (consumeFrame() is a non-destructive read).
+[0;36m517 |[0;0m                 let count = await self.frameSource.capturedFrameCount
+    [0;36m|[0;0m                                        `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' of property 'frameSource' cannot exit actor-isolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors\NonSendableExitingActor]8;;\]
+[0;36m518 |[0;0m                 let lastSeen = await self.lastSeenFrameCount
+[0;36m519 |[0;0m                 if count != lastSeen {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:517:35: [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'capturedFrameCount'; this is an error in the Swift 6 language mode[0;0m
+[0;36m515 |[0;0m                 // 2. Frame collection — latest-frame-wins seam; the monotonic count detects
+[0;36m516 |[0;0m                 //    new frames cheaply (consumeFrame() is a non-destructive read).
+[0;36m517 |[0;0m                 let count = await self.frameSource.capturedFrameCount
+    [0;36m|[0;0m                                   `- [1;33mwarning: [1;39mnon-Sendable type 'any LiveGlassesTransport' cannot be sent into main actor-isolated context in call to property 'capturedFrameCount'; this is an error in the Swift 6 language mode[0;0m
+[0;36m518 |[0;0m                 let lastSeen = await self.lastSeenFrameCount
+[0;36m519 |[0;0m                 if count != lastSeen {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:246:35: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m244 |[0;0m         do {
+[0;36m245 |[0;0m             try Task.checkCancellation()
+[0;36m246 |[0;0m             try await frameSource.start()
+    [0;36m|[0;0m                                   |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                   `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'start()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m247 |[0;0m             try Task.checkCancellation()
+[0;36m248 |[0;0m             guard connectionAttemptGeneration == attemptGeneration else {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:268:35: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m266 |[0;0m             // must not leave a half-open transport running.
+[0;36m267 |[0;0m             if connectionAttemptGeneration == attemptGeneration {
+[0;36m268 |[0;0m                 await frameSource.stop()
+    [0;36m|[0;0m                                   |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                   `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'stop()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m269 |[0;0m                 state = error is CancellationError ? .disconnected : .error(error.localizedDescription)
+[0;36m270 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:281:27: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m279 |[0;0m             await bufferService?.markStreamInterrupted(reason: "disconnect")
+[0;36m280 |[0;0m         }
+[0;36m281 |[0;0m         await frameSource.stop()
+    [0;36m|[0;0m                           |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                           `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'stop()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m282 |[0;0m         itanStreamingPrinPause = false
+[0;36m283 |[0;0m         state = .disconnected
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:334:49: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m332 |[0;0m         switch state {
+[0;36m333 |[0;0m         case .connected, .streaming, .paused:
+[0;36m334 |[0;0m             guard let frame = await frameSource.consumeFrame() else {
+    [0;36m|[0;0m                                                 |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                                 `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'consumeFrame()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m335 |[0;0m                 throw Self.glassesFailure(
+[0;36m336 |[0;0m                     code: Self.kodikosDenUparxeiKadro,
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:456:31: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m454 |[0;0m         let attemptGeneration = connectionAttemptGeneration
+[0;36m455 |[0;0m         state = .connecting
+[0;36m456 |[0;0m         try await frameSource.start()
+    [0;36m|[0;0m                               |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                               `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'start()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m457 |[0;0m         let settled = try await waitForTransportSettled(attemptGeneration: attemptGeneration)
+[0;36m458 |[0;0m         guard connectionAttemptGeneration == attemptGeneration else {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:384:35: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m382 |[0;0m                 // A07: the DAT session must not outlive background — stop it; the next user
+[0;36m383 |[0;0m                 // action reconnects (DAT sessions are terminal after stop).
+[0;36m384 |[0;0m                 await frameSource.stop()
+    [0;36m|[0;0m                                   |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                   `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'stop()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m385 |[0;0m                 let reason = event == .willEnterBackground ? "background" : "lock"
+[0;36m386 |[0;0m                 state = .paused(reason: reason)
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:389:35: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m387 |[0;0m             } else if case .connected = state {
+[0;36m388 |[0;0m                 connectionAttemptGeneration &+= 1
+[0;36m389 |[0;0m                 await frameSource.stop()
+    [0;36m|[0;0m                                   |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                   `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'stop()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m390 |[0;0m                 state = .disconnected
+[0;36m391 |[0;0m             } else if case .connecting = state {
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:394:35: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m392 |[0;0m                 // Do not allow a session opened while the app is inactive to outlive A07.
+[0;36m393 |[0;0m                 connectionAttemptGeneration &+= 1
+[0;36m394 |[0;0m                 await frameSource.stop()
+    [0;36m|[0;0m                                   |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                   `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'stop()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m395 |[0;0m                 state = .disconnected
+[0;36m396 |[0;0m             }
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:530:45: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m528 |[0;0m     private func ingestNewFrame(count: Int) async {
+[0;36m529 |[0;0m         lastSeenFrameCount = count
+[0;36m530 |[0;0m         guard let frame = await frameSource.consumeFrame() else { return }
+    [0;36m|[0;0m                                             |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                             `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'consumeFrame()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m531 |[0;0m 
+[0;36m532 |[0;0m         let generation = await bufferService?.streamGeneration ?? 0
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:504:48: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m502 |[0;0m                         // as .error on the next tick and eventually exhausts the policy).
+[0;36m503 |[0;0m                         await self.increaseReconnectAttempts()
+[0;36m504 |[0;0m                         await self.frameSource.stop()
+    [0;36m|[0;0m                                                |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                                `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'stop()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m505 |[0;0m                         try? await self.frameSource.start()
+[0;36m506 |[0;0m                         let delay = await self.policy.reconnectDelayNanoseconds
+
+~/antigarvity/R0lling/Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift:505:53: [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+[0;36m503 |[0;0m                         await self.increaseReconnectAttempts()
+[0;36m504 |[0;0m                         await self.frameSource.stop()
+[0;36m505 |[0;0m                         try? await self.frameSource.start()
+    [0;36m|[0;0m                                                     |- [1;33mwarning: [1;39msending value of non-Sendable type 'any LiveGlassesTransport' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                                                     `- [1;39mnote: [1;39msending 'self'-isolated value of non-Sendable type 'any LiveGlassesTransport' to main actor-isolated instance method 'start()' risks causing races in between 'self'-isolated and main actor-isolated uses[0;0m
+[0;36m506 |[0;0m                         let delay = await self.policy.reconnectDelayNanoseconds
+[0;36m507 |[0;0m                         try? await Task.sleep(nanoseconds: delay)
+
+[#AddPreconcurrencyImport]: <https://docs.swift.org/compiler/documentation/diagnostics/add-preconcurrency-import>
+[#NonSendableExitingActor]: <https://docs.swift.org/compiler/documentation/diagnostics/getting-non-sendable-values-out-of-actors>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendingRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race>
+[189 / 224] RollingCaptureKitTests-product
+[189 / 224] R0lling
+[189 / 224] RollingCaptureKitTests-product
+[191 / 242]
+~/antigarvity/R0lling/Sources/R0lling/Core/HealthKitService.swift:188:30: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m158 |[0;0m                 limit: HKObjectQueryNoLimit,
+[0;36m159 |[0;0m                 sortDescriptors: nil
+[0;36m160 |[0;0m             ) { _, samples, error in
+    [0;36m|[0;0m               |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m               `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m161 |[0;0m                 guard error == nil else {
+[0;36m162 |[0;0m                     continuation.resume(returning: HealthKitSleepQueryResult(reading: nil, didFailQuery: true))
+    [0;36m:[0;0m
+[0;36m186 |[0;0m                 }
+[0;36m187 |[0;0m 
+[0;36m188 |[0;0m                 Task { [weak self] in
+    [0;36m|[0;0m                              |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                              `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m189 |[0;0m                     guard let self else {
+[0;36m190 |[0;0m                         continuation.resume(returning: HealthKitSleepQueryResult(reading: nil, didFailQuery: false))
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[193 / 242]
+[194 / 242]
+~/antigarvity/R0lling/Sources/R0lling/Buffer/H264AnnexBRemuxer.swift:325:21: [1;33mwarning: [1;39mvariable 'pointers' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m323 |[0;0m                     return -1
+[0;36m324 |[0;0m                 }
+[0;36m325 |[0;0m                 var pointers: [UnsafePointer<UInt8>] = [spsBase, ppsBase]
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mvariable 'pointers' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m326 |[0;0m                 var sizes: [Int] = [sps.count, pps.count]
+[0;36m327 |[0;0m                 return pointers.withUnsafeBufferPointer { pointerBuffer in
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/H264AnnexBRemuxer.swift:326:21: [1;33mwarning: [1;39mvariable 'sizes' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m324 |[0;0m                 }
+[0;36m325 |[0;0m                 var pointers: [UnsafePointer<UInt8>] = [spsBase, ppsBase]
+[0;36m326 |[0;0m                 var sizes: [Int] = [sps.count, pps.count]
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mvariable 'sizes' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m327 |[0;0m                 return pointers.withUnsafeBufferPointer { pointerBuffer in
+[0;36m328 |[0;0m                     sizes.withUnsafeBufferPointer { sizeBuffer in
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/HighlightReelMuxer.swift:71:37: [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m69 |[0;0m 
+ [0;36m70 |[0;0m             let asset = AVURLAsset(url: fileURL)
+ [0;36m71 |[0;0m             let videoTracks = asset.tracks(withMediaType: .video)
+    [0;36m|[0;0m                                     `- [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m72 |[0;0m             guard let sourceVideo = videoTracks.first else {
+ [0;36m73 |[0;0m                 throw NSError(domain: "R0lling.HighlightReel", code: 3110, userInfo: [
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/HighlightReelMuxer.swift:78:41: [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m76 |[0;0m             }
+ [0;36m77 |[0;0m 
+ [0;36m78 |[0;0m             let timeRange = sourceVideo.timeRange
+    [0;36m|[0;0m                                         `- [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m79 |[0;0m             guard timeRange.isValid && timeRange.duration.isNumeric && timeRange.duration.seconds > 0 else {
+ [0;36m80 |[0;0m                 throw NSError(domain: "R0lling.HighlightReel", code: 3111, userInfo: [
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/HighlightReelMuxer.swift:87:40: [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m85 |[0;0m             try compositionVideo.insertTimeRange(timeRange, of: sourceVideo, at: cursor)
+ [0;36m86 |[0;0m 
+ [0;36m87 |[0;0m             if let sourceAudio = asset.tracks(withMediaType: .audio).first {
+    [0;36m|[0;0m                                        `- [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m88 |[0;0m                 let audioRange = CMTimeRangeGetIntersection(timeRange, otherRange: sourceAudio.timeRange)
+ [0;36m89 |[0;0m                 guard audioRange.isValid && audioRange.duration.isNumeric && audioRange.duration.seconds > 0 else {
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/HighlightReelMuxer.swift:88:96: [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m86 |[0;0m 
+ [0;36m87 |[0;0m             if let sourceAudio = asset.tracks(withMediaType: .audio).first {
+ [0;36m88 |[0;0m                 let audioRange = CMTimeRangeGetIntersection(timeRange, otherRange: sourceAudio.timeRange)
+    [0;36m|[0;0m                                                                                                `- [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m89 |[0;0m                 guard audioRange.isValid && audioRange.duration.isNumeric && audioRange.duration.seconds > 0 else {
+ [0;36m90 |[0;0m                     throw NSError(domain: "R0lling.HighlightReel", code: 3112, userInfo: [
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/HighlightReelMuxer.swift:187:28: [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m185 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m186 |[0;0m                 exporter.exportAsynchronously {
+[0;36m187 |[0;0m                     switch exporter.status {
+    [0;36m|[0;0m                            `- [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m188 |[0;0m                     case .completed:
+[0;36m189 |[0;0m                         continuation.resume()
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/AVFoundation.framework/Headers/AVAssetExportSession.h:191:12: [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m189 |[0;0m NS_SWIFT_NONSENDABLE
+[0;36m190 |[0;0m API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
+[0;36m191 |[0;0m @interface AVAssetExportSession : NSObject
+    [0;36m|[0;0m            `- [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m192 |[0;0m {
+[0;36m193 |[0;0m @private
+
+~/antigarvity/R0lling/Sources/R0lling/Buffer/HighlightReelMuxer.swift:184:19: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between 'self'-isolated code and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m182 |[0;0m     /// Async wrapper για AVAssetExportSession (iOS 17+ / macOS compatible).
+[0;36m183 |[0;0m     private func exportSession(_ exporter: AVAssetExportSession) async throws {
+[0;36m184 |[0;0m         try await withTaskCancellationHandler {
+    [0;36m|[0;0m                   `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between 'self'-isolated code and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m185 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m186 |[0;0m                 exporter.exportAsynchronously {
+    [0;36m:[0;0m
+[0;36m209 |[0;0m             }
+[0;36m210 |[0;0m         } onCancel: {
+[0;36m211 |[0;0m             exporter.cancelExport()
+    [0;36m|[0;0m                      `- [1;39mnote: [1;39mclosure captures 'self'-isolated 'exporter'[0;0m
+[0;36m212 |[0;0m         }
+[0;36m213 |[0;0m     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[204 / 242] RollingCaptureKitTests-product
+~/antigarvity/R0lling/Sources/R0lling/Experimental/ClipWatermarkExporter.swift:221:28: [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m219 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m220 |[0;0m                 exporter.exportAsynchronously {
+[0;36m221 |[0;0m                     switch exporter.status {
+    [0;36m|[0;0m                            `- [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m222 |[0;0m                     case .completed:
+[0;36m223 |[0;0m                         continuation.resume()
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/AVFoundation.framework/Headers/AVAssetExportSession.h:191:12: [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m189 |[0;0m NS_SWIFT_NONSENDABLE
+[0;36m190 |[0;0m API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
+[0;36m191 |[0;0m @interface AVAssetExportSession : NSObject
+    [0;36m|[0;0m            `- [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m192 |[0;0m {
+[0;36m193 |[0;0m @private
+
+~/antigarvity/R0lling/Sources/R0lling/Experimental/ClipWatermarkExporter.swift:218:19: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m216 |[0;0m 
+[0;36m217 |[0;0m     private static func export(_ exporter: AVAssetExportSession) async throws {
+[0;36m218 |[0;0m         try await withTaskCancellationHandler {
+    [0;36m|[0;0m                   `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m219 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m220 |[0;0m                 exporter.exportAsynchronously {
+    [0;36m:[0;0m
+[0;36m236 |[0;0m             }
+[0;36m237 |[0;0m         } onCancel: {
+[0;36m238 |[0;0m             exporter.cancelExport()
+    [0;36m|[0;0m                      `- [1;39mnote: [1;39mclosure captures 'exporter' which is accessible to code in the current isolation context[0;0m
+[0;36m239 |[0;0m         }
+[0;36m240 |[0;0m     }
+
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+error: SwiftCompile normal arm64 failed with a nonzero exit code. Command line:     cd ~/antigarvity
+    
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CameraSourceSwitchingTests.swift:84:65: [1;31merror: [1;39mcannot find type 'HighResPhotoSource' in scope[0;0m
+ [0;36m82 |[0;0m /// shape (captureHighResPhoto with SDK timeout + latestFrame fallback).
+ [0;36m83 |[0;0m @MainActor
+ [0;36m84 |[0;0m private final class RecordingPhotoSource: RecordingFrameSource, [4;39mHighResPhotoSource[0;0m {
+    [0;36m|[0;0m                                                                 `- [1;31merror: [1;39mcannot find type 'HighResPhotoSource' in scope[0;0m
+ [0;36m85 |[0;0m     /// What the SDK photoDataPublisher delivers (nil models "no photo arrived").
+ [0;36m86 |[0;0m     var photoResult: Data?
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CameraSourceSwitchingTests.swift:164:40: [1;31merror: [1;39mcannot find type 'CaptureSourceCoordinator' in scope[0;0m
+[0;36m162 |[0;0m final class CameraSourceSwitchingTests: XCTestCase {
+[0;36m163 |[0;0m 
+[0;36m164 |[0;0m     private func makeCoordinator() -> ([4;39mCaptureSourceCoordinator[0;0m, RecordingFrameSource, RecordingFrameSource, EventLog) {
+    [0;36m|[0;0m                                        `- [1;31merror: [1;39mcannot find type 'CaptureSourceCoordinator' in scope[0;0m
+[0;36m165 |[0;0m         let log = EventLog()
+[0;36m166 |[0;0m         let iphone = RecordingFrameSource(sourceType: .iPhone, eventLog: log)
+
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CameraSourceSwitchingTests.swift:252:55: [1;31merror: [1;39mtype 'Equatable' has no member 'iPhone'[0;0m
+[0;36m250 |[0;0m         iphone.startError = nil
+[0;36m251 |[0;0m         try coordinator.activate(.iPhone)
+[0;36m252 |[0;0m         XCTAssertEqual(coordinator.activeSourceType, [4;39m.iPhone[0;0m)
+    [0;36m|[0;0m                                                       `- [1;31merror: [1;39mtype 'Equatable' has no member 'iPhone'[0;0m
+[0;36m253 |[0;0m         XCTAssertTrue(iphone.isRunning)
+[0;36m254 |[0;0m         XCTAssertEqual(log.events, [
+Failed frontend command:
+~/Downloads/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-function-bodies-without-types ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources/test_entry_point.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AudioSessionSequenceTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/AudioSessionTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CameraSourceSwitchingTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CaptureLifecycleURLRoutingTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CaptureURLRouteFailurePathTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/CharacterizationTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/FrameSourceContractTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/ModeManagerPersistenceGapTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportMessageParsingTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportTests.swift ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/WAVEncoderGapTests.swift -target arm64-apple-macos14.0 -module-can-import-version Testing 2403 0 -module-can-import-version XCTest 25435 0 -disable-cross-import-overlay-search -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/AppKit.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreGraphics.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreImage.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreTransferable.swiftoverlay -swift-module-cross-import Testing ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/Foundation.swiftoverlay -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -load-resolved-plugin ~/Downloads/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib\#\#TestingMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -I ~/antigarvity/R0lling/.build-p3t2/out/Products/Debug -Isystem ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F ~/antigarvity/R0lling/.build-p3t2/out/Products/Debug/PackageFrameworks -F ~/antigarvity/R0lling/.build-p3t2/out/Products/Debug -F ~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -module-cache-path ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/SwiftExplicitPrecompiledModules -color-diagnostics -Xcc -fcolor-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 5 -Onone -D SWIFT_PACKAGE -D DEBUG -D Xcode -serialize-debugging-options -enable-upcoming-feature StrictConcurrency -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file ~/antigarvity/R0lling/.build-p3t2/out/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc ~/antigarvity -enable-anonymous-context-mangled-names -file-compilation-dir ~/antigarvity -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc ~/antigarvity/R0lling/.build-p3t2/out/SDKStatCaches.noindex/macosx27.2-26B118-a0facfad118c1a7a18f0aad9463f654908c0123ae69f134f64b1bd4a078c7bdf.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -I~/antigarvity/R0lling/.build-p3t2/out/Products/Debug/include -Xcc -I~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources-normal/arm64 -Xcc -I~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources/arm64 -Xcc -I~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name RollingCaptureKitTests -package-name r0lling -const-gather-protocols-file ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-macos27.2 -target-sdk-version 27.2 -target-sdk-name macosx27.2 -in-process-plugin-server-path ~/Downloads/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -emit-module-doc-path ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests.swiftdoc -emit-module-source-info-path ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests.swiftsourceinfo -serialize-diagnostics-path ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests-primary-emit-module.dia -emit-dependencies-path ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests-primary-emit-module.d -parse-as-library -o ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests.swiftmodule -emit-abi-descriptor-path ~/antigarvity/R0lling/.build-p3t2/out/Intermediates.noindex/R0lling.build/Debug/RollingCaptureKitTests-p.build/Objects-normal/arm64/RollingCaptureKitTests.abi.json
+error: Build failed
+error: fatalError
+
+================ GREEN (after implementation) ================
+Command: swift test --scratch-path .build-p3t2 --filter CameraSourceSwitching
+Implementation: Sources/RollingCaptureKit/Camera/CaptureSourceCoordinator.swift (new)
+  - CaptureSourceCoordinator (@MainActor): activate/stopActive/stopAll/captureHighResPhoto
+  - HighResPhotoSource protocol (RayBanManager structurally conforms on DAT builds)
+Test-side corrections (2 iterations of 3): @MainActor makeCoordinator helper;
+  await bound outside XCTAssertEqual/XCTUnwrap autoclosures; split() tuple destructuring.
+Result: Test Suite 'CameraSourceSwitchingTests' passed — Executed 14 tests, with 0 failures. EXIT=0

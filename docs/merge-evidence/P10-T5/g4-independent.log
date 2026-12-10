@@ -1,0 +1,195 @@
+# P10-T5 G4 — Independent check: accessibility / visual / localization QA
+
+Independent of the unit suite (R4): fresh simulator renders + stdlib PNG pixel measurements
+(P6-T4 tool, copied to tools/) + source audits + ONE fresh a11y test-filter re-run.
+Unit tests never trusted for any claim below (the single test re-run is itself the
+independent re-verification of P6-T4's pinned contracts, not their source).
+
+## Method & substitutions (documented, never faked)
+
+- **Manual VoiceOver walkthrough: BLOCKED** per DEV-3 (VM-only policy; headless sim has no
+  accessibility permission — P5-T3/P6-T1/P6-T4 precedent). Substitution: source-grep
+  label/identifier audit over ALL of Sources/R0lling/UI/** + App (extends P6-T4's 14-row
+  table with the P8-T3 additions and the AddCustomModeView sheet) + fresh re-run of
+  CaptureAssistantA11yTests (16/16, exit 0 — g4-testfilter.log). Never faked.
+- **Headless Dynamic Type: ONE attempt (R11 budget).** `simctl spawn <narrow> defaults
+  write -g AppleTextSizeCategory -string AX5` → relaunch assistant → screenshot → diff vs
+  the normal dark shot: 1482/2,962,440 differing pixels, ALL confined to bbox
+  (138,59)-(244,96) = the simulator status-bar system-UI band (clock/indicator region);
+  app content 0-diff → the trick does NOT scale iOS sim text (2nd independent pixel proof;
+  P6-T4's first attempt: 0-diff). Key reverted (`defaults delete`, exit 0). Substitution:
+  source font inventory (below). Never faked.
+- **PIL/Pillow unavailable on host** (P6-T4 documented; unchanged) → stdlib-only PNG
+  decoder + WCAG math reused verbatim (`tools/png_contrast.py`, copied from P6-T4).
+- **R7:** both simulator devices ERASED before the battery (`simctl erase` exit 0 ×2) →
+  fresh containers, dummy/empty state only. All 13 screenshots visually inspected where
+  new (assistant narrow/wide, journal narrow/wide): only empty/disconnected states — no
+  tokens, keys, IPs or personal data. Settings shots: gateway/token fields render empty.
+
+## Screenshot inventory (docs/merge-evidence/P10-T5/) — 13 fresh shots
+
+| File | Device | Destination | Appearance |
+|---|---|---|---|
+| g4-assistant-narrow-iphone17e-{dark,light}.png | 17e 89677C83 | assistant (DEV-10 hook) | dark / light |
+| g4-settings-narrow-iphone17e-{dark,light}.png | 17e 89677C83 | settings | dark / light |
+| g4-journal-narrow-iphone17e-{dark,light}.png | 17e 89677C83 | journal (CalendarView) | dark / light |
+| g4-assistant-wide-iphone18promax-{dark,light}.png | 18PM 8230C729 | assistant | dark / light |
+| g4-settings-wide-iphone18promax-{dark,light}.png | 18PM 8230C729 | settings | dark / light |
+| g4-journal-wide-iphone18promax-{dark,light}.png | 18PM 8230C729 | journal | dark / light |
+| g4-dynamictype-ax5-attempt-narrow.png | 17e 89677C83 | assistant + AX5 attempt | dark |
+
+Build: FRESH `xcodebuild` (BUILD SUCCEEDED, exit 0 — build-sim.log) from the current tree
+(the pre-existing build-sim-p8t3 binary predated the P7-T3 source commit; not reused).
+
+## Dark-mode pin + light/dark identity (the app pins `.preferredColorScheme(.dark)`,
+## R0llingApp.swift:34 — re-verified in source this task)
+
+Full-image diffs (tolerance 2/255), back-to-back captures:
+
+| Pair | Differing pixels | Max delta |
+|---|---|---|
+| narrow assistant dark vs light | 0 / 2,962,440 | 0 |
+| narrow settings dark vs light | 0 / 2,962,440 | 0 |
+| narrow journal dark vs light | 0 / 2,962,440 | 0 |
+| wide assistant dark vs light | 0 / 3,785,760 | 0 |
+| wide settings dark vs light | 0 / 3,785,760 | 0 |
+| wide journal dark vs light | 0 / 3,785,760 | 1 (dither) |
+
+→ Light appearance is N/A by design: dark-only rendering, pixel-proven on BOTH devices and
+all three destinations (6/6 pairs). The contrast table below is the dark palette — the only
+rendered theme.
+
+## Pixel-verified backgrounds (fresh shots, dominant-color histograms)
+
+| Screen | Surface | Measured | Declared token | Match |
+|---|---|---|---|---|
+| assistant / journal / settings page | page background | #1F2023 | bgPrimary #1F2023 | exact ×3 |
+| assistant mode row | inactive pill fill | #36383F | bgUnselectedControl #36383F | exact |
+| assistant mode row | active pill fill | #6C6E7A | bgSelectedControl #6C6E7A | exact |
+| settings cards | card surface (behind F-10 link, flat strips above/below bbox) | #1C1C1E | (SettingsView surface; P6-T4 sampled #202028 in a different region — SettingsView.swift provably UNCHANGED since P6-T4, git log empty) | new ground truth |
+| settings status value | accentLavender lightest px | #A3A0F5 | accentLavender #A3A0F5 | exact |
+| settings glasses link | accentPurple lightest px | #7068E8 | accentPurple #7068E8 | exact (bbox (112,794)-(495,841), 3174 px) |
+
+## Contrast table (WCAG 2.x; normal text 4.5:1, large/non-text 3:1)
+
+Ratios from source-declared hex with backgrounds pixel-verified above. Rows 1-8 re-measured
+or background-reconfirmed on FRESH shots; P6-T4 rows for states not renderable headless are
+marked (a) and carried unchanged.
+
+| # | Pair (fg on bg) | Ratio | Verdict | Evidence |
+|---|---|---|---|---|
+| 1 | textPrimary #F5F5F7 on bgPrimary #1F2023 (page — assistant/journal/settings) | 14.96:1 | PASS | px exact ×3 screens |
+| 2 | textSecondary #A9ABB3 on bgPrimary (journal labels, telemetry) | 7.11:1 | PASS | px exact bg |
+| 3 | textMuted #8A8C96 on bgPrimary (decorative/secondary) | 4.87:1 | PASS | px exact bg |
+| 4 | textPrimary on bgSelectedControl #6C6E7A (active pill / selected day) | 4.65:1 | PASS | px exact fill |
+| 5 | textSecondary on bgUnselectedControl #36383F (inactive pill / day) | 5.11:1 | PASS | px exact fill |
+| 6 | accentPurple #7068E8 icon on bgPrimary (journal search glyph, non-text, decorative) | 3.75:1 | PASS @3:1 (decorative — field carries label+hint) | px exact bg |
+| 7 | **F-P10T5-01 (carried F-P6T4-10): accentPurple #7068E8 link on settings card #1C1C1E** | **3.92:1** | **FAIL** | px exact fg+bg, fresh shot |
+| 7a | — same pair on P6-T4's sampled card #202028 | 3.72:1 | FAIL (carried) | P6-T4 table row 23 |
+| 8 | accentLavender #A3A0F5 on settings card #1C1C1E (status value) | 7.21:1 | PASS | px exact fg+bg |
+| 9 | textPrimary on settings card #1C1C1E (section headers/body) | 15.63:1 | PASS | px exact bg |
+| 10 | textSecondary on settings card #1C1C1E (captions) | 7.42:1 | PASS | px exact bg |
+| 11 | white on error banner fill #C21A1F (assistant, rendered in fresh shot) | 6.07:1 | PASS | P6-T4 px-verified fill; banner visible in fresh shots |
+| 12 | mic caption captureAccessibleRed #FF7373 on #2C2E35 (a) | 5.13:1 | PASS | carried P6-T4 17a + source pin |
+| 13 | thermal pill bgPrimary on #DD8305 (a) | 5.68:1 | PASS | carried P6-T4 18a + source pin |
+| 14 | bubble textPrimary on bgElevated #34363D / user bubble (a) | 11.08 / 7.23:1 | PASS | carried P6-T4 13/14 + source pin |
+
+**G4 required re-measurements (3 pairs, fresh screenshots, this log):** rows 1 (14.96:1
+PASS), 7 (3.92:1 FAIL — carried finding CONFIRMED, severity unchanged Medium), 8 (7.21:1
+PASS). All three computed from source hex + pixel-verified fresh backgrounds; tool exit 0.
+
+## VoiceOver label audit (extends P6-T4's 14-row table; current tree incl. P8-T3)
+
+P6-T4 rows 1-14 (connection capsule, state pill, journal-tools button, mode pills, reconnect
+CTA, status banner, thermal pill, error dismiss, reset, mic, HD Snap, transcript bubbles,
+preview surface, 5 hidden decorative icons) re-verified present in source. NEW rows:
+
+| # | Element | Label / identifier (source) |
+|---|---|---|
+| 15 | Add-custom-mode pill (mode row tail, horizontal scroll) | `.accessibilityLabel("Add custom mode")` + id `capture.assistant.mode.add` (CaptureAssistantView.swift:245-246) |
+| 16 | Edit-mode button (per custom mode) | `Label("Edit Mode", systemImage: "pencil")` + id `capture.assistant.mode.edit.<id>` (:263-265) |
+| 17 | Delete-mode button (per custom mode) | `Label("Delete Mode", systemImage: "trash")` + id `capture.assistant.mode.delete.<id>` (:269-271) |
+| 18 | AddCustomModeView sheet | name field label+id `customMode.name`; icon buttons "Icon <name>" + .isSelected; color buttons "Color <hex>" + .isSelected; notes `customMode.notes`; quick-actions `customMode.quickActions`; Cancel/Save visible text + ids |
+
+App chrome (read-only verified): 5-tab bar buttons carry `accessibilityLabel(destination.title)`
++ `.isSelected` (R0llingApp.swift:242-243); FAB label+hint+trait (:171-173); quick-actions
+overlay modal trait + focus management (:198-214, :261-263, :315).
+Whole-UI sweep (Sources/R0lling/UI/** + App): every Button/Toggle/TextField/SecureField/
+PhotosPicker/onTapGesture element has an explicit accessibilityLabel, visible text serving as
+its accessible name, or is a system-provided control. ONE gap: EntryEditorSheet.swift:34
+`TextEditor` has no accessible name (section header "Κείμενο" gives context only) →
+F-P10T5-05 (Low).
+
+## Dynamic Type source audit (UI/** + App; P6-T4 method extended)
+
+Font inventory: 293 semantic `.font(.<style>)` usages vs 174 fixed `.system(size:)`.
+Fixed-size classification (context-checked): 75 attach to `Image(systemName:)` icons (meaning
+carried by adjacent labels/a11y labels — WCAG 1.4.4 governs text); the remainder attach to
+TEXT: DecisionJournalCardView + StrategicVaultHubView multiply by `@ScaledMetric(relativeTo:
+.body)` (scale WITH Dynamic Type — compliant); TodayShareComposerView's `* scale` is a
+width-based factor for the EXPORTED share-card image (ImageRenderer graphics, not live text);
+the rest are fixed-size legacy TEXT → F-P10T5-03 (Medium): SettingsView.swift:403/454/457,
+SovereignOSComponents.swift:46/49/332/335/359/368/420, Components.swift:103/110/270/331/
+386/392/544/623/707/740 (9-22pt). Capture UI (UI/Capture/**): clean — semantic fonts or
+icons only (P6-T4 F-P6T4-04 fix holds; AddCustomModeView fixed sizes are icons/labels-with-
+semantic-context… verified: its `.system(size:)` hits attach to icon glyphs and the sheet's
+text fields use semantic form text).
+
+## Reduced motion
+
+Guarded (re-verified in source): CaptureAssistantView (`@Environment(\.accessibilityReduceMotion)`
+:32; auto-scroll skip :387-390; mic pulse static fallbacks :571-574 + `guard !reduceMotion`
+:631) and TodayShareComposerView (:21, :198 `.animation(reduceMotion ? nil : …)`).
+Unguarded OUTSIDE the capture scope → F-P10T5-04 (Low): Components.swift:552 and :752
+(both `repeatForever` pulses — REC LIVE badge + scanline sweep), DecisionJournalCardView
+:33/:95, StrategicVaultHubView :100/:142/:638, BiohackingHubView :199, TodayView :154,
+FitnessView :328, AssistantView :38, R0llingApp MainTabView :108-109/:319/:325.
+Pinned contract re-run: testReducedMotionGuardsPinned inside the 16/16 fresh pass.
+
+## Greek / English text audit
+
+- Localization infrastructure: NONE app-wide — 0 `String(localized:)`/`NSLocalizedString`,
+  no .strings/.xcstrings in app code (only MWDATCore.framework build artifacts). All strings
+  hardcoded (pre-merge R0lling pattern; oracle was also hardcoded English).
+- Legacy UI + tab bar + journal: Greek-primary (verified on-screen: "Αρχείο & Δραστηριότητα",
+  "Αναζήτηση σημειώσεων…", tab titles Σήμερα/Ημερολόγιο/Βοηθός…).
+- NEW capture UI (UI/Capture/**): English-only user-facing strings AND a11y labels
+  ("Bridge offline — tap to reconnect", "Reset", "HD Snap", "Add custom mode", VM labels),
+  inherited from the English oracle; ONE Greek placeholder in AddCustomModeView.swift:156
+  ("Τι βλέπεις;, Διάβασε την ετικέτα"). Mixed-language surface in one screenshot: Greek tab
+  bar under English assistant content. → F-P10T5-02 (Medium).
+- English technical terms that are localization-safe and acceptable: Base URL, API Key,
+  Gateway Host/Port, Channel Token, HTTPS/TLS, HD Snap, Studio, Vault, Fitness, Lap/Reset/
+  Start/Stop (timer).
+
+## Carried findings status
+
+- **F-P6T4-10 → F-P10T5-01: CONFIRMED FAIL** on fresh screenshot (3.92:1 on the freshly
+  measured card surface; P6-T4's 3.72:1 on its sampled region). Medium, unchanged.
+- **H-P6T2-5 RayBanInstructionsView: STILL MISSING** from the merged repo (grep: 0 hits in
+  Sources/**); oracle copy at vision-bridge ios/ClaudeVision/Views/SettingsView.swift:939
+  (setup-instructions sheet). MERGE_FEATURE_INVENTORY row 94 assigns it to P10-T5/T6.
+  Partial coverage today: GlassesPermissionStatusCard + Simulation Mode toggle. → F-P10T5-06
+  (Medium, tracked deferral — port or formally accept; NOT a new regression).
+
+## BLOCKED sub-checks (DEV-3 discipline; never faked)
+
+- Manual VoiceOver session / tap-through: BLOCKED (headless sim, no accessibility permission).
+  Substitution: audit table + fresh 16/16 label/contract tests.
+- Live DAT / transcript / thermal / telemetry-critical / listening-mic states on sim: BLOCKED
+  (environmental — Wearables.configure fails; P6-T1 H-1). Substitution: analytical ratios
+  marked (a) + source pins + P6-T4 pixel proofs.
+- Real-device glasses run: BLOCKED per DEV-3 (VM-only policy).
+- Headless Dynamic Type scaling: attempted once, no-op proven → source-audit substitution.
+
+## Commands (exit codes)
+
+1. `xcodegen generate` (Apps/R0llingApp) → exit 0; `xcodebuild build -scheme R0llingApp …
+   BUILD_DIR=…/build-sim-p10t5` → **BUILD SUCCEEDED** exit 0 (build-sim.log)
+2. `simctl erase <narrow>` / `simctl erase <wide>` → exit 0 each (fresh R7 containers)
+3. `tools/screenshot_battery.sh` → exit 0; 13 screenshots + DT attempt (g4-screenshots.log)
+4. `python3 tools/png_contrast.py <a> diff <b> 2` ×6 identity pairs + DT attempt → exit 0
+5. `python3 tools/png_contrast.py region/ratio …` (histograms, F-10 scan, ratios) → exit 0
+6. `swift test --scratch-path .build-p6t4 --filter CaptureAssistantA11yTests` → exit 0,
+   **16/16 passed** (g4-testfilter.log) — fresh re-run of the cited a11y contracts
+7. `git status --short` scope proof → only owned paths added/modified (R12)

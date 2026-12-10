@@ -1,0 +1,127 @@
+# P12-T5 fresh-container scan (pre-seed) — 2026-12-09T22:45:18Z
+CONTAINER=~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B
+
+## Top-level:
+total 8
+drwxr-xr-x@ .
+drwxr-xr-x ..
+-rw------- .com.apple.mobile_container_manager.metadata.plist
+drwxr-xr-x Documents
+drwxr-xr-x Library
+drwxr-xr-x SystemData
+drwxr-xr-x tmp
+
+## Library/Preferences:
+total 0
+drwxr-xr-x  2 john_ak  staff   64 Dec 10 00:45 .
+drwxr-xr-x  9 john_ak  staff  288 Dec 10 00:45 ..
+
+## tmp/:
+total 0
+drwxr-xr-x  2 john_ak  staff   64 Dec 10 00:45 .
+drwxr-xr-x@ 7 john_ak  staff  224 Dec 10 00:45 ..
+
+## Application Support:
+total 0
+drwxr-xr-x  3 john_ak  staff   96 Dec 10 00:45 .
+drwxr-xr-x  9 john_ak  staff  288 Dec 10 00:45 ..
+drwxr-xr-x  2 john_ak  staff   64 Dec 10 00:45 R0lling
+
+# P12-T5 SEEDED-container scan — 2026-12-09T22:45:37Z
+
+## 1. journal_v1.json (Application Support/R0lling) — plaintext check:
+total 8
+drwxr-xr-x  3 john_ak  staff    96 Dec 10 00:45 .
+drwxr-xr-x  3 john_ak  staff    96 Dec 10 00:45 ..
+-rw-r--r--@ 1 john_ak  staff  1658 Dec 10 00:45 journal_v1.json
+--- first 12 lines:
+{
+  "appVersion" : "1.0.0",
+  "entries" : [
+    {
+      "attachments" : [
+        {
+          "byteSize" : 12,
+          "captureTimestamp" : "2025-12-10T13:20:09Z",
+          "hasAudio" : false,
+          "id" : "1C8A462D-7DD6-4D19-8776-10EB31E6BEC8",
+          "mediaType" : "photo",
+          "originalFilename" : "capture-frame-1765372809.jpg",
+--- seed-content grep:
+2
+
+## 2. Media files (Documents/R0lling/Media) — plaintext bytes:
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/Documents/R0lling/Media/Photos/7AEA365C-6121-4AFF-B19E-E618FC091042.jpg (12 bytes) SOI=ffd8
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/Documents/R0lling/Media/Photos/1C8A462D-7DD6-4D19-8776-10EB31E6BEC8.jpg (12 bytes) SOI=ffd8
+
+## 3. Preferences secret scan:
+total 0
+drwxr-xr-x  2 john_ak  staff   64 Dec 10 00:45 .
+drwxr-xr-x  9 john_ak  staff  288 Dec 10 00:45 ..
+(0 = no secret-pattern hits)
+
+## 4. tmp/ backup bundle staging:
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/tmp/bundle.r0backup/manifest.json
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/tmp/bundle.r0backup/Media/Photos/85254A8E-6565-4078-AF5F-E1518A48F41A.jpg
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/tmp/bundle.r0backup/Media/Photos/4AC52528-7CE8-4105-B59A-47483A8711B2.jpg
+--- manifest plaintext grep:
+2
+--- bundle media:
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/tmp/bundle.r0backup/Media/Photos/85254A8E-6565-4078-AF5F-E1518A48F41A.jpg (12 bytes) SOI=ffd8
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/tmp/bundle.r0backup/Media/Photos/4AC52528-7CE8-4105-B59A-47483A8711B2.jpg (12 bytes) SOI=ffd8
+
+## 5. xattr scan (backup-exclusion / protection markers):
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/Library/Application Support/R0lling/journal_v1.json:
+com.apple.provenance: 
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Containers/Data/Application/5FA880E1-4751-4CB7-9C79-97DA2B729B1B/tmp/bundle.r0backup/manifest.json:
+com.apple.provenance: 
+
+## 6. Keychain enumeration attempt — 2026-12-09T22:45:50Z
+
+### 6a. sim keychain DB presence:
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Library/Keychains/keychain-2-debug.db
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Library/Keychains/keychain-2-debug.db-wal
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Library/Keychains/keychain-2-debug.db-shm
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Library/Keychains/Analytics/localkeychain.db
+~/Library/Developer/CoreSimulator/Devices/BD9A02D8-FCC7-4A34-A0F1-86318E723D05/data/Library/Keychains/Analytics/ckks_analytics.db-wal
+
+### 6b. security dump-keychain against sim DB (attempt):
+DUMP_EXIT=0
+
+### 6c. sqlite3 read-only schema + app-service scan:
+archived_key_backup    currentitems           outgoingqueue        
+backup_keyarchive      currentkeyarchives     pending_manifest     
+backup_keybag          currentkeys            pending_manifest_leaf
+cert                   genp                   sharingIncomingQueue 
+ckdevicestate          incomingqueue          sharingMirror        
+--- app service-name hits (expect 0 on fresh install):
+com.personal.r0lling.capture: 3
+0
+com.r0lling.secrets: 3
+0
+com.r0lling.vault.aes: 3
+0
+--- sensitive-pattern scan of DB strings:
+0
+
+### 6d. precise keychain item check (corrected):
+--- security dump-keychain direct exit:
+DUMP_DIRECT_EXIT=0 (empty output = tool cannot parse sim SQLite keychain)
+--- currentitems row count:
+0
+--- broad 'r0lling' strings scan (any app item):
+0
+--- currentitems schema (first 3 cols):
+0|ckzone|TEXT|1||0
+1|identifier|TEXT|0||0
+2|currentItemUUID|TEXT|0||0
+
+## 7. Crash report scan (this run window):
+--- host DiagnosticReports R0lling .ips:
+R0llingApp-2026-12-09-033139.ips
+--- sim CrashReporter:
+SIM_CRASH_GREP_EXIT=1 (1 = none)
+
+### 7b. stale .ips sensitivity grep (pre-existing file, P6-T1/P12-T2 already R7-scanned):
+0
+(0 = no secret patterns; file is the SAME stale one P12-T2 identified — not from this run)

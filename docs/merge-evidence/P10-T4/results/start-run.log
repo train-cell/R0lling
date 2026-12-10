@@ -1,0 +1,34 @@
+=== COLD start (10 runs) ===
+  cold run=1 launch_cmd=294.7ms render=550.1ms total=845.0ms footprint=29.0MB rss=313344KB pid=92753
+  cold run=2 launch_cmd=240.7ms render=500.6ms total=741.3ms footprint=29.0MB rss=313632KB pid=92860
+  cold run=3 launch_cmd=291.5ms render=559.9ms total=851.5ms footprint=30.0MB rss=314208KB pid=92945
+  cold run=4 launch_cmd=254.1ms render=521.8ms total=775.9ms footprint=27.0MB rss=303952KB pid=93149
+  cold run=5 launch_cmd=264.4ms render=462.6ms total=727.1ms footprint=30.0MB rss=316896KB pid=93283
+  cold run=6 launch_cmd=206.5ms render=450.7ms total=657.3ms footprint=30.0MB rss=317120KB pid=93408
+  cold run=7 launch_cmd=131.7ms render=391.6ms total=523.3ms footprint=25.0MB rss=302992KB pid=93531
+  cold run=8 launch_cmd=129.8ms render=394.1ms total=524.0ms footprint=26.0MB rss=303808KB pid=93655
+  cold run=9 launch_cmd=131.5ms render=394.9ms total=526.5ms footprint=26.0MB rss=302336KB pid=93791
+  cold run=10 launch_cmd=248.5ms render=501.9ms total=750.4ms footprint=26.0MB rss=301552KB pid=94062
+=== WARM start / resume (10 runs) ===
+  warm run=1 launch_cmd=379.3ms render=457.6ms total=837.0ms pid=94062
+  warm run=2 launch_cmd=280.6ms render=459.6ms total=740.3ms pid=94062
+  warm run=3 launch_cmd=205.7ms render=502.0ms total=707.8ms pid=94062
+  warm run=4 launch_cmd=546.3ms render=1851.6ms total=2400.0ms pid=94062
+  warm run=5 launch_cmd=216.4ms render=484.3ms total=700.8ms pid=94062
+  warm run=6 launch_cmd=335.3ms render=757.7ms total=1093.0ms pid=94062
+  warm run=7 launch_cmd=238.7ms render=536.7ms total=775.4ms pid=94062
+  warm run=8 launch_cmd=259.3ms render=526.5ms total=785.9ms pid=94062
+  warm run=9 launch_cmd=277.9ms render=482.9ms total=760.8ms pid=94062
+  warm run=10 launch_cmd=159.2ms render=444.4ms total=603.7ms pid=94062
+
+=== SUMMARY ===
+  cold launch_cmd_wall_ms: n=10 median=244.6 p95=293.26 min=129.8 max=294.7
+  cold time_to_render_ms: n=10 median=481.6 p95=555.49 min=391.6 max=559.9
+  cold total_wall_ms: n=10 median=734.2 p95=848.575 min=523.3 max=851.5
+  cold memory footprint_mb: n=10 median=28.0 p95=30.0 min=25.0 max=30.0
+  cold memory rss_kb: n=10 median=308648.0 p95=317019.2 min=301552 max=317120
+  warm launch_cmd_wall_ms: n=10 median=268.6 p95=471.15 min=159.2 max=546.3
+  warm time_to_render_ms: n=10 median=493.15 p95=1359.345 min=444.4 max=1851.6
+  warm total_wall_ms: n=10 median=768.1 p95=1811.85 min=603.7 max=2400.0
+
+raw: ~/antigarvity/R0lling/docs/merge-evidence/P10-T4/results/start.jsonl

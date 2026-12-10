@@ -1,0 +1,114 @@
+=== P9-T1 · G4 INDEPENDENT BLACK-BOX LOG ===
+Generated (local): 2026-12-09 ~00:05 EET
+Method: independent black-box against a DISPOSABLE local bridge instance — NOT the unit tests.
+
+R14 COMPLIANCE (critical):
+- Test bridge bound to 127.0.0.1:18799 ONLY (loopback); mock Hermes on 127.0.0.1:18798.
+- The live bridge on :18790 (PID 935) was NEVER contacted — only local `lsof` inspection
+  before/after to prove it stayed untouched. No request ever targeted :18790.
+- Dummy token via env: VISION_BRIDGE_TOKEN="p9t1-dummy-blackbox-token-DO-NOT-USE-REAL-0000"
+  (obviously fake). The real token file (~/.config/vision-bridge/token) was NEVER read:
+  check [e] below proves the env token took precedence (/token returned the dummy).
+- API_SERVER_KEY="p9t1-dummy-hermes-key" (dummy) so ~/.hermes/.env was never read either.
+- Both test instances KILLED after the run (§6); ports verified free.
+
+Tooling choice (documented): mock_hermes.py + ws_probe.py live under
+docs/merge-evidence/P9-T1/ — they are task evidence tooling, not part of the bridge
+file contract (bridge/** stays exactly the 8 copied files).
+
+--- 1/6 · Launch via bridge/run.sh (also proves run.sh venv path resolution — task step 6) ---
+$ VISION_BRIDGE_TOKEN=<dummy> API_SERVER_KEY=<dummy> bash bridge/run.sh \
+    --host 127.0.0.1 --port 18799 --hermes-url http://127.0.0.1:18798 --tts-mode ios
+run.sh execs "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/server.py" "$@" — with bridge/.venv
+present, resolution works end-to-end; server started and bound 127.0.0.1:18799 (BRIDGE_PID 16183).
+NOTE: run.sh/server.py default to port 18790 (the LIVE bridge) — the test instance was started
+with explicit --port 18799 and NEVER with defaults. --tts-mode ios avoids spawning the MLX
+audio worker (deterministic black-box; TTS runtime is P4-T2 scope).
+
+Startup log (LAN IP redacted per R7 — server prints the machine LAN IP at startup):
+  2026-12-08 23:58:36,015 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18799 (LAN: [REDACTED-LAN-IP]:18799)
+  2026-12-08 23:58:36,015 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18798 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+  2026-12-08 23:58:36,015 INFO [vision-bridge] Open http://127.0.0.1:18799 on this Mac for status & token copy
+  2026-12-08 23:58:36,217 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:58:36 +0200] "GET /health HTTP/1.1" 200 502 "-" "curl/8.7.1"
+  2026-12-08 23:59:09,332 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:09 +0200] "GET /health HTTP/1.1" 200 503 "-" "curl/8.7.1"
+  2026-12-08 23:59:09,341 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:09 +0200] "GET /activity HTTP/1.1" 401 280 "-" "curl/8.7.1"
+  2026-12-08 23:59:09,350 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:09 +0200] "GET /activity HTTP/1.1" 200 261 "-" "curl/8.7.1"
+  2026-12-08 23:59:09,358 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:09 +0200] "POST /upload HTTP/1.1" 401 280 "-" "curl/8.7.1"
+  2026-12-08 23:59:09,367 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:09 +0200] "GET /token HTTP/1.1" 200 329 "-" "curl/8.7.1"
+  2026-12-08 23:59:23,283 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:23 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+  2026-12-08 23:59:23,284 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:23 +0200] "GET /ws HTTP/1.1" 401 280 "-" "Python/3.12 aiohttp/3.14.5"
+  2026-12-08 23:59:23,284 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+  2026-12-08 23:59:23,284 INFO [vision-bridge] WS client disconnected (total=0)
+  2026-12-08 23:59:23,284 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:23 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+  2026-12-08 23:59:33,419 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:33 +0200] "GET /health HTTP/1.1" 200 503 "-" "Python/3.12 aiohttp/3.14.5"
+  2026-12-08 23:59:33,420 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+  2026-12-08 23:59:33,444 INFO [vision-bridge] Turn start id=sim-1 source=rayban has_image=True img_kb=15.1 text='Ti blepeis?'
+  2026-12-08 23:59:33,445 INFO [vision-bridge] Turn done id=sim-1 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+  2026-12-08 23:59:33,445 INFO [vision-bridge] WS client disconnected (total=0)
+  2026-12-08 23:59:33,445 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:33 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+  2026-12-08 23:59:56,981 INFO [vision-bridge] 127.0.0.1 [08/Dec/2026:23:59:56 +0200] "GET /activity HTTP/1.1" 200 516 "-" "curl/8.7.1"
+
+--- 2/6 · curl auth battery (HTTP) ---
+[a] GET /health (NO auth) → HTTP 200, public endpoint works:
+{"status": "ok", "mode": "channel", "clients": 0, "tts": false, "tts_engine": "ios", "stt_engine": "cohere-transcribe-2", "model": "Qwen4-35B-A3B-oQ6e-mtp", "model_profile": "qwen4-fast", "provider": "lab-vision-fast", "hermes": "connected", "uptime": 33.3}
+    ("hermes": "connected" proves the server→Hermes wiring hits the mock on :18798.)
+
+[b] GET /activity (NO auth) → HTTP 401:
+{"error": "unauthorized"}
+
+[c] GET /activity (Bearer <dummy>) → HTTP 200:
+{"activity": []}
+
+[d] POST /upload (NO auth) → HTTP 401:
+{"error": "unauthorized"}
+
+[e] GET /token (loopback direct, no proxy headers) → HTTP 200:
+{"token": "p9t1-dummy-blackbox-token-DO-NOT-USE-REAL-0000"}
+    → Returns the DUMMY env token: VISION_BRIDGE_TOKEN precedence proven; the live token
+      file was never read (R14/R7). Server also never logs the token value ("Token: [configured]").
+
+--- 3/6 · WS handshake probe (ws_probe.py, aiohttp) ---
+$ bridge/.venv/bin/python docs/merge-evidence/P9-T1/ws_probe.py --port 18799 --token <dummy>
+[1] no-auth handshake status: 401 (expect 401)
+[2] wrong-token handshake status: 401 (expect 401)
+[3] authorized handshake frame: {'type': 'status', 'status': 'connected'} (expect status=connected)
+WS PROBE: PASS (0 unexpected results)
+WS_PROBE_EXIT: 0
+
+--- 4/6 · simulator.py end-to-end (with image → exercises make_test_frame + multimodal path) ---
+$ bridge/.venv/bin/python bridge/simulator.py --host 127.0.0.1 --port 18799 --token <dummy> --text "Ti blepeis?"
+HEALTH: {'status': 'ok', 'mode': 'channel', 'clients': 0, 'tts': False, 'tts_engine': 'ios', 'stt_engine': 'cohere-transcribe-2', 'model': 'Qwen4-35B-A3B-oQ6e-mtp', 'model_profile': 'qwen4-fast', 'provider': 'lab-vision-fast', 'hermes': 'connected', 'uptime': 57.4}
+WS HANDSHAKE: {'type': 'status', 'status': 'connected'}
+[ 0.02s] WS RECV: {"type": "thinking", "text": "Βλέπω την εικόνα..."}
+[ 0.02s] WS RECV: {"type": "reply", "id": "sim-1", "text": "Mock Hermes reply: a red rectangle and a blue circle on a light background."}
+SIM_EXIT: 0
+    (Full pipeline: make_test_frame JPEG → base64 WS payload → server process_image_bytes
+     resize → mock Hermes SSE stream → thinking + reply broadcast. Reply text came from the
+     MOCK, proving the real server turn pipeline ran end-to-end.)
+
+make_test_frame standalone check:
+$ bridge/.venv/bin/python -c "from simulator import make_test_frame; ..."
+make_test_frame: 20588 bytes | JPEG magic: True
+decodes as: JPEG (800, 600)
+
+/activity after the e2e turn (turn recorded with image):
+{"activity": [{"ts": "21:59:33 UTC", "id": "sim-1", "source": "rayban", "has_image": true, "user_text": "Ti blepeis?", "reply_text": "Mock Hermes reply: a red rectangle and a blue circle on a light background.", "stt_ms": 0, "hermes_ms": 1, "tts_ms": 0, "total_ms": 1}]}
+
+--- 5/6 · Full test-instance server log (LAN IP redacted) ---
+(see §1 block above — the complete /tmp capture; all requests are from 127.0.0.1 only)
+
+--- 6/6 · Teardown & isolation proof ---
+$ kill <BRIDGE_PID 16183> <MOCK_PID 16174>
+$ lsof -nP -iTCP:18798 -sTCP:LISTEN → (empty)
+$ lsof -nP -iTCP:18799 -sTCP:LISTEN → (empty)
+    → Both disposable instances killed; no server left running.
+$ lsof -nP -iTCP:18790 -sTCP:LISTEN → python3.1 935 [REDACTED-USER] ... TCP *:18790 (LISTEN)
+    → Live bridge PID 935 unchanged and still listening (local inspection only; never contacted).
+
+G4 SUMMARY: PASS —
+- HTTP: /health public 200; /activity + /upload 401 without token, 200 with dummy Bearer.
+- WS: 401 no-auth, 401 wrong-token, upgrade + {"type":"status","status":"connected"} with dummy token.
+- simulator.py e2e (image + text) completed through the real turn pipeline against mock Hermes.
+- run.sh venv resolution proven; test instance started ONLY with explicit --port 18799.
+- Token isolation proven (env dummy token served by /token; real token file never read).
+- Live :18790 untouched throughout; test instances killed and ports verified free.

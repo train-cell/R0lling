@@ -1,0 +1,73 @@
+=== RED-A: 2026-12-09T01:14:00Z — full test file vs UNCHANGED sources (expect compile red: new API absent) ===
+cmd: DEVELOPER_DIR=... swift test --scratch-path .build-p5t4 --filter TransportResilienceTests
+    |                                                        `- error: type 'URLSessionVisionBridgeTransport' has no member 'authProbeURL'
+    |                                                       `- error: type 'URLSessionVisionBridgeTransport' has no member 'authProbeURL'
+    |                                                      `- error: type 'URLSessionVisionBridgeTransport' has no member 'authProbeURL'
+    |                                           `- error: cannot find 'VisionBridgeAuthError' in scope
+    |                                      `- error: reference to member 'tokenRejected' cannot be resolved without a contextual type
+    |                           `- error: cannot find 'VisionBridgeAuthError' in scope
+    |                          `- error: cannot find type 'VisionBridgeAuthError' in scope
+    |                   `- error: cannot find 'VisionBridgeAuthError' in scope
+    |                `- error: value of type 'ClaudeBridge' has no member 'applyNetworkRecovery'
+    |                `- error: value of type 'ClaudeBridge' has no member 'onAuthFailure'
+    |         |- error: type 'Any' cannot conform to 'Equatable' [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/protocol-type-non-conformance\ProtocolTypeNonConformance]8;;\]
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:126:16: error: value of type 'ClaudeBridge' has no member 'applyNetworkRecovery'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:149:16: error: value of type 'ClaudeBridge' has no member 'applyNetworkRecovery'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:178:16: error: value of type 'ClaudeBridge' has no member 'applyNetworkRecovery'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:198:26: error: cannot find type 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:201:16: error: value of type 'ClaudeBridge' has no member 'onAuthFailure'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:205:19: error: cannot find 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:209:38: error: reference to member 'tokenRejected' cannot be resolved without a contextual type
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:209:9: error: type 'Any' cannot conform to 'Equatable' [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/protocol-type-non-conformance\ProtocolTypeNonConformance]8;;\]
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:226:26: error: cannot find type 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:227:16: error: value of type 'ClaudeBridge' has no member 'onAuthFailure'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:229:19: error: cannot find 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:238:38: error: reference to member 'tokenRejected' cannot be resolved without a contextual type
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:238:9: error: type 'Any' cannot conform to 'Equatable' [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/protocol-type-non-conformance\ProtocolTypeNonConformance]8;;\]
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:246:26: error: cannot find type 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:247:16: error: value of type 'ClaudeBridge' has no member 'onAuthFailure'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:250:43: error: cannot find 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:263:27: error: cannot find 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:271:19: error: cannot find 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:288:56: error: type 'URLSessionVisionBridgeTransport' has no member 'authProbeURL'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:292:55: error: type 'URLSessionVisionBridgeTransport' has no member 'authProbeURL'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:296:54: error: type 'URLSessionVisionBridgeTransport' has no member 'authProbeURL'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:304:26: error: cannot find type 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:305:16: error: value of type 'ClaudeBridge' has no member 'onAuthFailure'
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:307:19: error: cannot find 'VisionBridgeAuthError' in scope
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:313:38: error: reference to member 'tokenRejected' cannot be resolved without a contextual type
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:313:9: error: type 'Any' cannot conform to 'Equatable' [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/protocol-type-non-conformance\ProtocolTypeNonConformance]8;;\]
+~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift:83:16: error: value of type 'ClaudeBridge' has no member 'applyNetworkRecovery'
+error: Build failed
+error: fatalError
+error: SwiftCompile normal arm64 ~/antigarvity/R0lling/Tests/RollingCaptureKitTests/TransportResilienceTests.swift failed with a nonzero exit code. Command line:     cd ~/antigarvity
+EXIT: 1
+
+=== RED-B (stub phase): 2026-12-09T01:17:02Z — API shape stubs, no logic; isolated copy (git archive HEAD + my 3 files) because main-tree bundle is blocked by parallel agent's untracked in-flight Tests/R0llingTests/CaptureAssistantViewTests.swift (P6-T1 territory, NOT owned — R12; P5-T3 precedent) ===
+cmd: swift test --scratch-path .build-p5t4 --filter TransportResilienceTests (in /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p5t4-iso)
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioA_BackoffScheduleRunsWhileUnreachable_NoTightLoop]' passed (0.055 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioA_OfflinePausesReconnectUntilNetworkReturns]' failed (2.076 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioA_RecoveryResetsBackoffAndCancelsStalePendingRetry]' failed (0.053 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioB_LossThenSwitch_RacesToOneFreshConnect]' failed (0.037 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioB_SwitchMidSessionSupersedes_DropsStaleEvents]' failed (0.029 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioC_AuthErrorMessage_TokenFree]' passed (0.029 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioC_AuthProbeURL_Derivation]' failed (0.002 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioC_AuthRejection_DeduplicatedPerGeneration]' failed (0.028 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioC_AuthRejection_StaleAfterManualDisconnect_Ignored]' passed (0.320 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioC_AuthRejection_ThenTokenRotation_Recovers]' failed (0.026 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioC_AuthRejection_TypedError_NoRetryLoop]' failed (2.029 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioD_GatewayChange_SupersedesAndReconnectsToNewGateway]' failed (0.015 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioD_NonConnectionConfigChange_NoSocketChurn]' passed (0.016 seconds).
+Test Case '-[RollingCaptureKitTests.TransportResilienceTests testScenarioD_RotationBeforeFirstConnect_NextConnectUsesNewToken]' passed (0.001 seconds).
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+EXIT: 1
+
+=== RED-B re-run (clean): 2026-12-09T01:19:05Z — after 2 test-side fixes (iteration 1/3: unguarded connectCalls[1] index in D_RotationCancelsPendingRetry crashed the runner; iteration 2/3: E_RapidDisconnect expected 5 onDisconnect but committed semantics = 1 session-lost + 5 manual = 6). Both test-side; product untouched. ===
+RESULT: 21 executed — 11 FAILED (assertion-level red, behavior-change tests), 10 passed (CHARACTERIZATION, green from start — NOT counted for G2 per protocol §2)
+RED list: A_OfflinePauses, A_RecoveryResets, B_LossThenSwitch, B_SwitchMidSession, C_AuthProbeURL_Derivation, C_AuthRejection_Deduplicated, C_ThenTokenRotation_Recovers, C_TypedError_NoRetryLoop, D_GatewayChange, D_RotationCancelsPendingRetry, D_TokenRotation_SupersedesInFlight
+CHAR list: A_BackoffSchedule_NoTightLoop, C_AuthErrorMessage_TokenFree, C_StaleAfterManualDisconnect_Ignored, D_NonConnectionConfigChange_NoSocketChurn, D_RotationBeforeFirstConnect, D_RotationWhileManualDisconnect_StaysOff, E_RapidCancelResetFrames, E_RapidDisconnect_Idempotent, F_DeinitDuringBackoff, F_DeinitWhileConnecting
+
+=== GREEN: 2026-12-09T01:26:45Z — full implementation (auth branch + handleAuthRejection, updateConfig diff-supersede, applyNetworkRecovery extraction, authProbeURL derivation, production -1011→/activity probe) ===
+Green-phase test-side corrections (batch 1, all diagnosed from failure output; product behavior correct/committed): B_SwitchMidSession isConnected-persistence pinned as characterization (oracle parity: connectWebSocket does generation bookkeeping only); C_TypedError restructured to production-faithful handshake shape (401 precedes status:connected); fake connect() emulates production teardown-on-supersede; D_GatewayChange port-443 default omission (committed wsURL behavior).
+RESULT: Executed 21 tests, with 0 failures — EXIT 0 (isolated copy)

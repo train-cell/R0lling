@@ -1,0 +1,1 @@
+{"scenario": "probe-system-voice", "client_ms": 169.2, "server_ms": 167, "engine": "cohere-transcribe-2", "language": "auto", "text": "Hello. This is a short test of the local audio laboratory on this computer.", "ok": true}

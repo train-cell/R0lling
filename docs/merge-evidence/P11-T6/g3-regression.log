@@ -1,0 +1,46 @@
+=== G3: P11-T6 register consistency checks (2026-12-09T19:59:34Z) ===
+--- [1] Register row count by severity (grep report tables) ---
+Medium rows: 5
+Low rows:    28
+Info rows:   5
+--- [2] Every register row has a non-empty owner cell (col 4) ---
+empty-owner rows: 0
+--- [3] Status values present ---
+open: 25
+disposed-by-user-decision: 0
+accepted-risk: 3
+mitigated-verified: 0
+--- [4] Source count reconciliation ---
+P11-T2 g5-review severity table:
+| Severity | Count | IDs |
+|---|---|---|
+| Critical | 0 | — |
+| High | 0 | — |
+| Medium | 1 | F-1 |
+| Low | 13 | F-2 … F-13, F-15 |
+| Info (documented design) | 1 | F-14 |
+| Hypotheses (labeled, not repro'd) | 2 | H-1, H-2 |
+exit=0
+=== G3 (refined): register-only status counts, section 2a-2f ===
+register rows: 38
+disposed-by-user-decision: 7
+accepted-risk:             5
+mitigated-verified:        1
+open (status cell starts): 25
+--- rows WITHOUT an owner/acceptance (col4 empty or col3 status missing) ---
+bad rows: 0
+--- ID list (verify all 38 present) ---
+F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 F-11 F-12 F-13 F-14 F-15 F-P11T3-1 F-P11T3-2 F-P11T3-3 F-P11T4-1 F-P11T4-2 F-P11T4-3 F-P11T4-4 F-P11T4-5 L-1 L-2 I-1 I-2 PD-1 F-P10T5-01 F-P10T5-02 F-P10T5-03 F-P10T5-04 F-P10T5-05 F-P10T5-06 F-P7T4-1 manifest-v1-hash TimeCapsule-tests XCUITest-gap 
+exit=0
+=== G3 (final): precise register status counts ===
+/transcribe-echo row present: 1
+total register rows (incl PD-1): 39
+severity-ranked rows: 38
+  disposed-by-user-decision: 7
+  accepted-risk:             6
+  mitigated-verified:        1
+  open:                      24
+PD-1 gate row: 1 (status: open — **push-gated** (acceptable local/private; redact + history-rewrite REQUIRED before public push) )
+--- acceptance: rows with empty status(col3) or owner(col4) ---
+bad=0
+exit=0

@@ -8,6 +8,7 @@ import CryptoKit
 #if canImport(AVFoundation)
 import AVFoundation
 #endif
+import RollingCaptureKit // P4-T1: audio-session owner (single configurator)
 #if canImport(CoreLocation)
 import CoreLocation
 #endif
@@ -442,16 +443,6 @@ public actor BinauralFocusSynthesizer {
     private var playerNode: AVAudioPlayerNode?
 #endif
 
-#if os(iOS)
-    private struct PreviousAudioSessionConfiguration {
-        let category: AVAudioSession.Category
-        let mode: AVAudioSession.Mode
-        let options: AVAudioSession.CategoryOptions
-    }
-
-    private var previousAudioSessionConfiguration: PreviousAudioSessionConfiguration?
-#endif
-
     public init() {}
 
 #if canImport(AVFoundation)
@@ -515,7 +506,8 @@ public actor BinauralFocusSynthesizer {
         } catch {
             player.stop()
             engine.stop()
-            try? restoreAudioSession()
+            // P4-T1: release the session through the owner (no-op if nothing committed).
+            releaseAudioSession()
             throw error
         }
 #else
@@ -531,9 +523,16 @@ public actor BinauralFocusSynthesizer {
         audioEngine = nil
 #endif
         isPlaying = false
-#if os(iOS) && canImport(AVFoundation)
-        try restoreAudioSession()
-#endif
+        releaseAudioSession()
+    }
+
+    /// P4-T1 single-owner rule: playback requests its profile through the CaptureKit
+    /// audio-session owner (AudioSessionManager) and releases it here; this file never
+    /// configures the shared session directly. No-op off iOS (same as before).
+    private func releaseAudioSession() {
+        #if os(iOS)
+        AudioSessionManager.shared.deactivate()
+        #endif
     }
 
     public func getStatus() -> (isPlaying: Bool, currentBeat: BeatType) {
@@ -565,31 +564,7 @@ public actor BinauralFocusSynthesizer {
 
     private func configureAudioSession() throws {
 #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        previousAudioSessionConfiguration = PreviousAudioSessionConfiguration(
-            category: session.category,
-            mode: session.mode,
-            options: session.categoryOptions
-        )
-        do {
-            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
-        } catch {
-            try? restoreAudioSession()
-            throw error
-        }
-#endif
-    }
-
-    private func restoreAudioSession() throws {
-#if os(iOS)
-        guard let previousAudioSessionConfiguration else { return }
-        try AVAudioSession.sharedInstance().setCategory(
-            previousAudioSessionConfiguration.category,
-            mode: previousAudioSessionConfiguration.mode,
-            options: previousAudioSessionConfiguration.options
-        )
-        self.previousAudioSessionConfiguration = nil
+        try AudioSessionManager.shared.activate(.playbackMixing)
 #endif
     }
 #endif

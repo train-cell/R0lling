@@ -1,0 +1,24 @@
+2026-12-09 15:20:26,309 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18801 (LAN: 127.0.0.1:18801)
+2026-12-09 15:20:26,309 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18802 | TTS: chatterbox | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-09 15:20:26,309 INFO [vision-bridge] Open http://127.0.0.1:18801 on this Mac for status & token copy
+2026-12-09 15:20:26,312 INFO [vision-bridge] Starting local MLX audio worker (~/antigarvity/R0lling/bridge/.venv/bin/python)
+2026-12-09 15:20:26,369 INFO [vision-bridge] [audio_worker] Ready (stdin JSON-lines loop)
+2026-12-09 15:20:26,369 INFO [vision-bridge] [audio_worker] Loading Cohere Transcribe 2 (MLX)...
+2026-12-09 15:20:27,136 INFO [vision-bridge] [audio_worker] Cohere Transcribe 2 loaded in 0.77s
+2026-12-09 15:20:27,136 INFO [vision-bridge] [audio_worker] Loading Chatterbox Multilingual v3 (MLX)...
+2026-12-09 15:20:27,152 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:27 +0200] "GET /health HTTP/1.1" 200 508 "-" "curl/8.7.1"
+2026-12-09 15:20:27,354 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:27 +0200] "GET /health HTTP/1.1" 200 508 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:20:28,623 INFO [vision-bridge] pkuseg not available - Chinese segmentation will be skipped
+2026-12-09 15:20:28,623 INFO [vision-bridge] Loaded multilingual tokenizer (NFKD,fullcase preprocessing)
+2026-12-09 15:20:28,623 INFO [vision-bridge] Loading S3Tokenizer from mlx-community/S3TokenizerV2...
+2026-12-09 15:20:28,628 INFO [vision-bridge] Could not refresh your Hugging Face access token: Cannot reach https://huggingface.co/oauth/token: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.. Will retry later.
+2026-12-09 15:20:28,654 INFO [vision-bridge] Loaded S3Tokenizer weights
+2026-12-09 15:20:28,654 INFO [vision-bridge] Warning: conds.safetensors not found - ref_audio will be required
+2026-12-09 15:20:28,654 INFO [vision-bridge] [audio_worker] Chatterbox Multilingual v3 loaded in 1.52s
+2026-12-09 15:20:28,654 INFO [vision-bridge] Audio worker preloaded: {'ok': True, 'stt_loaded': True, 'tts_loaded': True}
+2026-12-09 15:20:28,833 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:27 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:20:29,427 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:29 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:20:29,929 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:29 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:20:30,550 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:30 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:20:31,248 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:30 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 15:20:31,850 INFO [vision-bridge] 127.0.0.1 [09/Dec/2026:15:20:31 +0200] "POST /transcribe HTTP/1.1" 200 383 "-" "Python/3.12 aiohttp/3.14.5"

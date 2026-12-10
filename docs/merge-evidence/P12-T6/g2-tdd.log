@@ -1,0 +1,100 @@
+# G2 TDD log — P12-T6 remediation (Red → Green per fix)
+
+Protocol: MERGE_AGENT_PROTOCOL §2 — "A test that never failed does not count for G2."
+Every behavior fix below has a recorded RED (observed failure output) before the GREEN.
+New-API tests that could not exist pre-fix use an explicit `pytest.fail("... absent ... — RED")`
+(honest red for new features; no artificial breakage of existing behavior).
+
+DEV-1: all swift commands with DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer.
+
+═══════════════════════════════════════════════════════════════════════════════════
+SWIFT BUNDLE — Tests/R0llingTests/P12T6RemediationTests.swift (NEW)
+Run: swift test --scratch-path .build-p12t6 --filter P12T6RemediationTests
+═══════════════════════════════════════════════════════════════════════════════════
+
+## RED run 1 — logs/g2-red-swift-run1.log (pre-fix sources)
+Executed 8 tests: 6 FAILED (true reds), 2 passed (guards, labeled below).
+
+| Test | Red evidence (observed) |
+|---|---|
+| testFP12T21ApplyPairingURLRoutesThroughHostPolicyGate | FAILED — "F-P12T2-1: applyPairingURL applies pairing URLs with NO host-policy gate (ungated double consumer → live gateway redirect + persistence of arbitrary hosts)" |
+| testFP12T22NoJournalTextPrintInSessionViewModel | FAILED — detected `print("[Session] Sent to Vision Bridge: \"\(text)\" ...")` (full untruncated sent text) |
+| testFP12T22NoQRBarcodeContentPrintInCameraManager | FAILED — detected `print("[Camera] Detected \(codeType): \(stringValue.prefix(100))")` (QR/barcode content) |
+| testBackupV2SameSizeMediaTamperFailsClosed | FAILED — "same-size media byte-flip was ACCEPTED (fail-open)" (F-P12T5-1 T1 dimension) |
+| testBackupV2ManifestContentInjectionFailsClosed | FAILED — "manifest content injection was ACCEPTED (injected=true)" (T3 dimension) |
+| testBackupV2BundleCarriesIntegritySidecarAndMediaHashes | FAILED — no integrity.json; schemaVersion=1; no mediaHashes |
+| testBackupV2MissingIntegrityFailsClosed | PASSED pre-fix via the schema-version guard (v2 rejected as "unsupported schema"); post-fix it must pass via integrity verification — post-fix guard, honestly labeled (not a true red) |
+| testBackupV1BundleRestoreCompat | PASSED pre-fix by design — v1 read-compat guard (green before AND after; first run had a test bug: unconditional removeItem of absent sidecar → fixed, re-run clean) |
+
+Note: run 1 also surfaced two compile errors in the test file itself (actor-isolated
+saveMediaFile/saveEntry need `await`; makeFixture async) — fixed BEFORE counting the red
+(tdd_guide: import/fixture errors are not useful reds). Run 1 log = post-fix-of-test-bugs,
+pre-fix-of-product.
+
+## GREEN run — logs/g2-green-swift-run4.log (post-fix sources)
+Executed 10 tests, 0 failures:
+
+| Fix | Implementation | Green evidence |
+|---|---|---|
+| F-P12T2-1 (HIGH) | `SessionPairingGate.validatedRequest(from:)` — pure unguarded seam routing through `VisionBridgePairingParser.parse` (scheme + credentials + port + token + VisionBridgePairingHostPolicy allowlist); `applyPairingURL` rewritten to apply ONLY a validated request (rejected URL → ignored; handler logs the redacted reason) | testFP12T21… PASSED + testSessionPairingGateHostPolicy PASSED (evil host/example.com/missing-token/wrong-scheme → nil; 127.0.0.1/192.168.1.50/10.0.0.5/macbook.ts.net → request) |
+| F-P12T2-2 (LOW, owned instances) | CaptureSessionViewModel:587 print → `Self.logger.debug(... privacy: .private)` (OSLog); CameraManager:243 print → extension Logger `.private` for the code value | both FP12T22 tests PASSED |
+| F-P12T5-1 (MEDIUM per dispatch) | manifest v2: `mediaHashes` (per-file SHA-256, streaming CommonCrypto 64KiB chunks) + `integrity.json` sidecar (SHA-256 + device-bound Keychain HMAC-SHA256 over exact manifest bytes); restore: schema 1|2, v2 → verify sidecar FAIL CLOSED + per-file hash check FAIL CLOSED; v1 → warn-if-absent size-only (read-compat); `BackupIntegrityKeyStoring` injectable seam (default Keychain AfterFirstUnlockThisDeviceOnly) | SameSizeTamper/Injection/MissingIntegrity/V2Structure PASSED; V1Compat PASSED; testBackupV2RestoreFailsClosedWhenIntegrityKeyUnavailable PASSED (hermetic fake key) |
+
+Post-implementation characterization tests (added after GREEN, labeled per tdd_guide —
+the wiring red→green is carried by the source-contract test above):
+testSessionPairingGateHostPolicy, testBackupV2RestoreFailsClosedWhenIntegrityKeyUnavailable.
+
+Compile iterations (development, not verification): 2 — (1) actor-isolation awaits in test
+fixtures; (2) KeychainBackupIntegrityKeyStoring static-member refs + SecRandomCopyBytes Int32.
+Both fixed within the same GREEN iteration (R11 budget: 0 failed product corrections).
+
+═══════════════════════════════════════════════════════════════════════════════════
+BRIDGE — bridge/test_remediation.py (NEW) + bridge/test_bridge.py (1 contract update)
+Run: (cd bridge && .venv/bin/python -m pytest -q test_bridge.py test_remediation.py)
+═══════════════════════════════════════════════════════════════════════════════════
+
+## RED run 1 — logs/g2-red-pytest-run1.log (pre-fix server.py)
+12 failed, 1 passed (the pass = test_pixel_cap_allows_under_cap_image happy-path control).
+
+| Test | Red evidence (observed) |
+|---|---|
+| test_expired_file_request_unlinks_wav (F-1) | FAILED — expired request 404 but file STILL on disk (pop-without-unlink orphan) |
+| test_pixel_cap_rejects_oversized_image_before_decode (NF-2) | FAILED — 25,005,000-px image DECODED (DecompressionBombWarning observed in log — warning zone, no hard cap) |
+| test_upload_rejects_oversized_image_with_400 (NF-2) | FAILED — /upload returned 204 (decoded) instead of 400 |
+| test_token_ttl_loader_rotation_and_compat (F-P12T3-4) | FAILED — pytest.fail: load_or_create_token_with_expiry absent (API-absent red, honest) |
+| test_token_ttl_rotation_rejects_old_token (F-P12T3-4) | FAILED — pytest.fail: BridgeConfig lacks token TTL fields (API-absent red, honest) |
+| test_health_unauth_minimal_payload (F-2) | FAILED — unauth /health returned rich payload (model/provider/clients/hermes/uptime leaked) |
+| test_correct_token_not_locked_out_when_ip_blocked (F-3) | FAILED — correct token → 429 while IP blocked (lockout of legit client) |
+| test_limiter_evicts_oldest_last_failure_not_insertion_order (F-3) | FAILED — FIFO insertion-order eviction removed the wrong entry |
+| test_ws_conn_cap_per_ip (F-4) | FAILED — DID NOT RAISE: 9th concurrent WS accepted (no cap) |
+| test_ws_message_rate_limit_closes_connection (F-4) | FAILED — 125 messages accepted on one connection (no rate limit) |
+| test_access_log_filter_redacts_query_token (F-6) | FAILED — pytest.fail: _AccessTokenRedactionFilter absent (API-absent red, honest) |
+| test_origin_allowlist_pins_localhost_port (F-11) | FAILED — Origin http://127.0.0.1:54321 → 200 on /token (any-port acceptance) |
+
+## GREEN run — logs/g2-green-pytest-run3.log (post-fix server.py)
+**23 passed, 0 failed** (10 old test_bridge.py + 13 new test_remediation.py).
+
+| Fix | Implementation | Green evidence |
+|---|---|---|
+| F-1 (MEDIUM) | handle_file expired/missing branch: unlink BEFORE pop (+ temp_dir fallback reclaims crash-orphans on request; filename regex-validated) | test_expired_file_request_unlinks_wav PASSED (404 + file gone; live-entry control 200) |
+| NF-2/H-1 (MEDIUM) | MAX_IMAGE_PIXELS_HARD=25M checked from header dims BEFORE verify/decode in process_image_bytes → ValueError → 400 on /upload + /message + WS image path | both pixel tests PASSED (25.0MP rejected; 2MP control still processes) |
+| F-P12T3-4 (MEDIUM) | `load_or_create_token_with_expiry` (env=never-expires; ttl≤0=legacy; ttl>0=v2 JSON file, expired/legacy/corrupt → rotate) + BridgeConfig TTL fields + `_token_rotation_loop` (sleeps until expiry, rotates in-memory + file 0600) + `--token-ttl`/`--token-path` CLI | loader unit (create/reuse/rotate/v1-compat/env) PASSED; e2e rotation PASSED (old 401, new 200, /token serves new, file refreshed) |
+| F-2 (LOW) | handle_health dual-mode: unauth → {"status":"ok"} only via NON-recording `_presents_valid_token` (never pollutes the limiter); auth → rich payload | test_health_unauth_minimal_payload PASSED; iOS HealthResponse decodes minimal payload (status non-optional, rest optional — verified read-only) |
+| F-3 (LOW) | _check_auth_status: correct-token check BEFORE block check (limiter gates only attempts that cannot prove the secret); record_failure eviction = last-failure LRU (expired entries pruned first) | both F-3 tests PASSED; existing limiter tests still green |
+| F-4 (LOW) | MAX_WS_CLIENTS_PER_IP=8 per rate-limit key (429 beyond); per-conn sliding window 120 msgs/60s → close(1008) on exceed | both F-4 tests PASSED (9th conn 429; rate limit closes) |
+| F-6 (LOW) | `_AccessTokenRedactionFilter` on "aiohttp.access" logger — token= query values → [REDACTED] (args cleared; %-safe since empty args skip formatting) | filter test PASSED |
+| F-11 (LOW) | `_is_loopback_origin`/`_is_allowed_ws_origin` gain expected_port — loopback Origin port must equal serving port (malformed port fails closed); callers pass config.port | F-11 test PASSED (foreign-port 403 on /token + /ws; serving-port control 200) |
+
+## Documented behavior-contract change in EXISTING test file (dispatch-authorized)
+bridge/test_bridge.py::test_security_and_wire_contract item 1 — OLD contract: unauth /health
+returns rich fields (mode/model). NEW contract (F-2): unauth → {"status":"ok"} only;
+authenticated → rich. Assertion updated in place with a comment citing P12-T6 F-2; the
+authenticated-rich assertion was ADDED (coverage increased). Dispatch: "extend bridge/
+test_bridge.py ONLY if behavior contract changes (document)" — this is that case.
+
+## Iteration accounting (R11)
+- Swift: 2 compile-error iterations (test fixtures / Keychain static refs) — development
+  fixes, not failed product corrections. Product GREEN on first implementation run.
+- Bridge: 2 test-side iterations (LogRecord placeholder count 7→6; TTL rotation race
+  ttl 0.5→0.8 with 1.2s window so exactly one rotation fits). Product GREEN on first
+  implementation run after those. Zero product-side correction iterations → R11 not triggered.

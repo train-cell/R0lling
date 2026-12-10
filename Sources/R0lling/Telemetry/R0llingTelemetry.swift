@@ -40,7 +40,7 @@ public final class R0llingTelemetry: @unchecked Sendable {
     }
 
     /// Domi gia apothikeysi telemetry event sto in-memory ring buffer.
-    public struct TelemetrySimvan: Identifiable, Sendable, Codable {
+    public struct TelemetrySimvan: Identifiable, Sendable, Codable, Equatable {
         public let id: UUID
         public let xronosigmh: Date
         public let katigoria: Katigoria

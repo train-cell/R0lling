@@ -1,0 +1,77 @@
+# G4 Independent Check — P6-T2 · Settings consolidation
+
+Method: independent of the unit suite (simulator launch + screenshots, crash scan,
+source-grep control table, source-contract guard). Unit tests were NOT trusted for
+any claim below. DEV-1: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer
+for all xcrun/xcodebuild. DEV-3: VM-only (simulators; no physical device).
+
+## §G4a — Pinned device launch into Settings (iPhone 17)
+- `xcrun simctl boot EAE185CF-3E58-405F-BD6F-AB0AB2BDE439` + `bootstatus -b` → exit 0
+- `xcrun simctl install … build-sim-p6t2/Debug-iphonesimulator/R0llingApp.app` → exit 0
+- `xcrun simctl spawn … launchctl setenv R0LLING_INITIAL_DESTINATION settings` → exit 0
+  (DEV-10 debug-only hook; unset in production)
+- `xcrun simctl launch … com.personal.r0lling` → exit 0, PID 48682
+- `simctl spawn … launchctl list | grep -c com.personal.r0lling` → 1 (alive after render)
+- Screenshot `g4-settings-iphone17.png`: Settings screen renders (Ρυθμίσεις title;
+  Meta Glasses Gen 2 status/connect/SIMULATION ONLY; Rolling Buffer; Φωνητικές
+  σημειώσεις) — no crash, no blank screen, no clipping.
+
+## §G4b — Crash scan (post-gate)
+- `ls ~/Library/Logs/DiagnosticReports | grep -i r0lling` → 1 report:
+  `R0llingApp-2026-12-09-033139.ips` (EXC_BREAKPOINT/SIGTRAP).
+- Verified PRE-GATE, NOT MINE: timestamp 03:31:39 precedes this task's first sim
+  operation (~04:07); header + slice_uuid (df73117f-ba0f-358a-be55-3664d4411497)
+  identical to P6-T1's preserved `g4-precgate-crash-report.ips` (the known
+  Wearables.configure simulator crash, root-caused + factory-gated in P6-T1).
+- Zero reports with timestamps ≥ this task's launches (04:08–04:10). All three
+  launched processes verified alive (launchctl count 1 each) before shutdown.
+
+## §G4c — WIDE / NARROW layout evidence (same artifact)
+- WIDE iPhone 18 Pro Max `8230C729-ECB3-4CF7-AB88-35A36F10327F`: boot/install/
+  setenv/launch/screenshot → all exit 0 → `g4-settings-wide-iphone18promax.png`
+  (layout scales; sections centered; no clipping).
+- NARROW iPhone 17e `89677C83-B580-4766-8280-CBF2B51B3D47`: same → exit 0 →
+  `g4-settings-narrow-iphone17e.png` (voice-note toggle label wraps to 2 lines;
+  no clipping; tab bar intact).
+- Interpretation per P6-T1 precedent: pinned iPhone 17 = launch/render proof;
+  WIDE/NARROW = layout-adaptation proof on widest/narrowest available simulators.
+
+## §G4d — Control-presence table (substitution for interactive scroll-through)
+Headless scroll/tap is BLOCKED (no simctl key/touch/swipe injection — verified via
+`simctl help`; no accessibility permission for Simulator AppleScript; P6-T1
+precedent). The consolidated capture sections sit below the first screenful, so
+presence is proven by source-grep on Sources/R0lling/UI/SettingsView.swift
+(each marker count ≥ 1) + the 17 unit tests + the source-contract guard:
+
+| Marker (SettingsView.swift)                          | count | Contract item              |
+|------------------------------------------------------|-------|----------------------------|
+| "HTTPS / Tailscale TLS"                              | 1     | gateway TLS toggle         |
+| "Μοντέλο Vision (Local VLM)" + ForEach(VisionModelOption.all) | 1+1 | model profile picker   |
+| "Διάστημα Καρέ" + CaptureSettingsForm.frameIntervalRange      | 1+2 | frame interval slider  |
+| "Ποιότητα JPEG" + CaptureSettingsForm.jpegQualityRange        | 1+2 | JPEG quality slider    |
+| "Κατώφλι Παύσης" + CaptureSettingsForm.pauseThresholdRange    | 1+2 | pause threshold slider  |
+| "Local Server STT (Cohere 2)"                        | 1     | STT mode toggle            |
+| "Γλώσσα On-Device STT"                               | 1     | STT locale picker          |
+| "TTS Engine"                                         | 1     | TTS mode picker            |
+| "Modes (Εμφάνιση Built-in)" + ForEach(VisionMode.builtInModes) | 1+1 | mode visibility toggles |
+| accessibilityLabel("Εμφάνιση mode …)                 | 1     | a11y label per toggle      |
+| enum CaptureSettingsForm                             | 1     | validation seam            |
+| config.videoFrameInterval = captureFrameInterval     | 1     | save-path wiring           |
+| config.ttsMode = captureTTSMode                      | 1     | save-path wiring           |
+| config.useHTTPS = captureUseHTTPS                    | 1     | save-path wiring           |
+| config.modelProfile = captureModelProfile            | 1     | save-path wiring           |
+
+## §G4e — Source-contract guard
+`python3 verification/verify_ui_source_contracts.py` → exit 0 (113 Swift files;
+scans SettingsView — all pinned strings intact: simulation-mode publish, Obsidian
+watcher status/copy). Full guard set in g3-regression.log.
+
+## BLOCKED sub-checks (never faked)
+- Interactive scroll/tap-through of the full settings list on simulator: headless
+  input blocked (no simctl injection, no a11y permission). Substitution: §G4d table
+  + screenshots of the rendered top + unit tests. Manual scroll-through = device/
+  user task (P6-T3 UI checkpoint window).
+- Live bridge runtime (STT/TTS round-trip against a running gateway): out of P6-T2
+  scope (settings persistence only) and DEV-3 VM-only policy; bridge black-box runs
+  belong to P5/P12 tasks.
+- Physical-device glasses run: DEV-3 (user policy: VM-only testing).

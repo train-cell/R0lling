@@ -1,0 +1,54 @@
+=== REAL HERMES :8642 REACHABILITY (read-only GET /health) ===
+http_code=000
+curl_exit=7 (000/refused = real Hermes NOT reachable — mock-only testing, documented method limit)
+
+=== LIVE BRIDGE :18790 FINAL CHECK (must be PID 935, untouched) ===
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
+
+=== DISPOSABLE PORTS FINAL CHECK (all must be free) ===
+port 18841 listeners=0
+port 18842 listeners=0
+port 18843 listeners=0
+port 18844 listeners=0
+port 18845 listeners=0
+port 18846 listeners=0
+port 18847 listeners=0
+port 18850 listeners=0
+port 18851 listeners=0
+port 18852 listeners=0
+port 18853 listeners=0
+port 18854 listeners=0
+port 18855 listeners=0
+port 18856 listeners=0
+
+=== GIT FOOTPRINT (R12: owned paths only) ===
+?? .iso-p3t3/
+?? .iso-p6t1/
+?? .iso-p7t3/
+?? Apps/R0llingApp/build-sim-ci/
+?? Apps/R0llingApp/build-sim-p10t5/
+?? Apps/R0llingApp/build-sim-p10t6/
+?? Apps/R0llingApp/build-sim-p3t1/
+?? Apps/R0llingApp/build-sim-p6t1/
+?? Apps/R0llingApp/build-sim-p6t2/
+?? Apps/R0llingApp/build-sim-p6t3/
+=== SOURCE TREE UNCHANGED (R12/R13) ===
+(empty = zero source modifications)
+
+=== P12-T4 EVIDENCE FOOTPRINT ===
+?? docs/merge-evidence/P12-T4/
+      53
+files in evidence dir
+=== STRAY PROCESS CHECK (p12t4/mock/bridge on disposable ports) ===
+(empty = no strays)
+
+=== FINAL PORT SWEEP :18841-:18856 ===
+busy_ports=0 (must be 0)
+
+=== LIVE BRIDGE :18790 ===
+935
+(must be 935)
+
+=== EVIDENCE DIR ===
+build.log cleanup.log fixtures fixtures-gen-run0.log fixtures-gen-run1.log gen_fixtures.py mock_hermes_p12t4.py p12t4_bridge_attack_driver.py p12t4_capture_proxy.py p12t4_engine_probe.swift p12t4_mode_probe.swift p12t4_pii_probe.swift p12t4_sanitize_probe.swift p12t4_verify_wire.py p12t4_wire_probe.swift pids README.md report.md run_p12t4.sh run1-attacks-proxy.log run1-bridge.log run1-driver.log run1-empty-proxy.log run1-engine.log run1-mock-bodies run1-mock-hermes.log run1-mode.log run1-orchestrator.log run1-pii-probe.log run1-pii-proxy.log run1-proxy-stdout.log run1-sanitize.log run1-source-evidence.log run1-spoof-proxy.log run1-verify-attacks.log run1-verify-pii.log run1-wire run1-wire-attacks run1-wire-empty run1-wire-spoof run2-attacks-proxy.log run2-bridge.log run2-driver.log run2-empty-proxy.log run2-mock-bodies run2-mock-hermes.log run2-orchestrator.log run2-pii-proxy.log run2-proxy-stdout.log run2-spoof-proxy.log run2-wire run2-wire-attacks run2-wire-empty run2-wire-spoof 
+652K	docs/merge-evidence/P12-T4/

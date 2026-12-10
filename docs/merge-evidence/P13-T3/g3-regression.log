@@ -1,0 +1,53 @@
+# G3 Regression — P13-T3 (handoff doc)
+# Date: 2026-12-10 00:12 UTC · branch merge/vision-bridge
+
+## 1. Handoff doc structure — 7 sections present, no placeholders
+$ grep -n '^## ' docs/MERGE_HANDOFF.md
+10:## 1. Executive summary — τι είναι το Rolling μετά το merge
+35:## 2. Evidence index (P0–P13 + UD-1..3 + parity sweeps)
+60:## 3. Open items (residuals με owners)
+98:## 4. Next steps (post-merge)
+109:## 5. Parity checklist (R15/G6 — final state at P12)
+128:## 6. Oracle statement (permanent reference policy — R10)
+165:## 7. How to resume (future agent sessions)
+exit=0 (7/7 sections)
+
+$ grep -nE 'TBD|FIXME|XXX|<[a-z-]+>|TODO|placeholder' docs/MERGE_HANDOFF.md
+exit=1 (zero matches — no placeholders)
+
+$ perl stray-script scan (Cyrillic/Arabic/CJK/Hangul/Hebrew)
+exit=0, zero matches (clean)
+
+## 2. Oracle verification — LIVE git commands (read-only, R1/R10)
+
+$ git rev-parse origin/main   # R0lling baseline ref
+d064f28b89c24a7d0f0bc14386ec07eaff9c2f73
+exit=0
+
+$ git config --get branch.merge/vision-bridge.remote   # upstream check
+exit=1 (1 = NO upstream configured — local-only per R1)
+
+$ git log origin/main..HEAD --oneline | wc -l   # local commits
+      78
+exit=0
+
+$ git reflog show refs/remotes/origin/main | head -1   # fetch history
+d064f28 refs/remotes/origin/main@{0}: fetch origin: fast-forward
+exit=0
+
+$ stat -f '%Sm' .git/FETCH_HEAD   # last fetch time
+Nov 10 22:09:25 2026
+exit=0
+
+$ git -C ~/vision-bridge branch --show-current && git -C ~/vision-bridge rev-parse --short HEAD
+main
+777c6b8
+exit=0
+
+$ git -C ~/vision-bridge status --porcelain | wc -l   # cleanliness
+       0
+exit=0 (0 = CLEAN)
+
+$ git -C ~/vision-bridge log -1 --format='%h %ad' --date=short
+777c6b8 2026-12-08
+exit=0 (pre-merge 2026-12-08)

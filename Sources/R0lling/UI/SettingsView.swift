@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import RollingCaptureKit // P5-T2: unified capture-gateway settings store
 
 /// Οθόνη ρυθμίσεων (Settings View)
 public struct SettingsView: View {
@@ -27,6 +28,35 @@ public struct SettingsView: View {
     @State private var deixeiEpilogiVault: Bool = false
     @State private var deixeiEpilogiBackup: Bool = false
     @State private var emfaniseEksagogiBackup: Bool = false
+    // UD-2 (F-P10T5-06): the ported RayBanInstructionsView setup-instructions sheet,
+    // presented from the §1 Meta Glasses Gen 2 section.
+    @State private var emfaniseOdigiesSyndeisis: Bool = false
+
+    // P5-T2: Capture Gateway settings — ONE unified store (CaptureConfigStore);
+    // no second settings persistence. Token is Keychain-only via the store's
+    // secrets seam and is never displayed or pre-filled.
+    @State private var captureStore = CaptureConfigStore()
+    @State private var captureGatewayHost: String = ""
+    @State private var captureGatewayPortText: String = ""
+    @State private var captureChannelToken: String = ""
+    @State private var hasCaptureToken: Bool = false
+    // P6-T2: consolidated capture settings — the SAME ONE store as above (no second
+    // persistence). Sliders/pickers/toggles bind to this state; the section's save
+    // button validates + persists everything through CaptureConfigStore.save(_:)
+    // (strict gateway validation in the store; form ranges via CaptureSettingsForm).
+    @State private var captureUseHTTPS: Bool = false
+    @State private var captureModelProfile: String = "qwen4-fast"
+    @State private var captureFrameInterval: Double = 1.0
+    @State private var captureJPEGQuality: Double = 0.72
+    @State private var capturePauseThreshold: Double = 1.4
+    @State private var captureUseLocalServerSTT: Bool = true
+    @State private var captureSTTLocale: String = "el-GR"
+    @State private var captureTTSMode: String = "chatterbox"
+    // P6-T2: Vision Modes built-in visibility. ModeManager persists to UserDefaults
+    // immediately (oracle parity); the assistant session loads the same keys on its
+    // next init — live cross-instance sync is app-lifetime territory (P7-T1 handoff).
+    @State private var modeManager: ModeManager?
+    @State private var hiddenBuiltInModeIDs: Set<String> = []
 
     /// A simulated buffer stream must not read as live glasses capture.
     private var glassesStatusText: String {
@@ -55,12 +85,29 @@ public struct SettingsView: View {
                         }
                     }) {
                         Text(appState.glassesState.isConnected ? "Αποσύνδεση" : "Σύνδεση Γυαλιών")
-                            .foregroundColor(R0llingTheme.accentPurple)
+                            // F-P10T5-01 (UD-3): the legacy 0x7068E8 purple measured
+                            // 3.92:1 on the card surface #1C1C1E (< 4.5:1); accentLavender
+                            // measures 7.21:1 on the same card (P10-T5 row 8 + UD-3 fresh
+                            // re-measurement). Site-level fix — the shared token is untouched.
+                            .foregroundColor(R0llingTheme.accentLavender)
                     }
                     .disabled(appState.glassesState.isConnectionAttemptInProgress)
 
-                    if MetaDATStreamBridge.einaiLiveYlopoiimeno {
-                        Toggle("Simulation Mode (Δοκιμή χωρίς γυαλιά)", isOn: $simulationMode)
+                    // UD-2 (F-P10T5-06): setup-instructions entry point — the ported
+                    // RayBanInstructionsView sheet (oracle vision-bridge SettingsView.swift:937+).
+                    Button(action: {
+                        emfaniseOdigiesSyndeisis = true
+                    }) {
+                        Text("Οδηγίες σύνδεσης")
+                            .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 precedent: 7.21:1 on card
+                    }
+
+                    // BND-1: gate reads the CaptureKit-mediated availability (no direct MWDAT
+                    // reference in R0lling). On DAT-linked builds the simulation toggle is
+                    // shown (live opt-in via GlassesAdapterFactory); elsewhere "simulation only".
+                    if GlassesAdapterFactory.isLiveGlassesAvailable {
+                        // UD-1: full Greek (was «Simulation Mode (Δοκιμή χωρίς γυαλιά)»).
+                        Toggle("Λειτουργία Προσομοίωσης (Δοκιμή χωρίς γυαλιά)", isOn: $simulationMode)
                             .onChange(of: simulationMode) { _, val in
                                 Task {
                                     await appState.setGlassesSimulationMode(enabled: val)
@@ -68,7 +115,7 @@ public struct SettingsView: View {
                                 }
                             }
                     } else {
-                        Label("SIMULATION ONLY", systemImage: "eyeglasses")
+                        Label("ΜΟΝΟ ΠΡΟΣΟΜΟΙΩΣΗ", systemImage: "eyeglasses") // UD-1
                             .font(.system(.caption, design: .monospaced).weight(.bold))
                             .foregroundColor(R0llingTheme.statusWarning)
                         Text("Το live Meta DAT bridge δεν είναι υλοποιημένο σε αυτό το build.")
@@ -108,7 +155,9 @@ public struct SettingsView: View {
                 // Voice notes (DECISIONS §1: text is the primary record; original audio is optional)
                 Section(header: Text("Φωνητικές σημειώσεις")) {
                     Toggle("Αποθήκευση αρχικού ήχου (.m4a)", isOn: $keepsVoiceNoteAudio)
-                        .tint(R0llingTheme.accentPurple)
+                        // F-P10T5-01 (UD-3): every other toggle in this form already tints
+                        // lavender via r0llingFormSurface; the purple outlier is aligned.
+                        .tint(R0llingTheme.accentLavender)
                     Text("Το κείμενο της υπαγόρευσης παραμένει η κύρια εγγραφή. Όταν είναι ενεργό, ο ήχος της υπαγόρευσης αποθηκεύεται τοπικά ως συνημμένο της ίδιας σημείωσης· ισχύει από την επόμενη υπαγόρευση.")
                         .font(.caption)
                         .foregroundColor(R0llingTheme.textSecondary)
@@ -208,13 +257,173 @@ public struct SettingsView: View {
                             }
                         }
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
+                }
+
+                // Section 3b: Capture Gateway (Vision Bridge) — P5-T2 unified store.
+                // Reads/writes CaptureConfigStore ONLY (one store, not two); the
+                // legacy Vision Bridge UserDefaults layout is migrated once on load.
+                Section(header: Text("Capture Gateway (Vision Bridge)")) {
+                    TextField("Gateway Host", text: $captureGatewayHost)
+                    TextField("Gateway Port", text: $captureGatewayPortText)
+                    // P6-T2: TLS toggle (oracle serverSection parity). Displayed state
+                    // mirrors ClaudeConfig.effectiveUseTLS; enabling on the default port
+                    // moves to 443, disabling on 443 moves back (CaptureSettingsForm).
+                    Toggle(isOn: Binding(
+                        get: {
+                            CaptureSettingsForm.effectiveTLS(
+                                useHTTPS: captureUseHTTPS,
+                                port: Int(captureGatewayPortText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0,
+                                host: captureGatewayHost
+                            )
+                        },
+                        set: { turningOn in
+                            let currentPort = Int(captureGatewayPortText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+                            let result = CaptureSettingsForm.tlsToggle(
+                                useHTTPS: captureUseHTTPS,
+                                port: currentPort,
+                                turningOn: turningOn
+                            )
+                            captureUseHTTPS = result.useHTTPS
+                            captureGatewayPortText = String(result.port)
+                        }
+                    )) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("HTTPS / Tailscale TLS")
+                            Text(CaptureSettingsForm.effectiveTLS(
+                                 useHTTPS: captureUseHTTPS,
+                                 port: Int(captureGatewayPortText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0,
+                                 host: captureGatewayHost
+                             )
+                             ? "wss:// encrypted (4G/5G ready)"
+                             : "ws:// local Wi-Fi")
+                                .font(.caption)
+                                .foregroundColor(R0llingTheme.textSecondary)
+                        }
+                    }
+                    SecureField("Channel Token", text: $captureChannelToken)
+                    Text(hasCaptureToken
+                         ? "Το token είναι αποθηκευμένο ασφαλή (Keychain). Άδειασε το πεδίο για να διατηρηθεί το αποθηκευμένο token."
+                         : "Το token αποθηκεύεται μόνο στο Keychain (ποτέ σε αρχεία ρυθμίσεων). Χρησιμοποίησε το pairing ή εισήγαγε το channel token χειροκίνητα.")
+                        .font(.caption)
+                        .foregroundColor(R0llingTheme.textSecondary)
+
+                    Button("Αποθήκευση Ρυθμίσεων Capture") {
+                        saveCaptureGatewaySettings()
+                    }
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
+                    Text("Το ίδιο πλήκτρο αποθηκεύει και τις ρυθμίσεις μοντέλου, καρέ και φωνής παρακάτω.")
+                        .font(.caption)
+                        .foregroundColor(R0llingTheme.textSecondary)
+                }
+
+                // Section 3c: Local VLM model switcher (oracle modelSection parity —
+                // config.modelProfile; applied on the next turn via syncRuntimeConfig).
+                Section(header: Text("Μοντέλο Vision (Local VLM)")) {
+                    Picker("Μοντέλο", selection: $captureModelProfile) {
+                        ForEach(VisionModelOption.all) { option in
+                            Text(option.label).tag(option.id)
+                        }
+                    }
+                    Text("Εναλλαγή μοντέλου live (Qwen4 / Sage / DaisyRose). Η αλλαγή εφαρμόζεται στην επόμενη συνομιλία.")
+                        .font(.caption)
+                        .foregroundColor(R0llingTheme.textSecondary)
+                }
+
+                // Section 3d: frame rate/quality (oracle cameraSection sliders parity —
+                // config.videoFrameInterval / config.videoJPEGQuality).
+                Section(header: Text("Ροή Καρέ (Frames)")) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Διάστημα Καρέ")
+                            Spacer()
+                            Text(String(format: "%.1fs", captureFrameInterval))
+                                .monospacedDigit()
+                                .foregroundColor(R0llingTheme.textSecondary)
+                        }
+                        Slider(value: $captureFrameInterval, in: CaptureSettingsForm.frameIntervalRange, step: 0.5)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Ποιότητα JPEG")
+                            Spacer()
+                            Text("\(Int(captureJPEGQuality * 100))%")
+                                .monospacedDigit()
+                                .foregroundColor(R0llingTheme.textSecondary)
+                        }
+                        Slider(value: $captureJPEGQuality, in: CaptureSettingsForm.jpegQualityRange, step: 0.1)
+                    }
+                    Text("Ισορροπία απόδοσης/ποιότητας για τη ροή καρέ του assistant. Εφαρμόζεται με την αποθήκευση των ρυθμίσεων capture.")
+                        .font(.caption)
+                        .foregroundColor(R0llingTheme.textSecondary)
+                }
+
+                // Section 3e: Voice & Speech (oracle voiceSection parity —
+                // config.speechPauseThreshold / useLocalServerSTT / sttLocale / ttsMode).
+                Section(header: Text("Φωνή & Ομιλία (STT/TTS)")) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Κατώφλι Παύσης")
+                            Spacer()
+                            Text(String(format: "%.1fs", capturePauseThreshold))
+                                .monospacedDigit()
+                                .foregroundColor(R0llingTheme.textSecondary)
+                        }
+                        Slider(value: $capturePauseThreshold, in: CaptureSettingsForm.pauseThresholdRange, step: 0.2)
+                    }
+
+                    Toggle(isOn: $captureUseLocalServerSTT) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Local Server STT (Cohere 2)")
+                            Text(captureUseLocalServerSTT
+                                 ? "Ελληνικά + Αγγλικά στον Mac"
+                                 : "Apple On-Device (\(captureSTTLocale))")
+                                .font(.caption)
+                                .foregroundColor(R0llingTheme.textSecondary)
+                        }
+                    }
+
+                    if !captureUseLocalServerSTT {
+                        Picker("Γλώσσα On-Device STT", selection: $captureSTTLocale) {
+                            Text("Ελληνικά (el-GR)").tag("el-GR")
+                            Text("English (en-US)").tag("en-US")
+                        }
+                    }
+
+                    Picker("TTS Engine", selection: $captureTTSMode) {
+                        Text("Chatterbox MLX (EL+EN)").tag("chatterbox")
+                        Text("Apple Instant (EL+EN)").tag("ios")
+                    }
+                }
+
+                // Section 3f: Vision Modes — built-in visibility toggles (oracle
+                // modesSection parity; ModeManager-persisted). Custom-mode management
+                // (AddCustomModeView) is deferred with written attribution — see the
+                // P6-T2 evidence checklist (P8-T3).
+                Section(header: Text("Modes (Εμφάνιση Built-in)")) {
+                    ForEach(VisionMode.builtInModes) { mode in
+                        Toggle(isOn: Binding(
+                            get: { !hiddenBuiltInModeIDs.contains(mode.id) },
+                            set: { _ in toggleBuiltInModeVisibility(mode.id) }
+                        )) {
+                            HStack(spacing: 8) {
+                                Image(systemName: mode.icon)
+                                    .foregroundColor(mode.swiftColor)
+                                Text(mode.name)
+                            }
+                        }
+                        .accessibilityLabel("Εμφάνιση mode \(mode.name)")
+                    }
+                    Text("Τα built-in modes εμφανίζονται ή κρύβονται στον quick selector του assistant.")
+                        .font(.caption)
+                        .foregroundColor(R0llingTheme.textSecondary)
                 }
 
                 // Section 4: Obsidian Vault (A08 Files picker + A09 conflict UI)
                 Section(header: Text("Obsidian Vault")) {
                     Text(appState.obsidianVaultDisplayPath)
-                        .font(.system(size: 12, design: .monospaced))
+                        // F-P10T5-03 (UD-3): semantic style, monospaced identity kept.
+                        .font(.caption.monospaced())
                         .foregroundColor(R0llingTheme.textSecondary)
                         .lineLimit(3)
 
@@ -261,14 +470,14 @@ public struct SettingsView: View {
                             }
                         }
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
 
                     if !appState.teleutaiaObsidianConflicts.isEmpty {
                         Text("Conflicts:")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.caption.weight(.semibold)) // F-P10T5-03 (UD-3)
                         ForEach(appState.teleutaiaObsidianConflicts, id: \.self) { path in
                             Text("• \(path)")
-                                .font(.system(size: 11, design: .monospaced))
+                                .font(.caption2.monospaced()) // F-P10T5-03 (UD-3)
                                 .foregroundColor(R0llingTheme.statusError)
                         }
                     }
@@ -283,7 +492,7 @@ public struct SettingsView: View {
                             await appState.dimiourgia_backup_bundle()
                         }
                     }
-                    .foregroundColor(R0llingTheme.accentPurple)
+                    .foregroundColor(R0llingTheme.accentLavender) // F-P10T5-01 (UD-3): 3.92:1 → 7.21:1 on card #1C1C1E
 
                     Button("Επαναφορά από Backup Bundle…") {
                         deixeiEpilogiBackup = true
@@ -295,7 +504,7 @@ public struct SettingsView: View {
                 Section(header: Text("Διαγνωστικά & Τηλεμετρία")) {
                     NavigationLink(destination: TelemetryDashboardView()) {
                         Label("Πίνακας Τηλεμετρίας & Logs", systemImage: "waveform.path.ecg")
-                            .foregroundColor(R0llingTheme.accentPurple)
+                            .foregroundColor(R0llingTheme.accentLavender)
                     }
                 }
 
@@ -316,6 +525,11 @@ public struct SettingsView: View {
                 }
             }
             .r0llingFormSurface()
+            // UD-2: the setup-instructions sheet (pure SwiftUI — no UIKit guard needed;
+            // same Form-level attachment pattern as the backup-export sheet below).
+            .sheet(isPresented: $emfaniseOdigiesSyndeisis) {
+                RayBanInstructionsView()
+            }
             .navigationTitle("Ρυθμίσεις")
             .confirmationDialog(
                 "Να αφαιρεθεί το αποθηκευμένο \(credentialRemovalLabel);",
@@ -370,6 +584,28 @@ public struct SettingsView: View {
                 await appState.glassesAdapter.setBufferTargetSeconds(bufferDurationSelection)
                 hasDirectAPIKey = await appState.aiRouter.hasSecret(forKey: settings.directAPIKeyKeychainKey)
                 hasHermesToken = await appState.aiRouter.hasSecret(forKey: settings.hermesTokenKeychainKey)
+                // P5-T2: load the unified capture-gateway settings (runs the
+                // idempotent legacy migration on first access). The token field
+                // is intentionally NOT pre-filled — secrets are never displayed.
+                let captureConfig = captureStore.load()
+                captureGatewayHost = captureConfig.gatewayHost
+                captureGatewayPortText = String(captureConfig.gatewayPort)
+                hasCaptureToken = !captureConfig.channelToken.isEmpty
+                // P6-T2: consolidated capture settings load. Numeric fields are
+                // clamped to the oracle slider ranges (a stored out-of-range value
+                // normalizes on display; the save seam still rejects invalid values).
+                captureUseHTTPS = captureConfig.useHTTPS
+                captureModelProfile = captureConfig.modelProfile
+                captureFrameInterval = min(max(captureConfig.videoFrameInterval, CaptureSettingsForm.frameIntervalRange.lowerBound), CaptureSettingsForm.frameIntervalRange.upperBound)
+                captureJPEGQuality = min(max(captureConfig.videoJPEGQuality, CaptureSettingsForm.jpegQualityRange.lowerBound), CaptureSettingsForm.jpegQualityRange.upperBound)
+                capturePauseThreshold = min(max(captureConfig.speechPauseThreshold, CaptureSettingsForm.pauseThresholdRange.lowerBound), CaptureSettingsForm.pauseThresholdRange.upperBound)
+                captureUseLocalServerSTT = captureConfig.useLocalServerSTT
+                captureSTTLocale = captureConfig.sttLocale
+                captureTTSMode = captureConfig.ttsMode
+                if modeManager == nil {
+                    modeManager = ModeManager()
+                }
+                hiddenBuiltInModeIDs = modeManager?.hiddenBuiltInModeIds ?? []
             }
             .fileImporter(
                 isPresented: $deixeiEpilogiVault,
@@ -408,5 +644,119 @@ public struct SettingsView: View {
         credentialRemovalKey = key
         credentialRemovalLabel = label
         showCredentialRemovalConfirmation = true
+    }
+
+    /// P5-T2: persists capture-gateway settings through the ONE unified store
+    /// (CaptureConfigStore). P6-T2 extends the same path to ALL consolidated
+    /// capture settings (model profile, frame interval/quality, pause threshold,
+    /// STT/TTS) — still ONE store, ONE save button. Validates host/port up front
+    /// and form ranges via CaptureSettingsForm — the store's strict save throws on
+    /// invalid gateways (rejected, never persisted). An empty token field preserves
+    /// the stored token (load-then-modify); a non-empty field replaces it. The
+    /// token travels only through the store's Keychain seam (R7).
+    private func saveCaptureGatewaySettings() {
+        let trimmedPort = captureGatewayPortText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let port = Int(trimmedPort), (1...65535).contains(port) else {
+            appState.showToast("Μη έγκυρος αριθμός θύρας (1–65535).")
+            return
+        }
+        var config = captureStore.load() // preserves stored token + non-editable fields
+        config.gatewayHost = captureGatewayHost
+        config.gatewayPort = port
+        config.useHTTPS = captureUseHTTPS
+        config.modelProfile = captureModelProfile
+        config.videoFrameInterval = captureFrameInterval
+        config.videoJPEGQuality = captureJPEGQuality
+        config.speechPauseThreshold = capturePauseThreshold
+        config.useLocalServerSTT = captureUseLocalServerSTT
+        config.sttLocale = captureSTTLocale
+        config.ttsMode = captureTTSMode
+        if !captureChannelToken.isEmpty {
+            config.channelToken = captureChannelToken
+        }
+        // P6-T2: form ranges/enums validated before the strict store save (the
+        // store itself validates only the gateway). Rejection reasons are UI-safe.
+        if let reason = CaptureSettingsForm.validationError(for: config) {
+            appState.showToast(reason)
+            return
+        }
+        do {
+            try captureStore.save(config)
+            captureChannelToken = ""
+            hasCaptureToken = !config.channelToken.isEmpty
+            appState.showToast("Οι ρυθμίσεις capture αποθηκεύτηκαν.")
+        } catch {
+            appState.showToast("Μη έγκυρο gateway: \(error.localizedDescription)")
+        }
+    }
+
+    /// P6-T2: toggles built-in mode visibility through ModeManager (persists to
+    /// UserDefaults immediately, mirroring the oracle's direct binding).
+    private func toggleBuiltInModeVisibility(_ id: String) {
+        modeManager?.toggleBuiltInModeVisibility(id: id)
+        hiddenBuiltInModeIDs = modeManager?.hiddenBuiltInModeIds ?? []
+    }
+}
+
+// MARK: - P6-T2 capture-settings form seam (pure, testable)
+
+/// Pure validation/normalization for the consolidated capture-settings form
+/// (internal — not public API; tested via @testable import R0lling in
+/// CaptureSettingsIntegrationTests). Slider ranges mirror the Vision Bridge oracle
+/// (cameraSection 0.5–5.0 / 0.1–1.0, voiceSection 0.6–3.0); rejection reasons are
+/// UI-safe Greek strings and never contain secrets. Gateway host/port validation is
+/// NOT duplicated here — the store's strict `save(_:)` owns it (CaptureGatewayPolicy).
+enum CaptureSettingsForm {
+    /// Oracle cameraSection slider: `Slider(value:, in: 0.5...5.0, step: 0.5)`.
+    static let frameIntervalRange: ClosedRange<Double> = 0.5...5.0
+    /// Oracle cameraSection slider: `Slider(value:, in: 0.1...1.0, step: 0.1)`.
+    static let jpegQualityRange: ClosedRange<Double> = 0.1...1.0
+    /// Oracle voiceSection slider: `Slider(value:, in: 0.6...3.0, step: 0.2)`.
+    static let pauseThresholdRange: ClosedRange<Double> = 0.6...3.0
+    /// Oracle voiceSection on-device STT language picker tags.
+    static let sttLocales: [String] = ["el-GR", "en-US"]
+    /// Oracle voiceSection TTS engine picker tags.
+    static let ttsModes: [String] = ["chatterbox", "ios"]
+
+    /// Returns a UI-safe rejection reason when any contract field is out of range
+    /// or unknown, otherwise nil. Checks only the fields the store does not
+    /// validate (gateway host/port stay with `CaptureConfigStore.save`).
+    static func validationError(for config: ClaudeConfig) -> String? {
+        guard frameIntervalRange.contains(config.videoFrameInterval) else {
+            return "Το διάστημα καρέ πρέπει να είναι μεταξύ 0.5–5.0s."
+        }
+        guard jpegQualityRange.contains(config.videoJPEGQuality) else {
+            return "Η ποιότητα JPEG πρέπει να είναι μεταξύ 10%–100%."
+        }
+        guard pauseThresholdRange.contains(config.speechPauseThreshold) else {
+            return "Το κατώφλι παύσης πρέπει να είναι μεταξύ 0.6–3.0s."
+        }
+        guard sttLocales.contains(config.sttLocale) else {
+            return "Η γλώσσα On-Device STT δεν είναι έγκυρη (el-GR / en-US)."
+        }
+        guard ttsModes.contains(config.ttsMode) else {
+            return "Η επιλογή TTS engine δεν είναι έγκυρη (chatterbox / ios)."
+        }
+        guard VisionModelOption.all.contains(where: { $0.id == config.modelProfile }) else {
+            return "Το προφίλ μοντέλου δεν είναι έγκυρο."
+        }
+        return nil
+    }
+
+    /// Oracle serverSection TLS-toggle behaviour: enabling TLS on the default port
+    /// 18790 moves to 443; disabling on 443 moves back. Other ports are kept.
+    static func tlsToggle(useHTTPS: Bool, port: Int, turningOn: Bool) -> (useHTTPS: Bool, port: Int) {
+        var newPort = port
+        if turningOn, port == 18790 { newPort = 443 }
+        if !turningOn, port == 443 { newPort = 18790 }
+        return (turningOn, newPort)
+    }
+
+    /// Mirrors `ClaudeConfig.effectiveUseTLS` (explicit flag, port 443, or a
+    /// *.ts.net MagicDNS host) for the toggle's displayed state.
+    static func effectiveTLS(useHTTPS: Bool, port: Int, host: String) -> Bool {
+        useHTTPS
+            || port == 443
+            || host.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasSuffix(".ts.net")
     }
 }

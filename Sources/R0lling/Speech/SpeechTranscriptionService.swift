@@ -1,6 +1,7 @@
 import Foundation
 import Speech
 import AVFAudio
+import RollingCaptureKit // P4-T1: audio-session owner (single configurator)
 
 public protocol SpeechTranscriptionServiceProtocol: AnyObject, Sendable {
     var isListening: Bool { get }
@@ -32,13 +33,6 @@ public final class SpeechTranscriptionService: SpeechTranscriptionServiceProtoco
     private var keepsVoiceNoteAudio = false
     private var activeVoiceNoteAudio: VoiceNoteAudioWriter?
     private var finishedVoiceNoteAudio: VoiceNoteAudioRecording?
-    #if os(iOS)
-    private var previousAudioSession: (
-        category: AVAudioSession.Category,
-        mode: AVAudioSession.Mode,
-        options: AVAudioSession.CategoryOptions
-    )?
-    #endif
 
     public init() {}
 
@@ -267,15 +261,14 @@ public final class SpeechTranscriptionService: SpeechTranscriptionServiceProtoco
         #endif
     }
 
+    /// P4-T1 single-owner rule: dictation requests its profile through the CaptureKit
+    /// audio-session owner (AudioSessionManager); this file never configures the shared
+    /// session directly. The owner snapshots/restores the previous system configuration,
+    /// so this service keeps no save/restore state of its own anymore.
     private func configureAudioSession() throws {
         #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        if previousAudioSession == nil {
-            previousAudioSession = (session.category, session.mode, session.categoryOptions)
-        }
         do {
-            try session.setCategory(.record, mode: .measurement, options: [.duckOthers])
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            try AudioSessionManager.shared.activate(.dictationRecord)
         } catch {
             deactivateAudioSession()
             throw error
@@ -285,16 +278,7 @@ public final class SpeechTranscriptionService: SpeechTranscriptionServiceProtoco
 
     private func deactivateAudioSession() {
         #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        try? session.setActive(false, options: [.notifyOthersOnDeactivation])
-        if let previousAudioSession {
-            try? session.setCategory(
-                previousAudioSession.category,
-                mode: previousAudioSession.mode,
-                options: previousAudioSession.options
-            )
-            self.previousAudioSession = nil
-        }
+        AudioSessionManager.shared.deactivate()
         #endif
     }
 }

@@ -1,0 +1,28 @@
+=== killing P12-T3 disposable processes ===
+killed g4-bridge (PID 37783)
+killed main-bridge (PID 37376)
+mitm (PID 37349) not running
+killed mock-hermes-18812 (PID 37094)
+killed mock-hermes-18814 (PID 37095)
+killed mock-hermes-18822 (PID 37782)
+killed second-bridge (PID 37097)
+sniff-relay (PID 37321) not running
+
+=== port-free verification (18811-18816, 18821-18823) ===
+port 18811: FREE
+port 18812: FREE
+port 18813: FREE
+port 18814: FREE
+port 18815: FREE
+port 18816: FREE
+port 18821: FREE
+port 18822: FREE
+port 18823: FREE
+port 18824: FREE
+
+=== live bridge :18790 untouched check (must be PID 935 LISTEN) ===
+COMMAND   PID    USER   FD   TYPE            DEVICE SIZE/OFF NODE NAME
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
+
+=== stray process scan ===
+no stray P12-T3 processes

@@ -1,0 +1,57 @@
+=== P2-T3 · G4 INDEPENDENT CHECK LOG ===
+Generated (local): 2026-12-08 23:24 EET
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Method: independent of the unit-test runs above — CLEAN BUILD from wiped state
+(no stale incremental artifacts; DAT dependency re-resolves from GitHub).
+
+--- G4a · Clean-build proof (rm -rf .build → full re-resolve + test) ---
+$ git check-ignore .build            → ".build" (ignored; wipe touches no tracked file)
+$ rm -rf .build
+$ swift test --filter RollingCaptureKitTests
+  Fetching https://github.com/facebook/meta-wearables-dat-ios from cache
+  Fetched ... (0.57s)
+  Computed https://github.com/facebook/meta-wearables-dat-ios at 1.1.0 (1.07s)
+  Working copy of https://github.com/facebook/meta-wearables-dat-ios resolved at 1.1.0
+  Test Suite 'RollingCaptureKitTests.xctest' passed — Executed 78 tests, with 0 failures (0 unexpected)
+CLEAN_EXIT:0
+
+Proves: no stale incremental state — from a wiped .build with DAT 1.1.0 re-resolved,
+all 78 RollingCaptureKitTests pass. (A comment-only edit to FrameSourceContractTests.swift
+landed AFTER this clean run; the final-state filtered re-run below re-proves green.)
+
+--- G4b · Failure-path coverage table (contract failure path → covering test) ---
+| Contract failure path        | Covering test(s)                                                                                                       | Status |
+|------------------------------|------------------------------------------------------------------------------------------------------------------------|--------|
+| Invalid JSON                 | testHermesInfoResponseInvalidAndTruncatedJsonThrow; testChatResponseInvalidAndTruncatedJsonThrow                        | COVERED (pure wire types) |
+| Malformed/truncated payload  | same two + testHermesInfoResponseMissingOkThrowsKeyNotFound; testChatResponseMissingConversationIdThrows; testChatResponseMissingTextThrows | COVERED (keyNotFound asserted) |
+| Wrong-type payload           | testHermesInfoResponseWrongTypeForOkThrowsTypeMismatch; testHealthResponseWrongTypeForStatusThrows                      | COVERED (typeMismatch asserted) |
+| Disconnect                   | FrameSource contract level: testInitialContractStateIsDisconnectedWithNoFrame; testStopReturnsToDisconnectedAndRetainsLastFrame; error mapper: testClaudeBridgeErrorDescriptionsPinAllCases (notConnected) | COVERED at contract level; full WebSocket disconnect/reconnect cycle is network-entangled → P5-T1 handoff item 5 (README) |
+| Duplicate URL                | testRouteIsStatelessAndHandleURLDoesNotDeduplicateConsecutiveURLs (route stateless; handleURL posts per delivery)      | COVERED |
+| Corrupted persistence        | testCorruptedCustomModesDataFallsBackToBuiltInOnly; testStaleActiveModeIdFallsBackToGeneralWhileValidIdLoads; testCorruptedHiddenModesDataFallsBackToEmptyHiddenSet | COVERED |
+| Frame-source start failure   | testStartErrorPropagatesAndLeavesSourceStopped (throw propagates; state stays stopped; retry succeeds)                 | COVERED |
+| Host-spoofing URL tricks     | testUserinfoCannotSpoofPairHost; testSubdomainOfPairHostRoutesToUnknown; testDATCallbackQueryKeyIsCaseSensitive        | COVERED (probe-verified, see probe-url-behavior.swift) |
+
+--- G4c · Git scope proof (R12 owned paths only) ---
+$ git status --short
+  ?? Tests/RollingCaptureKitTests/CaptureURLRouteFailurePathTests.swift   (NEW, owned)
+  ?? Tests/RollingCaptureKitTests/FrameSourceContractTests.swift          (NEW, owned)
+  ?? Tests/RollingCaptureKitTests/ModeManagerPersistenceGapTests.swift    (NEW, owned)
+  ?? Tests/RollingCaptureKitTests/TransportMessageParsingTests.swift      (NEW, owned)
+  ?? Tests/RollingCaptureKitTests/WAVEncoderGapTests.swift                (NEW, owned)
+  ?? docs/merge-evidence/P2-T3/                                           (NEW, owned)
+$ git diff --stat  → EMPTY (zero tracked-file changes; no Sources/**, no Package.swift, no ledger)
+Pre-existing untracked artifacts (Apps/R0llingApp/build-sim/, node_modules/, package.json,
+pnpm-lock.yaml) untouched — present at task start (P2-T2 README documents them).
+
+--- G4d · English-compliance scan (authored files, Greek Unicode ranges 0370-03FF + 1F00-1FFF) ---
+All 9 authored files (5 test files + README.md + g2-tdd.log + g3-regression.log +
+probe-url-behavior.swift): 0 Greek characters after replacing two verbatim plan-quote
+snippets with English paraphrases + §8 line references (scan re-run at final state).
+
+--- G4e · Final-state filtered re-run (after the comment-only edit) ---
+$ swift test --filter RollingCaptureKitTests   → see final command list in README (exit 0, 78/78)
+
+G4 SUMMARY: clean build from wiped .build with DAT re-resolve → 78/78 green (exit 0);
+failure-path table complete (invalid JSON / duplicate URL / corrupted persistence /
+start failure / host spoofing covered; WS disconnect cycle documented as P5-T1
+handoff with reasons); git scope = owned paths only; English compliance 0 Greek chars.

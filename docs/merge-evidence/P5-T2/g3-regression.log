@@ -1,0 +1,36 @@
+=== P5-T2 G3 full regression: 2026-12-08T23:38:25Z ===
+Command: swift test --scratch-path .build-p5t2
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.222 (0.223) seconds
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.172 (0.174) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.197 (4.200) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.072 (0.073) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.392 (0.392) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.553 (3.553) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+	 Executed 36 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.010) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+	 Executed 402 tests, with 0 failures (0 unexpected) in 14.600 (14.624) seconds
+Test Suite 'All tests' passed at 2026-12-09 01:38:46.687.
+	 Executed 402 tests, with 0 failures (0 unexpected) in 14.600 (14.629) seconds
+EXIT=0
+
+=== G3 RESULTS ===
+Main-tree run (first, before parallel agents' later in-flight edits): 583/583 exit 0 — RollingCaptureKitTests 181 (148 baseline + 19 mine + 14 from parallel P3-T2 CameraSourceSwitchingTests/P4-T2 AudioSessionTests in-flight files) + R0llingTests 402. CaptureConfigCharacterizationTests: ALL 10 GREEN untouched.
+Main-tree re-run AFTER SettingsView+test edits: BLOCKED transiently by parallel P4-T2 in-flight Tests/RollingCaptureKitTests/AudioSessionTests.swift compile error (file not owned by P5-T2; R12). Isolated-copy pattern applied (git archive HEAD 7ba1f64 + P5-T2 files only):
+
+=== P5-T2 G3 ISOLATED full run (HEAD 7ba1f64 + P5-T2 files only; parallel agents' in-flight AudioSessionTests.swift transiently broke main-tree compile): 2026-12-08T23:43:22Z ===
+Command: swift test --scratch-path .build-p5t2 (fresh scratch inside isolated copy)
+[0;36m316 |[0;0m                 print("[Bridge] WebSocket send error: \(error.localizedDescription)")
+ISOLATED RESULT: RollingCaptureKitTests 167/167 (148 baseline + 19 ConfigMigrationTests) + R0llingTests 402/402 = 569/569, 0 failures — exactly 550 + 19 new. Exit 0.
+Full log: /tmp/p5t2-isolated-test.log (isolated copy at /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p5t2-isolated)
+Main-tree retry at end state: see final evidence note.
+
+Main-tree retry at end state (after parallel P4-T2 files stabilized): 583/583, 0 failures, EXIT=0 — RollingCaptureKitTests 181/181 + R0llingTests 402/402 (includes all P5-T2 changes + parallel agents' current in-flight files). Full log: /tmp/p5t2-main-retry.log

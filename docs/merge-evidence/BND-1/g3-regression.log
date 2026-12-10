@@ -1,0 +1,58 @@
+# G3 Regression log — BND-1
+
+## Command
+$ DEVELOPER_DIR=$DEVELOPER_DIR swift test --scratch-path .build-bnd1
+
+## Result: FULL SUITE GREEN (both test bundles)
+
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-10 11:12:34.436.
+Test Suite 'R0llingTests.xctest' passed at 2026-12-10 11:12:58.236.
+
+## Per-bundle aggregates
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.382 (1.397) seconds
+	 Executed 606 tests, with 0 failures (0 unexpected) in 23.325 (23.359) seconds
+
+## Definitive totals (counted from test-case lines in the full run log)
+Total test cases PASSED: 910
+Total test cases FAILED: 0
+  (RCKT 304 + R0lling 606 = 910; R0lling 604 baseline +3 BND1BoundaryGuardTests −1 removed
+   superseded compliance test = 606)
+
+## BND-1 guard tests within the regression run
+Test Case '-[R0llingTests.BND1BoundaryGuardTests testSimulationAdapterPathStaysHonestAndGated]' passed (0.310 seconds).
+Test Case '-[R0llingTests.BND1BoundaryGuardTests testSourcesR0llingContainZeroDirectMWDATImports]' passed (0.049 seconds).
+Test Case '-[R0llingTests.BND1BoundaryGuardTests testSupersededMetaDATStreamBridgeIsAbsentFromSources]' passed (0.025 seconds).
+Test Suite 'BND1BoundaryGuardTests' passed at 2026-12-10 11:12:39.026.
+
+## Compile status: SUCCESS (no errors; only pre-existing warnings in HealthKitService,
+## H264AnnexBRemuxer, HighlightReelMuxer, ClipWatermarkExporter, LiveMetaGlassesAdapter
+## Sendable — none introduced by BND-1; the rewritten MetaGlassesAdapter compiled clean)
+
+G3_EXIT=0 (910/910 green, 0 failures)
+
+## Sim-build integration check (iOS Simulator — single attempt per plan; SUCCEEDED, no OOM)
+$ cd Apps/R0llingApp && DEVELOPER_DIR=$DEVELOPER_DIR xcodebuild build \
+    -project R0llingApp.xcodeproj -scheme R0llingApp -configuration Debug \
+    -destination "generic/platform=iOS Simulator" \
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+    BUILD_DIR="${PWD}/build-sim-bnd1"
+** BUILD SUCCEEDED **   (SIMBUILD_EXIT=0; 0 real compile-error diagnostics)
+Product: build-sim-bnd1/Debug-iphonesimulator/R0llingApp.app/R0llingApp — Mach-O universal
+  binary (x86_64 + arm64). MWDATCore/MWDATCamera products resolve on iOS (the factory +
+  LiveMetaGlassesAdapter #if canImport(MWDAT*) live paths still link — §4 boundary intact:
+  the imports live in RollingCaptureKit/RayBanManager, NOT in Sources/R0lling).
+Note: the two earlier sub-agent sim-build attempts died on host Metal/GPU OOM (oMLX ~37GB +
+  concurrency). This orchestrator-run attempt succeeded with 50% free memory and a single
+  process, so the DEV-16 env blocker did NOT materialize for BND-1.
+
+## DoD-6 re-verification addendum (final audit, post-BND-1 commit): Release config SUCCEEDED
+$ cd Apps/R0llingApp && DEVELOPER_DIR=$DEVELOPER_DIR xcodebuild build \
+    -project R0llingApp.xcodeproj -scheme R0llingApp -configuration Release \
+    -destination "generic/platform=iOS Simulator" \
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+    BUILD_DIR="${PWD}/build-sim-bnd1-release"
+** BUILD SUCCEEDED **   (RELEASE_SIMBUILD_EXIT=0; 0 real compile-error diagnostics)
+Product: build-sim-bnd1-release/Release-iphonesimulator/R0llingApp.app/R0llingApp (+ .dSYM).
+DoD-6 now fully re-verified after BND-1: BOTH Debug (above) and Release iOS-Simulator
+configurations build green; the P13-T2 device Release archive predates BND-1 but the source
+surface it covered is unchanged except the Glasses adapter/gate (compile-proven here).

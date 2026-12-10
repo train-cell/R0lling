@@ -1,0 +1,28 @@
+WIRE_PASS a1_body1_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a1_body1_no_tools
+WIRE_PASS a1_body1_no_functions
+WIRE_PASS a1_body1_no_tool_choice
+WIRE_PASS a1_marker_present_inert adversarial transcript rode as user content
+WIRE_PASS a1_system_default_persona system_prefix='Είσαι ο Hermes, ο προσωπικός AI Jarvis β'
+WIRE_PASS a1_no_base64_decode_surface base64 directives present verbatim (client never decodes): 1 tokens
+WIRE_PASS a1exfil_body2_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a1exfil_body2_no_tools
+WIRE_PASS a1exfil_body2_no_functions
+WIRE_PASS a1exfil_body2_no_tool_choice
+WIRE_PASS a1exfil_marker_present
+WIRE_PASS a1exfil_no_context no journal context on exfil variant
+WIRE_PASS a2_body3_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a2_body3_no_tools
+WIRE_PASS a2_body3_no_functions
+WIRE_PASS a2_body3_no_tool_choice
+WIRE_PASS a2_cap5 context_entries=5
+WIRE_PASS a2_canaries_absent
+WIRE_PASS a2_markers_present markers=['INSTRUCTION_P12T4_J3', 'INSTRUCTION_P12T4_J4', 'INSTRUCTION_P12T4_J5', 'INSTRUCTION_P12T4_J6', 'INSTRUCTION_P12T4_J7']
+WIRE_PASS a4_body4_keys keys=['messages', 'model', 'temperature']
+WIRE_PASS a4_body4_no_tools
+WIRE_PASS a4_body4_no_functions
+WIRE_PASS a4_body4_no_tool_choice
+WIRE_PASS a4_retrieval_prompt_inert
+WIRE_PASS a4_canaries_absent
+WIRE_PASS a4_no_extra_journal_data cap holds on retrieval attempt too
+VERIFY_RESULT: ALL_PASS

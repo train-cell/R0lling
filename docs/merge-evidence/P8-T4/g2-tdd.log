@@ -1,0 +1,99 @@
+=== P8-T4 G2 RED-A: 2026-12-09T11:04:06Z — tests written FIRST, sources UNCHANGED ===
+=== Command: swift test --scratch-path .build-p8t4 --filter AIFailureBehavior (DEVELOPER_DIR per DEV-1) ===
+error: SwiftCompile normal arm64 ~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift failed with a nonzero exit code. Command line:     cd ~/antigarvity
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:144:13: [1;31merror: [1;39margument 'directAPIKeyKeychainKey' must precede argument 'hermesTokenKeychainKey'[0;0m
+    [0;36m|[0;0m             `- [1;31merror: [1;39margument 'directAPIKeyKeychainKey' must precede argument 'hermesTokenKeychainKey'[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:157:56: [1;31merror: [1;39mtype 'AIErrorTaxonomy' has no member 'routerNoProviderConfigured'[0;0m
+    [0;36m|[0;0m                                                        `- [1;31merror: [1;39mtype 'AIErrorTaxonomy' has no member 'routerNoProviderConfigured'[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:222:56: [1;31merror: [1;39mtype 'AIErrorTaxonomy' has no member 'directEmptyModel'[0;0m
+    [0;36m|[0;0m                                                        `- [1;31merror: [1;39mtype 'AIErrorTaxonomy' has no member 'directEmptyModel'[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:235:22: [1;31merror: [1;39mcannot find 'AIRetryPolicy' in scope[0;0m
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'AIRetryPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:246:22: [1;31merror: [1;39mcannot find 'AIRetryPolicy' in scope[0;0m
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'AIRetryPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:266:22: [1;31merror: [1;39mcannot find 'AIRetryPolicy' in scope[0;0m
+    [0;36m|[0;0m                      `- [1;31merror: [1;39mcannot find 'AIRetryPolicy' in scope[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:507:20: [1;31merror: [1;39mextra argument 'mode' in call[0;0m
+    [0;36m|[0;0m                    `- [1;31merror: [1;39mextra argument 'mode' in call[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:507:20: [1;31merror: [1;39mcannot infer contextual base in reference to member 'translate'[0;0m
+    [0;36m|[0;0m                    `- [1;31merror: [1;39mcannot infer contextual base in reference to member 'translate'[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:539:20: [1;31merror: [1;39mextra argument 'mode' in call[0;0m
+    [0;36m|[0;0m                    `- [1;31merror: [1;39mextra argument 'mode' in call[0;0m
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:539:20: [1;31merror: [1;39mcannot infer contextual base in reference to member 'general'[0;0m
+    [0;36m|[0;0m                    `- [1;31merror: [1;39mcannot infer contextual base in reference to member 'general'[0;0m
+error: Build failed
+error: fatalError
+RED_A_EXIT=1
+
+=== P8-T4 G2 RED-B: 2026-12-09T11:05:32Z — STUB phase (wrong retry values 9/5.0, mode param ignored, no empty-model guard) ===
+=== Command: swift test --scratch-path .build-p8t4 --filter AIFailureBehavior ===
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:222: error: -[R0llingTests.AIFailureBehaviorMissingProviderTests testDirectConnectorWithEmptyModelThrowsTypedErrorBeforeNetwork] : XCTAssertEqual failed: ("7006") is not equal to ("7009")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:223: error: -[R0llingTests.AIFailureBehaviorMissingProviderTests testDirectConnectorWithEmptyModelThrowsTypedErrorBeforeNetwork] : XCTAssertEqual failed: ("7006") is not equal to ("7009")
+Test Case '-[R0llingTests.AIFailureBehaviorMissingProviderTests testDirectConnectorWithEmptyModelThrowsTypedErrorBeforeNetwork]' failed (1.547 seconds).
+	 Executed 5 tests, with 2 failures (0 unexpected) in 1.554 (1.554) seconds
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:364: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testPostJSONNonRetryableStatusFailsFastWithoutRetry] : XCTAssertEqual failed: ("7006") is not equal to ("7002")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:365: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testPostJSONNonRetryableStatusFailsFastWithoutRetry] : XCTAssertEqual failed: ("0") is not equal to ("1") - a permanent rejection must fail fast — no retries
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testPostJSONNonRetryableStatusFailsFastWithoutRetry]' failed (1.285 seconds).
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:341: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testPostJSONRetryableStatusRetriesToAttemptBoundThenThrowsTypedRejection] : XCTAssertEqual failed: ("7006") is not equal to ("7002")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:342: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testPostJSONRetryableStatusRetriesToAttemptBoundThenThrowsTypedRejection] : XCTAssertEqual failed: ("0") is not equal to ("3") - bounded: exactly maxRetryCount+1 requests
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testPostJSONRetryableStatusRetriesToAttemptBoundThenThrowsTypedRejection]' failed (1.279 seconds).
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:250: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyBackoffIsCappedExponential] : XCTAssertEqualWithAccuracy failed: ("5.0") is not equal to ("0.4") +/- ("0.0001")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:251: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyBackoffIsCappedExponential] : XCTAssertEqualWithAccuracy failed: ("10.0") is not equal to ("0.8") +/- ("0.0001")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:253: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyBackoffIsCappedExponential] : XCTAssertEqualWithAccuracy failed: ("1280.0") is not equal to ("10.0") +/- ("0.0001")
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyBackoffIsCappedExponential]' failed (0.002 seconds).
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:236: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyProductionIsBounded] : XCTAssertEqual failed: ("9") is not equal to ("2")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:238: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyProductionIsBounded] : XCTAssertEqual failed: ("10") is not equal to ("3")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:241: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyProductionIsBounded] : XCTAssertFalse failed - the attempt bound must end the retry loop
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyProductionIsBounded]' failed (0.001 seconds).
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:273: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyRetryableStatuses] : XCTAssertFalse failed - the attempt bound wins over retryability
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:276: error: -[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyRetryableStatuses] : XCTAssertFalse failed
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyRetryableStatuses]' failed (0.001 seconds).
+	 Executed 7 tests, with 12 failures (0 unexpected) in 3.843 (3.844) seconds
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:512: error: -[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantPassesModeSystemPromptToPayload] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Greek <-> English translation")")
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:513: error: -[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantPassesModeSystemPromptToPayload] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Greek <-> English translation")")
+Test Case '-[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantPassesModeSystemPromptToPayload]' failed (0.002 seconds).
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:542: error: -[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantWithModeStillHonorsContextAndMemorySettings] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Cyclops general assistant")")
+Test Case '-[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantWithModeStillHonorsContextAndMemorySettings]' failed (0.001 seconds).
+	 Executed 3 tests, with 3 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 24 tests, with 17 failures (0 unexpected) in 5.405 (5.407) seconds
+	 Executed 24 tests, with 17 failures (0 unexpected) in 5.405 (5.413) seconds
+RED_B_EXIT=1
+
+=== P8-T4 G2 RED-B (rerun after test-file URL-host fix): 2026-12-09T11:06:29Z — STUB phase ===
+=== Command: swift test --scratch-path .build-p8t4 --filter AIFailureBehavior ===
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Case '-[R0llingTests.AIFailureBehaviorMissingProviderTests testDirectConnectorWithEmptyModelThrowsTypedErrorBeforeNetwork]' failed (1.485 seconds).
+	 Executed 5 tests, with 2 failures (0 unexpected) in 1.491 (1.492) seconds
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyBackoffIsCappedExponential]' failed (0.001 seconds).
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyProductionIsBounded]' failed (0.001 seconds).
+Test Case '-[R0llingTests.AIFailureBehaviorRetryPolicyTests testRetryPolicyRetryableStatuses]' failed (0.001 seconds).
+	 Executed 7 tests, with 8 failures (0 unexpected) in 2.476 (2.477) seconds
+Test Case '-[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantPassesModeSystemPromptToPayload]' failed (0.002 seconds).
+Test Case '-[R0llingTests.AIFailureBehaviorSystemPromptWiringTests testAskAssistantWithModeStillHonorsContextAndMemorySettings]' failed (0.001 seconds).
+	 Executed 3 tests, with 3 failures (0 unexpected) in 0.004 (0.004) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+	 Executed 24 tests, with 13 failures (0 unexpected) in 3.975 (3.977) seconds
+	 Executed 24 tests, with 13 failures (0 unexpected) in 3.975 (3.982) seconds
+RED_B_EXIT=1
+
+=== P8-T4 G2 GREEN: 2026-12-09T11:09:07Z — real implementation (tests NOT touched) ===
+=== Command: swift test --scratch-path .build-p8t4 --filter 'AIFailureBehavior|AIHTTPClientTests|AIRouterCancellationTests|OpenAIChatRequestBuilderTests' ===
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 2.490 (2.491) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.225 (1.225) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.091 (0.092) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 3.824 (3.828) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 3.824 (3.833) seconds
+GREEN_EXIT=0

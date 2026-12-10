@@ -1,0 +1,86 @@
+=== P3-T1 · G4 INDEPENDENT CHECK LOG ===
+Generated (local): 2026-12-09 (EET evening session)
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Method principle: checks below do NOT trust the XCTest unit runs — they use a standalone
+executable probe (G4a), a real simulator app launch (G4b), and an explicit blocked record
+for hardware (G4c).
+
+--- G4a · Standalone executable probe (XCTest-independent state-machine check) ---
+File: docs/merge-evidence/P3-T1/live-adapter-state-probe.swift (probe-local fake transport
++ probe-local recording buffer; imports the BUILT modules, no XCTest harness, no @testable).
+
+Compile (against the scratch-clone verification build — HEAD d997da4 + only P3-T1 files,
+isolated .build-scratch; see g3-regression.log):
+$ xcrun swiftc -sdk "$(xcrun --show-sdk-path)" -target arm64-apple-macos14.0 \
+    -I .build-scratch/out/Products/Debug \
+    docs/merge-evidence/P3-T1/live-adapter-state-probe.swift \
+    .build-scratch/debug/libR0lling.a .build-scratch/debug/libRollingCaptureKit.a \
+    -o p3t1-live-adapter-probe
+COMPILE-EXIT: 0 (one correction iteration: probe-local private(set) assignments replaced
+with script hooks — probe bug, not adapter bug)
+
+Run output:
+[PASS] initial state is .disconnected — disconnected
+[PASS] initial isSimulationMode == false
+[PASS] connectDevice publishes .connecting
+[PASS] settles to .connected with transport identity — connected(Probe Ray-Ban,Optional(64))
+[PASS] startStreaming reaches .streaming — streaming(fps=0.0)
+[PASS] ingestion loop appends delivered frame to buffer — appended=1
+[PASS] stream loss after policy exhaustion surfaces .error — error(Live stream lost: probe restart failed)
+[PASS] buffer marked interrupted (live_stream_lost) — interrupts=["live_stream_lost"]
+[PASS] factory returns simulation adapter when requested
+[PASS] factory falls back to simulation without DAT (D4)
+[PASS] isLiveGlassesAvailable == false on macOS
+[PASS] registrationState == unavailable on macOS
+PROBE RESULT: ALL PASS
+PROBE-EXIT: 0
+
+Proves (independent of the unit tests): the adapter binary drives the full state chain
+disconnected → connecting → connected → streaming → error through the injectable seam,
+appends real delivered frames to the buffer surface, honors the reconnect policy, marks
+the buffer interrupted on exhaustion, and the factory keeps simulation as the D4 default
+fallback. The probe bypasses the adapter's real-DAT path entirely (no MWDAT modules on
+macOS) — which is also why the fake-source contract tests (FrameSourceContractTests +
+MetaGlassesLiveAdapterTests fakes) are a valid independent method for the seam: they
+exercise the same contract surface the real RayBanManager implements on iOS, while the
+real-DAT path itself is covered by the sim build (G4b) and blocked hardware check (G4c).
+
+--- G4b · Simulator launch check (iPhone 17, build-sim-p3t1) ---
+Simulator: iPhone 17 (EAE185CF-3E58-405F-BD6F-AB0AB2BDE439), was Shutdown.
+App: Apps/R0llingApp/build-sim-p3t1/Debug-iphonesimulator/R0llingApp.app (final sim build,
+BUILD SUCCEEDED — see g3-regression.log). Bundle ID: com.personal.r0lling.
+
+$ xcrun simctl boot EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 && xcrun simctl bootstatus ... -b
+→ BOOT-EXIT: 0
+$ xcrun simctl install EAE185CF-... <R0llingApp.app>
+→ INSTALL-OK
+$ xcrun simctl launch EAE185CF-... com.personal.r0lling
+→ com.personal.r0lling: 23720   (LAUNCH-OK)
+$ sleep 6 && xcrun simctl spawn EAE185CF-... launchctl list | grep -i r0lling
+→ 23720  0  UIKitApplication:com.personal.r0lling[98da][rb-legacy]
+  (app ALIVE after 6s; last exit status 0; UIKit application running)
+$ xcrun simctl spawn EAE185CF-... ls /Library/Logs/CrashReporter/ | grep -i r0lling
+  (plus DiagnosticReports) → no R0lling crash logs (directories empty/absent = no crashes)
+$ xcrun simctl shutdown EAE185CF-...
+→ SHUTDOWN-OK
+
+Simulation-mode-still-default evidence (no DAT required in sim):
+  - Code level: AppState.isSimulationMode defaults to true (AppState.swift:26) and P3-T1 did
+    NOT touch AppState or any selection wiring — the app still constructs MetaGlassesAdapter
+    (simulation) exactly as before this task. GlassesAdapterFactory exists but is not yet
+    wired into AppState (documented P7-T1 handoff item 1).
+  - Runtime level: the app launched and stayed alive on a simulator with no Ray-Ban hardware
+    and no DAT registration — proving the launch path has no live-DAT dependency.
+
+--- G4c · Device with real glasses — BLOCKED (DEV-3) ---
+Status: BLOCKED — never faked.
+Reason: DEV-3 user policy — VM-only testing; no Ray-Ban Meta hardware is available in this
+environment. A device pass cannot be produced or simulated honestly.
+What IS verified without hardware:
+  - The real DAT conformer (RayBanManager + LiveGlassesTransport conformance extension)
+    COMPILES in the iOS Simulator build (xcodebuild, DAT 1.1.0 resolved) — see g3-regression.log.
+  - The adapter state machine behind the same protocol is verified by fake-source tests +
+    the G4a probe (macOS) and the app boots in simulation mode by default on the simulator
+    (G4b) — no DAT required at launch.
+Future VM-only alternative: MockDevice MCP (DAT 1.1.0) — noted for P10 (independent
+verification phase), per the dispatch prompt.

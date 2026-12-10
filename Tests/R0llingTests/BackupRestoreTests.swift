@@ -383,13 +383,28 @@ final class BackupRestoreTests: XCTestCase {
     }
 
     /// A15/SEC-002: traversal path rejects the restore without a partial journal row.
+    /// P12-T6 F-P12T5-1 contract change: schema-v2 bundles verify the device-bound
+    /// integrity sidecar BEFORE any manifest content is processed, so a hand-edited v2
+    /// manifest is rejected at the integrity layer (pinned by P12T6RemediationTests).
+    /// This test therefore exercises the traversal rejection through the v1 read-compat
+    /// path (the only shape where a hand-edited manifest reaches content validation).
     func testRestoreRejectsTraversalMediaPathsAtomically() async throws {
         let safeEntry = JournalEntry(content: "safe")
         try await storage.saveEntry(safeEntry)
         let bundleURL = try await backupEngine.createBackupBundle()
 
-        // Εμβόλιμο κακόβουλο relativePath στο manifest (χειροκίνητα).
+        // Downgrade the bundle to the v1 read-compat shape (no integrity sidecar).
         let manifestURL = bundleURL.appendingPathComponent("manifest.json")
+        var downgradeJSON = try JSONSerialization.jsonObject(with: Data(contentsOf: manifestURL)) as! [String: Any]
+        downgradeJSON["schemaVersion"] = 1
+        downgradeJSON.removeValue(forKey: "mediaHashes")
+        try JSONSerialization.data(withJSONObject: downgradeJSON).write(to: manifestURL)
+        let integrityURL = bundleURL.appendingPathComponent("integrity.json")
+        if FileManager.default.fileExists(atPath: integrityURL.path) {
+            try FileManager.default.removeItem(at: integrityURL)
+        }
+
+        // Εμβόλιμο κακόβουλο relativePath στο manifest (χειροκίνητα).
         var manifestData = try Data(contentsOf: manifestURL)
         var json = try JSONSerialization.jsonObject(with: manifestData) as! [String: Any]
         var entries = json["entries"] as! [[String: Any]]

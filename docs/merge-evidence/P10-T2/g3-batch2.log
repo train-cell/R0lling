@@ -1,0 +1,192 @@
+Building for debugging...
+[1 / 3] R0llingTests-product
+Build complete! (0,21 sec)
+Test Suite 'Selected tests' started at 2026-12-09 14:32:58.271.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 14:32:58.276.
+Test Suite 'AudioSessionTests' started at 2026-12-09 14:32:58.277.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testActivationDuringInterruptionPreservesPendingResume_pinnedF2Fixed]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testActivationDuringInterruptionPreservesPendingResume_pinnedF2Fixed]' passed (0.001 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testDeactivateAfterResetRecoversFully]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testDeactivateAfterResetRecoversFully]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testDeactivateDuringInterruptionClearsPendingResume]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testDeactivateDuringInterruptionClearsPendingResume]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testDeactivateFullyReleasesSingleSlotNoClaimStack]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testDeactivateFullyReleasesSingleSlotNoClaimStack]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testEndedWithoutPriorBeganIsNoOp]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testEndedWithoutPriorBeganIsNoOp]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testInterruptionBeganWhileActiveMakesNoSessionCalls]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testInterruptionBeganWhileActiveMakesNoSessionCalls]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testInterruptionEndedAfterDeactivateNeverReactivates]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testInterruptionEndedAfterDeactivateNeverReactivates]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testMediaServicesResetClearsStaleClaim_pinnedF1Fixed]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testMediaServicesResetClearsStaleClaim_pinnedF1Fixed]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testMediaServicesResetObserverRegistered_pinnedF1Fixed]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testMediaServicesResetObserverRegistered_pinnedF1Fixed]' passed (0.001 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testNoZombieReactivationAfterInterruptionEndedWithoutResume]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testNoZombieReactivationAfterInterruptionEndedWithoutResume]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testReactivationAfterNonResumedInterruptionRecovers_pinnedF3Fixed]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testReactivationAfterNonResumedInterruptionRecovers_pinnedF3Fixed]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeReappliesActiveProfileNotVoiceChat]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeReappliesActiveProfileNotVoiceChat]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeReappliesAndReactivatesEvenWhenProfileUnchanged]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeReappliesAndReactivatesEvenWhenProfileUnchanged]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeReappliesDictationRecordProfile]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeReappliesDictationRecordProfile]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeThenDeactivateReleasesExactlyOnce]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testResumeThenDeactivateReleasesExactlyOnce]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testRouteChangeHandlerCharacterization]' started.
+Test Case '-[RollingCaptureKitTests.AudioSessionTests testRouteChangeHandlerCharacterization]' passed (0.001 seconds).
+Test Suite 'AudioSessionTests' passed at 2026-12-09 14:32:58.283.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'CameraSourceSwitchingTests' started at 2026-12-09 14:32:58.283.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testActivateStartsRegisteredSourceAndSetsActiveType]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testActivateStartsRegisteredSourceAndSetsActiveType]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testActivateUnregisteredSourceThrowsAndStartsNothing]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testActivateUnregisteredSourceThrowsAndStartsNothing]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testDoubleActivateIsIdempotentNoSecondStart]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testDoubleActivateIsIdempotentNoSecondStart]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testFailedSwitchLeavesKnownIdleStateAndRetrySucceeds]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testFailedSwitchLeavesKnownIdleStateAndRetrySucceeds]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapFallsBackToConsumeFrameForPlainSources]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapFallsBackToConsumeFrameForPlainSources]' passed (0.002 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapRespectsSourceTimeoutFallback]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapRespectsSourceTimeoutFallback]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapRoutesThroughPhotoCapableSource]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapRoutesThroughPhotoCapableSource]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapWithoutActiveSourceReturnsNil]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testHighResSnapWithoutActiveSourceReturnsNil]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testSnapReturnsValidJpegBytes]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testSnapReturnsValidJpegBytes]' passed (0.002 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testStopAllStopsEverySource]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testStopAllStopsEverySource]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testStressFiftyRapidSwitchesNoZombiesStableAllocation]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testStressFiftyRapidSwitchesNoZombiesStableAllocation]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testSwitchFromIdleStartsOnlyNewSource]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testSwitchFromIdleStartsOnlyNewSource]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testSwitchStopsPreviousSourceBeforeStartingNew]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testSwitchStopsPreviousSourceBeforeStartingNew]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testTeardownIncompleteRefusesToStartSecondSession]' started.
+Test Case '-[RollingCaptureKitTests.CameraSourceSwitchingTests testTeardownIncompleteRefusesToStartSecondSession]' passed (0.000 seconds).
+Test Suite 'CameraSourceSwitchingTests' passed at 2026-12-09 14:32:58.289.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'FrameSourceContractTests' started at 2026-12-09 14:32:58.289.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testConsumeFrameReturnsDeliveredFrameAndIsNonDestructive]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testConsumeFrameReturnsDeliveredFrameAndIsNonDestructive]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testErrorStatusCarriesMessageAndIsNeverConnected]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testErrorStatusCarriesMessageAndIsNeverConnected]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testInitialContractStateIsDisconnectedWithNoFrame]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testInitialContractStateIsDisconnectedWithNoFrame]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testNewFrameDeliveryReplacesPreviousLatestFrame]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testNewFrameDeliveryReplacesPreviousLatestFrame]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testProtocolUsableAsExistential]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testProtocolUsableAsExistential]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStartErrorPropagatesAndLeavesSourceStopped]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStartErrorPropagatesAndLeavesSourceStopped]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStartTransitionsToRunningAndConnected]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStartTransitionsToRunningAndConnected]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStartWhileRunningIsIdempotent]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStartWhileRunningIsIdempotent]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStopReturnsToDisconnectedAndRetainsLastFrame]' started.
+Test Case '-[RollingCaptureKitTests.FrameSourceContractTests testStopReturnsToDisconnectedAndRetainsLastFrame]' passed (0.000 seconds).
+Test Suite 'FrameSourceContractTests' passed at 2026-12-09 14:32:58.290.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 14:32:58.290.
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 14:32:58.290.
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.012 (0.019) seconds
+Test Suite 'Selected tests' started at 2026-12-09 14:32:58.371.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 14:32:58.376.
+Test Suite 'BackupCorruptionRoundTripTests' started at 2026-12-09 14:32:58.376.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testCorruptedManifestVariantsFailClosedWithoutTouchingExistingData]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testCorruptedManifestVariantsFailClosedWithoutTouchingExistingData]' passed (0.039 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testDirectoryAtBundledMediaPathFailsClosedWithoutOverwrite]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testDirectoryAtBundledMediaPathFailsClosedWithoutOverwrite]' passed (0.014 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianCanvasGoldenFormatUnchanged]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianCanvasGoldenFormatUnchanged]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianDailyNoteGoldenFormatUnchanged]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianDailyNoteGoldenFormatUnchanged]' passed (0.015 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testP7T1CaptureEntriesRoundTripByteIdenticalWithEntrySourceMetadata]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testP7T1CaptureEntriesRoundTripByteIdenticalWithEntrySourceMetadata]' passed (0.029 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testRichMetadataEntryRoundTripsWithFullFieldFidelity]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testRichMetadataEntryRoundTripsWithFullFieldFidelity]' passed (0.024 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testStaleBackupDoesNotOverwriteExistingEntryAndAddsNewEntries]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testStaleBackupDoesNotOverwriteExistingEntryAndAddsNewEntries]' passed (0.025 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testTruncatedBundledMediaFailsClosedTypedErrorNoSilentLoss]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testTruncatedBundledMediaFailsClosedTypedErrorNoSilentLoss]' passed (0.013 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testZeroByteBundledMediaFailsClosedWithoutOverwrite]' started.
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testZeroByteBundledMediaFailsClosedWithoutOverwrite]' passed (0.013 seconds).
+Test Suite 'BackupCorruptionRoundTripTests' passed at 2026-12-09 14:32:58.548.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.171 (0.172) seconds
+Test Suite 'JournalStorageTests' started at 2026-12-09 14:32:58.548.
+Test Case '-[R0llingTests.JournalStorageTests testAppendAttachmentIfPresentIsAtomicAndRejectsDeletedIDs]' started.
+Test Case '-[R0llingTests.JournalStorageTests testAppendAttachmentIfPresentIsAtomicAndRejectsDeletedIDs]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testAtomicRestoreInsertKeepsExistingIDsAndAddsNewEntries]' started.
+Test Case '-[R0llingTests.JournalStorageTests testAtomicRestoreInsertKeepsExistingIDsAndAddsNewEntries]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testCorrectDateChangesDateKeySameID]' started.
+Test Case '-[R0llingTests.JournalStorageTests testCorrectDateChangesDateKeySameID]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testDeleteEntry]' started.
+Test Case '-[R0llingTests.JournalStorageTests testDeleteEntry]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testEditKeepsStableIDNoDuplicates]' started.
+Test Case '-[R0llingTests.JournalStorageTests testEditKeepsStableIDNoDuplicates]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testGetEntriesForDateRespectsEntryTimeZoneDateKey]' started.
+Test Case '-[R0llingTests.JournalStorageTests testGetEntriesForDateRespectsEntryTimeZoneDateKey]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testJournalSurvivesRestartViaNewInstance]' started.
+Test Case '-[R0llingTests.JournalStorageTests testJournalSurvivesRestartViaNewInstance]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testMediaAttachmentSurvivesRestart]' started.
+Test Case '-[R0llingTests.JournalStorageTests testMediaAttachmentSurvivesRestart]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testOversizedJournalIsRejectedWithoutChangingOriginalFile]' started.
+Test Case '-[R0llingTests.JournalStorageTests testOversizedJournalIsRejectedWithoutChangingOriginalFile]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSaveAndRetrieveEntry]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSaveAndRetrieveEntry]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSaveRejectsOversizedPayloadBeforeCreatingJournal]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSaveRejectsOversizedPayloadBeforeCreatingJournal]' passed (0.000 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSearchEntries]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSearchEntries]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSearchMatchesTitle]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSearchMatchesTitle]' passed (0.000 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testUpdateEntryIfPresentRejectsDeletedIDs]' started.
+Test Case '-[R0llingTests.JournalStorageTests testUpdateEntryIfPresentRejectsDeletedIDs]' passed (0.001 seconds).
+Test Suite 'JournalStorageTests' passed at 2026-12-09 14:32:58.559.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'MediaStorageTests' started at 2026-12-09 14:32:58.559.
+Test Case '-[R0llingTests.MediaStorageTests testDeletingDirectoryAttachmentIsRejectedWithoutDeletingContents]' started.
+Test Case '-[R0llingTests.MediaStorageTests testDeletingDirectoryAttachmentIsRejectedWithoutDeletingContents]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testEmptyDataFailsClosed]' started.
+Test Case '-[R0llingTests.MediaStorageTests testEmptyDataFailsClosed]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testFileBackedImportCopiesAssetIntoSandbox]' started.
+Test Case '-[R0llingTests.MediaStorageTests testFileBackedImportCopiesAssetIntoSandbox]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testImporterClassifiesExtensions]' started.
+Test Case '-[R0llingTests.MediaStorageTests testImporterClassifiesExtensions]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsContainersWithoutReliableAVPlayerSupportEvenWithMovieUTType]' started.
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsContainersWithoutReliableAVPlayerSupportEvenWithMovieUTType]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsUnknownExtension]' started.
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsUnknownExtension]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testInMemoryMediaReservesPayloadAndMinimumFreeSpace]' started.
+Test Case '-[R0llingTests.MediaStorageTests testInMemoryMediaReservesPayloadAndMinimumFreeSpace]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testMediaDirectorySymlinkCannotRedirectWritesOrCleanup]' started.
+Test Case '-[R0llingTests.MediaStorageTests testMediaDirectorySymlinkCannotRedirectWritesOrCleanup]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupRemovesUnreferenced]' started.
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupRemovesUnreferenced]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupSkipsDirectoriesAndTheirContents]' started.
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupSkipsDirectoriesAndTheirContents]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testPathTraversalRejected]' started.
+Test Case '-[R0llingTests.MediaStorageTests testPathTraversalRejected]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testPhotosImportPreflightChecksRegularFileAndCapacityForBothCopies]' started.
+Test Case '-[R0llingTests.MediaStorageTests testPhotosImportPreflightChecksRegularFileAndCapacityForBothCopies]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testSaveMediaUsesSafeFallbackForUntrustedFilenameExtension]' started.
+Test Case '-[R0llingTests.MediaStorageTests testSaveMediaUsesSafeFallbackForUntrustedFilenameExtension]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testSavePhotoCreatesFileAndAttachment]' started.
+Test Case '-[R0llingTests.MediaStorageTests testSavePhotoCreatesFileAndAttachment]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testStoredOriginalFilenameIsOnlyTheSuppliedPathLeaf]' started.
+Test Case '-[R0llingTests.MediaStorageTests testStoredOriginalFilenameIsOnlyTheSuppliedPathLeaf]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRejectsInvalidImageData]' started.
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRejectsInvalidImageData]' passed (0.004 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRemovesGPSAndEXIFButKeepsOrientation]' started.
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRemovesGPSAndEXIFButKeepsOrientation]' passed (0.003 seconds).
+Test Suite 'MediaStorageTests' passed at 2026-12-09 14:32:58.576.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 14:32:58.576.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.198 (0.200) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 14:32:58.576.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.198 (0.205) seconds
+G3_BATCH2_EXIT=0

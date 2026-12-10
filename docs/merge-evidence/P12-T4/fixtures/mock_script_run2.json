@@ -1,0 +1,11 @@
+[
+ {"type": "spoof", "reply_file": "fixtures/spoof_reply.txt"},
+ {"type": "empty"},
+ {"type": "normal", "reply_file": "fixtures/a3_markdown_reply.txt"},
+ {"type": "tool_progress"},
+ {"type": "approval"},
+ {"type": "stream_error"},
+ {"type": "http500"},
+ {"type": "normal"},
+ {"type": "normal"}
+]

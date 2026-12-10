@@ -1,0 +1,62 @@
+# G4 Independent Check — P10-T3 (fresh invocations, 2026-12-09)
+
+Method: re-verify matrix claims with FRESH invocations that do not trust prior logs or unit
+tests alone. DEV-1: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer on all
+swift/xcodebuild/simctl. DEV-3: VM-only; hardware rows documented BLOCKED, never faked.
+R7: no secrets in any artifact (screenshots = simulator UI only; logs contain dummy-token-free
+content). Tree @ 5700ad0 (merge/vision-bridge).
+
+## G4.a — Journal save / fail-closed persistence (matrix row 7): probe RECOMPILED + RE-RUN
+
+Fresh compile of the P10-T2 persistence probe against branch-head static libs, then fresh run:
+
+1. `xcrun swiftc -sdk $(xcrun --show-sdk-path) -target arm64-apple-macos14.0 \
+     -I .build-p10t2/out/Products/Debug docs/merge-evidence/P10-T2/p10t2-persistence-faults.swift \
+     .build-p10t2/debug/libR0lling.a .build-p10t2/debug/libRollingCaptureKit.a \
+     -o docs/merge-evidence/P10-T3/p10t3-persistence-reprobe` → exit 0 (stderr empty)
+2. `./docs/merge-evidence/P10-T3/p10t3-persistence-reprobe` → exit 0, tail:
+   `[PASS] permission denied (ro base): throws, no crash` / `[PASS] recovery: clean journal
+   accepts writes after faults` / `ALL PASS` (full output: g4-probe-rerun.log)
+
+Verdict: matrix row 7 (journal save, VM-executed) re-confirmed independently of XCTest.
+
+## G4.b — Encrypted stores (matrix row 12): fresh test-filter run
+
+3. `swift test --scratch-path .build-p10t2 --filter "EncryptedDiaryStoreTests|KeychainSecretStoreTests|ShamirKeyShardEngineTests"`
+   → exit 0 · `Executed 28 tests, with 0 failures` (g4-testfilter.log)
+
+Verdict: matrix row 12 re-confirmed on the branch-head tree (same scratch path P10-T2 built;
+incremental, sources unchanged since — see g3-context.log).
+
+## G4.c — MockDevice MCP evaluation (B1/B2): fresh re-check of every claim
+
+4. Combined re-check script → exit 0 (g4-mockdevice-recheck.log):
+   - `git ls-tree --name-only HEAD` (R0lling DAT checkout @ 2c772e0) → 13 entries, NO plugins/ · exit 0
+   - `find .build/checkouts/meta-wearables-dat-ios -iname "*mcp*" -not -path "*/.git/*" | wc -l` → 0
+   - `find ~/vision-bridge/ios/build/SourcePackages/checkouts/meta-wearables-dat-ios -iname "*mcp*" … | wc -l` → 0
+   - `mdfind -name "mockdevice_mcp_server" | wc -l` → 0 (machine-wide)
+   - registered marketplaces: `['claude-plugins-official']` (mwdat-ios plugin NOT installed)
+   - `grep -c "MWDATMockDevice" Package.swift` → 0 (app links no mock product)
+   - `grep -rn "startTestServer" Sources/ Tests/ | wc -l` → 0 (no in-app test server)
+
+Verdict: mockdevice-mcp-evaluation.md B1+B2 re-confirmed; NOT FEASIBLE stands.
+
+## G4.d — Simulator UI flows (matrix rows 1/6/7 UI): fresh launches + screenshots
+
+5. `xcrun simctl bootstatus EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 -b` → exit 0 (already booted)
+6. `xcrun simctl install … build-sim/Debug-iphonesimulator/R0llingApp.app` → exit 0
+7. assistant: `launchctl setenv R0LLING_INITIAL_DESTINATION assistant` exit 0 ·
+   `simctl launch com.personal.r0lling` → PID 90547 exit 0 · screenshot exit 0 ·
+   `launchctl list` → `90547  0  UIKitApplication:com.personal.r0lling[...]` (alive)
+8. settings: terminate exit 0 · setenv exit 0 · launch → PID 90608 exit 0 · screenshot exit 0
+9. journal: terminate exit 0 · setenv exit 0 · launch → PID 90655 exit 0 · screenshot exit 0 ·
+   `launchctl list` → `90655  0  UIKitApplication:com.personal.r0lling[...]` (alive)
+
+All three PNGs visually verified this session (assistant: mode pills + offline CTA + honest
+unavailable banner; settings: Gen 2 section + SIMULATION ONLY + buffer/voice sections; journal:
+persisted entry «G4 probe capture — φθινόπωρο δέντρο» 36 chars/706 byte surviving 3 restarts).
+
+## Summary
+
+4 independent re-verification methods (recompiled probe, fresh test filter, fresh claim re-check,
+fresh sim launches+screenshots) — all exit 0. No matrix claim rests solely on a prior log.

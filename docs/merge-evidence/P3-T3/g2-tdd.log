@@ -1,0 +1,61 @@
+P3-T3 TDD log — TelemetryMappingTests red→green
+=================================================
+
+§1 RED attempt #1 — MAIN TREE (blocked by concurrent agent, NOT P3-T3)
+----------------------------------------------------------------------
+Command: swift test --scratch-path .build-p3t3 --filter TelemetryMapping
+  (DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer — DEV-1)
+Exit: 1
+Result: main-tree compilation broke on files P3-T3 does NOT own —
+  Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:25: error: cannot find type 'ServerSTTTranscribing' in scope
+  Tests/RollingCaptureKitTests/SpeechPipelineTests.swift:27: error: cannot find type 'ServerSTTResult' in scope
+  (P4-T2 audio/speech red phase, untracked file; also in flight: AudioSessionManager.swift /
+   AudioSessionTests.swift modified by P4-T2)
+Per dispatch instruction ("if main-tree compilation breaks on files you don't own, use the
+proven isolated-copy pattern"), RED/GREEN test execution moved to an isolated copy:
+  git archive HEAD (f708780, P5-T2 committed) | tar -x -C .iso-p3t3
+  + ONLY P3-T3 owned files overlaid (TelemetryMappingTests.swift at this point).
+The isolated tree contains zero P4-T2/P5-T2 in-flight edits, so any compile error there is
+unambiguously P3-T3's.
+
+§2 RED attempt #2 — ISOLATED COPY (legitimate TDD red)
+------------------------------------------------------
+Command: cd .iso-p3t3 && swift test --scratch-path .build-p3t3-iso --filter TelemetryMapping
+Exit: 1
+All compile errors confined to Tests/RollingCaptureKitTests/TelemetryMappingTests.swift and
+concern exactly the P3-T3 types that do not exist yet (expected red — mapping layer not written):
+
+  error: cannot find type 'GlassesTelemetryDisplay' in scope
+  error: cannot find 'GlassesTelemetryMapping' in scope
+  error: cannot find 'DATCompatibility' in scope
+  error: cannot find 'DATPermissionStatus' in scope
+  error: cannot find 'DATChargingState' in scope
+  error: cannot find 'DATDonState' in scope
+  error: cannot find 'DATHingeState' in scope
+  error: cannot find 'DATLinkState' in scope
+  error: cannot find 'DATThermalLevel' in scope
+  error: cannot find 'DATStreamErrorKind' in scope
+
+No other file in the isolated tree produced errors → the red is 100% attributable to the
+missing P3-T3 implementation (Sources/RollingCaptureKit/DAT/TelemetryMapping.swift).
+
+Test surface written FIRST (17 test methods):
+  - LinkState ×3 mapped + nil degradation
+  - ChargingState ×3 (unknown hidden-with-reason) + Bool-collapse seam parity
+  - DonState ×3 (unknown hidden-with-reason) + Bool-collapse seam parity
+  - HingeState ×3 (unknown hidden-with-reason) + Bool-collapse seam parity
+  - ThermalLevel ×8 (unknown hidden-with-reason; distinct labels; severity escalation)
+  - thermalWarningText backward-compat with RayBanManager's published strings
+  - batteryLevel nil → hidden-with-reason (never fabricate); ≤20 warning (VB precedent)
+  - Compatibility ×4 mapped (swiftinterface-verified cases)
+  - StreamError ×12 distinct user-facing copy; §5.2 discriminated cases (thermalHot/
+    batteryLow/peakPowerLimit/hingesClosed) severity + distinctness; permissionDenied copy preserved
+  - PermissionStatus granted/denied honest mapping; nil = not-verified informational
+  - Denial-path no-crash proof (denied inputs never render as granted)
+  - Mapping-completeness probe: all 38 verified enum cases accounted for (label OR written
+    hidden reason) + pinned per-enum case counts + nil-input degradation  [G4(a) probe]
+  - GlassesDeviceTelemetrySnapshot aggregate covers all 7 DeviceState fields
+
+§3 GREEN — see g3-regression.log (implementation: DAT/TelemetryMapping.swift pure layer;
+RayBanManager additive full-fidelity publishers + StreamError discrimination + permission
+status; UI/Capture panel + permission card).

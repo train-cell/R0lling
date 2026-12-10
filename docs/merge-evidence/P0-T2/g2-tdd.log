@@ -1,0 +1,109 @@
+# G2 TDD log — P0-T2 parity_sweep
+# RED run: 2026-12-08T19:51:48Z — python3 -m pytest scripts/test_parity_sweep.py -q (parity_sweep.py not yet implemented)
+$ python3 -m pytest scripts/test_parity_sweep.py -q
+EEEF                                                                     [100%]
+==================================== ERRORS ====================================
+_______ ERROR at setup of test_a_known_features_detected_in_source_repo ________
+
+    @pytest.fixture()
+    def ps():
+        """Loads parity_sweep lazily so every test fails individually while the
+        implementation does not exist yet (proper red step, not a collection error)."""
+>       return _load_parity_sweep()
+
+scripts/test_parity_sweep.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_parity_sweep():
+        if not SCRIPT.exists():
+>           raise AssertionError(
+                "parity_sweep.py does not exist at %s yet (red step of TDD)" % SCRIPT
+            )
+E           AssertionError: parity_sweep.py does not exist at ~/antigarvity/R0lling/scripts/parity_sweep.py yet (red step of TDD)
+
+scripts/test_parity_sweep.py:32: AssertionError
+___________ ERROR at setup of test_b_removed_feature_appears_as_gap ____________
+
+    @pytest.fixture()
+    def ps():
+        """Loads parity_sweep lazily so every test fails individually while the
+        implementation does not exist yet (proper red step, not a collection error)."""
+>       return _load_parity_sweep()
+
+scripts/test_parity_sweep.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_parity_sweep():
+        if not SCRIPT.exists():
+>           raise AssertionError(
+                "parity_sweep.py does not exist at %s yet (red step of TDD)" % SCRIPT
+            )
+E           AssertionError: parity_sweep.py does not exist at ~/antigarvity/R0lling/scripts/parity_sweep.py yet (red step of TDD)
+
+scripts/test_parity_sweep.py:32: AssertionError
+___________ ERROR at setup of test_c_endpoint_extraction_mini_server ___________
+
+    @pytest.fixture()
+    def ps():
+        """Loads parity_sweep lazily so every test fails individually while the
+        implementation does not exist yet (proper red step, not a collection error)."""
+>       return _load_parity_sweep()
+
+scripts/test_parity_sweep.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _load_parity_sweep():
+        if not SCRIPT.exists():
+>           raise AssertionError(
+                "parity_sweep.py does not exist at %s yet (red step of TDD)" % SCRIPT
+            )
+E           AssertionError: parity_sweep.py does not exist at ~/antigarvity/R0lling/scripts/parity_sweep.py yet (red step of TDD)
+
+scripts/test_parity_sweep.py:32: AssertionError
+=================================== FAILURES ===================================
+_________________________ test_cli_exit_codes_and_json _________________________
+
+tmp_path = PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-0/test_cli_exit_codes_and_json0')
+
+    def test_cli_exit_codes_and_json(tmp_path):
+        make_source_repo(tmp_path / "srcA")
+        merged = make_merged_repo(tmp_path / "merged")
+        empty_b = tmp_path / "emptyB"
+        empty_b.mkdir()
+    
+        # gaps present -> exit 1, JSON on stdout
+        r = run_cli("--source-a", tmp_path / "srcA", "--source-b", empty_b,
+                    "--merged", merged, "--json")
+>       assert r.returncode == 1, r.stderr
+E       AssertionError: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '~/antigarvity/R0lling/scripts/parity_sweep.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/Library/Developer/CommandLineTools/usr/bin/python3', '~/antigarvity/R0lling/scri...: can't open file '~/antigarvity/R0lling/scripts/parity_sweep.py': [Errno 2] No such file or directory\n").returncode
+
+scripts/test_parity_sweep.py:286: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/test_parity_sweep.py::test_cli_exit_codes_and_json - Assertion...
+ERROR scripts/test_parity_sweep.py::test_a_known_features_detected_in_source_repo
+ERROR scripts/test_parity_sweep.py::test_b_removed_feature_appears_as_gap - A...
+ERROR scripts/test_parity_sweep.py::test_c_endpoint_extraction_mini_server - ...
+1 failed, 3 errors in 0.05s
+EXIT CODE: 1
+
+# GREEN run: 2026-12-08T19:54:49Z — after implementing scripts/parity_sweep.py
+# (note: test-b 'full parity' assertion fixed post-red — it had forgotten to restore Bar.swift into the merged fixture; a test-logic bug, red evidence above unaffected since all 4 tests failed at module load)
+$ python3 -m pytest scripts/test_parity_sweep.py -q
+....                                                                     [100%]
+4 passed in 0.11s
+EXIT CODE: 0
+
+# ITERATION 2 (2026-12-08T20:03:11Z): G4 acceptance requires internal VB types (RayBanManager/SpeechManager/ClaudeBridge carry no access modifier in the app target).
+# Broadened RE_SWIFT_TYPE to top-level non-private types; test (d) added. Red proof with the previous public-only regex:
+$ python3 -m pytest scripts/test_parity_sweep.py::test_d_internal_types_detected_and_gapped -q   # [public-only regex]
+FAILED scripts/test_parity_sweep.py::test_d_internal_types_detected_and_gapped - AssertionError (SpeechManager not detected)
+1 failed in 0.02s
+
+# Green with broadened regex (full suite):
+$ python3 -m pytest scripts/test_parity_sweep.py -q
+.....                                                                    [100%]
+5 passed in 0.10s
+EXIT CODE: 0

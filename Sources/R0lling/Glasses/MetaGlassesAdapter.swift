@@ -1,14 +1,16 @@
 import Foundation
 
-/// Adapter για Meta Glasses Gen 2.
-/// R3-003: Το non-simulation path μένει κλειστό μέχρι να ολοκληρωθεί και να επικυρωθεί η camera/media ροή.
+/// Adapter για Meta Glasses Gen 2 — ειλικρινές SIMULATION fallback (D4).
+/// BND-1 (master plan §4): το live DAT lifecycle περνά αποκλειστικά μέσα από το
+/// RollingCaptureKit (RayBanManager/LiveGlassesTransport) και επιλέγεται μέσω
+/// GlassesAdapterFactory → LiveMetaGlassesAdapter. Ο adapter αυτός είναι simulation-only
+/// και δεν εκθέτει live DAT hooks (το superseded bridge έχει αφαιρεθεί — το R0lling δεν
+/// εισάγει απευθείας τα MWDAT modules).
 /// A06: disconnect / interrupt → clear buffer + νέα generation.
 /// A07: background/lock → PAUSED + honest UI message (όχι continuous capture χωρίς proof).
-/// Simulation may emit synthetic acoustic/IMU samples to the sink; live DAT callbacks are not wired, and product triggers stay gated off.
+/// Simulation may emit synthetic acoustic/IMU samples to the sink; product triggers stay gated off.
 public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
     private var state: GlassesConnectionState = .disconnected
-    /// Simulation είναι υποχρεωτικό όταν δεν υπάρχει DAT SDK στο build.
-    private var simulationEnabled: Bool
     private var streamTask: Task<Void, Never>?
     private weak var bufferService: (any RollingBufferServiceProtocol)?
     private weak var sensorFeedSink: (any GlassesSensorFeedSink)?
@@ -16,15 +18,14 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
     private var policy: GlassesReconnectPolicy = .proepilogiR0lling
     /// Θυμάται αν έτρεχε streaming πριν το background pause (για auto-resume).
     private var itanStreamingPrinPause: Bool = false
-    private var reconnectAttempts: Int = 0
-    private var lastDATFrameTimestamp: Double?
-    private var datFrameIntervals: [Double] = []
     /// Invalidates an in-flight connection when it is cancelled or disconnected.
     private var connectionAttemptGeneration: UInt64 = 0
 
     /// `true` όταν το build έχει πρόσβαση στο Meta Wearables DAT module.
+    /// BND-1: mediated από το RollingCaptureKit (LiveGlassesAvailability) — §4 boundary,
+    /// χωρίς απευθείας MWDAT import στο R0lling.
     nonisolated public static var einaiDatSDKDiathesimo: Bool {
-        MetaDATStreamBridge.einaiSDKDiathesimo
+        GlassesAdapterFactory.isLiveGlassesAvailable
     }
 
     public init(
@@ -33,8 +34,6 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
     ) {
         self.bufferService = bufferService
         self.bufferTargetSeconds = Self.normalizedBufferTarget(initialBufferTargetSeconds)
-        // Χωρίς SDK: simulation υποχρεωτικό. Με SDK: default simulation για ασφαλή local dev.
-        self.simulationEnabled = true
     }
 
     /// Shared with the Today clip labels so they show the same 5s/10s window the stream uses.
@@ -86,23 +85,17 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
         }
     }
 
-    public var isSimulationMode: Bool {
-        return simulationEnabled
-    }
+    /// This adapter is always simulation (D4). Switching to live is the factory's job
+    /// (GlassesAdapterFactory returns LiveMetaGlassesAdapter instead).
+    public var isSimulationMode: Bool { true }
 
-    public func toggleSimulationMode(enabled: Bool) {
-        guard state == .disconnected else { return }
-        if !enabled && !MetaDATStreamBridge.einaiLiveYlopoiimeno {
-            // R3-003: Κρατάμε simulation μέχρι να ολοκληρωθεί και να επικυρωθεί το live path.
-            self.simulationEnabled = true
-            print("[MetaGlassesAdapter] Live DAT camera/media path remains gated — παραμένει Simulation.")
-            return
-        }
-        self.simulationEnabled = enabled
-    }
+    /// Documented no-op (D4): switching between simulation and live is the factory's job
+    /// (GlassesAdapterFactory). This adapter never leaves simulation; a live request yields
+    /// LiveMetaGlassesAdapter instead.
+    public func toggleSimulationMode(enabled: Bool) {}
 
     public func connectDevice() async throws {
-        R0llingTelemetry.shared.log(.glasses, stathmi: .info, "Έναρξη διαδικασίας σύνδεσης Meta Glasses (simulation=\(simulationEnabled))")
+        R0llingTelemetry.shared.log(.glasses, stathmi: .info, "Έναρξη διαδικασίας σύνδεσης Meta Glasses (simulation=\(isSimulationMode))")
         connectionAttemptGeneration &+= 1
         let attemptGeneration = connectionAttemptGeneration
         state = .connecting
@@ -113,45 +106,14 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
             guard connectionAttemptGeneration == attemptGeneration else {
                 throw CancellationError()
             }
-
-            if simulationEnabled {
-                // ΡΗΤΑ labeled simulation — όχι ψευδής hardware σύνδεση ούτε επινοημένη μπαταρία.
-                state = .connected(
-                    deviceName: "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)",
-                    batteryPercent: nil
-                )
-                reconnectAttempts = 0
-                return
-            }
-
-            #if canImport(MWDATCore) && canImport(MWDATCamera)
-            let session = try await MetaDATStreamBridge.anoixeLiveSession()
-            try Task.checkCancellation()
-            guard connectionAttemptGeneration == attemptGeneration else {
-                throw CancellationError()
-            }
+            // ΡΗΤΑ labeled simulation (D4) — όχι ψευδής hardware σύνδεση ούτε επινοημένη μπαταρία.
             state = .connected(
-                deviceName: session.deviceName,
-                batteryPercent: session.batteryPercent
+                deviceName: "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)",
+                batteryPercent: nil
             )
-            reconnectAttempts = 0
-            #else
-            state = .disconnected
-            throw NSError(
-                domain: "R0lling.Glasses",
-                code: 4002,
-                userInfo: [NSLocalizedDescriptionKey:
-                    "Το Meta Wearables DAT SDK δεν είναι διαθέσιμο σε αυτό το build. Χρειάζεται συμβατό iOS build ή ενεργοποίησε Simulation Mode."]
-            )
-            #endif
         } catch {
             // A cancelled/stale attempt must not overwrite a newer connection attempt.
             if connectionAttemptGeneration == attemptGeneration {
-#if canImport(MWDATCore) && canImport(MWDATCamera)
-                if !simulationEnabled {
-                    await MetaDATStreamBridge.kleiseLiveSession()
-                }
-#endif
                 state = error is CancellationError ? .disconnected : .error(error.localizedDescription)
             }
             throw error
@@ -165,22 +127,14 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
         if policy.clearBufferOnDisconnect {
             await bufferService?.markStreamInterrupted(reason: "disconnect")
         }
-        await MetaDATStreamBridge.kleiseLiveSession()
         itanStreamingPrinPause = false
         state = .disconnected
     }
 
-    public func requestCameraPermissionAfterUserConfirmation() async throws {
-        guard !simulationEnabled else { return }
-        guard MetaDATStreamBridge.einaiLiveYlopoiimeno else {
-            throw NSError(
-                domain: MetaDATStreamBridge.errorDomain,
-                code: MetaDATStreamBridge.kodikosSessionApotyxia,
-                userInfo: [NSLocalizedDescriptionKey: "Το live DAT camera path παραμένει κλειστό."]
-            )
-        }
-        try await MetaDATStreamBridge.zitaCameraPermissionMetaAIHandoff()
-    }
+    /// Honest no-op in simulation (D4): there is no real camera to request permission from.
+    /// The live permission flow lives in the DAT transport (RayBanManager) behind
+    /// LiveMetaGlassesAdapter, not here.
+    public func requestCameraPermissionAfterUserConfirmation() async throws {}
 
     public func startStreaming() async throws {
         switch state {
@@ -196,68 +150,29 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
             )
         }
 
-        if !simulationEnabled {
-            #if canImport(MWDATCore) && canImport(MWDATCamera)
-            guard MetaDATStreamBridge.einaiLiveYlopoiimeno else {
-                throw NSError(
-                    domain: MetaDATStreamBridge.errorDomain,
-                    code: MetaDATStreamBridge.kodikosSessionApotyxia,
-                    userInfo: [NSLocalizedDescriptionKey: "Το live DAT stream hook δεν είναι υλοποιημένο."]
-                )
-            }
-            // connectDevice already owns the live session. Do not open a second session here.
-            #else
-            throw NSError(
-                domain: "R0lling.Glasses",
-                code: 4002,
-                userInfo: [NSLocalizedDescriptionKey: "Το live stream απαιτεί τα MWDATCore + MWDATCamera σε συμβατό iOS build ή ενεργή Simulation Mode."]
-            )
-            #endif
-        }
-
         try await bufferService?.startBuffering(targetSeconds: bufferTargetSeconds)
 
-        do {
-            if simulationEnabled {
-                state = .streaming(fps: 30.0, isBuffering: true)
-                itanStreamingPrinPause = true
-                startSimulationIngestionLoop()
-            } else {
-                try await MetaDATStreamBridge.arxiseLiveCameraStream()
-                lastDATFrameTimestamp = nil
-                datFrameIntervals.removeAll(keepingCapacity: true)
-                state = .streaming(fps: 0.0, isBuffering: true)
-                itanStreamingPrinPause = true
-                startDATIngestionLoop()
-            }
-        } catch {
-            await bufferService?.stopBuffering()
-            await MetaDATStreamBridge.stamataLiveCameraStream()
-            throw error
-        }
+        state = .streaming(fps: 30.0, isBuffering: true)
+        itanStreamingPrinPause = true
+        startSimulationIngestionLoop()
     }
 
     public func stopStreaming() async {
         streamTask?.cancel()
         streamTask = nil
-        lastDATFrameTimestamp = nil
-        datFrameIntervals.removeAll(keepingCapacity: true)
-        if !simulationEnabled {
-            await MetaDATStreamBridge.stamataLiveCameraStream()
-        }
         await bufferService?.stopBuffering()
         itanStreamingPrinPause = false
 
         if case .streaming = state {
-            let onoma = simulationEnabled
-                ? "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)"
-                : "Meta Ray-Ban Gen 2"
-            state = .connected(deviceName: onoma, batteryPercent: nil)
+            state = .connected(
+                deviceName: "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)",
+                batteryPercent: nil
+            )
         } else if case .paused = state {
-            let onoma = simulationEnabled
-                ? "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)"
-                : "Meta Ray-Ban Gen 2"
-            state = .connected(deviceName: onoma, batteryPercent: nil)
+            state = .connected(
+                deviceName: "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)",
+                batteryPercent: nil
+            )
         }
     }
 
@@ -286,48 +201,18 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
                     await bufferService?.clearBuffer()
                     await bufferService?.markStreamInterrupted(reason: "background_or_lock")
                 }
-                if !simulationEnabled {
-                    await MetaDATStreamBridge.kleiseLiveSession()
-                }
                 let reason = event == .willEnterBackground ? "background" : "lock"
                 state = .paused(reason: reason)
-            } else if !simulationEnabled, case .connected = state {
-                // DAT sessions are terminal after stop; reconnect on the next user action.
-                await MetaDATStreamBridge.kleiseLiveSession()
-                state = .disconnected
-            } else if !simulationEnabled, case .connecting = state {
-                // Do not allow a session opened while the app is inactive to outlive A07.
-                connectionAttemptGeneration &+= 1
-                await MetaDATStreamBridge.kleiseLiveSession()
-                state = .disconnected
             }
 
         case .didBecomeActive:
             if case .paused = state {
-                if simulationEnabled {
-                    state = .connected(
-                        deviceName: "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)",
-                        batteryPercent: nil
-                    )
-                } else {
-                    guard policy.autoResumeStreamOnForeground && itanStreamingPrinPause else {
-                        itanStreamingPrinPause = false
-                        state = .disconnected
-                        return outcome
-                    }
-                    do {
-                        let session = try await MetaDATStreamBridge.anoixeLiveSession()
-                        state = .connected(
-                            deviceName: session.deviceName,
-                            batteryPercent: session.batteryPercent
-                        )
-                    } catch {
-                        itanStreamingPrinPause = false
-                        state = .error("Auto-resume session απέτυχε: \(error.localizedDescription)")
-                        return outcome
-                    }
-                }
-
+                // Simulation auto-resume (A07): return to the labeled simulation connection,
+                // then resume streaming if it was running before the pause.
+                state = .connected(
+                    deviceName: "Meta Ray-Ban Gen 2 (SIMULATION — όχι φυσική συσκευή)",
+                    batteryPercent: nil
+                )
                 if policy.autoResumeStreamOnForeground && itanStreamingPrinPause {
                     do {
                         try await startStreaming()
@@ -345,20 +230,7 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
         // R3-007: Το enum δεν μπορεί να είναι ταυτόχρονα .connected ΚΑΙ .streaming.
         switch state {
         case .connected, .streaming, .paused:
-            if simulationEnabled {
-                return generateSyntheticJPEG()
-            }
-            #if canImport(MWDATCore) && canImport(MWDATCamera)
-            throw NSError(domain: MetaDATStreamBridge.errorDomain, code: 4011, userInfo: [
-                NSLocalizedDescriptionKey: "Η πραγματική λήψη φωτογραφίας DAT δεν έχει υλοποιηθεί."
-            ])
-            #else
-            throw NSError(
-                domain: "R0lling.Glasses",
-                code: 4003,
-                userInfo: [NSLocalizedDescriptionKey: "Λήψη φωτογραφίας χωρίς DAT/simulation μη διαθέσιμη."]
-            )
-            #endif
+            return generateSyntheticJPEG()
         default:
             throw NSError(
                 domain: "R0lling.Glasses",
@@ -421,77 +293,6 @@ public actor MetaGlassesAdapter: MetaGlassesAdapterProtocol {
                 try? await Task.sleep(nanoseconds: frameInterval)
             }
         }
-    }
-
-    // MARK: - DAT ingestion (real path structure)
-
-    private func startDATIngestionLoop() {
-        streamTask?.cancel()
-        streamTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self = self else { break }
-                do {
-                    if let video = try await MetaDATStreamBridge.diavaseEpomenoVideoFrame() {
-                        await self.recordDATFrameTimestamp(video.timestampSeconds)
-                        let generation = await self.bufferService?.streamGeneration ?? 0
-                        let tagged = BufferedSample(
-                            timestampSeconds: video.timestampSeconds,
-                            isKeyframe: video.isKeyframe,
-                            isAudio: false,
-                            data: video.data,
-                            streamGeneration: generation
-                        )
-                        await self.bufferService?.appendSample(sample: tagged)
-                    }
-                } catch {
-                    // Σε DAT frame error: προσπάθεια reconnect κατά policy, αλλιώς paused/error.
-                    let attempts = await self.reconnectAttempts
-                    let maxAttempts = await self.policy.maxReconnectAttempts
-                    if attempts < maxAttempts {
-                        await self.auxIncreaseReconnect()
-                        let delay = await self.policy.reconnectDelayNanoseconds
-                        try? await Task.sleep(nanoseconds: delay)
-                        continue
-                    }
-                    await self.bufferService?.markStreamInterrupted(reason: "dat_stream_lost")
-                    await self.auxSetError("DAT stream χάθηκε: \(error.localizedDescription)")
-                    break
-                }
-                try? await Task.sleep(nanoseconds: 8_000_000)
-            }
-        }
-    }
-
-    private func auxIncreaseReconnect() {
-        reconnectAttempts += 1
-    }
-
-    private func recordDATFrameTimestamp(_ timestamp: Double) {
-        guard timestamp.isFinite else { return }
-        if let previousTimestamp = lastDATFrameTimestamp {
-            let interval = timestamp - previousTimestamp
-            if interval > 0, interval <= 1.0 {
-                datFrameIntervals.append(interval)
-                if datFrameIntervals.count > 12 { datFrameIntervals.removeFirst() }
-            } else {
-                datFrameIntervals.removeAll(keepingCapacity: true)
-            }
-        }
-        lastDATFrameTimestamp = timestamp
-
-        guard !datFrameIntervals.isEmpty,
-              case .streaming(_, let isBuffering) = state else { return }
-        let totalInterval = datFrameIntervals.reduce(0, +)
-        guard totalInterval > 0 else { return }
-        state = .streaming(
-            fps: Double(datFrameIntervals.count) / totalInterval,
-            isBuffering: isBuffering
-        )
-    }
-
-    private func auxSetError(_ message: String) {
-        state = .error(message)
-        itanStreamingPrinPause = false
     }
 
     private func steileSensorFeeds(frameIndex: Int, timestamp: Double) {

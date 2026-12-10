@@ -1,0 +1,64 @@
+Building for debugging...
+[1 / 5]
+Build complete! (0,59 sec)
+Test Suite 'Selected tests' started at 2026-12-09 15:14:18.013.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 15:14:18.019.
+Test Suite 'TelemetryMappingTests' started at 2026-12-09 15:14:18.019.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testBatteryDisplayNilIsHiddenWithReasonNeverFabricated]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testBatteryDisplayNilIsHiddenWithReasonNeverFabricated]' passed (0.001 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testBatteryDisplayValuesAndSeverity]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testBatteryDisplayValuesAndSeverity]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testChargingDisplayBoolCollapseMatchesSeamDefault]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testChargingDisplayBoolCollapseMatchesSeamDefault]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testChargingStateMapping]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testChargingStateMapping]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testCompatibilityAllCasesMapped]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testCompatibilityAllCasesMapped]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDenialPathsNeverCrashAndStayHonest]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDenialPathsNeverCrashAndStayHonest]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDeviceStateSnapshotCoversEveryField]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDeviceStateSnapshotCoversEveryField]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDonDisplayBoolCollapseMatchesSeamDefault]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDonDisplayBoolCollapseMatchesSeamDefault]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDonStateMapping]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testDonStateMapping]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testHingeDisplayBoolCollapseMatchesSeamDefault]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testHingeDisplayBoolCollapseMatchesSeamDefault]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testHingeStateMapping]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testHingeStateMapping]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testLinkDisplayNilDegradesGracefully]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testLinkDisplayNilDegradesGracefully]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testLinkStateAllCasesMapped]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testLinkStateAllCasesMapped]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testMappingCompletenessProbeEveryStateAccountedFor]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testMappingCompletenessProbeEveryStateAccountedFor]' passed (0.001 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testPermissionDisplayNilMeansNotVerified]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testPermissionDisplayNilMeansNotVerified]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testPermissionStatusMapping]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testPermissionStatusMapping]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testStreamErrorAllTwelveCasesMappedWithDistinctCopy]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testStreamErrorAllTwelveCasesMappedWithDistinctCopy]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testStreamErrorPermissionDeniedKeepsExistingCopy]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testStreamErrorPermissionDeniedKeepsExistingCopy]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testStreamErrorSectionFiveTwoDiscriminatedCases]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testStreamErrorSectionFiveTwoDiscriminatedCases]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalLabelsAreDistinctAndSeverityEscalates]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalLabelsAreDistinctAndSeverityEscalates]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalLevelAllEightCasesMapped]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalLevelAllEightCasesMapped]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalWarningDisplayMapsSeamWarningChannel]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalWarningDisplayMapsSeamWarningChannel]' passed (0.000 seconds).
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalWarningTextPreservesRayBanManagerSemantics]' started.
+Test Case '-[RollingCaptureKitTests.TelemetryMappingTests testThermalWarningTextPreservesRayBanManagerSemantics]' passed (0.000 seconds).
+Test Suite 'TelemetryMappingTests' passed at 2026-12-09 15:14:18.024.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 15:14:18.024.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 15:14:18.024.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.004 (0.012) seconds
+Test Suite 'Selected tests' started at 2026-12-09 15:14:18.100.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 15:14:18.105.
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 15:14:18.106.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 15:14:18.106.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds

@@ -1,0 +1,1 @@
+CAPTURED n=1 method=POST path=/v1/chat/completions bytes=1852 auth_header_present=True

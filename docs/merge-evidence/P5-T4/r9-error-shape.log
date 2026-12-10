@@ -1,0 +1,6 @@
+[presented] connecting ws://127.0.0.1:18800/ws token=present
+[presented] FAILURE: domain=NSURLErrorDomain code=-1011 desc=There was a bad response from the server. userInfoKeys=["NSErrorFailingURLKey", "NSErrorFailingURLStringKey", "NSLocalizedDescription", "_NSURLErrorWebSocketHandshakeFailureReasonKey"]
+[correct-token] connecting ws://127.0.0.1:18800/ws token=present
+[correct-token] SUCCESS frame: {"type": "status", "status": "connected"}
+[refused] connecting ws://127.0.0.1:18899/ws token=present
+[refused] FAILURE: domain=NSURLErrorDomain code=-1004 desc=Could not connect to the server. userInfoKeys=["NSErrorFailingURLKey", "NSErrorFailingURLStringKey", "NSLocalizedDescription"]

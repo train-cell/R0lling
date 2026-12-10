@@ -1,0 +1,45 @@
+...............F.......                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_token_ttl_rotation_rejects_old_token ___________________
+
+tmp_path = PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-16/test_token_ttl_rotation_reject0')
+
+    @pytest.mark.asyncio
+    async def test_token_ttl_rotation_rejects_old_token(tmp_path: Path):
+        """F-P12T3-4 e2e: after TTL expiry the app rotates — old token 401, new token 200,
+        v2 token file refreshed (re-pair flow: /token serves the new token)."""
+        try:
+            cfg = make_cfg(
+                token_ttl_seconds=0.5,
+                token_path=tmp_path / "token",
+                token_expires_at=time.monotonic() + 0.5,
+            )
+        except TypeError:
+            pytest.fail("F-P12T3-4: BridgeConfig lacks token TTL fields (rotation mechanism absent) — RED")
+    
+        bridge = VisionBridgeApp(cfg)
+        old_token = cfg.token
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            headers_old = {"Authorization": f"Bearer {old_token}"}
+            assert (await client.get("/activity", headers=headers_old)).status == 200
+    
+            await asyncio.sleep(1.0)  # > ttl → rotation task fires
+    
+            new_token = bridge.config.token
+            assert new_token != old_token, "token did not rotate after TTL expiry"
+            assert (await client.get("/activity", headers=headers_old)).status == 401, "old token still accepted post-expiry"
+>           assert (await client.get("/activity", headers={"Authorization": f"Bearer {new_token}"})).status == 200
+E           AssertionError: assert 401 == 200
+E            +  where 401 = <ClientResponse(http://127.0.0.1:61922/activity) [401 Unauthorized]>\n<CIMultiDictProxy('Content-Type': 'application/js...o-referrer', 'Content-Length': '25', 'Date': 'Wed, 09 Dec 2026 23:21:48 GMT', 'Server': 'Python/3.12 aiohttp/3.14.5')>\n.status
+
+test_remediation.py:226: AssertionError
+=============================== warnings summary ===============================
+test_remediation.py::test_pixel_cap_rejects_oversized_image_before_decode
+test_remediation.py::test_upload_rejects_oversized_image_with_400
+  ~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (25005000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_remediation.py::test_token_ttl_rotation_rejects_old_token - Asser...
+1 failed, 22 passed, 2 warnings in 4.30s

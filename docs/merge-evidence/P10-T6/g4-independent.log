@@ -1,0 +1,26 @@
+=== P10-T6 G4 independent check — 2026-12-09T13:22:37Z ===
+Method: (a) two cited flow-test filters re-run FRESH (skip-build, same scratch as G3); (b) two fresh simulator screenshots AFTER the re-runs; (c) supplementary health data-layer filter. Unit tests not trusted alone — screenshots are the independent visual proof (DEV-3 VM-only).
+
+--- G4(a1) filter CaptureAssistantViewTests (assistant flow, P6-T1) ---
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 15:22:38.271.
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.008 (0.014) seconds
+G4A1_EXIT=0
+--- G4(a2) filter JournalStorageTests (journal save/reopen, P7-T1) ---
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 15:22:39.061.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.016 (0.022) seconds
+G4A2_EXIT=0
+--- G4(a3) supplementary filter SleepEpisodeAggregatorTests (health data layer) ---
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 15:22:39.833.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.008) seconds
+G4A3_EXIT=0
+--- G4(b) two fresh screenshots (post test re-runs, same device/container state as G3 battery) ---
+setenv assistant → exit 0
+launch assistant → exit 0
+shot g4-fresh-assistant-iphone17.png → exit 0
+setenv journal → exit 0
+launch journal → exit 0
+shot g4-fresh-journal-iphone17.png → exit 0
+crash-scan → exit 1 (1 = none)

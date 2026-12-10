@@ -1,0 +1,91 @@
+# G4 Independent Check — P0-T3 (dry-run of the sub-agent prompt template)
+# Date: 2026-12-08 · Method: black-box simulation — fill the §5 template of
+#   docs/MERGE_AGENT_PROTOCOL.md for a hypothetical READ-ONLY task and verify the
+#   resulting handoff would contain every required element. NOT reliant on unit tests
+#   (none exist for docs). Independent of G2/G3 evidence.
+# Hypothetical task: P1-T2 «DAT delta 1.0.1 → 1.1.0» (documentation research, read-only),
+#   as suggested by the orchestrator. Non-self-referential (unlike the interrupted agent's
+#   earlier P0-T3-DRYRUN draft, which this file REPLACES).
+# Plan source for P1-T2 (master plan §8): Depends P1-T1 · Owned docs/MERGE_DAT_1_1_0_NOTES.md ·
+#   Contract: API renames, registration flow, permissions, telemetry, breaking changes, source references ·
+#   TDD: N/A (documentation) · Accept: Κάθε χρήση του DAT στο repo έχει αναφορά στο notes doc.
+
+## Step 1 — Filled sub-agent prompt (placeholders from MERGE_AGENT_PROTOCOL.md §5)
+
+TASK P1-T2 · DAT delta 1.0.1 → 1.1.0 (documentation research — DRY-RUN simulation)
+Workdir: ~/antigarvity/R0lling (branch merge/vision-bridge @ 573bb75)
+
+OWNED PATHS (ONLY these; R12):
+- docs/MERGE_DAT_1_1_0_NOTES.md
+- docs/merge-evidence/P1-T2/**
+
+SKILLS (R2 — read these SKILL.md files FIRST):
+- ~/.claude/skills/using-superpowers/SKILL.md
+- ~/.claude/skills/search_first/SKILL.md
+- ~/.claude/skills/verification_loop/SKILL.md
+- ~/.claude/skills/verification-before-completion/SKILL.md
+- ~/.claude/skills/andrej_karpathy_skills/SKILL.md
+- ~/.claude/skills/incremental-implementation/SKILL.md
+- ~/.claude/skills/systematic-debugging/SKILL.md
+- ~/.claude/skills/git_workflow/SKILL.md
+- ~/.claude/skills/session_handoff/SKILL.md
+- ~/.claude/skills/architect/SKILL.md
+- ~/.claude/skills/documentation_lookup/SKILL.md
+
+TDD GATES:
+- G2: n/a (documentation task — plan §8 P1-T2 «TDD: N/A»)
+- G3: completeness sanity — κάθε χρήση του DAT στο repo έχει αναφορά στο notes doc· markdown well-formed (g3-regression.log)
+- G4: αντιπαραβολή με πραγματικά headers/.swiftinterface του resolved package και με τις χρήσεις στο RayBanManager του ~/vision-bridge (read-only) → g4-independent.log
+- G5: n/a
+
+PARITY SWEEP REMINDER (R15/G6): μετά την ολοκλήρωση — parity sweep & ενημέρωση του feature inventory (orchestrator).
+NO-PUSH REMINDER (R1): NO git commits/push/state-changing git. Read-only git OK.
+LEAK-GATE REMINDER (R17): before any future push — secret scan, personal-data scan, history scan, explicit user approval.
+STOP CONDITIONS (R11): 3 failed correction iterations → blocked.md (exact error, ≤3 attempts, next step). Never fake DONE.
+EVIDENCE FOLDER (R6): docs/merge-evidence/P1-T2/ with README.md (status IN_PROGRESS → DONE) + logs.
+RULE: sub-agents NEVER commit or touch the §13 ledger (orchestrator does — R5 single owner).
+
+CONTRACT:
+1. API renames, registration flow, permissions, telemetry, breaking changes, source references.
+2. Κάθε χρήση του DAT στο repo έχει αναφορά στο notes doc.
+
+## Step 2 — Simulated sub-agent handoff (what the template must yield)
+
+SKILLS: [using-superpowers, search_first, verification_loop, verification-before-completion, andrej_karpathy_skills, incremental-implementation, systematic-debugging, git_workflow, session_handoff, architect, documentation_lookup]
+
+# Evidence — P1-T2
+- **Status:** DONE
+- **Agent / Role:** sub-agent (research)
+- **Skills Loaded:** [as declared above — 11 skills, core 9 + P1 extras architect, documentation_lookup]
+- **Owned Paths Touched:** docs/MERGE_DAT_1_1_0_NOTES.md, docs/merge-evidence/P1-T2/**
+- **Commit Hash (local):** N/A (orchestrator commits — R5)
+
+## Gates
+- **G1 Contract:** pass
+- **G2 TDD (Red → Green):** n/a (documentation task)
+- **G3 Regression:** pass (completeness sanity — g3-regression.log)
+- **G4 Independent Check:** pass (headers/.swiftinterface + RayBanManager comparison — g4-independent.log)
+- **G5 Adversarial:** n/a
+
+## Commands Run
+1. `<research commands>` → exit code 0
+
+## Notes / Deviations
+- <τίποτα ή παραπομπή στο docs/MERGE_DEVIATIONS.md>
+
+## Step 3 — Required-element checklist (contract: §5 template + P0-T3 acceptance «χωρίς κενά»)
+- [x] SKILLS declaration line (explicit SKILL.md paths) → present in prompt (Step 1) AND in handoff (Step 2)
+- [x] Task ID + owned paths → present (P1-T2; docs/MERGE_DAT_1_1_0_NOTES.md + evidence folder only)
+- [x] TDD gates checklist (G2–G5 with values) → present (G2 n/a, G3 sanity, G4 headers comparison, G5 n/a)
+- [x] Parity sweep reminder (R15/G6) → present
+- [x] NO-PUSH reminder (R1) → present
+- [x] Leak-gate reminder (R17, before any future push) → present
+- [x] Stop conditions (R11: 3 attempts → blocked.md, never fake DONE) → present
+- [x] Evidence folder requirement (R6) → present (docs/merge-evidence/P1-T2/)
+- [x] Never-commit / never-touch-§13-ledger rule (R5, orchestrator single owner) → present
+
+## Step 4 — Result
+PASS: το template συμπληρώνεται σωστά για read-only task και το παραγόμενο handoff περιέχει
+όλα τα απαιτούμενα στοιχεία (skills declaration, owned paths, gates, reminders, stop conditions).
+Independent method: black-box template simulation — όχι unit tests (δεν υπάρχουν για docs),
+όχι reliance στα δικά του logs του P0-T3.

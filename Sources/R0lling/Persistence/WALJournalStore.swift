@@ -97,7 +97,7 @@ public final class WALJournalStore: @unchecked Sendable {
         let grammes = dedomena.split(separator: 0x0A) // split on '\n'
 
         let decoder = JSONDecoder()
-        decoder.dateEncodingStrategy = .iso8601
+        decoder.dateDecodingStrategy = .iso8601
 
         for grammi in grammes {
             guard !grammi.isEmpty else { continue }

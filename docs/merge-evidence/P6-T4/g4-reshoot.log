@@ -1,0 +1,15 @@
+install 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+install 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-narrow-iphone17e-dark.png
+shot g4-assistant-narrow-iphone17e-dark.png → exit 0
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-narrow-iphone17e-light.png
+shot g4-assistant-narrow-iphone17e-light.png → exit 0
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-wide-iphone18promax-dark.png
+shot g4-assistant-wide-iphone18promax-dark.png → exit 0
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-assistant-wide-iphone18promax-light.png
+shot g4-assistant-wide-iphone18promax-light.png → exit 0
+DT trick: defaults write exit 0
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P6-T4/g4-dynamictype-ax5-attempt-narrow.png
+shot g4-dynamictype-ax5-attempt-narrow.png → exit 0
+DT trick: reverted exit 0
+RESHOOT_DONE

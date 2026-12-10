@@ -1,0 +1,80 @@
+# P11-T5 G4 — Independent check log (R4: ≥3 fresh scan methods, different pattern sets / rev ranges)
+# Date: 2026-12-09 · HEAD f843f9e · All runs fresh (no reuse of SET-A primary results).
+# Exit-code legend: git grep exit 1 = no match (clean for secrets); 0 = matches found (triaged below).
+
+====================================================================
+G4-RUN-1 — SET-B pattern set (independent of orchestrator's SET-A), tree + FULL 119-rev history
+harness: docs/merge-evidence/P11-T5/secrets_scan.py B (git grep -I/-P/-E)
+====================================================================
+B1 provider tokens (ghp_·github_pat_·sk-ant-·xox[baprs]-·AKIA·AIza):
+   TREE exit=1 hits=0 · HISTORY exit=1 hits=0 → CLEAN
+B2 JWT (eyJ<base64url>.<base64url>.):
+   TREE exit=1 hits=0 · HISTORY exit=1 hits=0 → CLEAN
+B3 conn strings with creds (postgres|mysql|mongodb[+srv]|redis|amqp://u:p@):
+   TREE exit=1 hits=0 · HISTORY exit=1 hits=0 → CLEAN
+B4 generic secret/token/credential assigns:
+   TREE exit=0 hits=82 · HISTORY exit=0 hits=2255 files=19
+   Triage: 100% test fixtures — ShamirKeyShardEngineTests ("first secret", "integrity matters",
+   Greek test strings), TransportResilienceTests (makeConfig tokens), EncryptedDiaryStoreTests
+   (UUID-based phrases), bridge/test_bridge.py ("test-secret-token-1234567890abcdef"),
+   evidence logs echoing the same. ZERO real credentials.
+B5 high-entropy ≥40 alnum/base64:
+   TREE exit=0 hits=32655 · HISTORY exit=0 hits=923945 files=331
+   Triage (whole-history token classification): camelCase identifiers 522,198 · path-like
+   772,716 · SHA1-hex 2,791 · SHA256-hex 692 → known FP classes. Residual candidates:
+   128 hits = exactly 3 distinct tokens, ALL benign:
+   (a) _$s19BuildServerProtocol019SourceKit… (len 95, ×60) = Swift dyld symbol name in
+       P0-T1/swift-build-tests.log — the documented DEV-1 CLT failure string;
+   (b)+(c) IAAg1I…/IAAg1P… (len 56, ×34 each) = ARM64 "instructionByteStream" base64 in
+       P6-T1/g4-precgate-crash-report.ips crash-report CPU instruction bytes.
+   → ZERO credential-shaped tokens. B5 verdict: CLEAN (all FP).
+
+====================================================================
+G4-RUN-2 — All-object blob scan (method independent of rev enumeration; covers UNREACHABLE objects)
+python3 re over `git cat-file --batch` for all 1,593 odb blobs (whole-blob, cross-line capable)
+patterns: A1_sk · A2_privkey · A3_bearer_opaque(≥24 opaque chars) · A4_password · A7_tokenlit ·
+           B1_provider · B2_jwt · B3_connstr   (blobscan exit 0)
+====================================================================
+Result: 24 hits → all triaged, ZERO real secrets:
+- A7 ×5: known dummy fixtures (same files as SET-A tree scan: AIFailureBehaviorTests.swift:215
+  "p8t4-dummy-key-not-real"; p11t3/p11t4/p11t4g4/p8t2 payload probes — self-named dummies).
+- A4 ×19: verification/*.py CI scripts (download_latest_ipa, download_ipa, check_run_status,
+  download_job_log, check_commits_ci, list_artifacts, fetch_job_details, poll_ci,
+  check_auth_limit — multiple blobs each). Match = `if line.startswith("password="):`
+  git-credential-fill idiom; regex spanned the closing quote + newline into adjacent code
+  (`):` + indent + `if line.startswith(`). Classified: 19/19 code-syntax, 0 credential-shaped.
+  Root cause of SET-A/blobscan discrepancy: git grep is LINE-based (cannot match across \n);
+  Python re matched whole-blob. Both agree no single-line secret exists; blob scan adds
+  cross-line coverage. Current-tree verification: same idiom present, no literals.
+- A1/A2/A3-opaque/B1/B2/B3: 0 hits across ALL objects (incl. unreachable commit 3a514b7 blobs).
+Object inventory: 2,559 objects = 1,593 blobs + 120 commits + 846 trees; reachable revs 119
+→ 1 unreachable commit (3a514b7, P1-T3-era) — scanned anyway by this method.
+
+====================================================================
+G4-RUN-3 — SET-A credential patterns on DIFFERENT REV RANGE (branch-only: origin/main..HEAD, 60 revs)
++ fixed A5 LAN-IP pattern re-run on FULL history (scripted exit codes)
+====================================================================
+$ git rev-list origin/main..HEAD | wc -l → 60 · exit 0
+A1 sk- keys:            git grep -I -n -E … $(rev-list origin/main..HEAD) → exit=1 lines=0 CLEAN
+A2 private-key headers: git grep -I -n -E … → exit=1 lines=0 CLEAN
+A4 password assigns:    git grep -I -n -P "(?i)(password|passwd|pwd)…" → exit=1 lines=0 CLEAN
+A7 token literals:      git grep -I -n -P "(?i)(api[_-]?key|…)" → exit=0 lines=55
+   Triage: 55 lines = same 5 dummy-fixture files × revs (p8t4-dummy-key-not-real,
+   p11t3/p11t4g4/p11t4/p8t2-dummy-…) — consistent with SET-A full-history result. CLEAN.
+A5 LAN-IP (FIXED pattern, full 119-rev history):
+   First SET-A run used \b word boundaries → git grep -E on macOS does NOT support \b →
+   FALSE NEGATIVE (0 hits despite known IPs). Detected via literal cross-check
+   (`git grep -F "192.168."` → hits) — caught by G4 independence, fixed in scan_patterns.txt
+   (explicit [^0-9.] boundaries). Re-run: exit=0, distinct IPs=21, total occurrences=6536
+   — matches manual enumeration exactly. Classification in secrets-scan-summary.md §3.
+
+====================================================================
+G4 SUMMARY
+====================================================================
+3 fresh independent methods (different pattern sets × different object/rev scopes):
+  RUN-1 SET-B full-history ………… CLEAN (all hits dummy/FP, triaged)
+  RUN-2 all-object blob scan ……… CLEAN (24 hits: 5 dummy + 19 code-syntax FP)
+  RUN-3 SET-A branch-range + A5 … CLEAN (A7 = known dummies; A5 fixed, 21 IPs classified)
+Method-diversity findings: (1) \b unsupported in macOS git grep -E → false negative caught
+only by independent literal cross-check; (2) line-based git grep misses cross-line patterns →
+complemented by whole-blob Python scan. Both gaps closed; final verdict robust: ZERO secrets.

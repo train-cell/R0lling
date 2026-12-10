@@ -1,0 +1,88 @@
+=== P2-T2 · G4 INDEPENDENT CHECK LOG ===
+Generated (local): 2026-12-08 23:10:35 EET
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Method: independent of unit tests — real iOS Simulator runtime + source/git boundary proofs.
+
+--- G4a · Simulator launch check (iPhone 17 EAE185CF-3E58-405F-BD6F-AB0AB2BDE439, fresh build-sim .app) ---
+$ xcrun simctl boot EAE185CF-3E58-405F-BD6F-AB0AB2BDE439
+boot_exit=0
+$ xcrun simctl install EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 .../build-sim/Debug-iphonesimulator/R0llingApp.app
+install_exit=0
+$ xcrun simctl launch EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 com.personal.r0lling
+com.personal.r0lling: 11301
+launch_exit=0
+--- survival check after 10s ---
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+ps_exit=1
+
+--- survival check (host-side ps; simulator processes are host processes) ---
+11301   ??  Ss     0:02.77 ~/Library/Developer/CoreSimulator/Devices/EAE185CF-3E58-405F-BD6F-AB0AB2BDE439/data/Containers/Bundle/Application/E88426E6-0EAB-4442-B38D-427524C9AAD3/R0llingApp.app/R0llingApp
+host_ps_exit=0
+
+--- log scan: DAT configure / alreadyConfigured / crash signatures (last 90s) ---
+logshow_exit=0
+     288 /tmp/p2t2-g4a-logs.out
+
+alreadyConfigured count:
+0
+configure-attempt log lines (expect exactly 1):
+2026-12-08 23:09:30.428952+0200 0x3cf51    Error       0x0                  11301  0    R0llingApp: (R0llingApp.debug.dylib) [com.personal.r0lling:MetaDAT] DAT SDK configuration failed: WearablesError(rawValue: 4397737104)
+configure_count=1
+crash signatures:
+0
+
+--- G4b · boundary proof: R0llingApp.swift must have ZERO direct DAT imports ---
+$ grep -n 'MWDATCore\|MWDATCamera' Sources/R0lling/App/R0llingApp.swift
+grep_exit=1 (1 = zero hits = PASS)
+
+--- G4c · git proof: only owned paths modified/added ---
+$ git status --short
+ M Package.swift
+ M Sources/R0lling/App/R0llingApp.swift
+ M Sources/RollingCaptureKit/Session/CaptureSessionViewModel.swift
+?? Apps/R0llingApp/build-sim/
+?? Sources/RollingCaptureKit/DAT/CaptureLifecycle.swift
+?? Tests/RollingCaptureKitTests/CaptureLifecycleURLRoutingTests.swift
+?? docs/merge-evidence/P2-T2/
+?? node_modules/
+?? package.json
+?? pnpm-lock.yaml
+
+$ git diff --stat
+ Package.swift                                      |  5 +++
+ Sources/R0lling/App/R0llingApp.swift               | 50 ++--------------------
+ .../Session/CaptureSessionViewModel.swift          | 10 ++---
+ 3 files changed, 12 insertions(+), 53 deletions(-)
+
+--- G4d · bonus: simctl openurl DAT callback URL (scheme IS declared in Info.plist; visionbridge scheme is NOT yet declared — that declaration belongs to P5-T3, so no visionbridge openurl here) ---
+$ xcrun simctl openurl EAE185CF-3E58-405F-BD6F-AB0AB2BDE439 'com.personal.r0lling://callback?metaWearablesAction=g4probe'
+openurl_exit=0
+--- app alive after openurl? ---
+11301   ??  Ss     0:02.95 ~/Library/Developer/CoreSimulator/Devices/EAE185CF-3E58-405F-BD6F-AB0AB2BDE439/data/Containers/Bundle/Application/E88426E6-0EAB-4442-B38D-427524C9AAD3/R0llingApp.app/R0llingApp
+host_ps_exit=0
+--- log scan after openurl (last 60s): DAT callback route evidence + crash signatures ---
+DAT callback handling lines:
+query-leak check (metaWearablesAction in log lines mentioning the callback URL):
+0
+crash signatures:
+0
+--- shutdown sim ---
+shutdown_exit=0
+
+--- G4d interpretation note (honest reporting) ---
+openurl exited 0 (system routed the URL — scheme IS declared in Info.plist) and the app stayed
+alive (same PID 11301) with 0 crash signatures and 0 error logs: Wearables.shared.handleUrl
+completed WITHOUT throwing (success path). The success path is silent by design — parity with the
+previous R0llingApp behavior (error-log only); the source oracle's success print was not part of
+the P2-T2 contract. No app-level trace of the URL exists in logs, which also confirms the R7
+redaction: no query content (metaWearablesAction=g4probe) reached any log line.
+visionbridge openurl SKIPPED: the pairing scheme is NOT yet declared in Apps/R0llingApp/Info.plist
+(that declaration belongs to P5-T3, which owns Info.plist — task sequencing note).
+
+G4 SUMMARY: (a) launch check PASS — 0 alreadyConfigured, exactly 1 configure-attempt log (graceful
+simulator failure WearablesError 4397737104, same pattern as P1-T1), app alive, 0 crash signatures;
+(b) boundary proof PASS — R0llingApp.swift has ZERO MWDATCore/MWDATCamera references (grep exit 1);
+(c) git proof PASS — only owned paths modified/added (pre-existing untracked artifacts excluded);
+(d) openurl bonus PASS — app alive, no crash, no query leak.

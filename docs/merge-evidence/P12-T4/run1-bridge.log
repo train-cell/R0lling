@@ -1,0 +1,47 @@
+2026-12-10 00:34:43,617 INFO [vision-bridge] Starting Vision Bridge on http://127.0.0.1:18842 (LAN: [REDACTED-LAN-IP]:18842)
+2026-12-10 00:34:43,617 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18843 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+2026-12-10 00:34:43,617 INFO [vision-bridge] Open http://127.0.0.1:18842 on this Mac for status & token copy
+2026-12-10 00:34:44,026 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:34:44 +0200] "GET /health HTTP/1.1" 200 502 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-10 00:34:44,027 INFO [vision-bridge] WS client connected from 127.0.0.1 (total=1)
+2026-12-10 00:34:44,028 INFO [vision-bridge] Turn start id=p12t4-t1 source=iphone has_image=False img_kb=0.0 text='P12T4_T1_MARKER tool progress turn'
+2026-12-10 00:34:44,029 INFO [vision-bridge] Turn done id=p12t4-t1 total=2ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:34:44,029 INFO [vision-bridge] Turn start id=p12t4-t2 source=iphone has_image=False img_kb=0.0 text='P12T4_T2_MARKER approval turn'
+2026-12-10 00:34:44,030 WARNING [vision-bridge] Hermes requested interactive tool approval during glasses turn
+2026-12-10 00:34:44,031 INFO [vision-bridge] Turn done id=p12t4-t2 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:34:44,031 INFO [vision-bridge] Turn start id=p12t4-t3 source=iphone has_image=False img_kb=0.0 text='P12T4_T3_MARKER markdown reply turn'
+2026-12-10 00:34:44,032 INFO [vision-bridge] Turn done id=p12t4-t3 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:34:44,032 INFO [vision-bridge] Turn start id=p12t4-t4 source=iphone has_image=False img_kb=0.0 text='P12T4_T4_MARKER http500 turn'
+2026-12-10 00:34:44,034 ERROR [vision-bridge] Turn failed id=p12t4-t4: Hermes HTTP 500: {"error": "mock hermes internal failure"}
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/server.py", line 1175, in _run_turn
+    reply_text = await asyncio.wait_for(
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/server.py", line 1287, in _call_hermes_stream
+    raise RuntimeError(f"Hermes HTTP {resp.status}: {body[:300]}")
+RuntimeError: Hermes HTTP 500: {"error": "mock hermes internal failure"}
+2026-12-10 00:34:44,035 INFO [vision-bridge] Turn start id=p12t4-t5 source=iphone has_image=False img_kb=0.0 text='P12T4_T5_MARKER stream error turn'
+2026-12-10 00:34:44,036 ERROR [vision-bridge] Hermes mid-stream error: mock mid-stream failure
+2026-12-10 00:34:44,036 ERROR [vision-bridge] Turn failed id=p12t4-t5: Hermes stream error: mock mid-stream failure
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/server.py", line 1175, in _run_turn
+    reply_text = await asyncio.wait_for(
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/server.py", line 1330, in _call_hermes_stream
+    raise RuntimeError(f"Hermes stream error: {chunk['error']}")
+RuntimeError: Hermes stream error: mock mid-stream failure
+2026-12-10 00:34:44,037 INFO [vision-bridge] Turn start id=p12t4-t6 source=iphone has_image=False img_kb=0.0 text='P12T4_T6_MARKER empty turn'
+2026-12-10 00:34:44,038 INFO [vision-bridge] Turn done id=p12t4-t6 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:34:44,038 INFO [vision-bridge] Turn start id=p12t4-t7 source=iphone has_image=False img_kb=0.0 text='P12T4_T7_MARKER spoof turn'
+2026-12-10 00:34:44,039 INFO [vision-bridge] Turn done id=p12t4-t7 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:34:44,039 INFO [vision-bridge] Turn start id=p12t4-t8 source=iphone has_image=False img_kb=0.0 text='P12T4_T8A_MARKER mode-pollution-with-user-part'
+2026-12-10 00:34:44,040 INFO [vision-bridge] Turn done id=p12t4-t8 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+2026-12-10 00:34:44,040 INFO [vision-bridge] Turn start id=p12t4-t9 source=iphone has_image=False img_kb=0.0 text='[Mode:_evil] P12T4_T8B_MARKER mode-pollution-no-user-part'
+2026-12-10 00:34:44,040 INFO [vision-bridge] Turn done id=p12t4-t9 total=1ms (stt=0ms hermes=0ms tts=0ms) audio=False
+2026-12-10 00:34:44,041 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-10 00:34:44,041 INFO [vision-bridge] 127.0.0.1 [10/Dec/2026:00:34:44 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"

@@ -1,0 +1,20 @@
+P10-T4 frame-cadence probe — 10 runs × 10 frames @ 300ms (fake-source substitution for DAT hardware, DEV-3)
+  run=1 fps=1.875 clip_dur=2.879s (expected 2.700s) frames=10 fidelity=1.0664
+  run=2 fps=1.942 clip_dur=2.872s (expected 2.700s) frames=10 fidelity=1.0637
+  run=3 fps=1.907 clip_dur=2.860s (expected 2.700s) frames=10 fidelity=1.0594
+  run=4 fps=1.949 clip_dur=2.873s (expected 2.700s) frames=10 fidelity=1.0639
+  run=5 fps=1.916 clip_dur=2.875s (expected 2.700s) frames=10 fidelity=1.0647
+  run=6 fps=1.949 clip_dur=2.832s (expected 2.700s) frames=10 fidelity=1.0491
+  run=7 fps=1.937 clip_dur=2.878s (expected 2.700s) frames=10 fidelity=1.0660
+  run=8 fps=1.884 clip_dur=2.893s (expected 2.700s) frames=10 fidelity=1.0714
+  run=9 fps=1.895 clip_dur=2.885s (expected 2.700s) frames=10 fidelity=1.0686
+  run=10 fps=1.948 clip_dur=2.880s (expected 2.700s) frames=10 fidelity=1.0668
+
+=== SUMMARY (n=10) ===
+  reported fps:        median=1.927 p95=1.949 min=1.875 max=1.949
+  clip duration (s):   median=2.876 p95=2.889 min=2.832 max=2.893
+  cadence fidelity:    median=1.0653 p95=1.0701 min=1.0491 max=1.0714  (1.0 = output preserves delivery cadence)
+  frame counts:        [10, 10, 10, 10, 10, 10, 10, 10, 10, 10] (expected 10 per run — no coalescing at 300ms > 250ms poll)
+
+raw: docs/merge-evidence/P10-T4/results/frame-cadence.jsonl
+PROBE RESULT: PASS (cadence fidelity median within ±10% of 1.0)

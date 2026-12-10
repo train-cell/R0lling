@@ -191,11 +191,10 @@ public enum AIHTTPClient {
     public static let defaultTimeoutSeconds: TimeInterval = 30.0
     public static let hermesTimeoutSeconds: TimeInterval = 20.0
     public static let defaultMaximumRequestBytes: Int = 10 * 1024 * 1024
-    public static let maxRetryCount: Int = 2
-    public static let retryBaseDelaySeconds: TimeInterval = 0.4
-
-    /// HTTP status που αξίζουν retry (transient).
-    private static let retryableStatusCodes: Set<Int> = [408, 425, 429, 500, 502, 503, 504]
+    // P8-T4: the bounded retry policy is a pure type (AIRetryPolicy — the
+    // ReconnectBackoff pattern); these public constants mirror it for callers.
+    public static let maxRetryCount: Int = AIRetryPolicy.production.maxRetryCount
+    public static let retryBaseDelaySeconds: TimeInterval = AIRetryPolicy.production.baseDelaySeconds
 
     public struct RequestConfig: Sendable {
         public let url: URL
@@ -254,8 +253,12 @@ public enum AIHTTPClient {
         }
 
         var lastError: Error?
+        // P8-T4: bounded retry decisions + capped-exponential delays come from the
+        // pure policy (single source of truth; behavior identical to the former
+        // inline constants — pinned by AIHTTPClientTests + AIFailureBehaviorRetryPolicyTests).
+        let retryPolicy = AIRetryPolicy.production
 
-        for attempt in 0...maxRetryCount {
+        for attempt in 0...retryPolicy.maxRetryCount {
             try Task.checkCancellation()
 
             R0llingTelemetry.shared.log(.ai, stathmi: .info, "AI HTTP POST αίτημα προς \(config.url.host ?? "endpoint") (\(config.body.count) bytes, attempt \(attempt + 1))")
@@ -295,9 +298,9 @@ public enum AIHTTPClient {
                 )
                 R0llingTelemetry.shared.log(.ai, stathmi: .error, "AI HTTP απόρριψη: HTTP \(httpResponse.statusCode)")
 
-                if retryableStatusCodes.contains(httpResponse.statusCode), attempt < maxRetryCount {
+                if retryPolicy.shouldRetry(httpStatus: httpResponse.statusCode, attempt: attempt) {
                     lastError = rejected
-                    try await sleepBackoff(attempt: attempt)
+                    try await sleepBackoff(attempt: attempt, policy: retryPolicy)
                     continue
                 }
                 throw rejected
@@ -320,8 +323,8 @@ public enum AIHTTPClient {
                     throw typed
                 }
                 lastError = typed
-                if attempt < maxRetryCount {
-                    try await sleepBackoff(attempt: attempt)
+                if retryPolicy.canRetry(attempt: attempt) {
+                    try await sleepBackoff(attempt: attempt, policy: retryPolicy)
                     continue
                 }
                 throw typed
@@ -330,8 +333,8 @@ public enum AIHTTPClient {
                     throw CancellationError()
                 }
                 lastError = error
-                if attempt < maxRetryCount {
-                    try await sleepBackoff(attempt: attempt)
+                if retryPolicy.canRetry(attempt: attempt) {
+                    try await sleepBackoff(attempt: attempt, policy: retryPolicy)
                     continue
                 }
             }
@@ -349,9 +352,9 @@ public enum AIHTTPClient {
         )
     }
 
-    private static func sleepBackoff(attempt: Int) async throws {
+    private static func sleepBackoff(attempt: Int, policy: AIRetryPolicy) async throws {
         try Task.checkCancellation()
-        let delay = retryBaseDelaySeconds * pow(2.0, Double(attempt))
+        let delay = policy.delaySeconds(beforeRetryOfAttempt: attempt)
         let nanos = UInt64(delay * 1_000_000_000)
         try await Task.sleep(nanoseconds: nanos)
     }

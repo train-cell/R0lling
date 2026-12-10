@@ -1,0 +1,35 @@
+# G3 Regression — P10-T4 (benchmark task)
+# G3 here = metrics-table completeness + traceability of documented numbers to raw JSONL (R6/R9).
+# G2 n/a (no production behavior change; R12 forbids Sources/Tests). Full suite NOT a G3 gate for this task.
+# Generated: 2026-12-09 15:32:14
+
+## 1. Traceability: recompute medians from raw JSONL vs documented table (docs/MERGE_PERFORMANCE.md §P10-T4)
+  [OK ] cold total_wall_ms median: recomputed=734.2 documented=734.2
+  [OK ] cold time_to_render median: recomputed=481.6 documented=481.6
+  [OK ] warm total_wall_ms median: recomputed=768.1 documented=768.1
+  [OK ] memory footprint_mb median: recomputed=28.0 documented=28.0
+  [OK ] memory rss_kb median: recomputed=308648.0 documented=308648.0
+  [OK ] frame fps median: recomputed=1.927 documented=1.927
+  [OK ] frame fidelity median: recomputed=1.0653 documented=1.0653
+  [OK ] frame clip_dur_s median: recomputed=2.876 documented=2.876
+  [OK ] frame counts all==10 (no coalescing)
+  [OK ] s1-en client_ms median (n=10): recomputed=117.8 documented=117.8
+  [OK ] s1-el client_ms median (n=10): recomputed=141.2 documented=141.2
+  [OK ] s4-en client_post_to_reply_ms median (n=10): recomputed=1654.1 documented=1654.1
+  [OK ] s4-el client_post_to_reply_ms median (n=10): recomputed=1635.8 documented=1635.8
+  [OK ] s4-en server_tts_ms median: recomputed=1504.5 documented=1504.5
+
+  ALL TRACEABLE: True
+
+## 2. BLOCKED slices documented (DEV-3 VM-only)
+  battery/thermal 10-min live: BLOCKED-hardware — substitute TelemetryMappingTests 23/23 + P10-T2 fault row #8
+  device-side playback latency: BLOCKED-hardware — server-side pipeline measured (black-box bridge)
+  physical DAT frame latency: BLOCKED-hardware — fake-source cadence probe through REAL adapter+buffer
+
+## 3. Battery/thermal substitute — fresh TelemetryMappingTests re-run (exit 0)
+	 Executed 23 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+
+## 4. Metrics-table completeness
+  cold start (3 sub-metrics) OK · warm start (3) OK · frame latency (4) OK · STT (4) OK · TTS (5) OK · memory (2) OK · battery/thermal BLOCKED+substitute OK
+
+G3 RESULT: PASS — metrics table complete (median/p95/min/max, n=10/metric); documented numbers traceable to raw JSONL; BLOCKED slices documented with executed substitutes.

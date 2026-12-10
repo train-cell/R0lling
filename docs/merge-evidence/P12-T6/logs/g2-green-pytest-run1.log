@@ -1,0 +1,54 @@
+.....................F.                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_access_log_filter_redacts_query_token __________________
+
+    def test_access_log_filter_redacts_query_token():
+        """F-6: the aiohttp access-log filter redacts token= query values."""
+        try:
+            from server import _AccessTokenRedactionFilter
+        except ImportError:
+            pytest.fail("F-6: _AccessTokenRedactionFilter does not exist (access-log redaction absent) — RED")
+    
+        f = _AccessTokenRedactionFilter()
+        record = logging.LogRecord(
+            "aiohttp.access",
+            logging.INFO,
+            __file__,
+            1,
+            '%s "%s" %s %s %s "%s" "%s"',
+            ("127.0.0.1", "GET /activity?token=SUPERSECRET-VALUE-123 HTTP/1.1", 401, 280, "-", "curl/8.7.1"),
+            None,
+        )
+        assert f.filter(record) is True
+>       msg = record.getMessage()
+              ^^^^^^^^^^^^^^^^^^^
+
+test_remediation.py:399: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <LogRecord: aiohttp.access, 20, ~/antigarvity/R0lling/bridge/test_remediation.py, 1, "%s "%s" %s %s %s "%s" "%s"">
+
+    def getMessage(self):
+        """
+        Return the message for this LogRecord.
+    
+        Return the message for this LogRecord after merging any user-supplied
+        arguments with the message.
+        """
+        msg = str(self.msg)
+        if self.args:
+>           msg = msg % self.args
+                  ^^^^^^^^^^^^^^^
+E           TypeError: not enough arguments for format string
+
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/logging/__init__.py:392: TypeError
+=============================== warnings summary ===============================
+test_remediation.py::test_pixel_cap_rejects_oversized_image_before_decode
+test_remediation.py::test_upload_rejects_oversized_image_with_400
+  ~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (25005000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_remediation.py::test_access_log_filter_redacts_query_token - Type...
+1 failed, 22 passed, 2 warnings in 4.35s

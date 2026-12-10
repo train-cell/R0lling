@@ -1,54 +1,18 @@
 import Foundation
 import SwiftUI
-#if canImport(MWDATCore)
-import MWDATCore
-import OSLog
-
-private enum MetaDATApplicationLifecycle {
-    private static let logger = Logger(subsystem: "com.personal.r0lling", category: "MetaDAT")
-    private static let appLinkScheme = "com.personal.r0lling"
-
-    // A host `App` may construct `R0llingApp` more than once; a second `Wearables.configure()`
-    // only throws `.alreadyConfigured`, so run the SDK setup exactly once per process.
-    private static let configuration: Void = {
-        do {
-            try Wearables.configure()
-        } catch {
-            // Keep the app usable in its explicitly labeled simulation mode if SDK setup fails.
-            MetaDATApplicationLifecycle.logger.error("DAT SDK configuration failed: \(String(describing: error), privacy: .private)")
-        }
-    }()
-
-    static func configure() {
-        _ = configuration
-    }
-
-    static func handleURL(_ url: URL) {
-        guard url.scheme?.caseInsensitiveCompare(appLinkScheme) == .orderedSame,
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              components.queryItems?.contains(where: { $0.name == "metaWearablesAction" }) == true else {
-            return
-        }
-
-        Task {
-            do {
-                _ = try await Wearables.shared.handleUrl(url)
-            } catch {
-                logger.error("DAT callback handling failed: \(String(describing: error), privacy: .private)")
-            }
-        }
-    }
-}
-#endif
+import RollingCaptureKit
 
 #if !SWIFT_PACKAGE
 @main
 #endif
 public struct R0llingApp: App {
     public init() {
-        #if canImport(MWDATCore)
-        MetaDATApplicationLifecycle.configure()
-        #endif
+        // P2-T2: single lifecycle owner for the DAT SDK + URL schemes (plan §8).
+        CaptureLifecycle.configure()
+        // P5-T3: pairing sink observes .visionBridgePairingURL (posted by
+        // CaptureLifecycle.handleURL) and persists validated pairings through the
+        // P5-T2 store seams. Idempotent (static-let guard); token never logged.
+        VisionBridgePairingHandler.start()
     }
 
     public var body: some Scene {
@@ -80,11 +44,9 @@ struct R0llingRootView: View {
                 }
                 await appState.loadInitialData()
             }
-            #if canImport(MWDATCore)
             .onOpenURL { url in
-                MetaDATApplicationLifecycle.handleURL(url)
+                CaptureLifecycle.handleURL(url)
             }
-            #endif
     }
 }
 
@@ -92,12 +54,35 @@ public struct MainTabView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var selectedDestination: MainDestination = .today
+    // P6-T1 G4 (evidence): debug-only initial-destination hook for headless simulator
+    // screenshots/navigation regression (`simctl spawn <udid> launchctl setenv
+    // R0LLING_INITIAL_DESTINATION assistant` before `simctl launch`). Never set in
+    // production → default .today is byte-identical to the pre-P6-T1 behavior. Same
+    // testability pattern as CaptureSettingsStore.testOverride; documented as a DEV-10
+    // candidate amendment in docs/merge-evidence/P6-T1/.
+    @State private var selectedDestination: MainDestination = Self.initialDestination()
     @State private var isQuickActionsPresented = false
     @State private var pendingTodayQuickAction: TodayQuickAction?
     @AccessibilityFocusState private var quickActionAccessibilityFocus: QuickActionAccessibilityFocus?
 
-    private let primaryDestinations: [MainDestination] = [.today, .journal, .fitness, .wellness]
+    private static func initialDestination() -> MainDestination {
+        guard let raw = ProcessInfo.processInfo.environment["R0LLING_INITIAL_DESTINATION"] else {
+            return .today
+        }
+        switch raw {
+        case "today": return .today
+        case "journal": return .journal
+        case "fitness": return .fitness
+        case "wellness": return .wellness
+        case "vault": return .vault
+        case "studio": return .studio
+        case "assistant": return .assistant
+        case "settings": return .settings
+        default: return .today
+        }
+    }
+
+    private let primaryDestinations: [MainDestination] = [.today, .journal, .fitness, .wellness, .assistant]
 
     public var body: some View {
         ZStack(alignment: .bottom) {
@@ -159,7 +144,10 @@ public struct MainTabView: View {
         case .studio:
             CreativeStudioHubView()
         case .assistant:
-            AssistantView()
+            // P6-T1 (master plan §8): the assistant destination shows the Vision Bridge
+            // integration surface. The existing journal AssistantView stays reachable from
+            // inside CaptureAssistantView (R8/D4 — no feature lost; see evidence README).
+            CaptureAssistantView()
         case .settings:
             SettingsView()
         }

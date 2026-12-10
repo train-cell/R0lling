@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "~/antigarvity/R0lling/bridge/.venv/bin/python" "$@"

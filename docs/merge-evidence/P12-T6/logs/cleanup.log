@@ -1,0 +1,13 @@
+killed f1-bridge (PID 50422)
+killed low-bridge (PID 50475)
+killed mock-hermes-18862 (PID 50421)
+killed ttl-token-bridge (PID 50498)
+killed uploads-bridge (PID 50423)
+--- port check (expect no listeners on 18861-18865) ---
+ALL DISPOSABLE PORTS FREE
+--- stray process check ---
+NO STRAY PROCESSES
+--- live :18790 must still be LISTEN (PID 935) ---
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
+--- TTL token temp file removed ---
+removed

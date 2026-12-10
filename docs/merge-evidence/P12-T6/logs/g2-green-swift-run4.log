@@ -1,0 +1,52 @@
+Building for debugging...
+[2 / 4] R0llingTests-product
+~/antigarvity/R0lling/Tests/R0llingTests/AIFailureBehaviorTests.swift:70:16: [1;33mwarning: [1;39mstatic property 'statusCode' is not concurrency-safe because it is nonisolated global shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+ [0;36m68 |[0;0m private final class P8T4FixedStatusProtocol: URLProtocol {
+ [0;36m69 |[0;0m     static let counter = P8T4AttemptCounter()
+ [0;36m70 |[0;0m     static var statusCode = 503
+    [0;36m|[0;0m                |- [1;33mwarning: [1;39mstatic property 'statusCode' is not concurrency-safe because it is nonisolated global shared mutable state; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable\MutableGlobalVariable]8;;\]
+    [0;36m|[0;0m                |- [1;39mnote: [1;39mconvert 'statusCode' to a 'let' constant to make 'Sendable' shared state immutable[0;0m
+    [0;36m|[0;0m                |- [1;39mnote: [1;39madd '@MainActor' to make static property 'statusCode' part of global actor 'MainActor'[0;0m
+    [0;36m|[0;0m                `- [1;39mnote: [1;39mdisable concurrency-safety checks if accesses are protected by an external synchronization mechanism[0;0m
+ [0;36m71 |[0;0m 
+ [0;36m72 |[0;0m     override class func canInit(with request: URLRequest) -> Bool {
+
+[#MutableGlobalVariable]: <https://docs.swift.org/compiler/documentation/diagnostics/mutable-global-variable>
+[4 / 6] R0llingTests-product
+[11 / 12] R0llingTests-product
+Build complete! (1,17 sec)
+Test Suite 'Selected tests' started at 2026-12-10 01:13:34.018.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-10 01:13:34.022.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-10 01:13:34.022.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 01:13:34.023.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-12-10 01:13:34.065.
+Test Suite 'R0llingTests.xctest' started at 2026-12-10 01:13:34.071.
+Test Suite 'P12T6RemediationTests' started at 2026-12-10 01:13:34.071.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV1BundleRestoreCompat]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV1BundleRestoreCompat]' passed (0.036 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2BundleCarriesIntegritySidecarAndMediaHashes]' passed (0.011 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2ManifestContentInjectionFailsClosed]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2ManifestContentInjectionFailsClosed]' passed (0.012 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2MissingIntegrityFailsClosed]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2MissingIntegrityFailsClosed]' passed (0.010 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2RestoreFailsClosedWhenIntegrityKeyUnavailable]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2RestoreFailsClosedWhenIntegrityKeyUnavailable]' passed (0.009 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2SameSizeMediaTamperFailsClosed]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testBackupV2SameSizeMediaTamperFailsClosed]' passed (0.012 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T21ApplyPairingURLRoutesThroughHostPolicyGate]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T21ApplyPairingURLRoutesThroughHostPolicyGate]' passed (0.000 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoJournalTextPrintInSessionViewModel]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoJournalTextPrintInSessionViewModel]' passed (0.001 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoQRBarcodeContentPrintInCameraManager]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testFP12T22NoQRBarcodeContentPrintInCameraManager]' passed (0.000 seconds).
+Test Case '-[R0llingTests.P12T6RemediationTests testSessionPairingGateHostPolicy]' started.
+Test Case '-[R0llingTests.P12T6RemediationTests testSessionPairingGateHostPolicy]' passed (0.000 seconds).
+Test Suite 'P12T6RemediationTests' passed at 2026-12-10 01:13:34.164.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.093 (0.093) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-10 01:13:34.164.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.093 (0.093) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 01:13:34.164.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.093 (0.099) seconds

@@ -33,6 +33,10 @@ public struct EntryEditorSheet: View {
                 Section("Κείμενο") {
                     TextEditor(text: $contentText)
                         .frame(minHeight: 120)
+                        // F-P10T5-05 (UD-3): VoiceOver announced a generic editor; the
+                        // section header gave context only. Explicit name + automation id.
+                        .accessibilityLabel("Κείμενο σημείωσης")
+                        .accessibilityIdentifier("entryEditorContentText")
                 }
 
                 Section("Tags (χωρισμένα με κόμμα)") {

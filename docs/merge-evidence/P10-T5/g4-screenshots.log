@@ -1,0 +1,72 @@
+boot 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+install 89677C83-B580-4766-8280-CBF2B51B3D47 → exit 0
+launch assistant/dark → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-assistant-narrow-iphone17e-dark.png
+shot g4-assistant-narrow-iphone17e-dark.png → exit 0
+launch assistant/light → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-assistant-narrow-iphone17e-light.png
+shot g4-assistant-narrow-iphone17e-light.png → exit 0
+launch settings/dark → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-settings-narrow-iphone17e-dark.png
+shot g4-settings-narrow-iphone17e-dark.png → exit 0
+launch settings/light → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-settings-narrow-iphone17e-light.png
+shot g4-settings-narrow-iphone17e-light.png → exit 0
+launch journal/dark → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-journal-narrow-iphone17e-dark.png
+shot g4-journal-narrow-iphone17e-dark.png → exit 0
+launch journal/light → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-journal-narrow-iphone17e-light.png
+shot g4-journal-narrow-iphone17e-light.png → exit 0
+DT-write → exit 0
+DT-launch → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 8E97C676-DDD6-433A-8042-DB132EDEDAE5 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-dynamictype-ax5-attempt-narrow.png
+shot dt-attempt → exit 0
+DT-revert → exit 0
+boot 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+install 8230C729-ECB3-4CF7-AB88-35A36F10327F → exit 0
+launch assistant/dark → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 65C62DF3-8EB5-4FB0-8ADC-CF0F509FC546 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-assistant-wide-iphone18promax-dark.png
+shot g4-assistant-wide-iphone18promax-dark.png → exit 0
+launch assistant/light → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 65C62DF3-8EB5-4FB0-8ADC-CF0F509FC546 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-assistant-wide-iphone18promax-light.png
+shot g4-assistant-wide-iphone18promax-light.png → exit 0
+launch settings/dark → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 65C62DF3-8EB5-4FB0-8ADC-CF0F509FC546 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-settings-wide-iphone18promax-dark.png
+shot g4-settings-wide-iphone18promax-dark.png → exit 0
+launch settings/light → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 65C62DF3-8EB5-4FB0-8ADC-CF0F509FC546 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-settings-wide-iphone18promax-light.png
+shot g4-settings-wide-iphone18promax-light.png → exit 0
+launch journal/dark → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 65C62DF3-8EB5-4FB0-8ADC-CF0F509FC546 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-journal-wide-iphone18promax-dark.png
+shot g4-journal-wide-iphone18promax-dark.png → exit 0
+launch journal/light → exit 0
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 65C62DF3-8EB5-4FB0-8ADC-CF0F509FC546 (screenID: 1, name: LCD)
+Wrote screenshot to: ~/antigarvity/R0lling/docs/merge-evidence/P10-T5/g4-journal-wide-iphone18promax-light.png
+shot g4-journal-wide-iphone18promax-light.png → exit 0
+BATTERY_DONE

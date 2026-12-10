@@ -139,7 +139,7 @@ R0lling/
 ## 5. Διπλή Διασύνδεση AI (Hermes vs Direct API)
 
 ### 5.1 Hermes Connector (Home PC Gateway)
-- **Base URL:** Π.χ. `http://192.168.1.50:8080/v1` (ή μέσω WireGuard/Tailscale VPN `http://100.x.y.z:8080/v1`).
+- **Base URL:** Π.χ. `http://192.0.2.50:8080/v1` (ή μέσω WireGuard/Tailscale VPN `http://100.x.y.z:8080/v1`).
 - **Auth:** `Bearer <HERMES_API_KEY>` αποθηκευμένο με ασφάλεια στο iOS Keychain.
 - **Payload Scrubber:** Στέλνει ΜΟΝΟ τα σχετικά entries ή τη συγκεκριμένη εικόνα. Δεν διαβάζει το sandbox του iPhone χωρίς ρητή αποστολή.
 - **Failover Behavior:** Αν ο server δεν αποκρίνεται εντός του timeout (15s), επιστρέφει σαφές UI μήνυμα `Hermes Offline / Unreachable`. ΔΕΝ γίνεται αυτόματη σιωπηρή εκτροπή σε cloud provider για λόγους ιδιωτικότητας.

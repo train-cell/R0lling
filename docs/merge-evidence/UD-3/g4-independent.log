@@ -1,0 +1,83 @@
+# G4 Independent Check — UD-3 (2026-12-09)
+
+Method: NOT unit tests — fresh simulator screenshots + stdlib PNG pixel measurement
+(P6-T4/P10-T5 tool `png_contrast.py`), platform markdown-engine probe, source grep,
+and the real-bubble offscreen render artifact. DEV-1 (Xcode 27.2 toolchain), DEV-3
+(VM-only), DEV-10 (R0LLING_INITIAL_DESTINATION hook) apply. R7: iPhone 17e container
+was fresh/empty at capture; injection text uses `.invalid` canaries only (inspected).
+
+## 1. F-P10T5-01 — before/after contrast re-measurement (fixed pair)
+
+Device: iPhone 17e (narrow, 1170×2532), dark appearance, settings destination
+(DEV-10 hook). Same bbox as P10-T5 row 7 (link glyphs) and same card-surface strip.
+
+BEFORE — `ud3-before-settings-iphone17e-dark.png` (pre-fix build, current tree @ 44a09aa):
+- link glyph region (112,794)-(495,841): lightest px = #7068E8 (accentPurple, exact token)
+- card surface strip (150,745)-(700,775): uniform #1C1C1E (exact, matches P10-T5 ground truth)
+- `png_contrast.py ratio 7068E8 1C1C1E` → **3.92:1 FAIL** (reproduces P10-T5 row 7 exactly)
+
+AFTER — `ud3-after-settings-iphone17e-dark.png` (post-fix build, same device/dest/appearance):
+- link glyph region (112,794)-(495,841): lightest px = #A3A0F5 (accentLavender, exact token)
+- card surface strip (150,745)-(700,775): uniform #1C1C1E (unchanged surface)
+- `png_contrast.py ratio A3A0F5 1C1C1E` → **7.21:1 PASS** (≥ 4.5:1) — matches P10-T5 row 8
+- visual inspection: link renders lavender (hue-consistent with the status value above it),
+  layout identical to before, no clipping/overflow.
+
+VERDICT F-P10T5-01: 3.92:1 FAIL → 7.21:1 PASS on the fixed pair, fresh pixel measurement
+both sides. Site-level fix (SettingsView accentPurple → accentLavender ×6 sites); the shared
+Theme token is untouched (see README §token-vs-site).
+
+## 2. F-P11T3-1 — bubble link-injection neutralization (independent of unit tests)
+
+Platform markdown-engine probe (P11-T3 method, re-run 2026-12-09 via `xcrun swift`,
+`/tmp` scratch script; canaries `.invalid`):
+- RAW attack-3 shape → link_attributes = [explicit `[click](url)`, bare URL] (2 runs) —
+  defect mechanism reproduced on this toolchain.
+- SANITIZED shape → contains no `](` (link syntax gone); a markdown parser would still
+  autolink bare/parenthesized URLs inside it — which is exactly why the app's neutralizer
+  is the `Text(verbatim:)` render seam (parses nothing → zero tappable attributes), not
+  string mangling. Documented in UD3RemediationTests + CaptureAssistantView comments.
+
+Render artifact — `g4-bubble-link-injection-render.png`: the REAL bubble struct rendered
+offscreen (ImageRenderer, scale 2, width 320) with link-injection text at the green step
+while a temporary test seam existed. Visually inspected: sanitized plain text, uniform
+textPrimary color, no link styling/syntax. PROVENANCE: seam reverted afterwards (existing
+pin `CaptureAssistantA11yTests.testTranscriptBubbleUsesAccessibleTokensAndEntryLabel`
+requires `private struct CaptureAssistantMessageBubble`; non-owned file — R8/R12).
+Visibility does not affect rendering → pixels reflect current code. Not auto-reproducible
+post-revert; documented here instead of faked (DEV-3 substitution pattern).
+
+Interactive tap confirmation: BLOCKED headless (no tap injection; DEV-3/DEV-10 precedent —
+P11-T3 itself documented the same limitation for this Low finding). Closure path: P11-T3
+reviewer retest (R13) + optional XCUITest target (BL-5).
+
+## 3. F-P10T5-04 — reduced-motion guard proof (source grep + test)
+
+```
+$ grep -n "accessibilityReduceMotion\|guard !reduceMotion" Sources/R0lling/UI/Components.swift
+534:    @Environment(\.accessibilityReduceMotion) private var reduceMotion   (LiveStreamBadge)
+555:            guard !reduceMotion else { return } // F-P10T5-04 (UD-3)
+692:    @Environment(\.accessibilityReduceMotion) private var reduceMotion   (LiveViewfinderCard)
+759:            guard !reduceMotion else { return } // F-P10T5-04 (UD-3)
+```
+Test: `UD3SourceContractTests.testLegacyAnimationsGuardedForReduceMotion` (green in suite).
+
+## 4. F-P10T5-03 / F-P10T5-05 — source audit (retest matrix method)
+
+Semantic-style conversion at every QA-listed site (+3 same-class collision sites, see
+README notes); residual fixed-size TEXT sites outside the QA list documented in README
+(not converted — scope discipline; icon-only sizes stay per P10-T5 classification).
+EntryEditorSheet TextEditor carries `.accessibilityLabel("Κείμενο σημείωσης")` +
+`.accessibilityIdentifier("entryEditorContentText")` (pinned by UD3SourceContractTests).
+
+## 5. Screenshots inventory (docs/merge-evidence/UD-3/)
+
+| File | Device / destination | Purpose | Verified content |
+|---|---|---|---|
+| ud3-before-settings-iphone17e-dark.png | iPhone 17e / settings, dark | BEFORE contrast pair (pre-fix build) | purple Σύνδεση Γυαλιών link #7068E8 on card #1C1C1E; empty/default state (R7) |
+| ud3-after-settings-iphone17e-dark.png | iPhone 17e / settings, dark | AFTER contrast pair (post-fix build) | lavender link #A3A0F5 on same card; layout identical, no clipping (R7) |
+| g4-bubble-link-injection-render.png | offscreen ImageRenderer of the real bubble struct | F-P11T3-1 visual artifact (provenance §2) | sanitized plain text, no link syntax/styling; `.invalid` canaries only (R7) |
+
+Battery commands (exit 0 each): simctl install / ui appearance dark / launchctl setenv
+R0LLING_INITIAL_DESTINATION settings / launch / sleep 8 / io screenshot — P10-T5 battery
+method; both shots visually inspected before retention (R7).

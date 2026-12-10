@@ -1,0 +1,77 @@
+P3-T3 regression log — full suite + guards + sim build
+=======================================================
+
+§1 ISOLATED-COPY FULL SUITE (main tree blocked mid-task by P4-T2 red phase)
+----------------------------------------------------------------------------
+Context: main-tree `swift test` broke on Tests/RollingCaptureKitTests/SpeechPipelineTests.swift
+(P4-T2 untracked red-phase file: "cannot find type 'ServerSTTTranscribing' in scope") — a file
+P3-T3 does NOT own. Per dispatch, test execution moved to the proven isolated-copy pattern:
+  git archive HEAD (f708780) | tar -x -C .iso-p3t3  +  ONLY P3-T3 owned files overlaid:
+    Sources/RollingCaptureKit/DAT/TelemetryMapping.swift   (new)
+    Sources/RollingCaptureKit/DAT/DATTelemetryBridge.swift (new)
+    Sources/RollingCaptureKit/DAT/RayBanManager.swift      (modified — additive)
+    Sources/R0lling/UI/Capture/GlassesTelemetryPanel.swift (new)
+    Sources/R0lling/UI/Capture/GlassesPermissionStatusCard.swift (new)
+    Tests/RollingCaptureKitTests/TelemetryMappingTests.swift (new)
+
+Command: cd .iso-p3t3 && swift test --scratch-path .build-p3t3-iso
+  (DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer — DEV-1)
+Exit: 0
+Results (both bundles):
+  Test Suite 'RollingCaptureKitTests.xctest' passed — Executed 204 tests, 0 failures
+    (baseline at HEAD f708780 = 181 [P3-T2's 162 + P5-T2's 19] + P3-T3's 23 = 204)
+  Test Suite 'R0llingTests.xctest' passed — Executed 402 tests, 0 failures (unchanged)
+  TOTAL isolated: 606/606, exit 0
+
+§2 MAIN-TREE FULL SUITE RETRY AT FINAL STATE (dispatch: "retry main tree at end state")
+----------------------------------------------------------------------------------------
+Command: swift test --scratch-path .build-p3t3   (main tree, final state)
+Exit: 0
+P4-T2's SpeechPipeline work landed (committed/untracked-complete) mid-task, so the main tree
+compiles again at final state. Results (both bundles):
+  Test Suite 'RollingCaptureKitTests.xctest' passed — Executed 261 tests, 0 failures
+    (isolated 204 + P4-T2's ~57 new SpeechPipeline tests that landed mid-task)
+  Test Suite 'R0llingTests.xctest' passed — Executed 402 tests, 0 failures
+  P3-T3 TelemetryMappingTests in main-tree run: 23 passed, 0 failed
+  TOTAL main tree final state: 663/663, exit 0
+
+§3 GUARDS — 5 run separately (first pass, before sim build)
+------------------------------------------------------------
+python3 verification/verify_all_subsystems.py            → exit 0
+python3 verification/verify_assistant_chat_context.py    → exit 0
+python3 verification/verify_theme_apple_meta_compliance.py → exit 0
+python3 verification/verify_transcript_keyword_tagging.py  → exit 0
+python3 verification/verify_ui_source_contracts.py       → exit 0
+  ("UI source contracts passed (110 Swift files; ...)" — the count includes P3-T3's two new
+   Sources/R0lling/UI/Capture/*.swift files; no duplicate @ViewBuilder, no contract break.)
+
+§4 GUARDS — 5 run separately (FINAL STATE, after all edits + sim build)
+------------------------------------------------------------------------
+python3 verification/verify_all_subsystems.py            → exit 0
+python3 verification/verify_assistant_chat_context.py    → exit 0
+python3 verification/verify_theme_apple_meta_compliance.py → exit 0
+python3 verification/verify_transcript_keyword_tagging.py  → exit 0
+python3 verification/verify_ui_source_contracts.py       → exit 0
+
+§5 SIM BUILD (UI views created → REQUIRED gate)
+-------------------------------------------------
+Attempt #1 — MAIN TREE:
+  cd Apps/R0llingApp && xcodegen generate → exit 0
+  xcodebuild build -project R0llingApp.xcodeproj -scheme R0llingApp -configuration Debug \
+    -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+    CODE_SIGN_IDENTITY="" BUILD_DIR=${PWD}/build-sim-p3t3
+  → exit 65 (** BUILD FAILED **)
+  Error attribution: the ONLY compile error is
+    Sources/RollingCaptureKit/Audio/AudioSessionManager.swift:430: error: type 'AVAudioSession'
+    has no member 'MediaServicesWereResetNotification'
+  — a file P4-T2 has IN FLIGHT (modified in the working tree; not owned by P3-T3).
+  Errors in P3-T3 files (Sources/RollingCaptureKit/DAT/**, Sources/R0lling/UI/Capture/**): ZERO.
+  Partial main-tree BUILD_DIR removed to avoid confusion with the authoritative build.
+
+Attempt #2 — ISOLATED TREE (HEAD f708780 + only P3-T3 files; P4-T2 in-flight edits excluded):
+  cd .iso-p3t3/Apps/R0llingApp && xcodegen generate → exit 0
+  xcodebuild build ... BUILD_DIR=${PWD}/build-sim-p3t3 → exit 0 ** BUILD SUCCEEDED **
+  This is the iOS compile gate for P3-T3's MWDAT-guarded code (RayBanManager edits +
+  DATTelemetryBridge.swift exhaustive SDK-enum switches) and the SwiftUI UI/Capture views —
+  none of which compile under macOS `swift test`. Authoritative sim artifact:
+    .iso-p3t3/Apps/R0llingApp/build-sim-p3t3/Debug-iphonesimulator/R0llingApp.app

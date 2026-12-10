@@ -1,0 +1,4 @@
+POST /v1/chat/completions bytes=1868 auth_header_present=True
+POST /v1/chat/completions bytes=954 auth_header_present=True
+POST /v1/chat/completions bytes=1241 auth_header_present=True
+POST /v1/chat/completions bytes=1321 auth_header_present=True

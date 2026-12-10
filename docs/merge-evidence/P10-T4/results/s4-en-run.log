@@ -1,0 +1,11 @@
+s4-en [warmup 1] E2E turn ok (discarded)
+s4-en run=1 post->transcript=144.3ms post->reply=1584.9ms server(stt=142,tts=1440,total=1582) ok=True
+s4-en run=2 post->transcript=152.4ms post->reply=1630.4ms server(stt=149,tts=1477,total=1627) ok=True
+s4-en run=3 post->transcript=143.0ms post->reply=1591.8ms server(stt=140,tts=1448,total=1589) ok=True
+s4-en run=4 post->transcript=146.4ms post->reply=1644.5ms server(stt=143,tts=1497,total=1641) ok=True
+s4-en run=5 post->transcript=142.5ms post->reply=1414.0ms server(stt=140,tts=1271,total=1411) ok=True
+s4-en run=6 post->transcript=210.4ms post->reply=1743.0ms server(stt=206,tts=1532,total=1739) ok=True
+s4-en run=7 post->transcript=150.6ms post->reply=1663.7ms server(stt=148,tts=1512,total=1661) ok=True
+s4-en run=8 post->transcript=121.4ms post->reply=1932.6ms server(stt=117,tts=1811,total=1929) ok=True
+s4-en run=9 post->transcript=152.6ms post->reply=1673.0ms server(stt=150,tts=1520,total=1671) ok=True
+s4-en run=10 post->transcript=153.5ms post->reply=1677.3ms server(stt=151,tts=1523,total=1675) ok=True

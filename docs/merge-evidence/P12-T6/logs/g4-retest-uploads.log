@@ -1,0 +1,10 @@
+[P1 30mp-reject-before-decode] HTTP 400 in 0.01s rss_delta=1600KB body='{"error": "Image pixel count exceeds hard cap (30000000 > 25000000)"}' -> REJECTED-400 (NF-2 fixed: hard pixel cap pre-decode)
+[P2 56mp-still-blocked] HTTP 400 -> 400 (unchanged)
+[P3 H1-concurrent-memory] n=3 statuses=[400, 400, 400] rss_base=49520KB peak=49600KB amplification=80KB -> CAPPED (all rejected pre-decode; no amplification — H-1/NF-2 fixed)
+[P4 post-health] HTTP 200 status=ok -> OK-responsive
+
+=== SUMMARY ===
+  PASS P1 30mp-reject-before-decode: REJECTED-400 (NF-2 fixed: hard pixel cap pre-decode)
+  PASS P2 56mp-still-blocked: 400 (unchanged)
+  PASS P3 H1-concurrent-memory: CAPPED (all rejected pre-decode; no amplification — H-1/NF-2 fixed)
+  PASS P4 post-health: OK-responsive

@@ -1,0 +1,84 @@
+================================================================================
+G4 INDEPENDENT CHECK — P7-T4 (XCTest-independent, two-process, real stack)
+================================================================================
+
+METHOD: standalone executable probe (docs/merge-evidence/P7-T4/p7t4-backup-restore-probe
+.swift), PUBLIC API ONLY (no @testable, no XCTest harness). Process 1 'stage' seeds P7-T1
+capture entries (.glasses frame+high-res structural-JPEG fixtures, .voice) through the
+REAL CaptureJournalImporter + JSONFileStorageService + MediaStorageService, creates a
+backup bundle and records the ON-DISK truth (fresh storage instance) in expected.json.
+Process 2 'verify' (fresh process, fresh instances) restores into a CLEAN target and
+verifies entries+media, proves corrupted-manifest fail-closed against a PRE-SEEDED target,
+and exports to an Obsidian vault whose markdown/frontmatter/attachments are parsed at
+file level. Synthetic fixtures only (R7).
+
+SIMULATOR-CONTAINER VARIANT — documented substitution (task-permitted fallback):
+the app's backup→restore flow is UI-driven (Settings/Files picker); there is no CLI/launch
+entry point into BackupRestoreEngine, and headless tap automation is blocked (DEV-10
+precedent: 'headless tap automation blocked — documented substitution'). Concurrent P7-T3
+in-flight AppState.swift/MealNutritionVisionLogger changes (uncommitted) additionally put
+the app target's sim build at transient risk. DEV-3: VM-only policy respected — nothing
+physical was attempted; the file-level probe exercises the identical engine code paths in
+a fresh process, which is the sanctioned independent method for this contract.
+
+--- COMPILE (from G3 baseline copy; DEV-1 toolchain; explicit 27.2 SDK) ---
+$ xcrun swiftc -sdk …/MacOSX27.2.sdk -target arm64-apple-macos14.0 \
+    -I .build-p7t4-g3/out/Products/Debug p7t4-backup-restore-probe.swift \
+    .build-p7t4-g3/debug/libR0lling.a .build-p7t4-g3/debug/libRollingCaptureKit.a -o p7t4-probe
+COMPILE_EXIT=0 (one Swift-6-mode warning: FileManager.enumerator makeIterator in async
+context — warning only under the package's Swift 5 language mode)
+
+--- PROCESS 1: stage ---
+[STAGE] entries=2 attachments=2
+[STAGE] bundle=bundle.r0backup expected.json written
+STAGE_EXIT=0
+STAGE_EXIT=0
+
+--- PROCESS 2: verify (fresh process) ---
+[PASS] restore reports 2 entries
+[PASS] restore reports 2 media files
+[PASS] expected.json has 2 entries
+[PASS] target journal holds 2 entries
+[PASS] entry C37E7067-5D4E-4461-AAF8-6031BAFF65E9 content+source preserved
+[PASS] entry C37E7067-5D4E-4461-AAF8-6031BAFF65E9 timestamp preserved (on-disk resolution)
+[PASS] entry C37E7067-5D4E-4461-AAF8-6031BAFF65E9 timeZone preserved
+[PASS] entry C37E7067-5D4E-4461-AAF8-6031BAFF65E9 attachment count
+[PASS] entry 090E69E0-06B8-456F-9945-9FADD4D3AE15 content+source preserved
+[PASS] entry 090E69E0-06B8-456F-9945-9FADD4D3AE15 timestamp preserved (on-disk resolution)
+[PASS] entry 090E69E0-06B8-456F-9945-9FADD4D3AE15 timeZone preserved
+[PASS] entry 090E69E0-06B8-456F-9945-9FADD4D3AE15 attachment count
+[PASS] attachment 0 path+name preserved
+[PASS] attachment 0 bytes identical (Photos/B8960F2B-64B9-4D20-95AB-3E1F17E91B0F.jpg)
+[PASS] attachment 1 path+name preserved
+[PASS] attachment 1 bytes identical (Photos/BDE8F6B2-2B3C-41E9-87C7-4C3FF5C2D82D.jpg)
+[PASS] corrupted manifest fails closed (typed backup error)
+[PASS] pre-existing journal bytes untouched after corrupted restore
+[PASS] pre-existing entry count unchanged (no overwrite, no partial insert)
+[PASS] no staged restore leftovers
+[PASS] obsidian export reports no conflict
+[PASS] note path layout YYYY/MM/YYYY-MM-DD.md
+[PASS] frontmatter block present
+[PASS] managed block markers present
+[PASS] entry heading with time present
+[PASS] attachment links resolve to byte-identical vault files
+PROBE RESULT: ALL PASS
+VERIFY_EXIT=0
+
+--- NOTES / FINDINGS ---
+1. Path-canonicalization quirk (probe-side, first run 25/26): Foundation's
+   URL.resolvingSymlinksInPath() maps /private/var/... → /var/... for the DARWIN
+   user-temp area (TMPDIR is already in /var form; verified byte-level via
+   pathcheck3.swift). ObsidianVaultBridge captures the vault root through that API by
+   design ('canonical filesystem root'), so noteURL.path uses the /var form while a
+   caller-built /private/var path differs lexically — SAME FILE (same inode; content
+   read + attachment byte checks passed against noteURL). Probe now compares
+   resolvingSymlinksInPath().standardizedFileURL on both sides. App behavior correct;
+   unit tests unaffected (FileManager.temporaryDirectory is already /var-form).
+2. Scope limit (honest): manifest v1 carries byteSize but no per-file content hashes —
+   same-size content corruption inside a bundle is NOT detectable by design; truncated/
+   zero-byte/missing/non-regular media all fail closed with typed errors (unit tests +
+   probe check 3). Recorded, not changed (format change = wire-format migration, R8).
+3. F-P7T4-1 (cross-ref g2-tdd.log): JSONFileStorageService caches full-precision dates
+   in memory while flushing second-resolution .iso8601 to disk; backup manifest applies
+   the same system-wide resolution. Owner: JSONFileStorageService (not a P7-T4 path).
+================================================================================

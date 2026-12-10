@@ -1,0 +1,24 @@
+=== P13-T2 G4 independent log — 2026-12-10T00:05:19Z ===
+--- 1. Fresh second archive build (separate archivePath, same command as G3) ---
+** ARCHIVE SUCCEEDED **
+G4_ARCHIVE_EXIT=0
+--- 2. plutil version verification on BOTH archives ---
+archive#1: 1.1.0 / build 2
+archive#2: 1.1.0 / build 2
+bundle ids: com.personal.r0lling == com.personal.r0lling
+--- 3. plutil on shipped IPA (extracted earlier) ---
+IPA: 1.1.0 / build 2
+--- 4. Binary reproducibility check (main executable) ---
+b0b6c89c0b6e6fcb7a8b73bf404c591c5076223c2882c2cb5ebde8cc3f39b784  /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p13t2-artifacts/R0lling-merge.xcarchive/Products/Applications/R0llingApp.app/R0llingApp
+b0b6c89c0b6e6fcb7a8b73bf404c591c5076223c2882c2cb5ebde8cc3f39b784  /private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p13t2-artifacts/R0lling-merge-g4.xcarchive/Products/Applications/R0llingApp.app/R0llingApp
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/p13t2-artifacts/R0lling-merge.xcarchive/Products/Applications/R0llingApp.app/R0llingApp: Mach-O 64-bit executable arm64
+--- 5. Artifact inventory (outside repo) ---
+total 16120
+-rw-r--r--@ 1 john_ak  staff   7.9M Dec 10 02:02 R0lling-merge-1.1.0-unsigned.ipa
+drwxr-xr-x@ 6 john_ak  staff   192B Dec 10 02:03 R0lling-merge-g4.xcarchive
+drwxr-xr-x@ 6 john_ak  staff   192B Dec 10 02:01 R0lling-merge.xcarchive
+--- 6. NO-UPLOAD ATTESTATION ---
+Commands used in this task: xcodebuild archive (local), ditto, zip, unzip, plutil, shasum, file, ls, du, git status/diff (read-only).
+NO xcrun altool / notarytool / Transporter / TestFlight / App Store Connect API / git push / gh CLI invoked.
+Artifacts are UNSIGNED (CODE_SIGNING_ALLOWED=NO) and local-only; publishing requires signing + explicit user authorization after P13-T4 leak gate (PD-1/R17).
+G4_RESULT=PASS

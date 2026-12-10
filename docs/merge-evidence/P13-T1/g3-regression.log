@@ -1,0 +1,15 @@
+# G3 Regression summary — P13-T1 (audit)
+
+Date: 2026-12-10 · branch merge/vision-bridge @ 2ad6eaa · DEVELOPER_DIR per DEV-1.
+
+| Check | Command | Result | Exit | Full log |
+|---|---|---|---|---|
+| Swift suite (fresh scratch) | `swift test --scratch-path .build-p13t1` | **908/908** (RCKT 304 + R0lling 604), 0 failures | 0 | `g3-swift-test.log` |
+| Bridge pytest (full) | `(cd bridge && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q)` | **24/24 passed** (test_bridge 10 + test_remediation 14) | 0 | `g3-bridge-pytest-full.log` (single-file: `g3-bridge-pytest.log`) |
+| iOS Simulator build | `xcodegen generate && xcodebuild build -scheme R0llingApp -configuration Debug -destination 'generic/platform=iOS Simulator'` | **BUILD SUCCEEDED** (log line 5350) | 0 | `g3-sim-build.log` |
+
+Process note (R11, 1/3 iterations): first sim-build attempt failed exit 1 due to an audit-harness
+redirect path typo (`../../..` one level above repo root; nothing written outside the repo).
+Corrected to absolute paths; second run green. No source/tree impact.
+
+G3 verdict: **pass** — all three live runs green at HEAD 2ad6eaa.

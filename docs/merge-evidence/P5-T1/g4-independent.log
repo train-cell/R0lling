@@ -1,0 +1,65 @@
+=== P5-T1 G4 INDEPENDENT CHECK LOG ===
+
+--- G4 black-box vs REAL bridge instance: 2026-12-08T23:06:02Z ---
+Instance: repo bridge/ (P9-T1) on 127.0.0.1:18799, dummy token via VISION_BRIDGE_TOKEN=test-token-not-real (R14: live :18790 NEVER touched; R7: dummy only).
+Mock Hermes on 127.0.0.1:18798 (P9-T1 tool, copied read-only). --tts-mode ios avoids MLX worker spawn (RAM-capped host).
+Bridge log tail: 2026-12-09 01:05:28,034 INFO [vision-bridge] Model: Qwen4-35B-A3B-oQ6e-mtp | Hermes: http://127.0.0.1:18798 | TTS: ios | STT: cohere-transcribe-2 | Token: [configured]
+
+== G4a: curl battery ==
+$ curl -s http://127.0.0.1:18799/health  (no auth)
+{"status": "ok", "mode": "channel", "clients": 0, "tts": false, "tts_engine": "ios", "stt_engine": "cohere-transcribe-2", "model": "Qwen4-35B-A3B-oQ6e-mtp", "model_profile": "qwen4-fast", "provider": "lab-vision-fast", "hermes": "connected", "uptime": 34.5}
+HTTP 200
+$ curl -s http://127.0.0.1:18799/activity  (no token -> expect 401)
+{"error": "unauthorized"}
+HTTP 401
+$ curl -s -H 'Authorization: Bearer test-token-not-real' http://127.0.0.1:18799/activity  (dummy token -> expect 200)
+{"activity": []}
+HTTP 200
+
+== G4b: WS auth handshake matrix (P9-T1 ws_probe.py, copied read-only) ==
+$ bridge/.venv/bin/python docs/merge-evidence/P5-T1/ws_probe.py --port 18799 --token test-token-not-real
+[1] no-auth handshake status: 401 (expect 401)
+[2] wrong-token handshake status: 401 (expect 401)
+[3] authorized handshake frame: {'type': 'status', 'status': 'connected'} (expect status=connected)
+WS PROBE: PASS (0 unexpected results)
+EXIT_CODE=0
+
+== G4c: full WS session round-trip (client wire format vs live server) ==
+$ bridge/.venv/bin/python docs/merge-evidence/P5-T1/p5t1_session_probe.py --port 18799 --token test-token-not-real
+[1] opening frame: {'type': 'status', 'status': 'connected'}
+[3] frame: type='thinking' keys=['text', 'type']
+[3] frame: type='reply' keys=['id', 'text', 'type']
+[5] session_reset broadcast observed: True
+SESSION PROBE: PASS (0 contract violations)
+EXIT_CODE=0
+
+== G4d: multipart upload probe (exact BridgeMultipartBody layout -> 204) ==
+$ bridge/.venv/bin/python docs/merge-evidence/P5-T1/p5t1_upload_probe.py --port 18799 --token test-token-not-real
+[1] upload without token: 401 (expect 401)
+[2] upload with client layout: 204 (expect 204)
+UPLOAD PROBE: PASS (0 violations)
+EXIT_CODE=0
+
+== G4e: contract-diff table — P5-T1 client wire format vs bridge/server.py oracle (read-only, R10) ==
+| Wire element | Client side (P5-T1) | Server oracle (bridge/server.py) | Verified |
+|---|---|---|---|
+| WS route + auth | connect ws://host:port/ws; Bearer in HEADERS only (VisionBridgeConnectRequest; connectWebSocket) | add_get("/ws") :474; handle_ws origin+auth :1007-1011; Bearer parse :548-559 | G4b (401/401/upgrade) |
+| opening frame | parser .status("connected") -> isConnected=true | :1018 {"type":"status","status":"connected"} | G4b[3], G4c[1] |
+| chat frame (out) | BridgeOutboundMessage.chat: id/text/source[/image], NO "type" | :1065-1085 untyped object = turn; sources iphone/rayban :51; base64 image :1076-1083 | G4c[2]-[3] turn ran |
+| thinking (in) | parser .thinking(text) | :1140,:1168,:1187,:1309 | G4c[3] |
+| reply (in) | parser .reply(text, audioURLPath; ""/absent -> nil) | :1193-1196 {"type":"reply","id","text"[,"audio_url"]} | G4c[3] (id echoed; tts=ios -> no audio_url; shape unit-pinned) |
+| transcript (in) | parser .transcript(text); client skips empty | :1156 (STT path only) | unit-pinned; STT e2e = P9-T1 simulator evidence (MLX not spawned here, RAM-capped host) |
+| status variants (in) | parser .status(String): session_reset / model:<id> / free-form | :1049,:1062,:789,:823 | G4c[5] session_reset observed |
+| cancel (out) | BridgeOutboundMessage.cancel {"type":"cancel","source"} | :1052-1057 barge-in | G4c[4] accepted, no crash |
+| reset (out) | BridgeOutboundMessage.reset {"type":"reset"[,"source"]} | :1042-1049 (absent source -> all sources) | G4c[5] |
+| set_model (out) | NOT sent by iOS client — profile switch goes REST /config/audio + /config/model (syncRuntimeConfig) | :1059-1063 server-side WS type exists | documented: no feature gap (REST path preserved, P2-T1 port) |
+| upload multipart (out) | BridgeMultipartBody.imageBody/audioBody byte layout (id/text/source[/language] + frame.jpg/utterance.wav parts) | handle_upload :898-975 parses by part name; exact 204 :975 | G4d[2] 204; audio layout byte-unit-pinned (audio e2e = P9-T1) |
+| upload auth | Bearer header on /upload | :902-903 _require_auth | G4d[1] 401 |
+| health decode | HealthResponse Codable (P2-T3 pinned) | handle_health :607-623 | G4a 200 JSON matches pinned fields |
+| activity auth | checkAuth() Bearer -> activityURL | handle_activity :651-654 | G4a 401/200 |
+| audio_url resolution | client: baseURL.absoluteString + path (unit-pinned) | :1356 "/files/<hex>.wav"; handle_file :836-846 | shape verified; live TTS audio e2e = P9-T1 |
+| gateway /chat REST | chatREST POST baseURL/chat (legacy .gateway fallback, unchanged) | NO /chat among the 14 routes :470-483 | FINDING (pre-existing, not P5-T1 scope): gateway mode targets a pre-bridge REST server; channel mode is the default and the bridge path. Behavior preserved byte-for-byte from pre-P5. |
+
+== G4f: cleanup ==
+Killed PIDs 23821 (mock hermes) + 23822 (bridge :18799); lsof :18798/:18799 -> 0 lines; ps -> 0 processes. Live :18790 bridge NEVER contacted (R14). All tokens in this log are the dummy "test-token-not-real" / "definitely-wrong-token" (R7).
+G4 VERDICT: PASS — black-box against a real bridge instance independent of the unit tests (R4/D7).

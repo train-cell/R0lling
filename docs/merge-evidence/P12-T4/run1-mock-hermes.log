@@ -1,0 +1,9 @@
+MOCK_CAPTURED n=1 path=/v1/chat/completions bytes=699 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=2 path=/v1/chat/completions bytes=694 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=3 path=/v1/chat/completions bytes=700 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=4 path=/v1/chat/completions bytes=693 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=5 path=/v1/chat/completions bytes=698 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=6 path=/v1/chat/completions bytes=691 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=7 path=/v1/chat/completions bytes=691 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=8 path=/v1/chat/completions bytes=711 auth_header_present=True session_id_present=True
+MOCK_CAPTURED n=9 path=/v1/chat/completions bytes=722 auth_header_present=True session_id_present=True

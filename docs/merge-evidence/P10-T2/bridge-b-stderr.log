@@ -1,0 +1,10 @@
+2026-12-09 14:34:52,422 INFO [vision-bridge] WS client connected from [REDACTED-IP] (total=1)
+2026-12-09 14:34:52,423 INFO [vision-bridge] Turn start id=p10t2-midturn source=iphone has_image=False img_kb=0.0 text='δοκιμή midturn'
+2026-12-09 14:34:52,423 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 14:34:52,423 INFO [vision-bridge] [REDACTED-IP] [09/Dec/2026:14:34:52 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 14:34:52,927 INFO [vision-bridge] WS client connected from [REDACTED-IP] (total=1)
+2026-12-09 14:34:52,927 INFO [vision-bridge] WS client disconnected (total=0)
+2026-12-09 14:34:52,927 INFO [vision-bridge] [REDACTED-IP] [09/Dec/2026:14:34:52 +0200] "GET /ws HTTP/1.1" 101 0 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 14:34:52,931 INFO [vision-bridge] [REDACTED-IP] [09/Dec/2026:14:34:52 +0200] "GET /health HTTP/1.1" 200 487 "-" "Python/3.12 aiohttp/3.14.5"
+2026-12-09 14:34:58,425 INFO [vision-bridge] Turn done id=p10t2-midturn total=6003ms (stt=0ms hermes=6002ms tts=0ms) audio=False
+2026-12-09 14:34:59,934 INFO [vision-bridge] [REDACTED-IP] [09/Dec/2026:14:34:59 +0200] "GET /health HTTP/1.1" 200 487 "-" "Python/3.12 aiohttp/3.14.5"

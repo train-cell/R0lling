@@ -1,0 +1,43 @@
+=== P2-T3 · G3 REGRESSION LOG ===
+Generated (local): 2026-12-08 23:22 EET
+DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+Baseline: P2-T2 422/422 green (385 R0lling + 37 CaptureKit); expected now 463 (385 + 78).
+
+--- 1/2 · swift build --build-tests && swift test (FULL suite, FINAL STATE) ---
+$ swift build --build-tests          → EXIT:0 (0 warnings; new test files compile clean)
+$ swift test                         → EXIT:0
+
+Per-suite results (new P2-T3 suites, from full-run log):
+  Test Suite 'FrameSourceContractTests' passed — Executed 9 tests, with 0 failures
+  Test Suite 'TransportMessageParsingTests' passed — Executed 14 tests, with 0 failures
+  Test Suite 'WAVEncoderGapTests' passed — Executed 3 tests, with 0 failures
+  Test Suite 'ModeManagerPersistenceGapTests' passed — Executed 7 tests, with 0 failures
+  Test Suite 'CaptureURLRouteFailurePathTests' passed — Executed 8 tests, with 0 failures
+
+BUNDLE TOTALS (both captured; swift test runs bundles sequentially — the trailing
+"All tests" line reflects the last bundle, so per-bundle totals are authoritative):
+  Test Suite 'RollingCaptureKitTests.xctest' passed — Executed 78 tests, with 0 failures (0 unexpected)
+  Test Suite 'R0llingTests.xctest' passed — Executed 385 tests, with 0 failures (0 unexpected)
+  TOTAL: 463/463 green (78 CaptureKit + 385 R0lling), 0 failures, 0 unexpected.
+
+--- 2/2 · python guards (each separately, FINAL STATE) ---
+$ python3 verification/verify_all_subsystems.py            → EXIT:0
+  (tail: "[OK] PASS [Pillar 5: 8/8] Wearable Augmentation model examples completed." — all pillars OK)
+$ python3 verification/verify_theme_apple_meta_compliance.py → EXIT:0
+$ python3 verification/verify_assistant_chat_context.py    → EXIT:0
+  ("PASS: chat context is selected-date independent and capped by the configured newest-entry limit")
+$ python3 verification/verify_transcript_keyword_tagging.py → EXIT:0
+  ("PASS: addNote wires explicitly disclosed transcript keyword cues; no voice-prosody claim")
+$ python3 verification/verify_ui_source_contracts.py       → EXIT:0
+  ("UI source contracts passed (106 Swift files; 6 QuickAction cases; ...)")
+
+--- iOS Simulator build: SKIPPED (justified) ---
+No sim build this task. Reason: P2-T3 touches ONLY Tests/RollingCaptureKitTests/**
+and docs/merge-evidence/P2-T3/** (R12). Zero changes to Sources/**, Package.swift,
+Apps/** or any app/project file — the iOS app binary inputs are byte-identical to
+the P2-T2 state, whose clean-state sim build already proved BUILD SUCCEEDED
+(P2-T2 g3-regression.log §3/3). RollingCaptureKitTests execute on macOS via
+SwiftPM only. Rebuilding the simulator would re-verify unchanged inputs.
+
+G3 SUMMARY: suite 463/463 (RollingCaptureKitTests 78/78, R0llingTests 385/385,
+0 failures); guards 5/5 exit 0; sim build skipped with justification (no app/package changes).

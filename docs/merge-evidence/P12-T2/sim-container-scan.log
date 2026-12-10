@@ -1,0 +1,50 @@
+# P12-T2 · Simulator container inspection log (DEV-3: VM-only; disposable instance)
+
+Date: 2026-12-09 ~23:45–23:52 EET · Host: macOS (Apple Silicon) · Xcode 27.2 (DEV-1 DEVELOPER_DIR)
+
+## Artifact freshness verification (reuse of build-sim-ud12, per dispatch allowance)
+- Artifact: `build-sim-ud12/Debug-iphonesimulator/R0llingApp.app` (mtime Dec 9 23:15, post-UD-1/2).
+- Embedded Info.plist vs Sources (plutil -p): `visionbridge` scheme PRESENT ✓ ·
+  ATS = `NSAllowsLocalNetworking=true` ONLY (no arbitrary loads / no domain exceptions) ✓ ·
+  UIBackgroundModes = bluetooth-central, bluetooth-peripheral, external-accessory (NO `audio`) ✓.
+- Embedded entitlements in artifact: EMPTY dict (ad-hoc simulator signing does not embed the
+  HealthKit entitlement; source `Apps/R0llingApp/R0llingApp.entitlements` declares
+  `com.apple.developer.healthkit=true` and project.yml wires CODE_SIGN_ENTITLEMENTS — source is
+  authoritative; artifact observation noted, not a source finding).
+
+## Disposable simulator lifecycle (all commands exit 0 unless noted)
+1. `xcrun simctl create P12T2-probe com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-27-2`
+   → FE5896A4-238B-4388-8421-89D56DE8DAB8 (fresh device — no other task's state touched)
+2. `xcrun simctl boot P12T2-probe` + `bootstatus -b` → Finished, exit 0
+3. `xcrun simctl install P12T2-probe <artifact>` → exit 0
+4. `xcrun simctl launch P12T2-probe com.personal.r0lling` → PID 35440, exit 0 (ran ~8s; no new
+   crash report — the only R0llingApp .ips in DiagnosticReports is 2026-12-09 03:31, STALE from a
+   predecessor task, not attributable to this run)
+5. `xcrun simctl terminate` → exit 0
+
+## Container scan (`simctl get_app_container … data` → CF7A0D64-…-F767EE802F75)
+| Path | Observation | Security relevance |
+|---|---|---|
+| `Library/Preferences/` | **EMPTY** (directory exists, 0 files) | NO UserDefaults writes on first launch → zero secrets in defaults at runtime for a fresh install. App writes defaults only on user action (settings/modes/pairing) |
+| `Documents/R0lling/ObsidianVault/` | empty dir created on first launch | plaintext-export path scaffold; no content yet (P12-T5 data-at-rest scope) |
+| `tmp/` | empty | no temp leakage on first launch |
+| `Library/com.personal.r0lling.acdc.constellation.deviceuuidstore` | `{}` (empty JSON) | Meta DAT SDK device-UUID store; nothing written (DAT unconfigured) |
+| `Library/com.personal.r0lling.acdc.constellation.transportstore.btc` | present (SDK internal) | Meta DAT SDK transport store; binary, no first-party secrets expected |
+| `Library/Caches/MetaWearablesDAT/Logs/MetaWearablesDAT.log` | 1 line: ACDC manifest "signedcontent not found" error (Greek) | `grep -ciE "token\|bearer\|secret\|key="` → **0 matches** |
+| `Library/Saved Application State/…/data.data` (×2) | scene-restoration blobs | `strings \| grep -icE "token\|bearer\|secret\|apikey\|password"` → **0/0 matches** |
+| `Library/SplashBoard/Snapshots/*.ktx` | system launch-screen images | OS splash, not app UI content |
+| `Library/Application Support/` | ABSENT | journal_v1.json created lazily on first journal write (none on fresh launch) |
+| Keychain DB (device-level `…/data/Library/Keychains/keychain-2-debug.db`) | simulator infra present | no app-level Keychain writes expected on first launch (source: token saved ONLY via pairing/save paths — none exercised) |
+
+## Verdict for runtime items
+- **Secrets in UserDefaults (runtime):** CLEAN — empty Preferences on fresh launch; source audit
+  confirms only non-secret keys are ever written (see report item 3).
+- **Saved-state / caches:** no secret-pattern matches.
+- **No crashes, no stray temp files, no journal content on disk** for a fresh install.
+
+## Cleanup (verified)
+- `xcrun simctl shutdown P12T2-probe` → exit 0
+- `xcrun simctl delete P12T2-probe` → exit 0
+- `xcrun simctl list devices | grep -c "P12T2-probe"` → **0** (grep exit 1 = no match = device gone)
+- Pre-existing booted sims (iPhone 17 EAE185CF…, iPhone 17e, iPhone 18 Pro Max — predecessor
+  leftovers) NOT touched.

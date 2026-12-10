@@ -30,7 +30,9 @@ public struct ZettelkastenChipStripView: View {
                     .foregroundColor(R0llingTheme.accentLavender)
                     .font(.system(size: 12))
                 Text("ZETTELKASTEN CONNECTIONS")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    // F-P10T5-03 (UD-3): same-class site as the QA-listed :420 status label
+                    // (identical legacy string) — converted for a coherent file-wide pin.
+                    .font(.caption2.weight(.bold).monospaced())
                     .foregroundColor(R0llingTheme.accentLavender)
             }
 
@@ -43,10 +45,10 @@ public struct ZettelkastenChipStripView: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Text("[[\(item.targetNoteTitle)]]")
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.caption.weight(.medium)) // F-P10T5-03 (UD-3)
                                     .foregroundColor(R0llingTheme.textPrimary)
                                 Text("\(Int(item.similarityScore * 100))%")
-                                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                    .font(.caption2.weight(.bold).monospaced()) // F-P10T5-03 (UD-3)
                                     .foregroundColor(R0llingTheme.accentCyan)
                             }
                             .padding(.horizontal, 10)
@@ -329,10 +331,11 @@ public struct DeepWorkSentinelCard: View {
 
                     VStack(spacing: 2) {
                         Text(String(format: "%02d:%02d", remaining / 60, remaining % 60))
-                            .font(.system(size: 22, weight: .bold, design: .monospaced))
+                            // F-P10T5-03 (UD-3): timer digits keep monospaced identity.
+                            .font(.title2.weight(.bold).monospaced())
                             .foregroundColor(R0llingTheme.textPrimary)
                         Text("DEEP WORK")
-                            .font(.system(size: 9, weight: .bold, design: .monospaced))
+                            .font(.caption2.weight(.bold).monospaced()) // F-P10T5-03 (UD-3)
                             .foregroundColor(R0llingTheme.accentLavender)
                     }
                 }
@@ -356,7 +359,7 @@ public struct DeepWorkSentinelCard: View {
                 }
             } else {
                 Text("Συνεδρία εστίασης 25 λεπτών")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.footnote.weight(.medium)) // F-P10T5-03 (UD-3)
                     .foregroundColor(R0llingTheme.textSecondary)
             }
 
@@ -365,7 +368,7 @@ public struct DeepWorkSentinelCard: View {
                 R0llingTheme.triggerHapticFeedback()
             } label: {
                 Text(appState.deepWorkEndsAt != nil ? "Ολοκλήρωση Συνεδρίας" : "Έναρξη Εστίασης")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.caption.weight(.semibold)) // F-P10T5-03 (UD-3)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(R0llingTheme.bgElevated)
@@ -417,7 +420,7 @@ public struct BinauralSynthesizerCardView: View {
                     .foregroundColor(R0llingTheme.textPrimary)
                 Spacer()
                 Text(isPlaying ? "ΑΝΑΠΑΡΑΓΩΓΗ" : "ΠΑΥΣΗ")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(.caption2.weight(.bold).monospaced()) // F-P10T5-03 (UD-3)
                     .foregroundColor(isPlaying ? R0llingTheme.accentCyan : R0llingTheme.textSecondary)
             }
 

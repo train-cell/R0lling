@@ -1,0 +1,12 @@
+[PASS] PRE1 bundle manifest is schema v2
+[PASS] PRE2 bundle carries per-file mediaHashes
+[PASS] PRE3 bundle carries integrity.json sidecar
+[PASS] T1 same-size media byte-flip REJECTED (F-P12T5-1 fixed)
+[PASS] T1b tampered bytes NOT installed
+[PASS] T2 truncated manifest fails closed (typed backupInvalidManifest)
+[PASS] T3 manifest content injection REJECTED (F-P12T5-1 fixed)
+[PASS] T3b injected content NOT imported
+[PASS] T4 missing media fails closed (typed backup error)
+[PASS] T5 v1 downgrade restores (read-compat, warn-if-absent)
+[PASS] T6 v2-without-sidecar fails closed (typed backupInvalidManifest)
+ALL PASS

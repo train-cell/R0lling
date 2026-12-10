@@ -1,0 +1,32 @@
+# P3-T1 G2 TDD — RED capture
+# Date: 2026-12-08T22:40:08Z
+# Command: swift build --target R0llingTests --scratch-path .build-p3t1 (fresh compile of the test target)
+# Note: isolated target build used because the parallel P5-T1 agent's in-flight red-phase
+#       Tests/RollingCaptureKitTests/TransportTests.swift (BridgeMessageParser not yet defined)
+#       breaks the full --build-tests graph. All errors below are in MetaGlassesLiveAdapterTests.swift
+#       (types not implemented yet = expected red). R0lling + RollingCaptureKit sources compile clean.
+
+Tests/R0llingTests/MetaGlassesLiveAdapterTests.swift:28:47: error: cannot find type 'LiveGlassesTransport' in scope
+    |                                               `- error: cannot find type 'LiveGlassesTransport' in scope
+Tests/R0llingTests/MetaGlassesLiveAdapterTests.swift:50:21: error: cannot find 'LiveGlassesTelemetry' in scope
+    |                     `- error: cannot find 'LiveGlassesTelemetry' in scope
+Tests/R0llingTests/MetaGlassesLiveAdapterTests.swift:161:70: error: cannot find type 'LiveGlassesTransport' in scope
+    |                                                                      `- error: cannot find type 'LiveGlassesTransport' in scope
+error: Build failed
+EXIT_CODE: 1
+# Note: the FIRST fresh compile of this file additionally reported
+# "cannot find 'LiveMetaGlassesAdapter' in scope" (x3) and "cannot find 'GlassesAdapterFactory'
+# in scope" (x2); incremental retries batch diagnostics differently. The red is identical:
+# every error is a missing P3-T1 type in MetaGlassesLiveAdapterTests.swift, exit 1.
+
+# ─── GREEN (after implementation) ───
+# Date: 2026-12-08T22:49:44Z
+# Command: swift test --filter MetaGlassesLiveAdapterTests --scratch-path .build-p3t1
+# Result:
+Test Suite 'MetaGlassesLiveAdapterTests' started at 2026-12-09 00:49:10.305.
+Test Suite 'MetaGlassesLiveAdapterTests' passed at 2026-12-09 00:49:10.955.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.649 (0.650) seconds
+# EXIT_CODE: 0
+# Implemented: Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift (seam + actor),
+#   Sources/R0lling/Glasses/GlassesAdapterFactory.swift, Sources/RollingCaptureKit/DAT/
+#   LiveGlassesAvailability.swift, RayBanManager.swift additive deviceName property.

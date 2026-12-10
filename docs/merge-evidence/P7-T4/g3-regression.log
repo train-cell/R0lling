@@ -1,0 +1,55 @@
+================================================================================
+G3 REGRESSION — P7-T4 (baseline d42c923 P8-T4 + P7-T4 owned delta ONLY)
+================================================================================
+
+STATE NOTE: main tree carries OTHER agents' in-flight uncommitted work (P7-T3:
+MealNutritionVisionLogger.swift + AppState.swift + untracked VisionNotesNutritionTests
+.swift — transiently broken compile at task start, 98 errors, zero in P7-T4 files).
+P8-T4 COMMITTED mid-task (d42c923, baseline 856/856). G3 therefore ran on a clean
+isolated baseline: git archive d42c923 (read-only, R1) + the single P7-T4 delta file
+Tests/R0llingTests/BackupCorruptionRoundTripTests.swift. P7-T4 production delta: NONE
+(engine already fail-closed; Obsidian format already byte-stable — proven, not changed).
+
+Full suite: swift test --scratch-path .build-p7t4-g3  (DEVELOPER_DIR per DEV-1)
+Result: RollingCaptureKitTests 304/304 + R0llingTests 561/561 = 865/865, EXIT=0
+R0lling breakdown: 552 committed baseline (P8-T4 d42c923) + 9 P7-T4 new tests.
+Test Case passed lines: 865 · failed lines: 0 · 'All tests' passed.
+
+Guards (isolated baseline copy, each exit 0):
+  python3 verification/verify_all_subsystems.py -> EXIT=0
+  python3 verification/verify_assistant_chat_context.py -> EXIT=0
+  python3 verification/verify_theme_apple_meta_compliance.py -> EXIT=0
+  python3 verification/verify_transcript_keyword_tagging.py -> EXIT=0
+  python3 verification/verify_ui_source_contracts.py -> EXIT=0
+
+--- SUITE SUMMARY LINES ---
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.409 (1.424) seconds
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.409 (1.429) seconds
+	 Executed 561 tests, with 0 failures (0 unexpected) in 22.587 (22.616) seconds
+	 Executed 561 tests, with 0 failures (0 unexpected) in 22.587 (22.621) seconds
+Test Suite 'All tests' passed at 2026-12-09 13:42:58.948.
+Test Suite 'All tests' passed at 2026-12-09 13:43:22.075.
+--- P7-T4 TEST CASES IN FULL SUITE ---
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testCorruptedManifestVariantsFailClosedWithoutTouchingExistingData]' passed (0.046 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testDirectoryAtBundledMediaPathFailsClosedWithoutOverwrite]' passed (0.015 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianCanvasGoldenFormatUnchanged]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testObsidianDailyNoteGoldenFormatUnchanged]' passed (0.017 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testP7T1CaptureEntriesRoundTripByteIdenticalWithEntrySourceMetadata]' passed (0.033 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testRichMetadataEntryRoundTripsWithFullFieldFidelity]' passed (0.029 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testStaleBackupDoesNotOverwriteExistingEntryAndAddsNewEntries]' passed (0.029 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testTruncatedBundledMediaFailsClosedTypedErrorNoSilentLoss]' passed (0.015 seconds).
+Test Case '-[R0llingTests.BackupCorruptionRoundTripTests testZeroByteBundledMediaFailsClosedWithoutOverwrite]' passed (0.016 seconds).
+Test Suite 'BackupCorruptionRoundTripTests' passed at 2026-12-09 13:43:03.420.
+================================================================================
+
+--- FINAL-STATE RETRY (task instruction: retry at end state — tree healed) ---
+P7-T3 COMMITTED mid-run (6092444) + phase-P8 parity sweep (b8a9870); main tree clean
+of in-flight work. Re-ran on git archive b8a9870 + the single P7-T4 delta file:
+swift test --scratch-path .build-p7t4-final (isolated copy, DEV-1 toolchain)
+Result: RollingCaptureKitTests 304/304 + R0llingTests 566/566 = 870/870, EXIT=0
+R0lling breakdown: 557 committed baseline (P7-T3) + 9 P7-T4 new tests.
+Test Case passed lines: 870 · failed lines: 0 · 'All tests' passed.
+P7-T4 tests in full suite: 9/9 passed. Pre-existing BackupRestoreTests +
+ObsidianBridgeTests: 0 failures (R8 preservation).
+Guards on final-state copy: 5/5 EXIT=0 (guard-final-*.logs).
+================================================================================

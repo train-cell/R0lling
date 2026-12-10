@@ -1,0 +1,27 @@
+[PASS] restore reports 2 entries
+[PASS] restore reports 2 media files
+[PASS] expected.json has 2 entries
+[PASS] target journal holds 2 entries
+[PASS] entry F5BC3993-951D-42A4-A20C-89CA874A7EEE content+source preserved
+[PASS] entry F5BC3993-951D-42A4-A20C-89CA874A7EEE timestamp preserved (on-disk resolution)
+[PASS] entry F5BC3993-951D-42A4-A20C-89CA874A7EEE timeZone preserved
+[PASS] entry F5BC3993-951D-42A4-A20C-89CA874A7EEE attachment count
+[PASS] entry 7B8242D7-3317-463F-928E-140F5F54ADEE content+source preserved
+[PASS] entry 7B8242D7-3317-463F-928E-140F5F54ADEE timestamp preserved (on-disk resolution)
+[PASS] entry 7B8242D7-3317-463F-928E-140F5F54ADEE timeZone preserved
+[PASS] entry 7B8242D7-3317-463F-928E-140F5F54ADEE attachment count
+[PASS] attachment 0 path+name preserved
+[PASS] attachment 0 bytes identical (Photos/182F781E-7F77-476D-A71B-6611027CFF4F.jpg)
+[PASS] attachment 1 path+name preserved
+[PASS] attachment 1 bytes identical (Photos/A3BCFA48-63C6-4480-A772-28D6E6C58458.jpg)
+[PASS] corrupted manifest fails closed (typed backup error)
+[PASS] pre-existing journal bytes untouched after corrupted restore
+[PASS] pre-existing entry count unchanged (no overwrite, no partial insert)
+[PASS] no staged restore leftovers
+[PASS] obsidian export reports no conflict
+[PASS] note path layout YYYY/MM/YYYY-MM-DD.md
+[PASS] frontmatter block present
+[PASS] managed block markers present
+[PASS] entry heading with time present
+[PASS] attachment links resolve to byte-identical vault files
+PROBE RESULT: ALL PASS

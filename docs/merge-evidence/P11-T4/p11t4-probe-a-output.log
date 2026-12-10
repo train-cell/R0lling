@@ -1,0 +1,14 @@
+[1] bridge launched pid=5110 port=18800 (R14 disposable; :18790 untouched)
+[2] /health 200 OK
+[3] /message wrong-token → HTTP 401 (expect 401)
+[4] /message marker turn → HTTP 200 (expect 204)
+[5] /activity → HTTP 200; marker text present in activity ring: False
+[6] /token loopback → HTTP 200; served dummy token: True (by-design localhost endpoint)
+[7] temp dir /var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-3p2o1crq mode=0o700 (expect 0o700) → PASS
+[8] bridge terminated rc=0
+[9] temp dirs after shutdown: NONE (rmtree cleanup verified)
+[10] stderr log scan: dummy-token hits=0 (expect 0), wrong-token hits=0 (expect 0), marker hits=1
+      log line: 2026-12-09 16:06:33,428 INFO [vision-bridge] Turn start id=p11t4-probe-1 source=iphone has_image=False img_kb=0.0 text='P11T4SYNTHETICMARKER email probe@probe.invalid phone 5550199'
+[11] VERDICT token-in-logs: CLEAN
+[12] VERDICT transcript-in-logs: FINDING: transcript content in bridge logs
+[13] VERDICT activity-ring carries transcript fragments: False

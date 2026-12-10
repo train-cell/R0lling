@@ -1,0 +1,1285 @@
+Fetching https://github.com/facebook/meta-wearables-dat-ios from cache
+Fetched https://github.com/facebook/meta-wearables-dat-ios from cache (0.60s)
+Computing version for https://github.com/facebook/meta-wearables-dat-ios
+Computed https://github.com/facebook/meta-wearables-dat-ios at 1.0.1 (0.96s)
+Creating working copy for https://github.com/facebook/meta-wearables-dat-ios
+Working copy of https://github.com/facebook/meta-wearables-dat-ios resolved at 1.0.1
+Building for debugging...
+[Planning deferred tasks]
+[28 / 52]
+[29 / 53] R0lling
+[40 / 163]
+[51 / 163]
+[54 / 163]
+[62 / 163]
+[67 / 163]
+[73 / 163]
+[78 / 163]
+[79 / 163]
+[97 / 163]
+[100 / 163]
+[107 / 163]
+[112 / 163]
+[113 / 163]
+[115 / 163]
+[119 / 163]
+[139 / 163] R0lling
+[140 / 163] R0lling
+[147 / 163] R0lling
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Core/HealthKitService.swift:188:30: [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+[0;36m158 |[0;0m                 limit: HKObjectQueryNoLimit,
+[0;36m159 |[0;0m                 sortDescriptors: nil
+[0;36m160 |[0;0m             ) { _, samples, error in
+    [0;36m|[0;0m               |- [1;39mnote: [1;39m'self' implicitly strongly captured here[0;0m
+    [0;36m|[0;0m               `- [1;39mnote: [1;39madd 'self' as a capture list item to silence[0;0m
+[0;36m161 |[0;0m                 guard error == nil else {
+[0;36m162 |[0;0m                     continuation.resume(returning: HealthKitSleepQueryResult(reading: nil, didFailQuery: true))
+    [0;36m:[0;0m
+[0;36m186 |[0;0m                 }
+[0;36m187 |[0;0m 
+[0;36m188 |[0;0m                 Task { [weak self] in
+    [0;36m|[0;0m                              |- [1;33mwarning: [1;39m'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture\ImplicitStrongCapture]8;;\]
+    [0;36m|[0;0m                              `- [1;39mnote: [1;39mexplicitly assign the capture list item to silence[0;0m
+[0;36m189 |[0;0m                     guard let self else {
+[0;36m190 |[0;0m                         continuation.resume(returning: HealthKitSleepQueryResult(reading: nil, didFailQuery: false))
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Experimental/ClipWatermarkExporter.swift:221:28: [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m219 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m220 |[0;0m                 exporter.exportAsynchronously {
+[0;36m221 |[0;0m                     switch exporter.status {
+    [0;36m|[0;0m                            `- [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m222 |[0;0m                     case .completed:
+[0;36m223 |[0;0m                         continuation.resume()
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/AVFoundation.framework/Headers/AVAssetExportSession.h:191:12: [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m189 |[0;0m NS_SWIFT_NONSENDABLE
+[0;36m190 |[0;0m API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
+[0;36m191 |[0;0m @interface AVAssetExportSession : NSObject
+    [0;36m|[0;0m            `- [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m192 |[0;0m {
+[0;36m193 |[0;0m @private
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Experimental/ClipWatermarkExporter.swift:218:19: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m216 |[0;0m 
+[0;36m217 |[0;0m     private static func export(_ exporter: AVAssetExportSession) async throws {
+[0;36m218 |[0;0m         try await withTaskCancellationHandler {
+    [0;36m|[0;0m                   `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m219 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m220 |[0;0m                 exporter.exportAsynchronously {
+    [0;36m:[0;0m
+[0;36m236 |[0;0m             }
+[0;36m237 |[0;0m         } onCancel: {
+[0;36m238 |[0;0m             exporter.cancelExport()
+    [0;36m|[0;0m                      `- [1;39mnote: [1;39mclosure captures 'exporter' which is accessible to code in the current isolation context[0;0m
+[0;36m239 |[0;0m         }
+[0;36m240 |[0;0m     }
+
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/H264AnnexBRemuxer.swift:325:21: [1;33mwarning: [1;39mvariable 'pointers' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m323 |[0;0m                     return -1
+[0;36m324 |[0;0m                 }
+[0;36m325 |[0;0m                 var pointers: [UnsafePointer<UInt8>] = [spsBase, ppsBase]
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mvariable 'pointers' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m326 |[0;0m                 var sizes: [Int] = [sps.count, pps.count]
+[0;36m327 |[0;0m                 return pointers.withUnsafeBufferPointer { pointerBuffer in
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/H264AnnexBRemuxer.swift:326:21: [1;33mwarning: [1;39mvariable 'sizes' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m324 |[0;0m                 }
+[0;36m325 |[0;0m                 var pointers: [UnsafePointer<UInt8>] = [spsBase, ppsBase]
+[0;36m326 |[0;0m                 var sizes: [Int] = [sps.count, pps.count]
+    [0;36m|[0;0m                     `- [1;33mwarning: [1;39mvariable 'sizes' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m327 |[0;0m                 return pointers.withUnsafeBufferPointer { pointerBuffer in
+[0;36m328 |[0;0m                     sizes.withUnsafeBufferPointer { sizeBuffer in
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/HighlightReelMuxer.swift:71:37: [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m69 |[0;0m 
+ [0;36m70 |[0;0m             let asset = AVURLAsset(url: fileURL)
+ [0;36m71 |[0;0m             let videoTracks = asset.tracks(withMediaType: .video)
+    [0;36m|[0;0m                                     `- [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m72 |[0;0m             guard let sourceVideo = videoTracks.first else {
+ [0;36m73 |[0;0m                 throw NSError(domain: "R0lling.HighlightReel", code: 3110, userInfo: [
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/HighlightReelMuxer.swift:78:41: [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m76 |[0;0m             }
+ [0;36m77 |[0;0m 
+ [0;36m78 |[0;0m             let timeRange = sourceVideo.timeRange
+    [0;36m|[0;0m                                         `- [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m79 |[0;0m             guard timeRange.isValid && timeRange.duration.isNumeric && timeRange.duration.seconds > 0 else {
+ [0;36m80 |[0;0m                 throw NSError(domain: "R0lling.HighlightReel", code: 3111, userInfo: [
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/HighlightReelMuxer.swift:87:40: [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m85 |[0;0m             try compositionVideo.insertTimeRange(timeRange, of: sourceVideo, at: cursor)
+ [0;36m86 |[0;0m 
+ [0;36m87 |[0;0m             if let sourceAudio = asset.tracks(withMediaType: .audio).first {
+    [0;36m|[0;0m                                        `- [1;33mwarning: [1;39m'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m88 |[0;0m                 let audioRange = CMTimeRangeGetIntersection(timeRange, otherRange: sourceAudio.timeRange)
+ [0;36m89 |[0;0m                 guard audioRange.isValid && audioRange.duration.isNumeric && audioRange.duration.seconds > 0 else {
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/HighlightReelMuxer.swift:88:96: [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m86 |[0;0m 
+ [0;36m87 |[0;0m             if let sourceAudio = asset.tracks(withMediaType: .audio).first {
+ [0;36m88 |[0;0m                 let audioRange = CMTimeRangeGetIntersection(timeRange, otherRange: sourceAudio.timeRange)
+    [0;36m|[0;0m                                                                                                `- [1;33mwarning: [1;39m'timeRange' was deprecated in macOS 13.0: Use load(.timeRange) instead[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+ [0;36m89 |[0;0m                 guard audioRange.isValid && audioRange.duration.isNumeric && audioRange.duration.seconds > 0 else {
+ [0;36m90 |[0;0m                     throw NSError(domain: "R0lling.HighlightReel", code: 3112, userInfo: [
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/HighlightReelMuxer.swift:187:28: [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m185 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m186 |[0;0m                 exporter.exportAsynchronously {
+[0;36m187 |[0;0m                     switch exporter.status {
+    [0;36m|[0;0m                            `- [1;33mwarning: [1;39mcapture of 'exporter' with non-Sendable type 'AVAssetExportSession' in a '@Sendable' closure[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures\SendableClosureCaptures]8;;\]
+[0;36m188 |[0;0m                     case .completed:
+[0;36m189 |[0;0m                         continuation.resume()
+
+~/Downloads/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/AVFoundation.framework/Headers/AVAssetExportSession.h:191:12: [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m189 |[0;0m NS_SWIFT_NONSENDABLE
+[0;36m190 |[0;0m API_AVAILABLE(macos(10.7), ios(4.0), tvos(9.0), visionos(1.0)) API_UNAVAILABLE(watchos)
+[0;36m191 |[0;0m @interface AVAssetExportSession : NSObject
+    [0;36m|[0;0m            `- [1;39mnote: [1;39mclass 'AVAssetExportSession' does not conform to the 'Sendable' protocol[0;0m
+[0;36m192 |[0;0m {
+[0;36m193 |[0;0m @private
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/Buffer/HighlightReelMuxer.swift:184:19: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between 'self'-isolated code and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m182 |[0;0m     /// Async wrapper για AVAssetExportSession (iOS 17+ / macOS compatible).
+[0;36m183 |[0;0m     private func exportSession(_ exporter: AVAssetExportSession) async throws {
+[0;36m184 |[0;0m         try await withTaskCancellationHandler {
+    [0;36m|[0;0m                   `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between 'self'-isolated code and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m185 |[0;0m             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+[0;36m186 |[0;0m                 exporter.exportAsynchronously {
+    [0;36m:[0;0m
+[0;36m209 |[0;0m             }
+[0;36m210 |[0;0m         } onCancel: {
+[0;36m211 |[0;0m             exporter.cancelExport()
+    [0;36m|[0;0m                      `- [1;39mnote: [1;39mclosure captures 'self'-isolated 'exporter'[0;0m
+[0;36m212 |[0;0m         }
+[0;36m213 |[0;0m     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/AssistantView.swift:125:26: [1;33mwarning: [1;39mconformance of underlying type of 'some View' to protocol 'View' may be isolated and cannot be passed to main actor-isolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+[0;36m123 |[0;0m                         .padding(.vertical, 8)
+[0;36m124 |[0;0m                         .frame(minHeight: 44)
+[0;36m125 |[0;0m                         .r0llingBevelCapsule(fillColor: R0llingTheme.bgElevated)
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mconformance of underlying type of 'some View' to protocol 'View' may be isolated and cannot be passed to main actor-isolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+[0;36m126 |[0;0m                     }
+[0;36m127 |[0;0m                     .onChange(of: selectedVisionPhoto) { _, item in
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/AssistantView.swift:125:26: [1;33mwarning: [1;39mcall to main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m123 |[0;0m                         .padding(.vertical, 8)
+[0;36m124 |[0;0m                         .frame(minHeight: 44)
+[0;36m125 |[0;0m                         .r0llingBevelCapsule(fillColor: R0llingTheme.bgElevated)
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mcall to main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m126 |[0;0m                     }
+[0;36m127 |[0;0m                     .onChange(of: selectedVisionPhoto) { _, item in
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/Theme.swift:306:17: [1;39mnote: [1;39mcalls to instance method 'r0llingBevelCapsule(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m304 |[0;0m     }
+[0;36m305 |[0;0m 
+[0;36m306 |[0;0m     public func r0llingBevelCapsule(fillColor: Color = R0llingTheme.heroCardFill) -> some View {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mcalls to instance method 'r0llingBevelCapsule(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m307 |[0;0m         self.modifier(R0llingBevelCapsuleModifier(fillColor: fillColor))
+[0;36m308 |[0;0m     }
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/AssistantView.swift:125:26: [1;33mwarning: [1;39mnon-Sendable 'some View'-typed result can not be returned from main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' to nonisolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\]
+[0;36m123 |[0;0m                         .padding(.vertical, 8)
+[0;36m124 |[0;0m                         .frame(minHeight: 44)
+[0;36m125 |[0;0m                         .r0llingBevelCapsule(fillColor: R0llingTheme.bgElevated)
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mnon-Sendable 'some View'-typed result can not be returned from main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' to nonisolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\]
+[0;36m126 |[0;0m                     }
+[0;36m127 |[0;0m                     .onChange(of: selectedVisionPhoto) { _, item in
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#IsolatedConformances]: <https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/PhotosMediaPicker.swift:90:22: [1;33mwarning: [1;39mconformance of underlying type of 'some View' to protocol 'View' may be isolated and cannot be passed to main actor-isolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+ [0;36m88 |[0;0m                     .foregroundColor(isDisabled ? R0llingTheme.textMuted : R0llingTheme.bevelCyan)
+ [0;36m89 |[0;0m                     .frame(width: 44, height: 44)
+ [0;36m90 |[0;0m                     .r0llingBevelCapsule(fillColor: R0llingTheme.bgElevated)
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mconformance of underlying type of 'some View' to protocol 'View' may be isolated and cannot be passed to main actor-isolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances\IsolatedConformances]8;;\]
+ [0;36m91 |[0;0m             }
+ [0;36m92 |[0;0m             .disabled(isDisabled)
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/PhotosMediaPicker.swift:90:22: [1;33mwarning: [1;39mcall to main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m88 |[0;0m                     .foregroundColor(isDisabled ? R0llingTheme.textMuted : R0llingTheme.bevelCyan)
+ [0;36m89 |[0;0m                     .frame(width: 44, height: 44)
+ [0;36m90 |[0;0m                     .r0llingBevelCapsule(fillColor: R0llingTheme.bgElevated)
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mcall to main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+ [0;36m91 |[0;0m             }
+ [0;36m92 |[0;0m             .disabled(isDisabled)
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/Theme.swift:306:17: [1;39mnote: [1;39mcalls to instance method 'r0llingBevelCapsule(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m304 |[0;0m     }
+[0;36m305 |[0;0m 
+[0;36m306 |[0;0m     public func r0llingBevelCapsule(fillColor: Color = R0llingTheme.heroCardFill) -> some View {
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39mcalls to instance method 'r0llingBevelCapsule(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m307 |[0;0m         self.modifier(R0llingBevelCapsuleModifier(fillColor: fillColor))
+[0;36m308 |[0;0m     }
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/PhotosMediaPicker.swift:183:38: [1;33mwarning: [1;39mresult of call to 'validatePhotosStagingSource(at:availableBytes:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m181 |[0;0m                 forKeys: [.volumeAvailableCapacityForImportantUsageKey]
+[0;36m182 |[0;0m             ).volumeAvailableCapacityForImportantUsage) ?? 0
+[0;36m183 |[0;0m             try MediaImportPreflight.validatePhotosStagingSource(
+    [0;36m|[0;0m                                      `- [1;33mwarning: [1;39mresult of call to 'validatePhotosStagingSource(at:availableBytes:)' is unused[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/no-usage\NoUsage]8;;\]
+[0;36m184 |[0;0m                 at: sourceURL,
+[0;36m185 |[0;0m                 availableBytes: availableBytes
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/PhotosMediaPicker.swift:90:22: [1;33mwarning: [1;39mnon-Sendable 'some View'-typed result can not be returned from main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' to nonisolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\]
+ [0;36m88 |[0;0m                     .foregroundColor(isDisabled ? R0llingTheme.textMuted : R0llingTheme.bevelCyan)
+ [0;36m89 |[0;0m                     .frame(width: 44, height: 44)
+ [0;36m90 |[0;0m                     .r0llingBevelCapsule(fillColor: R0llingTheme.bgElevated)
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39mnon-Sendable 'some View'-typed result can not be returned from main actor-isolated instance method 'r0llingBevelCapsule(fillColor:)' to nonisolated context; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\]
+ [0;36m91 |[0;0m             }
+ [0;36m92 |[0;0m             .disabled(isDisabled)
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#IsolatedConformances]: <https://docs.swift.org/compiler/documentation/diagnostics/isolated-conformances>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Sources/R0lling/UI/SovereignOSComponents.swift:174:9: [1;33mwarning: [1;39mapplication of result builder 'ViewBuilder' disabled by explicit 'return' statement[0;0m
+ [0;36m163 |[0;0m     }
+ [0;36m164 |[0;0m 
+ [0;36m165 |[0;0m     @ViewBuilder
+     [0;36m|[0;0m     `- [1;39mnote: [1;39mremove the attribute to explicitly disable the result builder[0;0m
+ [0;36m166 |[0;0m     private func metricRings(for displayedScore: CognitiveTelemetryScore) -> some View {
+ [0;36m167 |[0;0m         let compact = dynamicTypeSize.isAccessibilitySize || (cardWidth > 0 && cardWidth < 340)
+     [0;36m:[0;0m
+ [0;36m172 |[0;0m         let readinessProgress = Double(displayedScore.readinessPercent ?? 0) / 100
+ [0;36m173 |[0;0m 
+ [0;36m174 |[0;0m         return Group {
+     [0;36m|[0;0m         |- [1;33mwarning: [1;39mapplication of result builder 'ViewBuilder' disabled by explicit 'return' statement[0;0m
+     [0;36m|[0;0m         `- [1;39mnote: [1;39mremove 'return' statements to apply the result builder[0;0m
+ [0;36m175 |[0;0m             if compact {
+ [0;36m176 |[0;0m                 VStack(spacing: 8) {
+[153 / 164] R0llingTests-product
+[157 / 188]
+[158 / 188]
+[177 / 188] R0llingTests-product
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/TranscriptKeywordTaggerTests.swift:38:22: [1;33mwarning: [1;39m'VoiceEmotionAnalyzer' is deprecated: renamed to 'TranscriptKeywordTagger'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m36 |[0;0m 
+[0;36m37 |[0;0m     func testLegacyVoiceEmotionAPIRemainsSourceCompatible() {
+[0;36m38 |[0;0m         let legacy = VoiceEmotionAnalyzer()
+   [0;36m|[0;0m                      |- [1;33mwarning: [1;39m'VoiceEmotionAnalyzer' is deprecated: renamed to 'TranscriptKeywordTagger'[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+   [0;36m|[0;0m                      `- [1;39mnote: [1;39muse 'TranscriptKeywordTagger' instead[0;0m
+[0;36m39 |[0;0m         XCTAssertEqual(
+[0;36m40 |[0;0m             legacy.analyzeTranscript(text: "urgent", durationSeconds: 2),
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/TranscriptKeywordTaggerTests.swift:40:20: [1;33mwarning: [1;39m'analyzeTranscript(text:durationSeconds:)' is deprecated: Use detectCues(in:); this is transcript keyword tagging, not voice-emotion analysis.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m38 |[0;0m         let legacy = VoiceEmotionAnalyzer()
+[0;36m39 |[0;0m         XCTAssertEqual(
+[0;36m40 |[0;0m             legacy.analyzeTranscript(text: "urgent", durationSeconds: 2),
+   [0;36m|[0;0m                    `- [1;33mwarning: [1;39m'analyzeTranscript(text:durationSeconds:)' is deprecated: Use detectCues(in:); this is transcript keyword tagging, not voice-emotion analysis.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m41 |[0;0m             ["κείμενο: επείγον"]
+[0;36m42 |[0;0m         )
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/UIWorkflowIntegrationTests.swift:55:13: [1;33mwarning: [1;39mvariable 'savedEntry' was written to, but never read[0;0m
+ [0;36m53 |[0;0m         )
+ [0;36m54 |[0;0m 
+ [0;36m55 |[0;0m         var savedEntry: JournalEntry?
+    [0;36m|[0;0m             `- [1;33mwarning: [1;39mvariable 'savedEntry' was written to, but never read[0;0m
+ [0;36m56 |[0;0m         let editor = EntryEditorSheet(
+ [0;36m57 |[0;0m             entry: entry,
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[182 / 188] R0llingTests-product
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/SovereignOSFeaturesTests.swift:226:22: [1;33mwarning: [1;39m'DecisionJournalEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product decision records.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m224 |[0;0m 
+[0;36m225 |[0;0m     func testDecisionJournalEngine() async {
+[0;36m226 |[0;0m         let engine = DecisionJournalEngine()
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39m'DecisionJournalEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product decision records.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m227 |[0;0m         let pastDate = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+[0;36m228 |[0;0m         let record = DecisionRecord(
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/SovereignOSFeaturesTests.swift:348:22: [1;33mwarning: [1;39m'FutureLetterboxEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product future letters.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m346 |[0;0m 
+[0;36m347 |[0;0m     func testFutureLetterboxEngine() async {
+[0;36m348 |[0;0m         let engine = FutureLetterboxEngine()
+    [0;36m|[0;0m                      `- [1;33mwarning: [1;39m'FutureLetterboxEngine' is deprecated: In-memory legacy helper; use EncryptedDiaryStore for product future letters.[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration\DeprecatedDeclaration]8;;\]
+[0;36m349 |[0;0m         let futureDate = Calendar.current.date(byAdding: .day, value: 30, to: Date())!
+[0;36m350 |[0;0m         let letter = SealedLetter(titleHint: "Γράμμα στα 30 μου", unlockDate: futureDate, payloadText: "Μείνε πιστός στις αξίες σου.")
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/BevelInspiredThemeTests.swift:28:70: [1;33mwarning: [1;39mmain actor-isolated property 'cornerRadius' can not be referenced from a nonisolated autoclosure[0;0m
+[0;36m26 |[0;0m 
+[0;36m27 |[0;0m     func testRaisedBevelSurfaceModifierIsAvailable() {
+[0;36m28 |[0;0m         XCTAssertEqual(R0llingBevelSurfaceModifier(cornerRadius: 22).cornerRadius, 22)
+   [0;36m|[0;0m                                                                      `- [1;33mwarning: [1;39mmain actor-isolated property 'cornerRadius' can not be referenced from a nonisolated autoclosure[0;0m
+[0;36m29 |[0;0m     }
+[0;36m30 |[0;0m 
+
+R0lling.R0llingBevelSurfaceModifier.cornerRadius:2:23: [1;39mnote: [1;39mproperty declared here[0;0m
+[0;36m1 |[0;0m struct R0llingBevelSurfaceModifier {
+[0;36m2 |[0;0m @MainActor public let cornerRadius: CGFloat}
+  [0;36m|[0;0m                       `- [1;39mnote: [1;39mproperty declared here[0;0m
+[0;36m3 |[0;0m 
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/BevelInspiredThemeTests.swift:28:24: [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(cornerRadius:fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m26 |[0;0m 
+[0;36m27 |[0;0m     func testRaisedBevelSurfaceModifierIsAvailable() {
+[0;36m28 |[0;0m         XCTAssertEqual(R0llingBevelSurfaceModifier(cornerRadius: 22).cornerRadius, 22)
+   [0;36m|[0;0m                        `- [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(cornerRadius:fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m29 |[0;0m     }
+[0;36m30 |[0;0m 
+
+R0lling.R0llingBevelSurfaceModifier.init:2:19: [1;39mnote: [1;39mcalls to initializer 'init(cornerRadius:fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m1 |[0;0m struct R0llingBevelSurfaceModifier {
+[0;36m2 |[0;0m @MainActor public init(cornerRadius: CGFloat = 20, fillColor: Color = R0llingTheme.bgSurface)}
+  [0;36m|[0;0m                   `- [1;39mnote: [1;39mcalls to initializer 'init(cornerRadius:fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m3 |[0;0m 
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/BevelInspiredThemeTests.swift:32:25: [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m30 |[0;0m 
+[0;36m31 |[0;0m     func testRaisedBevelCapsuleModifierIsAvailable() {
+[0;36m32 |[0;0m         XCTAssertNotNil(R0llingBevelCapsuleModifier())
+   [0;36m|[0;0m                         `- [1;33mwarning: [1;39mcall to main actor-isolated initializer 'init(fillColor:)' in a synchronous nonisolated context[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call\ActorIsolatedCall]8;;\]
+[0;36m33 |[0;0m     }
+[0;36m34 |[0;0m 
+
+R0lling.R0llingBevelCapsuleModifier.init:2:19: [1;39mnote: [1;39mcalls to initializer 'init(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m1 |[0;0m struct R0llingBevelCapsuleModifier {
+[0;36m2 |[0;0m @MainActor public init(fillColor: Color = R0llingTheme.heroCardFill)}
+  [0;36m|[0;0m                   `- [1;39mnote: [1;39mcalls to initializer 'init(fillColor:)' from outside of its actor context are implicitly asynchronous[0;0m
+[0;36m3 |[0;0m 
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/ObservationGameEngineTests.swift:20:17: [1;33mwarning: [1;39msending 'defaults' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+ [0;36m18 |[0;0m         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+ [0;36m19 |[0;0m         let key = "score"
+ [0;36m20 |[0;0m         return (ObservationGameEngine(visionEvaluator: evaluator, userDefaults: defaults, scoreStorageKey: key), defaults, suiteName)
+    [0;36m|[0;0m                 |- [1;33mwarning: [1;39msending 'defaults' risks causing data races; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race\SendingRisksDataRace]8;;\]
+    [0;36m|[0;0m                 `- [1;39mnote: [1;39msending 'defaults' to actor-isolated initializer 'init(visionEvaluator:userDefaults:scoreStorageKey:)' risks causing data races between actor-isolated and local nonisolated uses[0;0m
+ [0;36m21 |[0;0m     }
+    [0;36m|[0;0m     `- [1;39mnote: [1;39maccess can happen concurrently[0;0m
+ [0;36m22 |[0;0m 
+ [0;36m23 |[0;0m     private func waitForEvaluation(_ engine: ObservationGameEngine) async {
+
+/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/opencode/r0lling-clean-checkout/Tests/R0llingTests/ObsidianBridgeTests.swift:101:26: [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+ [0;36m99 |[0;0m         }
+[0;36m100 |[0;0m 
+[0;36m101 |[0;0m         let exportTask = Task {
+    [0;36m|[0;0m                          `- [1;33mwarning: [1;39mpassing closure as a 'sending' parameter risks causing data races between code in the current isolation context and concurrent execution of the closure; this is an error in the Swift 6 language mode[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/region-isolation\RegionIsolation]8;;\::]8;;https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race\SendingClosureRisksDataRace]8;;\]
+[0;36m102 |[0;0m             do {
+[0;36m103 |[0;0m                 let outcome = try await switchingBridge.exportEntry(entry, mediaStorage: mediaStorage)
+    [0;36m|[0;0m                                                                                          `- [1;39mnote: [1;39mclosure captures 'self' which is accessible to code in the current isolation context[0;0m
+[0;36m104 |[0;0m                 await barrier.exportEnded()
+[0;36m105 |[0;0m                 return outcome
+
+[#RegionIsolation]: <https://docs.swift.org/compiler/documentation/diagnostics/region-isolation>
+[#SendingClosureRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-closure-risks-data-race>
+[#SendingRisksDataRace]: <https://docs.swift.org/compiler/documentation/diagnostics/sending-risks-data-race>
+[184 / 188] R0llingTests-product
+Build complete! (13,20 sec)
+Building for debugging...
+[Planning deferred tasks]
+Build complete! (0,34 sec)
+Test Suite 'All tests' started at 2026-12-08 21:32:45.916.
+Test Suite 'R0llingTests.xctest' started at 2026-12-08 21:32:45.921.
+Test Suite 'AIHTTPClientTests' started at 2026-12-08 21:32:45.921.
+Test Case '-[R0llingTests.AIHTTPClientTests testCancellationOfFinalRetryPropagatesCancellationError]' started.
+Test Case '-[R0llingTests.AIHTTPClientTests testCancellationOfFinalRetryPropagatesCancellationError]' passed (1.224 seconds).
+Test Case '-[R0llingTests.AIHTTPClientTests testPostJSONRejectsOversizedRequestBeforeOpeningNetworkTask]' started.
+Test Case '-[R0llingTests.AIHTTPClientTests testPostJSONRejectsOversizedRequestBeforeOpeningNetworkTask]' passed (0.001 seconds).
+Test Case '-[R0llingTests.AIHTTPClientTests testStreamingResponseLoaderAcceptsBodyAtLimit]' started.
+Test Case '-[R0llingTests.AIHTTPClientTests testStreamingResponseLoaderAcceptsBodyAtLimit]' passed (0.001 seconds).
+Test Case '-[R0llingTests.AIHTTPClientTests testStreamingResponseLoaderRejectsOversizedChunkedBody]' started.
+Test Case '-[R0llingTests.AIHTTPClientTests testStreamingResponseLoaderRejectsOversizedChunkedBody]' passed (0.001 seconds).
+Test Case '-[R0llingTests.AIHTTPClientTests testStreamingResponseLoaderRejectsRedirects]' started.
+Test Case '-[R0llingTests.AIHTTPClientTests testStreamingResponseLoaderRejectsRedirects]' passed (0.001 seconds).
+Test Suite 'AIHTTPClientTests' passed at 2026-12-08 21:32:47.149.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.227 (1.228) seconds
+Test Suite 'AIRouterCancellationTests' started at 2026-12-08 21:32:47.149.
+Test Case '-[R0llingTests.AIRouterCancellationTests testRecallPropagatesURLSessionCancellationInsteadOfReturningLocalFallback]' started.
+Test Case '-[R0llingTests.AIRouterCancellationTests testRecallPropagatesURLSessionCancellationInsteadOfReturningLocalFallback]' passed (0.006 seconds).
+Test Case '-[R0llingTests.AIRouterCancellationTests testRecallUsesLocalMatchesWithStableSourcesWhenProviderIsUnavailable]' started.
+Test Case '-[R0llingTests.AIRouterCancellationTests testRecallUsesLocalMatchesWithStableSourcesWhenProviderIsUnavailable]' passed (0.001 seconds).
+Test Suite 'AIRouterCancellationTests' passed at 2026-12-08 21:32:47.156.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'AISettingsTests' started at 2026-12-08 21:32:47.156.
+Test Case '-[R0llingTests.AISettingsTests testSavingDirectProviderIgnoresInvalidInactiveHermesURL]' started.
+Test Case '-[R0llingTests.AISettingsTests testSavingDirectProviderIgnoresInvalidInactiveHermesURL]' passed (0.000 seconds).
+Test Case '-[R0llingTests.AISettingsTests testSavingHermesProviderIgnoresInvalidInactiveDirectURL]' started.
+Test Case '-[R0llingTests.AISettingsTests testSavingHermesProviderIgnoresInvalidInactiveDirectURL]' passed (0.000 seconds).
+Test Case '-[R0llingTests.AISettingsTests testSavingSelectedProviderStillRejectsItsInvalidURL]' started.
+Test Case '-[R0llingTests.AISettingsTests testSavingSelectedProviderStillRejectsItsInvalidURL]' passed (0.000 seconds).
+Test Case '-[R0llingTests.AISettingsTests testSelectedProviderRejectsURLUserInfoAndQueryParameters]' started.
+Test Case '-[R0llingTests.AISettingsTests testSelectedProviderRejectsURLUserInfoAndQueryParameters]' passed (0.000 seconds).
+Test Suite 'AISettingsTests' passed at 2026-12-08 21:32:47.158.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ApplePlatformComplianceTests' started at 2026-12-08 21:32:47.158.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testApplePermissionErrorCodesRegistered]' started.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testApplePermissionErrorCodesRegistered]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testAppTransportSecurityLocalNetworkingAllowedOnlyForLAN]' started.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testAppTransportSecurityLocalNetworkingAllowedOnlyForLAN]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testHermesCleartextRejectsAmbiguousNumericHosts]' started.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testHermesCleartextRejectsAmbiguousNumericHosts]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testHermesCleartextTailscaleCGNATBoundaries]' started.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testHermesCleartextTailscaleCGNATBoundaries]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testProviderBaseURLsRejectCredentialsAndQueryParameters]' started.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testProviderBaseURLsRejectCredentialsAndQueryParameters]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testSandboxPathTraversalGuard]' started.
+Test Case '-[R0llingTests.ApplePlatformComplianceTests testSandboxPathTraversalGuard]' passed (0.001 seconds).
+Test Suite 'ApplePlatformComplianceTests' passed at 2026-12-08 21:32:47.160.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'AssociativeKnowledgeGraphEngineTests' started at 2026-12-08 21:32:47.160.
+Test Case '-[R0llingTests.AssociativeKnowledgeGraphEngineTests testExtractionKeepsOriginalIndicesAfterUnicodeCaseExpansion]' started.
+Test Case '-[R0llingTests.AssociativeKnowledgeGraphEngineTests testExtractionKeepsOriginalIndicesAfterUnicodeCaseExpansion]' passed (0.000 seconds).
+Test Case '-[R0llingTests.AssociativeKnowledgeGraphEngineTests testGraphExportsEscapeUntrustedLabelsAndKeepOneStatementPerTriple]' started.
+Test Case '-[R0llingTests.AssociativeKnowledgeGraphEngineTests testGraphExportsEscapeUntrustedLabelsAndKeepOneStatementPerTriple]' passed (0.000 seconds).
+Test Suite 'AssociativeKnowledgeGraphEngineTests' passed at 2026-12-08 21:32:47.160.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'BackupRestoreTests' started at 2026-12-08 21:32:47.160.
+Test Case '-[R0llingTests.BackupRestoreTests testAgentMemoryWriteFailureRollsBackRestoredJournalAndMedia]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testAgentMemoryWriteFailureRollsBackRestoredJournalAndMedia]' passed (0.043 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testBackupCreationRespectsMediaFreeSpaceReserveBeforeCopying]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testBackupCreationRespectsMediaFreeSpaceReserveBeforeCopying]' passed (0.003 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testConcurrentJournalInsertDoesNotLeaveRestoredOrphanMedia]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testConcurrentJournalInsertDoesNotLeaveRestoredOrphanMedia]' passed (0.023 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testCreateBackupAndRestoreIdempotently]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testCreateBackupAndRestoreIdempotently]' passed (0.005 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testJournalWriteFailureRollsBackNewlyInstalledMedia]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testJournalWriteFailureRollsBackNewlyInstalledMedia]' passed (0.020 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testMissingBackupMediaLeavesJournalAndTargetMediaUntouched]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testMissingBackupMediaLeavesJournalAndTargetMediaUntouched]' passed (0.021 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testMissingManifestThrowsBackupTaxonomy]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testMissingManifestThrowsBackupTaxonomy]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestorePreservesIdsMediaAndAgentMemory]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestorePreservesIdsMediaAndAgentMemory]' passed (0.027 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreReadsBundleMediaFromOpenedDirectoryAfterParentSwap]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreReadsBundleMediaFromOpenedDirectoryAfterParentSwap]' passed (0.024 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsInsufficientMediaSpaceBeforeJournalCommit]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsInsufficientMediaSpaceBeforeJournalCommit]' passed (0.012 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsMissingBundleMediaEvenWhenTargetAlreadyHasAFile]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsMissingBundleMediaEvenWhenTargetAlreadyHasAFile]' passed (0.012 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsOversizedManifestBeforeDecoding]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsOversizedManifestBeforeDecoding]' passed (0.004 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsTraversalMediaPathsAtomically]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreRejectsTraversalMediaPathsAtomically]' passed (0.003 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreUsesBackupBytesWhenTargetPathIsAnExistingDirectory]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreUsesBackupBytesWhenTargetPathIsAnExistingDirectory]' passed (0.024 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreWithAgentMemoryRequiresManagerBeforeJournalOrMediaMutation]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testRestoreWithAgentMemoryRequiresManagerBeforeJournalOrMediaMutation]' passed (0.013 seconds).
+Test Case '-[R0llingTests.BackupRestoreTests testSecondRestoreDoesNotDuplicateIds]' started.
+Test Case '-[R0llingTests.BackupRestoreTests testSecondRestoreDoesNotDuplicateIds]' passed (0.004 seconds).
+Test Suite 'BackupRestoreTests' passed at 2026-12-08 21:32:47.400.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.239 (0.240) seconds
+Test Suite 'BevelInspiredThemeTests' started at 2026-12-08 21:32:47.400.
+Test Case '-[R0llingTests.BevelInspiredThemeTests testBevelSurfaceAndMetricTokensExist]' started.
+Test Case '-[R0llingTests.BevelInspiredThemeTests testBevelSurfaceAndMetricTokensExist]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BevelInspiredThemeTests testDarkThemedFormModifierIsAvailable]' started.
+Test Case '-[R0llingTests.BevelInspiredThemeTests testDarkThemedFormModifierIsAvailable]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BevelInspiredThemeTests testRaisedBevelCapsuleModifierIsAvailable]' started.
+Test Case '-[R0llingTests.BevelInspiredThemeTests testRaisedBevelCapsuleModifierIsAvailable]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BevelInspiredThemeTests testRaisedBevelSurfaceModifierIsAvailable]' started.
+Test Case '-[R0llingTests.BevelInspiredThemeTests testRaisedBevelSurfaceModifierIsAvailable]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BevelInspiredThemeTests testStatusColorsAndGradientsAreAvailable]' started.
+Test Case '-[R0llingTests.BevelInspiredThemeTests testStatusColorsAndGradientsAreAvailable]' passed (0.001 seconds).
+Test Suite 'BevelInspiredThemeTests' passed at 2026-12-08 21:32:47.402.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'BoundedRegularFileReaderTests' started at 2026-12-08 21:32:47.402.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testCopiesFromOpenedParentWhenBundlePathIsSwappedForSymlink]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testCopiesFromOpenedParentWhenBundlePathIsSwappedForSymlink]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testReadsManagedFileWhenSelectedVaultRootIsASymlink]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testReadsManagedFileWhenSelectedVaultRootIsASymlink]' passed (0.001 seconds).
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testReadsRegularFileAtLimit]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testReadsRegularFileAtLimit]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsDirectoryWithoutReadingIt]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsDirectoryWithoutReadingIt]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsFIFOWithoutBlocking]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsFIFOWithoutBlocking]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsOversizedRegularFile]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsOversizedRegularFile]' passed (0.000 seconds).
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsSymlinkedVaultParent]' started.
+Test Case '-[R0llingTests.BoundedRegularFileReaderTests testRejectsSymlinkedVaultParent]' passed (0.001 seconds).
+Test Suite 'BoundedRegularFileReaderTests' passed at 2026-12-08 21:32:47.406.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'ClipWatermarkExporterTests' started at 2026-12-08 21:32:47.406.
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testAppleExportKeepsPortraitOrientationAndEdgeOverlay]' started.
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testAppleExportKeepsPortraitOrientationAndEdgeOverlay]' passed (0.282 seconds).
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testAppleExportProducesPlayableVideoWithVisibleOverlay]' started.
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testAppleExportProducesPlayableVideoWithVisibleOverlay]' passed (0.132 seconds).
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testWatermarkBrandDoesNotClaimSpecificGlassesHardware]' started.
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testWatermarkBrandDoesNotClaimSpecificGlassesHardware]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testWatermarkExportNeverReturnsMissingSourceAsIfItWereRendered]' started.
+Test Case '-[R0llingTests.ClipWatermarkExporterTests testWatermarkExportNeverReturnsMissingSourceAsIfItWereRendered]' passed (0.000 seconds).
+Test Suite 'ClipWatermarkExporterTests' passed at 2026-12-08 21:32:47.821.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.415 (0.415) seconds
+Test Suite 'DeepWorkSessionPersistenceTests' started at 2026-12-08 21:32:47.821.
+Test Case '-[R0llingTests.DeepWorkSessionPersistenceTests testCorruptPersistenceBlocksWritesUntilExplicitReset]' started.
+Test Case '-[R0llingTests.DeepWorkSessionPersistenceTests testCorruptPersistenceBlocksWritesUntilExplicitReset]' passed (0.001 seconds).
+Test Case '-[R0llingTests.DeepWorkSessionPersistenceTests testNonDataValueAtSessionKeyAlsoBlocksOverwrite]' started.
+Test Case '-[R0llingTests.DeepWorkSessionPersistenceTests testNonDataValueAtSessionKeyAlsoBlocksOverwrite]' passed (0.000 seconds).
+Test Suite 'DeepWorkSessionPersistenceTests' passed at 2026-12-08 21:32:47.823.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'EncryptedDiaryStoreTests' started at 2026-12-08 21:32:47.823.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testAuthorizationCannotBeReusedWithAnotherStoreInstance]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testAuthorizationCannotBeReusedWithAnotherStoreInstance]' passed (0.001 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCorruptCiphertextFailsClosedAndIsNotOverwritten]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCorruptCiphertextFailsClosedAndIsNotOverwritten]' passed (0.012 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCustomStorageURLPreservesCallerDirectoryBackupPolicy]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCustomStorageURLPreservesCallerDirectoryBackupPolicy]' passed (0.008 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDecisionReviewIsDueDatedAndPersistsOutcome]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDecisionReviewIsDueDatedAndPersistsOutcome]' passed (0.014 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDiaryCRUDPersistsEncryptedContentAcrossStoreInstances]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDiaryCRUDPersistsEncryptedContentAcrossStoreInstances]' passed (0.015 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testFutureLettersPersistAndRejectPastUnlockDate]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testFutureLettersPersistAndRejectPastUnlockDate]' passed (0.009 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLegacyEncryptionHelperCannotUseTheDiaryKeychainItem]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLegacyEncryptionHelperCannotUseTheDiaryKeychainItem]' passed (0.008 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLockedStoreRejectsReadsAndRevokedCapabilityCannotBeReused]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLockedStoreRejectsReadsAndRevokedCapabilityCannotBeReused]' passed (0.007 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testOversizedEncryptedDocumentIsRejectedAndPreserved]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testOversizedEncryptedDocumentIsRejectedAndPreserved]' passed (0.005 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsAggregateDocumentGrowthAndPreservesPriorCiphertext]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsAggregateDocumentGrowthAndPreservesPriorCiphertext]' passed (1.735 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsOversizedTextAndDecisionLists]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsOversizedTextAndDecisionLists]' passed (0.010 seconds).
+Test Suite 'EncryptedDiaryStoreTests' passed at 2026-12-08 21:32:49.648.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.824 (1.825) seconds
+Test Suite 'FeatureReadinessTests' started at 2026-12-08 21:32:49.648.
+Test Case '-[R0llingTests.FeatureReadinessTests testSimulatedSensorInputsDoNotAdvertiseLiveCapture]' started.
+Test Case '-[R0llingTests.FeatureReadinessTests testSimulatedSensorInputsDoNotAdvertiseLiveCapture]' passed (0.000 seconds).
+Test Suite 'FeatureReadinessTests' passed at 2026-12-08 21:32:49.649.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'FitnessActivityTests' started at 2026-12-08 21:32:49.649.
+Test Case '-[R0llingTests.FitnessActivityTests testCumulativeDurationSeriesUsesHoursRatherThanWorkoutCount]' started.
+Test Case '-[R0llingTests.FitnessActivityTests testCumulativeDurationSeriesUsesHoursRatherThanWorkoutCount]' passed (0.000 seconds).
+Test Case '-[R0llingTests.FitnessActivityTests testDefaultActivityBucketsUseAthensDayAndRetainWorkoutDetails]' started.
+Test Case '-[R0llingTests.FitnessActivityTests testDefaultActivityBucketsUseAthensDayAndRetainWorkoutDetails]' passed (0.001 seconds).
+Test Case '-[R0llingTests.FitnessActivityTests testEmptySuccessfulAndUnavailableSnapshotsStayDistinct]' started.
+Test Case '-[R0llingTests.FitnessActivityTests testEmptySuccessfulAndUnavailableSnapshotsStayDistinct]' passed (0.000 seconds).
+Test Case '-[R0llingTests.FitnessActivityTests testGreekFitnessWeekdayLabelsAreDistinctAndMondayFirst]' started.
+Test Case '-[R0llingTests.FitnessActivityTests testGreekFitnessWeekdayLabelsAreDistinctAndMondayFirst]' passed (0.000 seconds).
+Test Case '-[R0llingTests.FitnessActivityTests testMonthGridAlignsMondayFirstAndBlanksDatesOutsideThirtyDayWindow]' started.
+Test Case '-[R0llingTests.FitnessActivityTests testMonthGridAlignsMondayFirstAndBlanksDatesOutsideThirtyDayWindow]' passed (0.000 seconds).
+Test Case '-[R0llingTests.FitnessActivityTests testSnapshotBucketsCurrentAndPreviousThirtyDayWorkouts]' started.
+Test Case '-[R0llingTests.FitnessActivityTests testSnapshotBucketsCurrentAndPreviousThirtyDayWorkouts]' passed (0.000 seconds).
+Test Suite 'FitnessActivityTests' passed at 2026-12-08 21:32:49.650.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HighlightReelJournalCommitterTests' started at 2026-12-08 21:32:49.650.
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testCleanupFailureDoesNotReplaceViewerURLResolutionError]' started.
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testCleanupFailureDoesNotReplaceViewerURLResolutionError]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testCommitPersistsPlayableReelAttachmentInJournal]' started.
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testCommitPersistsPlayableReelAttachmentInJournal]' passed (0.001 seconds).
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testFactoryRejectsInvalidExportMetadata]' started.
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testFactoryRejectsInvalidExportMetadata]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testSavedReelIsDeletedWhenViewerURLResolutionFails]' started.
+Test Case '-[R0llingTests.HighlightReelJournalCommitterTests testSavedReelIsDeletedWhenViewerURLResolutionFails]' passed (0.000 seconds).
+Test Suite 'HighlightReelJournalCommitterTests' passed at 2026-12-08 21:32:49.652.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'HyperlapseTripCompressorTests' started at 2026-12-08 21:32:49.652.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testDownsamplingPreservesRouteEndpointsWithinFrameLimit]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testDownsamplingPreservesRouteEndpointsWithinFrameLimit]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testEmptyRouteReturnsFiniteZeroMetrics]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testEmptyRouteReturnsFiniteZeroMetrics]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsFrameLimitThatCannotPreserveBothRouteEndpoints]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsFrameLimitThatCannotPreserveBothRouteEndpoints]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsInvalidCoordinatesAndFrameIndices]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsInvalidCoordinatesAndFrameIndices]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsInvalidHeadingAndEmptyImagePath]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsInvalidHeadingAndEmptyImagePath]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonFiniteAndDecreasingSampleTimestamps]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonFiniteAndDecreasingSampleTimestamps]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonFiniteOrNonPositiveDisplacement]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonFiniteOrNonPositiveDisplacement]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonIncreasingFrameIndices]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonIncreasingFrameIndices]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonPositiveFrameLimit]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonPositiveFrameLimit]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonPositiveTargetFrameRate]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRejectsNonPositiveTargetFrameRate]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRouteEndpointIsPreservedWhenFinalMovementIsBelowThreshold]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testRouteEndpointIsPreservedWhenFinalMovementIsBelowThreshold]' passed (0.000 seconds).
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testTotalDistanceIncludesEveryRecordedLegEvenWhenFramesAreFiltered]' started.
+Test Case '-[R0llingTests.HyperlapseTripCompressorTests testTotalDistanceIncludesEveryRecordedLegEvenWhenFramesAreFiltered]' passed (0.000 seconds).
+Test Suite 'HyperlapseTripCompressorTests' passed at 2026-12-08 21:32:49.653.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'JournalSearchRequestGateTests' started at 2026-12-08 21:32:49.653.
+Test Case '-[R0llingTests.JournalSearchRequestGateTests testOnlyNewestSearchRequestCanApplyResults]' started.
+Test Case '-[R0llingTests.JournalSearchRequestGateTests testOnlyNewestSearchRequestCanApplyResults]' passed (0.000 seconds).
+Test Suite 'JournalSearchRequestGateTests' passed at 2026-12-08 21:32:49.653.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'JournalStorageProtocolCompatibilityTests' started at 2026-12-08 21:32:49.653.
+Test Case '-[R0llingTests.JournalStorageProtocolCompatibilityTests testLegacyConformerUsesSafeDefaultsForNewAtomicOperations]' started.
+Test Case '-[R0llingTests.JournalStorageProtocolCompatibilityTests testLegacyConformerUsesSafeDefaultsForNewAtomicOperations]' passed (0.000 seconds).
+Test Suite 'JournalStorageProtocolCompatibilityTests' passed at 2026-12-08 21:32:49.653.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'JournalStorageTests' started at 2026-12-08 21:32:49.653.
+Test Case '-[R0llingTests.JournalStorageTests testAppendAttachmentIfPresentIsAtomicAndRejectsDeletedIDs]' started.
+Test Case '-[R0llingTests.JournalStorageTests testAppendAttachmentIfPresentIsAtomicAndRejectsDeletedIDs]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testAtomicRestoreInsertKeepsExistingIDsAndAddsNewEntries]' started.
+Test Case '-[R0llingTests.JournalStorageTests testAtomicRestoreInsertKeepsExistingIDsAndAddsNewEntries]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testCorrectDateChangesDateKeySameID]' started.
+Test Case '-[R0llingTests.JournalStorageTests testCorrectDateChangesDateKeySameID]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testDeleteEntry]' started.
+Test Case '-[R0llingTests.JournalStorageTests testDeleteEntry]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testEditKeepsStableIDNoDuplicates]' started.
+Test Case '-[R0llingTests.JournalStorageTests testEditKeepsStableIDNoDuplicates]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testGetEntriesForDateRespectsEntryTimeZoneDateKey]' started.
+Test Case '-[R0llingTests.JournalStorageTests testGetEntriesForDateRespectsEntryTimeZoneDateKey]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testJournalSurvivesRestartViaNewInstance]' started.
+Test Case '-[R0llingTests.JournalStorageTests testJournalSurvivesRestartViaNewInstance]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testMediaAttachmentSurvivesRestart]' started.
+Test Case '-[R0llingTests.JournalStorageTests testMediaAttachmentSurvivesRestart]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testOversizedJournalIsRejectedWithoutChangingOriginalFile]' started.
+Test Case '-[R0llingTests.JournalStorageTests testOversizedJournalIsRejectedWithoutChangingOriginalFile]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSaveAndRetrieveEntry]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSaveAndRetrieveEntry]' passed (0.000 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSaveRejectsOversizedPayloadBeforeCreatingJournal]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSaveRejectsOversizedPayloadBeforeCreatingJournal]' passed (0.000 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSearchEntries]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSearchEntries]' passed (0.001 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testSearchMatchesTitle]' started.
+Test Case '-[R0llingTests.JournalStorageTests testSearchMatchesTitle]' passed (0.000 seconds).
+Test Case '-[R0llingTests.JournalStorageTests testUpdateEntryIfPresentRejectsDeletedIDs]' started.
+Test Case '-[R0llingTests.JournalStorageTests testUpdateEntryIfPresentRejectsDeletedIDs]' passed (0.001 seconds).
+Test Suite 'JournalStorageTests' passed at 2026-12-08 21:32:49.664.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.010 (0.010) seconds
+Test Suite 'KeychainSecretStoreTests' started at 2026-12-08 21:32:49.664.
+Test Case '-[R0llingTests.KeychainSecretStoreTests testCheckedDeleteRemovesStoredSecret]' started.
+Test Case '-[R0llingTests.KeychainSecretStoreTests testCheckedDeleteRemovesStoredSecret]' passed (0.007 seconds).
+Test Suite 'KeychainSecretStoreTests' passed at 2026-12-08 21:32:49.671.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'KnowledgeGraphSnapshotTests' started at 2026-12-08 21:32:49.671.
+Test Case '-[R0llingTests.KnowledgeGraphSnapshotTests testReplacingSnapshotDeduplicatesTriples]' started.
+Test Case '-[R0llingTests.KnowledgeGraphSnapshotTests testReplacingSnapshotDeduplicatesTriples]' passed (0.000 seconds).
+Test Case '-[R0llingTests.KnowledgeGraphSnapshotTests testReplacingSnapshotDropsTriplesFromEarlierExport]' started.
+Test Case '-[R0llingTests.KnowledgeGraphSnapshotTests testReplacingSnapshotDropsTriplesFromEarlierExport]' passed (0.000 seconds).
+Test Suite 'KnowledgeGraphSnapshotTests' passed at 2026-12-08 21:32:49.672.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'MealNutritionVisionLoggerTests' started at 2026-12-08 21:32:49.672.
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testCoffeeClassificationFindsCoffeeAfterAnotherRecognizedItem]' started.
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testCoffeeClassificationFindsCoffeeAfterAnotherRecognizedItem]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testMarkdownDisclosesHeuristicValuesAndIncludesNutritionTotals]' started.
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testMarkdownDisclosesHeuristicValuesAndIncludesNutritionTotals]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testRecognizesGreekFoodTokensAndSumsEstimatedValues]' started.
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testRecognizesGreekFoodTokensAndSumsEstimatedValues]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testSnapshotRetainsAnalysisTimeAndComputedMacroTotals]' started.
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testSnapshotRetainsAnalysisTimeAndComputedMacroTotals]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testUnknownOrGenericMeatTermsDoNotProduceChickenEstimate]' started.
+Test Case '-[R0llingTests.MealNutritionVisionLoggerTests testUnknownOrGenericMeatTermsDoNotProduceChickenEstimate]' passed (0.000 seconds).
+Test Suite 'MealNutritionVisionLoggerTests' passed at 2026-12-08 21:32:49.672.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'MediaReferenceMutationGateTests' started at 2026-12-08 21:32:49.672.
+Test Case '-[R0llingTests.MediaReferenceMutationGateTests testCancelledQueuedMutationDoesNotRun]' started.
+Test Case '-[R0llingTests.MediaReferenceMutationGateTests testCancelledQueuedMutationDoesNotRun]' passed (0.002 seconds).
+Test Case '-[R0llingTests.MediaReferenceMutationGateTests testRestoreWaitsForDeletionAndOrphanCleanupToFinish]' started.
+Test Case '-[R0llingTests.MediaReferenceMutationGateTests testRestoreWaitsForDeletionAndOrphanCleanupToFinish]' passed (0.000 seconds).
+Test Suite 'MediaReferenceMutationGateTests' passed at 2026-12-08 21:32:49.675.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'MediaStorageTests' started at 2026-12-08 21:32:49.675.
+Test Case '-[R0llingTests.MediaStorageTests testDeletingDirectoryAttachmentIsRejectedWithoutDeletingContents]' started.
+Test Case '-[R0llingTests.MediaStorageTests testDeletingDirectoryAttachmentIsRejectedWithoutDeletingContents]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testEmptyDataFailsClosed]' started.
+Test Case '-[R0llingTests.MediaStorageTests testEmptyDataFailsClosed]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testFileBackedImportCopiesAssetIntoSandbox]' started.
+Test Case '-[R0llingTests.MediaStorageTests testFileBackedImportCopiesAssetIntoSandbox]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testImporterClassifiesExtensions]' started.
+Test Case '-[R0llingTests.MediaStorageTests testImporterClassifiesExtensions]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsContainersWithoutReliableAVPlayerSupportEvenWithMovieUTType]' started.
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsContainersWithoutReliableAVPlayerSupportEvenWithMovieUTType]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsUnknownExtension]' started.
+Test Case '-[R0llingTests.MediaStorageTests testImporterRejectsUnknownExtension]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testInMemoryMediaReservesPayloadAndMinimumFreeSpace]' started.
+Test Case '-[R0llingTests.MediaStorageTests testInMemoryMediaReservesPayloadAndMinimumFreeSpace]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testMediaDirectorySymlinkCannotRedirectWritesOrCleanup]' started.
+Test Case '-[R0llingTests.MediaStorageTests testMediaDirectorySymlinkCannotRedirectWritesOrCleanup]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupRemovesUnreferenced]' started.
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupRemovesUnreferenced]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupSkipsDirectoriesAndTheirContents]' started.
+Test Case '-[R0llingTests.MediaStorageTests testOrphanCleanupSkipsDirectoriesAndTheirContents]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testPathTraversalRejected]' started.
+Test Case '-[R0llingTests.MediaStorageTests testPathTraversalRejected]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testPhotosImportPreflightChecksRegularFileAndCapacityForBothCopies]' started.
+Test Case '-[R0llingTests.MediaStorageTests testPhotosImportPreflightChecksRegularFileAndCapacityForBothCopies]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testSaveMediaUsesSafeFallbackForUntrustedFilenameExtension]' started.
+Test Case '-[R0llingTests.MediaStorageTests testSaveMediaUsesSafeFallbackForUntrustedFilenameExtension]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testSavePhotoCreatesFileAndAttachment]' started.
+Test Case '-[R0llingTests.MediaStorageTests testSavePhotoCreatesFileAndAttachment]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testStoredOriginalFilenameIsOnlyTheSuppliedPathLeaf]' started.
+Test Case '-[R0llingTests.MediaStorageTests testStoredOriginalFilenameIsOnlyTheSuppliedPathLeaf]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRejectsInvalidImageData]' started.
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRejectsInvalidImageData]' passed (0.003 seconds).
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRemovesGPSAndEXIFButKeepsOrientation]' started.
+Test Case '-[R0llingTests.MediaStorageTests testVisionImageSanitizerRemovesGPSAndEXIFButKeepsOrientation]' passed (0.002 seconds).
+Test Suite 'MediaStorageTests' passed at 2026-12-08 21:32:49.690.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'MetaGlassesComplianceTests' started at 2026-12-08 21:32:49.690.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testCancellingConnectionHandshakeClearsConnectingState]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testCancellingConnectionHandshakeClearsConnectingState]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testConfiguredBufferWindowIsAppliedWhenStreamingStarts]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testConfiguredBufferWindowIsAppliedWhenStreamingStarts]' passed (0.303 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testDATLiveHooksFailClosedUntilTheyAreImplemented]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testDATLiveHooksFailClosedUntilTheyAreImplemented]' passed (0.001 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testDisconnectedStateReportsHonestBatteryNil]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testDisconnectedStateReportsHonestBatteryNil]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testGlassesPrimaryActionRestartsConnectedOrPausedStreamInsteadOfDisconnecting]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testGlassesPrimaryActionRestartsConnectedOrPausedStreamInsteadOfDisconnecting]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testLifecycleBackgroundPausesStreamingHonesty]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testLifecycleBackgroundPausesStreamingHonesty]' passed (0.304 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testLifecycleLockScreenPausesStreaming]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testLifecycleLockScreenPausesStreaming]' passed (0.301 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testMetaHardwareSafetyErrorTaxonomy]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testMetaHardwareSafetyErrorTaxonomy]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testSensorFeedSinkWiring]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testSensorFeedSinkWiring]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testSimulationModeForcedWithoutDatSDK]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testSimulationModeForcedWithoutDatSDK]' passed (0.000 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testStaleHandshakeCannotOverwriteANewerConnectionAttempt]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testStaleHandshakeCannotOverwriteANewerConnectionAttempt]' passed (0.304 seconds).
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testUnsupportedBufferWindowFallsBackToTenSeconds]' started.
+Test Case '-[R0llingTests.MetaGlassesComplianceTests testUnsupportedBufferWindowFallsBackToTenSeconds]' passed (0.000 seconds).
+Test Suite 'MetaGlassesComplianceTests' passed at 2026-12-08 21:32:50.906.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.214 (1.216) seconds
+Test Suite 'ObservationGameEngineTests' started at 2026-12-08 21:32:50.906.
+Test Case '-[R0llingTests.ObservationGameEngineTests testConcurrentPhotoEvaluationAndManualConfirmCannotDoubleAward]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testConcurrentPhotoEvaluationAndManualConfirmCannotDoubleAward]' passed (0.107 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testCorruptStreakStateIsPreservedAndReported]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testCorruptStreakStateIsPreservedAndReported]' passed (0.004 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testEmptyImageFailsClosedNoPoints]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testEmptyImageFailsClosedNoPoints]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testFailClosedVerdictYesNoAmbiguous]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testFailClosedVerdictYesNoAmbiguous]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testManualConfirmIsNotAISource]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testManualConfirmIsNotAISource]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testOldEvaluationCannotOverwriteMissionStartedWhileAwaitingAI]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testOldEvaluationCannotOverwriteMissionStartedWhileAwaitingAI]' passed (0.108 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testSessionLifecycleStartActive]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testSessionLifecycleStartActive]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ObservationGameEngineTests testStreakOnlyIncrementsOncePerDay]' started.
+Test Case '-[R0llingTests.ObservationGameEngineTests testStreakOnlyIncrementsOncePerDay]' passed (0.004 seconds).
+Test Suite 'ObservationGameEngineTests' passed at 2026-12-08 21:32:51.135.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.228 (0.229) seconds
+Test Suite 'ObsidianBridgeTests' started at 2026-12-08 21:32:51.135.
+Test Case '-[R0llingTests.ObsidianBridgeTests testA08DoubleExportIdempotentBatch]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testA08DoubleExportIdempotentBatch]' passed (0.017 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentFolderUsesDescriptorRelativeFileAccess]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentFolderUsesDescriptorRelativeFileAccess]' passed (0.004 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryFinalizesInterruptedSaveWhenAllFilesWereCommitted]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryFinalizesInterruptedSaveWhenAllFilesWereCommitted]' passed (0.005 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryInterruptedFirstSaveRemovesPartialFiles]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryInterruptedFirstSaveRemovesPartialFiles]' passed (0.004 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRecoversInterruptedMultiFileSaveBeforeReading]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRecoversInterruptedMultiFileSaveBeforeReading]' passed (0.012 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRecoveryPreservesExternalEditInsteadOfOverwritingIt]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRecoveryPreservesExternalEditInsteadOfOverwritingIt]' passed (0.007 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsGrowthDuringBackupWithoutReplacingExternalEdit]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsGrowthDuringBackupWithoutReplacingExternalEdit]' passed (0.007 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsInternalDirectorySymlink]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsInternalDirectorySymlink]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsOversizedManagedMarkdown]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsOversizedManagedMarkdown]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsOversizedMarkdownBeforeCreatingFiles]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsOversizedMarkdownBeforeCreatingFiles]' passed (0.034 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsSymlinkedManagedFileWithoutOverwritingTarget]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsSymlinkedManagedFileWithoutOverwritingTarget]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsVaultDirectoryReplacement]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testAgentMemoryRejectsVaultDirectoryReplacement]' passed (0.004 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testCanvasColorsMatchJSONCanvasPresetAndHexDefinitions]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testCanvasColorsMatchJSONCanvasPresetAndHexDefinitions]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testCorruptHashMetadataFailsClosedWithoutChangingExistingNote]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testCorruptHashMetadataFailsClosedWithoutChangingExistingNote]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testDirectoryCannotBeExportedAsAnAttachment]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testDirectoryCannotBeExportedAsAnAttachment]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExclusiveVaultFileCreationNeverReplacesExistingContent]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExclusiveVaultFileCreationNeverReplacesExistingContent]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportEntryCreatesMarkdown]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportEntryCreatesMarkdown]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportEntryRejectsSymlinkedDailyNoteAndPreservesTarget]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportEntryRejectsSymlinkedDailyNoteAndPreservesTarget]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportEntryRejectsSymlinkedHashMetadataAndPreservesTarget]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportEntryRejectsSymlinkedHashMetadataAndPreservesTarget]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportRejectsOversizedExistingDailyNoteWithoutReplacingIt]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportRejectsOversizedExistingDailyNoteWithoutReplacingIt]' passed (0.005 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportStopsWithoutWritingWhenSelectedVaultChanges]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExportStopsWithoutWritingWhenSelectedVaultChanges]' passed (0.010 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testExternalEditCreatesConflictSidecarWithoutOverwrite]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testExternalEditCreatesConflictSidecarWithoutOverwrite]' passed (0.008 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testFirstContactDoesNotReplaceExistingEntryBlockWithoutTrustedHash]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testFirstContactDoesNotReplaceExistingEntryBlockWithoutTrustedHash]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testGeneratedExportNeverReplacesDirectoryAtDestination]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testGeneratedExportNeverReplacesDirectoryAtDestination]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testGeneratedExportPreservesExistingUserFileAndCreatesConflictSidecar]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testGeneratedExportPreservesExistingUserFileAndCreatesConflictSidecar]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testHashPersistenceDetectsConflictAfterRestart]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testHashPersistenceDetectsConflictAfterRestart]' passed (0.005 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testIdempotentExportDoesNotDuplicate]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testIdempotentExportDoesNotDuplicate]' passed (0.006 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testMovingEntryDateRemovesOnlyItsOldManagedBlock]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testMovingEntryDateRemovesOnlyItsOldManagedBlock]' passed (0.010 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testMovingEntryPreservesExternallyChangedOldNoteAndReportsConflict]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testMovingEntryPreservesExternallyChangedOldNoteAndReportsConflict]' passed (0.006 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testNonUTF8ExistingNoteIsNotReplacedWithAnEmptyMerge]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testNonUTF8ExistingNoteIsNotReplacedWithAnEmptyMerge]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testPathAsfaleiaRejectsTraversalOnVaultWrite]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testPathAsfaleiaRejectsTraversalOnVaultWrite]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testUnsafeAttachmentPathStopsExportBeforeWritingMarkdown]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testUnsafeAttachmentPathStopsExportBeforeWritingMarkdown]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ObsidianBridgeTests testVaultBookmarkStoreDefaultDisplay]' started.
+Test Case '-[R0llingTests.ObsidianBridgeTests testVaultBookmarkStoreDefaultDisplay]' passed (0.000 seconds).
+Test Suite 'ObsidianBridgeTests' passed at 2026-12-08 21:32:51.306.
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.169 (0.171) seconds
+Test Suite 'ObsidianFileWatcherTests' started at 2026-12-08 21:32:51.306.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testDescriptorBudgetRejectsOversizedTreeBeforeOpeningSources]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testDescriptorBudgetRejectsOversizedTreeBeforeOpeningSources]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testDirectoryReplacementAtSamePathReopensSourceAndRejectsStaleEvent]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testDirectoryReplacementAtSamePathReopensSourceAndRejectsStaleEvent]' passed (0.790 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testDirectorySnapshotsDetectReplacementAtTheSamePath]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testDirectorySnapshotsDetectReplacementAtTheSamePath]' passed (0.004 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testFailedStartLeavesWatcherRetryable]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testFailedStartLeavesWatcherRetryable]' passed (0.258 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testListingMissingVaultDoesNotCreateRoot]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testListingMissingVaultDoesNotCreateRoot]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testNestedStartFailureRollsBackAlreadyStartedRootSource]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testNestedStartFailureRollsBackAlreadyStartedRootSource]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testNewNestedDirectoryIsWatchedAfterParentEvent]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testNewNestedDirectoryIsWatchedAfterParentEvent]' passed (0.531 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testPreviousGenerationEventDuringReplacementStartDoesNotCancelCurrentNotification]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testPreviousGenerationEventDuringReplacementStartDoesNotCancelCurrentNotification]' passed (0.257 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testProductionDirectoryTreePreservesLiteralBackslashesInPOSIXNames]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testProductionDirectoryTreePreservesLiteralBackslashesInPOSIXNames]' passed (0.004 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testProductionDirectoryTreeSkipsSymlinkedSubtrees]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testProductionDirectoryTreeSkipsSymlinkedSubtrees]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testReadingMissingVaultDoesNotCreateRoot]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testReadingMissingVaultDoesNotCreateRoot]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testReconciliationFailureStopsWatcherAndReportsError]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testReconciliationFailureStopsWatcherAndReportsError]' passed (0.267 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRemovedNestedDirectoryClosesWatchAndRejectsQueuedStaleEvent]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRemovedNestedDirectoryClosesWatchAndRejectsQueuedStaleEvent]' passed (0.526 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRepeatedRootEventsAreDebouncedIntoOneNotification]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRepeatedRootEventsAreDebouncedIntoOneNotification]' passed (0.261 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRestartInvalidatesOldSourceAndReportsCurrentDirectory]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRestartInvalidatesOldSourceAndReportsCurrentDirectory]' passed (0.267 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRootReplacementAtSamePathReopensSourceAndRejectsStaleEvent]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testRootReplacementAtSamePathReopensSourceAndRejectsStaleEvent]' passed (0.784 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testStartsWatcherForExistingNestedDirectories]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testStartsWatcherForExistingNestedDirectories]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testStopCancelsPendingNotificationAndClosesSource]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testStopCancelsPendingNotificationAndClosesSource]' passed (0.255 seconds).
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testUnsafeRelativeDirectoryPathIsRejectedBeforeStartingSources]' started.
+Test Case '-[R0llingTests.ObsidianFileWatcherTests testUnsafeRelativeDirectoryPathIsRejectedBeforeStartingSources]' passed (0.000 seconds).
+Test Suite 'ObsidianFileWatcherTests' passed at 2026-12-08 21:32:55.519.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.210 (4.212) seconds
+Test Suite 'OnDeviceVisionAnalysisPipelineTests' started at 2026-12-08 21:32:55.519.
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testCancellationStopsBeforeStartingCloudRequest]' started.
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testCancellationStopsBeforeStartingCloudRequest]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testCloudImagePreparationFailureDoesNotDiscardLocalOCR]' started.
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testCloudImagePreparationFailureDoesNotDiscardLocalOCR]' passed (0.001 seconds).
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testEmptyProviderReplyIsNotReportedAsAResult]' started.
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testEmptyProviderReplyIsNotReportedAsAResult]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testLocalOCRCompletesBeforeCloudDescription]' started.
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testLocalOCRCompletesBeforeCloudDescription]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testLocalOCRResultSurvivesUnavailableCloudProvider]' started.
+Test Case '-[R0llingTests.OnDeviceVisionAnalysisPipelineTests testLocalOCRResultSurvivesUnavailableCloudProvider]' passed (0.000 seconds).
+Test Suite 'OnDeviceVisionAnalysisPipelineTests' passed at 2026-12-08 21:32:55.521.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'OpenAIChatRequestBuilderTests' started at 2026-12-08 21:32:55.521.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyAcceptsNormalPromptAndContext]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyAcceptsNormalPromptAndContext]' passed (0.015 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyRejectsLargeJournalContextBeforeBuildingMessages]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testBoundedBodyRejectsLargeJournalContextBeforeBuildingMessages]' passed (0.003 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testContextUsesNewestFiveEntriesInChronologicalOrder]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testContextUsesNewestFiveEntriesInChronologicalOrder]' passed (0.017 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testLowLevelBodyBuilderRejectsOversizedMessagesBeforeSerialization]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testLowLevelBodyBuilderRejectsOversizedMessagesBeforeSerialization]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testMalformedProviderBodyUsesInvalidResponseError]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testMalformedProviderBodyUsesInvalidResponseError]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testNoteLocationRequiresSeparateContextOptIn]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testNoteLocationRequiresSeparateContextOptIn]' passed (0.007 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testOutboundPIIRedactorScrubsCommonIdentifiersAndPreservesOrdinaryText]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testOutboundPIIRedactorScrubsCommonIdentifiersAndPreservesOrdinaryText]' passed (0.002 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testProviderBoundTextIsRedactedAcrossPromptMemoryJournalAndLocation]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testProviderBoundTextIsRedactedAcrossPromptMemoryJournalAndLocation]' passed (0.020 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testRecallSourceSummaryContainsStableJournalIDs]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testRecallSourceSummaryContainsStableJournalIDs]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testSelectionHandlesNewestFirstStorageOrderAndSmallerLimit]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testSelectionHandlesNewestFirstStorageOrderAndSmallerLimit]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionFramesAreCappedBeforeBase64Expansion]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionFramesAreCappedBeforeBase64Expansion]' passed (0.000 seconds).
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionPromptIsRedactedAndImagePayloadIsKept]' started.
+Test Case '-[R0llingTests.OpenAIChatRequestBuilderTests testVisionPromptIsRedactedAndImagePayloadIsKept]' passed (0.006 seconds).
+Test Suite 'OpenAIChatRequestBuilderTests' passed at 2026-12-08 21:32:55.592.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.071 (0.071) seconds
+Test Suite 'PersistenceRestartDiagnosticTests' started at 2026-12-08 21:32:55.592.
+Test Case '-[R0llingTests.PersistenceRestartDiagnosticTests testJournalSurvivesNewStorageInstance]' started.
+Test Case '-[R0llingTests.PersistenceRestartDiagnosticTests testJournalSurvivesNewStorageInstance]' passed (0.001 seconds).
+Test Suite 'PersistenceRestartDiagnosticTests' passed at 2026-12-08 21:32:55.594.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PersonalizedEnginesTests' started at 2026-12-08 21:32:55.594.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO01AutonomicToneTracker]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO01AutonomicToneTracker]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO02ThermalSleepCoreCooler]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO02ThermalSleepCoreCooler]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO03NSDRProtocolTrigger]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO03NSDRProtocolTrigger]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO04CortisolAwakeningResponseSentinel]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO04CortisolAwakeningResponseSentinel]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO05SaunaColdCyclingLogger]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO05SaunaColdCyclingLogger]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO06FastingAutophagyDepthIndex]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO06FastingAutophagyDepthIndex]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO07ElectrolyteLossCalculator]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO07ElectrolyteLossCalculator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO08BlueLightShieldScheduler]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testBIO08BlueLightShieldScheduler]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE01DatapathCycleResolver]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE01DatapathCycleResolver]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE02PsarakisTrapScanner]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE02PsarakisTrapScanner]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE03SpacedRepetitionECE]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE03SpacedRepetitionECE]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE04AssemblyDisassemblerBrief]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE04AssemblyDisassemblerBrief]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE05IEEE754InstantConverter]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE05IEEE754InstantConverter]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE06DeadlockBankerSimulator]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE06DeadlockBankerSimulator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE07KarnaughMapMinimizer]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE07KarnaughMapMinimizer]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE08VirtualMemoryEATCalculator]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testECE08VirtualMemoryEATCalculator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV01ObsidianZettelkastenAtomizer]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV01ObsidianZettelkastenAtomizer]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV02FiftyFiftyBoundaryGate]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV02FiftyFiftyBoundaryGate]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV03ExecutiveEnergyROIScheduler]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV03ExecutiveEnergyROIScheduler]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV04ZeroKnowledgeSecureEnclaveVault]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV04ZeroKnowledgeSecureEnclaveVault]' passed (0.009 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV05AutomatedADRGenerator]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV05AutomatedADRGenerator]' passed (0.001 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV06LocalVectorVaultRAG]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV06LocalVectorVaultRAG]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV07PreMortemInversionAuditor]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV07PreMortemInversionAuditor]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV08GitSemanticCommitSynthesizer]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSOV08GitSemanticCommitSynthesizer]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW01StrokeCadencePacer]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW01StrokeCadencePacer]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW02LactateAccumulationEstimator]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW02LactateAccumulationEstimator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW03PoolTurnDecelerationSentry]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW03PoolTurnDecelerationSentry]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW04DrylandPowerTransferAuditor]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW04DrylandPowerTransferAuditor]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW05DynamicPBSplitMatrix]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW05DynamicPBSplitMatrix]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW06HypoxicBreathingTracker]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW06HypoxicBreathingTracker]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW07ShoulderImpingementGuard]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW07ShoulderImpingementGuard]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW08PostPoolGlycogenPacer]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testSW08PostPoolGlycogenPacer]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR01SilentHeadGestureTrigger]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR01SilentHeadGestureTrigger]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR02AmbientWhisperCoach]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR02AmbientWhisperCoach]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR03SpatialAudioLociMemory]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR03SpatialAudioLociMemory]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR04WhiteboardOCRSnapper]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR04WhiteboardOCRSnapper]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR05WearableTurnTakingGuard]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR05WearableTurnTakingGuard]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR06AcousticDecibelSentinel]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR06AcousticDecibelSentinel]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR07VocalProsodyStressMirror]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR07VocalProsodyStressMirror]' passed (0.000 seconds).
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR08EmergencyPrivacyCloakReportsUnavailable]' started.
+Test Case '-[R0llingTests.PersonalizedEnginesTests testWEAR08EmergencyPrivacyCloakReportsUnavailable]' passed (0.000 seconds).
+Test Suite 'PersonalizedEnginesTests' passed at 2026-12-08 21:32:55.609.
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'RollingBufferTests' started at 2026-12-08 21:32:55.609.
+Test Case '-[R0llingTests.RollingBufferTests testBufferingAndWarmupClip]' started.
+Test Case '-[R0llingTests.RollingBufferTests testBufferingAndWarmupClip]' passed (0.165 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testBufferTrimmingPastTenSeconds]' started.
+Test Case '-[R0llingTests.RollingBufferTests testBufferTrimmingPastTenSeconds]' passed (0.001 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testDisconnectClearsAndBumpsGeneration]' started.
+Test Case '-[R0llingTests.RollingBufferTests testDisconnectClearsAndBumpsGeneration]' passed (0.000 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testEmptyBufferThrowsError]' started.
+Test Case '-[R0llingTests.RollingBufferTests testEmptyBufferThrowsError]' passed (0.000 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testHighlightReelFailsWhenAReferencedClipIsMissing]' started.
+Test Case '-[R0llingTests.RollingBufferTests testHighlightReelFailsWhenAReferencedClipIsMissing]' passed (0.001 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testHighlightReelIncludesAllClipsAndIsPlayable]' started.
+Test Case '-[R0llingTests.RollingBufferTests testHighlightReelIncludesAllClipsAndIsPlayable]' passed (0.103 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testLifecyclePolicyBackgroundPausesHonestly]' started.
+Test Case '-[R0llingTests.RollingBufferTests testLifecyclePolicyBackgroundPausesHonestly]' passed (0.000 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testNonFiniteAndOversizedSamplesCannotExceedBufferMemoryLimit]' started.
+Test Case '-[R0llingTests.RollingBufferTests testNonFiniteAndOversizedSamplesCannotExceedBufferMemoryLimit]' passed (0.001 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testOutOfOrderSamplesAreIgnoredAndExportDoesNotClaimUnmuxedAudio]' started.
+Test Case '-[R0llingTests.RollingBufferTests testOutOfOrderSamplesAreIgnoredAndExportDoesNotClaimUnmuxedAudio]' passed (0.120 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testPauseStopsAppendResumeContinues]' started.
+Test Case '-[R0llingTests.RollingBufferTests testPauseStopsAppendResumeContinues]' passed (0.000 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testPlaceholderExporterRejectsInfiniteDuration]' started.
+Test Case '-[R0llingTests.RollingBufferTests testPlaceholderExporterRejectsInfiniteDuration]' passed (0.000 seconds).
+Test Case '-[R0llingTests.RollingBufferTests testRemuxWithoutSPSPPSThrows3010]' started.
+Test Case '-[R0llingTests.RollingBufferTests testRemuxWithoutSPSPPSThrows3010]' passed (0.000 seconds).
+Test Suite 'RollingBufferTests' passed at 2026-12-08 21:32:56.002.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.393 (0.393) seconds
+Test Suite 'ScavengerHuntStreakManagerTests' started at 2026-12-08 21:32:56.002.
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testCompletionAfterGapRestartsAtOneAndPreservesBestStreak]' started.
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testCompletionAfterGapRestartsAtOneAndPreservesBestStreak]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testCurrentStreakExpiresAfterMissedLocalDay]' started.
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testCurrentStreakExpiresAfterMissedLocalDay]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testCurrentStreakRemainsValidOnCompletionDayAndFollowingLocalDay]' started.
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testCurrentStreakRemainsValidOnCompletionDayAndFollowingLocalDay]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testDefaultGetterExpiresStoredStreakAfterTwoDays]' started.
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testDefaultGetterExpiresStoredStreakAfterTwoDays]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testStreakUsesExplicitTimezoneAcrossUTCDayBoundary]' started.
+Test Case '-[R0llingTests.ScavengerHuntStreakManagerTests testStreakUsesExplicitTimezoneAcrossUTCDayBoundary]' passed (0.001 seconds).
+Test Suite 'ScavengerHuntStreakManagerTests' passed at 2026-12-08 21:32:56.010.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'ShamirKeyShardEngineTests' started at 2026-12-08 21:32:56.010.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testAllTwoOfThreePairsRecoverExactUTF8AndAllThreeVerify]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testAllTwoOfThreePairsRecoverExactUTF8AndAllThreeVerify]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testDuplicateMixedMalformedAndNonCanonicalSharesFailClosed]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testDuplicateMixedMalformedAndNonCanonicalSharesFailClosed]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testEmptyAndOversizedSecretsAreRejected]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testEmptyAndOversizedSecretsAreRejected]' passed (0.008 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testGF256KnownProductsAndInverses]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testGF256KnownProductsAndInverses]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testInvalidUTF8AfterValidShareAuthenticationIsRejected]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testInvalidUTF8AfterValidShareAuthenticationIsRejected]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testKnownTwoPointInterpolationVector]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testKnownTwoPointInterpolationVector]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testMaximumAllowedSecretRoundTrips]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testMaximumAllowedSecretRoundTrips]' passed (3.652 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testOversizedShareInputIsRejectedBeforeDecoding]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testOversizedShareInputIsRejectedBeforeDecoding]' passed (0.012 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testResplittingCreatesANewShareSet]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testResplittingCreatesANewShareSet]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testShortRandomSourceFailsWithoutFallback]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testShortRandomSourceFailsWithoutFallback]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testSingleShareDoesNotVerifyAndCannotReconstruct]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testSingleShareDoesNotVerifyAndCannotReconstruct]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testTamperedPayloadOrTagFailsAuthentication]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testTamperedPayloadOrTagFailsAuthentication]' passed (0.001 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThreeSharesMustBelongToOneDegreeOnePolynomial]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThreeSharesMustBelongToOneDegreeOnePolynomial]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThresholdTotalCoordinateSetAndLengthMetadataAreValidated]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThresholdTotalCoordinateSetAndLengthMetadataAreValidated]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThrowingRandomSourceFailsWithoutFallback]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThrowingRandomSourceFailsWithoutFallback]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testUnsupportedVersionAlgorithmTruncationAndExtraSharesFailClosed]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testUnsupportedVersionAlgorithmTruncationAndExtraSharesFailClosed]' passed (0.000 seconds).
+Test Suite 'ShamirKeyShardEngineTests' passed at 2026-12-08 21:32:59.690.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.680 (3.681) seconds
+Test Suite 'SleepEpisodeAggregatorTests' started at 2026-12-08 21:32:59.690.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testAttachesSortedVitalsOnlyInsideThePrimaryEpisodeAndPreservesGaps]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testAttachesSortedVitalsOnlyInsideThePrimaryEpisodeAndPreservesGaps]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testAwakeStageFromAnotherSourceWinsAndSummaryMatchesTimeline]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testAwakeStageFromAnotherSourceWinsAndSummaryMatchesTimeline]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testClipsToWindowAndCountsOverlappingSourcesOnlyOnce]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testClipsToWindowAndCountsOverlappingSourcesOnlyOnce]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testEmptyVitalsRemainEmptyAndLegacyReportDecodesWithoutVitals]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testEmptyVitalsRemainEmptyAndLegacyReportDecodesWithoutVitals]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testKeepsLongestNightEpisodeSeparateFromMorningNap]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testKeepsLongestNightEpisodeSeparateFromMorningNap]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testMergesShortAwakeGapWithoutCountingItAsSleep]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testMergesShortAwakeGapWithoutCountingItAsSleep]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testNormalizesHealthKitUnitsAndRejectsInvalidValues]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testNormalizesHealthKitUnitsAndRejectsInvalidValues]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testReturnsNilWhenThereIsNoValidSleepInsideWindow]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testReturnsNilWhenThereIsNoValidSleepInsideWindow]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportClipsSampleThatStartsBeforeOvernightWindow]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportClipsSampleThatStartsBeforeOvernightWindow]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportCountsOverlappingSourcesOnceAndPrefersDetailedStage]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportCountsOverlappingSourcesOnceAndPrefersDetailedStage]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportKeepsObservedStagesAwakeGapsAndPrimaryEpisode]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportKeepsObservedStagesAwakeGapsAndPrimaryEpisode]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportRequiresAtLeastOneAsleepSample]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testSleepReportRequiresAtLeastOneAsleepSample]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testVitalQueryFailuresRemainDistinctFromSuccessfulEmptyQueries]' started.
+Test Case '-[R0llingTests.SleepEpisodeAggregatorTests testVitalQueryFailuresRemainDistinctFromSuccessfulEmptyQueries]' passed (0.000 seconds).
+Test Suite 'SleepEpisodeAggregatorTests' passed at 2026-12-08 21:32:59.693.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'SoftwareCompletionTests' started at 2026-12-08 21:32:59.693.
+Test Case '-[R0llingTests.SoftwareCompletionTests testBufferTargetNormalizationUsesTheTwoDocumentedWindows]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testBufferTargetNormalizationUsesTheTwoDocumentedWindows]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testDirectConnectorRejectsEmptyKeyBeforeNetwork]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testDirectConnectorRejectsEmptyKeyBeforeNetwork]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testDurationBadgeShowsMinutesAndSeconds]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testDurationBadgeShowsMinutesAndSeconds]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testEntityTagsMatchEnglishCuesAsWholeWordsAndKeepCategoryOrder]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testEntityTagsMatchEnglishCuesAsWholeWordsAndKeepCategoryOrder]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testReadinessRegistryMatchesTheDocumentedReadyAndGatedFlags]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testReadinessRegistryMatchesTheDocumentedReadyAndGatedFlags]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testRecallWithoutLocalMatchesSaysSoWithoutCallingTheProvider]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testRecallWithoutLocalMatchesSaysSoWithoutCallingTheProvider]' passed (0.001 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testVoiceNoteAudioWriterProducesM4AWithMeasuredDuration]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testVoiceNoteAudioWriterProducesM4AWithMeasuredDuration]' passed (0.009 seconds).
+Test Case '-[R0llingTests.SoftwareCompletionTests testVoiceNoteAudioWriterWithoutAudioLeavesNoFile]' started.
+Test Case '-[R0llingTests.SoftwareCompletionTests testVoiceNoteAudioWriterWithoutAudioLeavesNoFile]' passed (0.001 seconds).
+Test Suite 'SoftwareCompletionTests' passed at 2026-12-08 21:32:59.705.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.012 (0.012) seconds
+Test Suite 'SovereignOSFeaturesTests' started at 2026-12-08 21:32:59.705.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testBinauralBeatPresetsUseStereoFrequencyOffsets]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testBinauralBeatPresetsUseStereoFrequencyOffsets]' passed (0.101 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testBoxBreathingGuide]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testBoxBreathingGuide]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory1NeuroCognitiveEngines]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory1NeuroCognitiveEngines]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory2BiomechanicalEngines]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory2BiomechanicalEngines]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory3CryptoAndDefensiveEngines]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory3CryptoAndDefensiveEngines]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory4ExecutiveOperationsEngines]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory4ExecutiveOperationsEngines]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory5SensoryAndCreativeEngines]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCategory5SensoryAndCreativeEngines]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testChiefOfStaffParsingKeepsOnlyAnExplicitSourceEntryID]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testChiefOfStaffParsingKeepsOnlyAnExplicitSourceEntryID]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testChiefOfStaffParsing]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testChiefOfStaffParsing]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testChronoPaletteEngine]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testChronoPaletteEngine]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCircadianRhythmCoach]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCircadianRhythmCoach]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveReadinessCalculator]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveReadinessCalculator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveReadinessDoesNotInventScoreWithoutInputs]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveReadinessDoesNotInventScoreWithoutInputs]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveReadinessSanitizesInvalidTelemetryInputs]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveReadinessSanitizesInvalidTelemetryInputs]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveTelemetryIncludesElapsedActiveFocusWithoutChangingOtherScores]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCognitiveTelemetryIncludesElapsedActiveFocusWithoutChangingOtherScores]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testContentFormatTransformer]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testContentFormatTransformer]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCreatorAssetEngine]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testCreatorAssetEngine]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDecisionJournalEngine]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDecisionJournalEngine]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkFocusHistoryPersistsAndDoesNotCountOnAnotherDay]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkFocusHistoryPersistsAndDoesNotCountOnAnotherDay]' passed (0.001 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkReadsLegacySessionPayloadWithoutInventingHistory]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkReadsLegacySessionPayloadWithoutInventingHistory]' passed (0.001 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkSessionManager]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkSessionManager]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkSessionPersistsAndExpiresAcrossManagerInstances]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkSessionPersistsAndExpiresAcrossManagerInstances]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkSessionRejectsEmptyGoalAndNonPositiveDuration]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDeepWorkSessionRejectsEmptyGoalAndNonPositiveDuration]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDreamPatternMatcher]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testDreamPatternMatcher]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testFutureLetterboxEngine]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testFutureLetterboxEngine]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testGeoAudioMemoryCoordinator]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testGeoAudioMemoryCoordinator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testGymVoiceLoggerService]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testGymVoiceLoggerService]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitAccessPresentationDoesNotOfferRepeatRequestAfterCallback]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitAccessPresentationDoesNotOfferRepeatRequestAfterCallback]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitService]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitService]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitSnapshotPreservesSampleTimeAndSource]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitSnapshotPreservesSampleTimeAndSource]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitTelemetryCoordinator]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthKitTelemetryCoordinator]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthMetricDisplayScaleClampsAndRejectsNonFiniteValues]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testHealthMetricDisplayScaleClampsAndRejectsNonFiniteValues]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testJournalTimeZoneIdentifierRejectsInvalidInputAndNormalizesBlankInput]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testJournalTimeZoneIdentifierRejectsInvalidInputAndNormalizesBlankInput]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testLogicFallacyChecker]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testLogicFallacyChecker]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testStoicPrinciplesEngine]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testStoicPrinciplesEngine]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testZettelkastenLinker]' started.
+Test Case '-[R0llingTests.SovereignOSFeaturesTests testZettelkastenLinker]' passed (0.000 seconds).
+Test Suite 'SovereignOSFeaturesTests' passed at 2026-12-08 21:32:59.814.
+	 Executed 36 tests, with 0 failures (0 unexpected) in 0.108 (0.109) seconds
+Test Suite 'SpeechCompletionRegistryTests' started at 2026-12-08 21:32:59.814.
+Test Case '-[R0llingTests.SpeechCompletionRegistryTests testCancellingOneUtterancePreservesOtherCompletion]' started.
+Test Case '-[R0llingTests.SpeechCompletionRegistryTests testCancellingOneUtterancePreservesOtherCompletion]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SpeechCompletionRegistryTests testFinishingOneUtteranceDoesNotConsumeAnotherCompletion]' started.
+Test Case '-[R0llingTests.SpeechCompletionRegistryTests testFinishingOneUtteranceDoesNotConsumeAnotherCompletion]' passed (0.000 seconds).
+Test Case '-[R0llingTests.SpeechCompletionRegistryTests testStoppingSpeechDiscardsAllPendingCompletions]' started.
+Test Case '-[R0llingTests.SpeechCompletionRegistryTests testStoppingSpeechDiscardsAllPendingCompletions]' passed (0.000 seconds).
+Test Suite 'SpeechCompletionRegistryTests' passed at 2026-12-08 21:32:59.814.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'TranscriptKeywordTaggerTests' started at 2026-12-08 21:32:59.814.
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testEnglishKeywordCueIsLabeledAsTextRatherThanVoiceEmotion]' started.
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testEnglishKeywordCueIsLabeledAsTextRatherThanVoiceEmotion]' passed (0.000 seconds).
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testGreekTranscriptProducesExplicitTextCuesInStableOrder]' started.
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testGreekTranscriptProducesExplicitTextCuesInStableOrder]' passed (0.000 seconds).
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testKeywordMatchingUsesWordBoundaries]' started.
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testKeywordMatchingUsesWordBoundaries]' passed (0.000 seconds).
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testLegacyVoiceEmotionAPIRemainsSourceCompatible]' started.
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testLegacyVoiceEmotionAPIRemainsSourceCompatible]' passed (0.000 seconds).
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testPunctuationBetweenWordsDoesNotBreakPhraseMatching]' started.
+Test Case '-[R0llingTests.TranscriptKeywordTaggerTests testPunctuationBetweenWordsDoesNotBreakPhraseMatching]' passed (0.000 seconds).
+Test Suite 'TranscriptKeywordTaggerTests' passed at 2026-12-08 21:32:59.815.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'UIWorkflowIntegrationTests' started at 2026-12-08 21:32:59.815.
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testEntryEditorSheetDateKeyCalculation]' started.
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testEntryEditorSheetDateKeyCalculation]' passed (0.001 seconds).
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testLiveViewfinderCardAndHUDOverlay]' started.
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testLiveViewfinderCardAndHUDOverlay]' passed (0.001 seconds).
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testMediaAttachmentFilenameHandling]' started.
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testMediaAttachmentFilenameHandling]' passed (0.000 seconds).
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testMediaViewerSheetInitialization]' started.
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testMediaViewerSheetInitialization]' passed (0.004 seconds).
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testStrategicVaultCardViews]' started.
+Test Case '-[R0llingTests.UIWorkflowIntegrationTests testStrategicVaultCardViews]' passed (0.004 seconds).
+Test Suite 'UIWorkflowIntegrationTests' passed at 2026-12-08 21:32:59.824.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'VaultDirectoryFileAccessTests' started at 2026-12-08 21:32:59.824.
+Test Case '-[R0llingTests.VaultDirectoryFileAccessTests testAttachmentCopyCannotFollowSwappedParentSymlink]' started.
+Test Case '-[R0llingTests.VaultDirectoryFileAccessTests testAttachmentCopyCannotFollowSwappedParentSymlink]' passed (0.002 seconds).
+Test Case '-[R0llingTests.VaultDirectoryFileAccessTests testCoordinatedNoteAndHashReplacementCannotFollowSwappedParentSymlink]' started.
+Test Case '-[R0llingTests.VaultDirectoryFileAccessTests testCoordinatedNoteAndHashReplacementCannotFollowSwappedParentSymlink]' passed (0.002 seconds).
+Test Case '-[R0llingTests.VaultDirectoryFileAccessTests testExclusiveGeneratedWriteCannotFollowSwappedParentSymlink]' started.
+Test Case '-[R0llingTests.VaultDirectoryFileAccessTests testExclusiveGeneratedWriteCannotFollowSwappedParentSymlink]' passed (0.001 seconds).
+Test Suite 'VaultDirectoryFileAccessTests' passed at 2026-12-08 21:32:59.829.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'VoiceCommandParserTests' started at 2026-12-08 21:32:59.829.
+Test Case '-[R0llingTests.VoiceCommandParserTests testClipCommandEnglish]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testClipCommandEnglish]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testClipCommandGreek]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testClipCommandGreek]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testFinalCommandIsReturnedAndDispatchedOnlyOnce]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testFinalCommandIsReturnedAndDispatchedOnlyOnce]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testFinalTranscriptDedup]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testFinalTranscriptDedup]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testFinalUnknownTranscriptIsReturnedAsDictationDespiteParserDedup]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testFinalUnknownTranscriptIsReturnedAsDictationDespiteParserDedup]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testMentioningClipDoesNotTriggerClipCommand]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testMentioningClipDoesNotTriggerClipCommand]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testNoteBodyContainingClipRemainsDictationInEnglishAndGreek]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testNoteBodyContainingClipRemainsDictationInEnglishAndGreek]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testNoteCommandEnglish]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testNoteCommandEnglish]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testNoteCommandGreek]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testNoteCommandGreek]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testObservationGameCommands]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testObservationGameCommands]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testScrubGreekAndEnglish]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testScrubGreekAndEnglish]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testStopWithoutFinalCallbackDispatchesCommandOnce]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testStopWithoutFinalCallbackDispatchesCommandOnce]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testUnknownDictation]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testUnknownDictation]' passed (0.000 seconds).
+Test Case '-[R0llingTests.VoiceCommandParserTests testWhatAmISeeingCommand]' started.
+Test Case '-[R0llingTests.VoiceCommandParserTests testWhatAmISeeingCommand]' passed (0.000 seconds).
+Test Suite 'VoiceCommandParserTests' passed at 2026-12-08 21:32:59.831.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-08 21:32:59.831.
+	 Executed 380 tests, with 0 failures (0 unexpected) in 13.889 (13.910) seconds
+Test Suite 'All tests' passed at 2026-12-08 21:32:59.831.
+	 Executed 380 tests, with 0 failures (0 unexpected) in 13.889 (13.915) seconds
+[MetaGlassesAdapter] Live DAT camera/media path remains gated — παραμένει Simulation.
+[ScavengerHunt] Stored streak data could not be decoded: The data couldn’t be read because it isn’t in the correct format.
+[ObsidianVaultBridge] Conflict στο 2026/12/2026-12-08.md → sidecar 2026/12/2026-12-08.r0lling-conflict.md
+[ObsidianVaultBridge] Conflict στο 2026/12/2026-12-08.md → sidecar 2026/12/2026-12-08.r0lling-conflict-4FD309AA-CEE4-4790-A6DD-E0E270C63FB9.md
+[ObsidianVaultBridge] Conflict στο 2026/12/2026-12-08.md → sidecar 2026/12/2026-12-08.r0lling-conflict-4FD309AA-CEE4-4790-A6DD-E0E270C63FB9.md
+[ObsidianVaultBridge] Conflict στο 2026/12/2026-12-08.md → sidecar 2026/12/2026-12-08.r0lling-conflict.md
+[ObsidianVaultBridge] Conflict στο 2026/12/2026-12-08.md → sidecar 2026/12/2026-12-08.r0lling-conflict.md
+[ObsidianVaultBridge] Conflict στο 2026/12/2026-12-08.md → sidecar 2026/12/2026-12-08.r0lling-conflict.md
+[ObsidianVaultBridge] Conflict στο 2026/01/2026-01-10.md → sidecar 2026/01/2026-01-10.r0lling-conflict.md
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+EXIT:0

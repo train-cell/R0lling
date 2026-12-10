@@ -1,0 +1,31 @@
+--- E/ws-matrix ---
+[g4] E1 CSWSH foreign-origin -> rejected status=403 (expect 403)
+[g4] E2 WS no-token -> rejected status=401 (expect 401)
+[g4] E3 WS valid-token -> frame={'type': 'status', 'status': 'connected'} (expect connected)
+[g4] E4 WS flood 10 conns -> health.clients=10 (expect ~10+ = no cap, F-4)
+--- B/traversal ---
+[g4] B1 traversal '../../etc/passwd' -> 404 (expect 404)
+[g4] B1 traversal '..%2f..%2fetc%2fpasswd' -> 404 (expect 404)
+[g4] B1 traversal '%2e%2e/%2e%2e/etc/passwd' -> 404 (expect 404)
+[g4] B2 valid-format-absent -> 404 (expect 404)
+[g4] B3 traversal-unauth -> 404 (expect 401)
+--- A/auth-matrix ---
+[g4] A1 correct-token -> 200 (expect 200)
+[g4] A2 variant wrong-bearer -> 401 (expect 401)
+[g4] A2 variant lowercase-scheme -> 401 (expect 401)
+[g4] A2 variant no-prefix -> 401 (expect 401)
+[g4] A2 variant basic-auth -> 401 (expect 401)
+[g4] A2 variant empty-bearer -> 401 (expect 401)
+[g4] A2 variant double-bearer -> 401 (expect 401)
+[g4] A2 variant token-suffix -> 401 (expect 401)
+[g4] A4 unauth /activity -> 401 (expect 401/429)
+[g4] A4 unauth /models -> 401 (expect 401/429)
+[g4] A4 unauth /hermes/info -> 401 (expect 401/429)
+--- C/token-log-leak ---
+[g4] C1 curl ?token=<dummy> -> 401 (expect 401/429 = rejected)
+[g4] C2 token occurrences in access log: 4 (expect >=1 => F-6 leak)
+--- D/f1-handler-orphan ---
+[g4] D1 expired-file request -> status=404 popped=True on-disk=True (expect 404/True/True => F-1)
+
+G4 REVERIFY COMPLETE (5 attack classes A/B/C/D/E, fresh port 18803 + token + script)
+G4_EXIT=0

@@ -1,0 +1,81 @@
+Building for debugging...
+[1 / 4] RollingCaptureKit
+Build complete! (0,22 sec)
+Test Suite 'Selected tests' started at 2026-12-09 14:44:34.375.
+Test Suite 'RollingCaptureKitTests.xctest' started at 2026-12-09 14:44:34.379.
+Test Suite 'RollingCaptureKitTests.xctest' passed at 2026-12-09 14:44:34.380.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 14:44:34.380.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.005) seconds
+Test Suite 'Selected tests' started at 2026-12-09 14:44:34.422.
+Test Suite 'R0llingTests.xctest' started at 2026-12-09 14:44:34.427.
+Test Suite 'EncryptedDiaryStoreTests' started at 2026-12-09 14:44:34.427.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testAuthorizationCannotBeReusedWithAnotherStoreInstance]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testAuthorizationCannotBeReusedWithAnotherStoreInstance]' passed (0.009 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCorruptCiphertextFailsClosedAndIsNotOverwritten]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCorruptCiphertextFailsClosedAndIsNotOverwritten]' passed (0.015 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCustomStorageURLPreservesCallerDirectoryBackupPolicy]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testCustomStorageURLPreservesCallerDirectoryBackupPolicy]' passed (0.007 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDecisionReviewIsDueDatedAndPersistsOutcome]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDecisionReviewIsDueDatedAndPersistsOutcome]' passed (0.012 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDiaryCRUDPersistsEncryptedContentAcrossStoreInstances]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testDiaryCRUDPersistsEncryptedContentAcrossStoreInstances]' passed (0.013 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testFutureLettersPersistAndRejectPastUnlockDate]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testFutureLettersPersistAndRejectPastUnlockDate]' passed (0.007 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLegacyEncryptionHelperCannotUseTheDiaryKeychainItem]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLegacyEncryptionHelperCannotUseTheDiaryKeychainItem]' passed (0.007 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLockedStoreRejectsReadsAndRevokedCapabilityCannotBeReused]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testLockedStoreRejectsReadsAndRevokedCapabilityCannotBeReused]' passed (0.006 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testOversizedEncryptedDocumentIsRejectedAndPreserved]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testOversizedEncryptedDocumentIsRejectedAndPreserved]' passed (0.006 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsAggregateDocumentGrowthAndPreservesPriorCiphertext]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsAggregateDocumentGrowthAndPreservesPriorCiphertext]' passed (1.657 seconds).
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsOversizedTextAndDecisionLists]' started.
+Test Case '-[R0llingTests.EncryptedDiaryStoreTests testPrivateDiaryRejectsOversizedTextAndDecisionLists]' passed (0.008 seconds).
+Test Suite 'EncryptedDiaryStoreTests' passed at 2026-12-09 14:44:36.174.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.747 (1.748) seconds
+Test Suite 'KeychainSecretStoreTests' started at 2026-12-09 14:44:36.174.
+Test Case '-[R0llingTests.KeychainSecretStoreTests testCheckedDeleteRemovesStoredSecret]' started.
+Test Case '-[R0llingTests.KeychainSecretStoreTests testCheckedDeleteRemovesStoredSecret]' passed (0.009 seconds).
+Test Suite 'KeychainSecretStoreTests' passed at 2026-12-09 14:44:36.183.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'ShamirKeyShardEngineTests' started at 2026-12-09 14:44:36.183.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testAllTwoOfThreePairsRecoverExactUTF8AndAllThreeVerify]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testAllTwoOfThreePairsRecoverExactUTF8AndAllThreeVerify]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testDuplicateMixedMalformedAndNonCanonicalSharesFailClosed]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testDuplicateMixedMalformedAndNonCanonicalSharesFailClosed]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testEmptyAndOversizedSecretsAreRejected]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testEmptyAndOversizedSecretsAreRejected]' passed (0.008 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testGF256KnownProductsAndInverses]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testGF256KnownProductsAndInverses]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testInvalidUTF8AfterValidShareAuthenticationIsRejected]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testInvalidUTF8AfterValidShareAuthenticationIsRejected]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testKnownTwoPointInterpolationVector]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testKnownTwoPointInterpolationVector]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testMaximumAllowedSecretRoundTrips]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testMaximumAllowedSecretRoundTrips]' passed (3.474 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testOversizedShareInputIsRejectedBeforeDecoding]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testOversizedShareInputIsRejectedBeforeDecoding]' passed (0.011 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testResplittingCreatesANewShareSet]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testResplittingCreatesANewShareSet]' passed (0.003 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testShortRandomSourceFailsWithoutFallback]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testShortRandomSourceFailsWithoutFallback]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testSingleShareDoesNotVerifyAndCannotReconstruct]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testSingleShareDoesNotVerifyAndCannotReconstruct]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testTamperedPayloadOrTagFailsAuthentication]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testTamperedPayloadOrTagFailsAuthentication]' passed (0.002 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThreeSharesMustBelongToOneDegreeOnePolynomial]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThreeSharesMustBelongToOneDegreeOnePolynomial]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThresholdTotalCoordinateSetAndLengthMetadataAreValidated]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThresholdTotalCoordinateSetAndLengthMetadataAreValidated]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThrowingRandomSourceFailsWithoutFallback]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testThrowingRandomSourceFailsWithoutFallback]' passed (0.000 seconds).
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testUnsupportedVersionAlgorithmTruncationAndExtraSharesFailClosed]' started.
+Test Case '-[R0llingTests.ShamirKeyShardEngineTests testUnsupportedVersionAlgorithmTruncationAndExtraSharesFailClosed]' passed (0.000 seconds).
+Test Suite 'ShamirKeyShardEngineTests' passed at 2026-12-09 14:44:39.689.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.504 (3.505) seconds
+Test Suite 'R0llingTests.xctest' passed at 2026-12-09 14:44:39.689.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 5.260 (5.262) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 14:44:39.689.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 5.260 (5.267) seconds
+testfilter exit=0

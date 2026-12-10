@@ -1,0 +1,105 @@
+# G4 Independent Check — P5-T4 (Reconnect / offline / token rotation)
+
+R4: independent of the unit-test suite. Method: black-box against a REAL disposable
+bridge instance (repo `bridge/`, P9-T1) on 127.0.0.1:**18800** with a dummy token via
+`VISION_BRIDGE_TOKEN` env (R14: the live :18790 bridge was NEVER contacted; port
+verified free before launch and free after kill). Client: `g4_client.swift` compiled
+against the built `libRollingCaptureKit.a` — exercises the PRODUCTION
+`ClaudeBridge(config:)` + `URLSessionVisionBridgeTransport` path (no test seams).
+All swift/swiftc commands with `DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer` (DEV-1).
+
+## G4a — Bridge-restart black-box (kill mid-session → backoff → restart → recovery)
+
+Orchestration: launch bridge (:18800, dummy token) → `./g4_client restart 18800 <dummy> 35`
+→ poll log for `MARKER connected` → `kill -9` bridge mid-session → sleep 10s (server down)
+→ relaunch bridge → client observes recovery → cleanup.
+
+Captured sequence (`g4-restart-sequence.log`, verbatim highlights):
+
+```
+[t= 0.02s] MARKER connected (initial session established)
+[Bridge] WebSocket receive error: The operation couldn't be completed. Socket is not connected
+[t=16.04s] MARKER session-lost (Connection lost: ... Socket is not connected)   <- kill at t≈16s, detected in ~40ms
+[Bridge] Reconnecting in 2.0s (attempt 1)
+[t=18.06s] reconnect attempt failed (#2): Connection lost: Could not connect to the server.
+[Bridge] Reconnecting in 4.0s (attempt 2)
+[t=22.08s] reconnect attempt failed (#3): Connection lost: Could not connect to the server.
+[Bridge] Reconnecting in 8.0s (attempt 3)
+[t=30.12s] MARKER recovered (status connected after session loss)               <- bridge restarted at t≈26s
+[t=35.02s] FINAL: sawConnected=true sawSessionLost=true recovered=true reconnectErrors=3
+MARKER restart-sequence: PASS (connect → kill → backoff attempts → restart → recovery)
+```
+
+Findings:
+- Mid-session kill surfaces as a TRANSPORT failure ("Socket is not connected" — NOT
+  -1011) → no auth probe fired → straight to backoff. Classification correct (R9:
+  the probe is reserved for -1011 handshake rejections; see r9-error-shape.log).
+- Live backoff delays observed: 2.0s → 4.0s → 8.0s — exactly the committed capped
+  schedule (ReconnectBackoff.defaultSchedule), no tight loop, one attempt per delay.
+- Recovery after bridge restart without client intervention (attempt 3 succeeded).
+- Client exit 0; `MARKER restart-sequence: PASS`.
+
+Cleanup verified: `kill` + `lsof -i :18800` → 0 lines; `ps` → 0 server.py processes.
+
+## G4b — Token-mismatch battery vs the REAL server (`g4-wrongtoken-battery.log`)
+
+`./g4_client wrongtoken 18800 <wrong-dummy> <right-dummy>` — three probes, each a
+fresh production ClaudeBridge; 10s observation window for rejection probes (longer
+than the first two backoff delays 2s+4s — a silent retry loop WOULD have produced
+additional events inside the window):
+
+| Probe | Token presented | Result | Verdict |
+|---|---|---|---|
+| wrong-token | `dummy-wrong-token-xyz` | authErrors=1, connectionLost=0, connected=false over 10s; message: "Vision Bridge rejected the token — re-pair or update it in Settings" | PASS — typed rejection, NO retry loop |
+| empty-token | (none) | authErrors=1, connectionLost=0, connected=false over 10s; same static message | PASS — typed rejection, NO retry loop |
+| correct-token-control | `dummy-g4-not-real-token-000` | connected=true, statuses=["connected"], authErrors=0 | PASS — control connects |
+
+`MARKER battery: PASS (0 failures)`, client exit 0.
+
+Production detection path proven end-to-end: wrong token → server 401 before upgrade
+(server.py:1007-1011 `handle_ws` → `_require_auth`) → URLSessionWebSocketTask -1011
+(R9 evidence: r9-error-shape.log — NO HTTP status in userInfo) → transport probes
+GET /activity with the same Bearer headers (authProbeURL derivation ws→http) → 401
+confirmed → `.failure(VisionBridgeAuthError.tokenRejected)` → client typed error +
+NO backoff. Error message is static and token-free (R7 verified in output above).
+
+Rate-limiter note: each rejected handshake costs 2 auth failures against the server's
+12-failures/60s limiter (handshake + probe). With the no-retry fix the total per
+rejection is bounded at 2 — far below the block threshold; a retry loop would have
+been self-throttling into 429 anyway (documented, not a concern with the fix).
+
+## G4c — Scenario → test mapping
+
+| Scenario (task contract) | Unit tests (TransportResilienceTests.swift) | Independent check |
+|---|---|---|
+| (a) offline → backoff schedule runs (no tight loop) → recovers | testScenarioA_OfflinePausesReconnectUntilNetworkReturns · testScenarioA_BackoffScheduleRunsWhileUnreachable_NoTightLoop · testScenarioA_RecoveryResetsBackoffAndCancelsStalePendingRetry | G4a: live 2/4/8s backoff observed while server down; recovery after restart |
+| (b) network switch mid-session cancels in-flight, supersession holds | testScenarioB_SwitchMidSessionSupersedes_DropsStaleEvents · testScenarioB_LossThenSwitch_RacesToOneFreshConnect | G4a: mid-session kill = route-death analog; stale-event drop pinned in unit |
+| (c) expired/invalid token → CLEAR typed error, NO silent retry loop | testScenarioC_AuthRejection_TypedError_NoRetryLoop · _DeduplicatedPerGeneration · _StaleAfterManualDisconnect_Ignored · testScenarioC_AuthErrorMessage_TokenFree · testScenarioC_AuthProbeURL_Derivation · testScenarioC_AuthRejection_ThenTokenRotation_Recovers | G4b: 3/3 battery vs REAL server (wrong/empty/control) |
+| (d) token rotation via store seam → new token used, old in-flight cancelled | testScenarioD_TokenRotation_SupersedesInFlight_UsesNewToken · _GatewayChange_SupersedesAndReconnectsToNewGateway · _NonConnectionConfigChange_NoSocketChurn · _RotationWhileManualDisconnect_StaysOff · _RotationBeforeFirstConnect_NextConnectUsesNewToken · _RotationCancelsPendingRetry_FreshSchedule | G4b control (valid token connects); rotation seam = updateConfig diff (store-owned Configuration/** untouched) |
+| (e) cancel/reset idempotent under rapid fire | testScenarioE_RapidDisconnect_Idempotent_NoZombieReconnect · testScenarioE_RapidCancelResetFrames_StateConsistent | — (unit-pinned; no independent surface beyond G4a teardown) |
+| (f) deinit during backoff cancels pending reconnect | testScenarioF_DeinitDuringBackoff_CancelsPendingReconnect_NoZombieConnect · testScenarioF_DeinitWhileConnecting_CancelsTransport | — (unit-pinned; deinit teardown observable via fake cancel counter) |
+
+## G4d — BLOCKED per DEV-3 (never faked)
+
+**Manual hardware network switching (Wi-Fi ↔ Tailscale on the physical iPhone/Mac)
+is BLOCKED per DEV-3 (user policy: VM-only testing).** Substitutions executed instead:
+1. G4a bridge-restart black-box — the route-death half of the Wi-Fi↔Tailscale
+   transition (socket dies mid-session → transport-failure classification → backoff →
+   recovery) against a real server.
+2. Unit scenario matrix (a)/(b) — the offline-pause, backoff-schedule, supersession
+   and race-ordering halves via the fake transport + extracted `applyNetworkRecovery`
+   seam (the exact code path the NWPathMonitor handler invokes in production).
+3. G4b token-mismatch battery — the auth half against a real server.
+
+The NWPathMonitor handler itself (signature comparison, first-emission ignore) is
+platform code requiring a live network change; it is unchanged committed P5-T1 logic
+and now delegates to the extracted, unit-tested `applyNetworkRecovery`.
+
+## Commands Run (exit codes)
+
+1. `lsof -i :18800` → 0 lines (port free before launch)
+2. bridge launch `PYTHONDONTWRITEBYTECODE=1 VISION_BRIDGE_TOKEN=dummy-... bridge/.venv/bin/python bridge/server.py --port 18800 --host 127.0.0.1 --tts-mode ios` → health 200
+3. `swiftc -swift-version 5 -I .build-p5t4/debug -L .build-p5t4/debug -lRollingCaptureKit -framework AVFoundation -framework Network g4_client.swift -o g4_client` → exit 0
+4. `./g4_client wrongtoken 18800 <wrong> <right>` → exit 0 (battery PASS 3/3)
+5. `./g4_client restart 18800 <dummy> 35` + orchestrator kill/restart → exit 0 (sequence PASS)
+6. cleanup: `kill <bridge-pid>`; `lsof -i :18800` → 0 lines; `ps` → 0 processes

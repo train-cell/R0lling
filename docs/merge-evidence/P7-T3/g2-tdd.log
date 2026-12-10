@@ -1,0 +1,70 @@
+=== P7-T3 G2 TDD log — 2026-12-09 ===
+Toolchain: DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer (DEV-1)
+
+================================================================
+RED — Tests/R0llingTests/VisionNotesNutritionTests.swift written FIRST (R3/G2)
+================================================================
+$ swift test --scratch-path .build-p7t3 --filter VisionNotesNutritionTests
+→ EXIT=1 — compile failure: the P7-T3 seam API does not exist yet.
+Legitimate red (cannot-find-type compile fail; P7-T1/P3-T1 precedent — the test
+exercises behavior that is not implemented, so it fails before any production code).
+
+98 error lines; unique causes (ANSI stripped, deduped):
+  error: cannot find type 'VisionNutritionError' in scope
+  error: cannot find type 'VisionMealEstimating' in scope
+  error: cannot find type 'VisionMealEstimate' in scope
+  error: cannot find 'VisionMealItem' in scope
+  error: value of type 'MealNutritionVisionLogger' has no member 'estimateMealFromSnap'
+  error: value of type 'MealNutritionVisionLogger' has no member 'formatVisionObsidianMarkdown'
+  error: type 'Equatable' has no member 'modelMissing' / 'kenoEikona' / 'mhEpistrefanProionta' / 'arnhtikesTimes'
+  (cascading: .lunch/.dinner/.ai/.photo member-resolution fallout from the missing types)
+
+Test file: Tests/R0llingTests/VisionNotesNutritionTests.swift (NEW, 5 tests)
+  (a) testSnapEstimateSaveRoundTripWithFakeVisionModel + testVisionEstimateRespectsModelMealType
+  (b) testModelMissingThrowsTypedErrorAndSavesNothing
+  (c) testMalformedModelOutputThrowsTypedErrorAndSavesNothing
+  (d) testSameSnapTwiceDedupesToOneEntry
+
+================================================================
+GREEN — minimal implementation in owned paths
+================================================================
+Implementation (owned paths only, R12):
+  - Sources/R0lling/AI/MealNutritionVisionLogger.swift (+145/−8): ADDITIVE vision-model seam —
+    VisionMealItem / VisionMealEstimate (structured values; free text never parsed into macros),
+    VisionMealEstimating protocol, VisionNutritionError (.modelMissing/.kenoEikona/
+    .mhEpistrefanProionta/.arnhtikesTimes), estimateMealFromSnap(imageJPEG:estimator:hourOfDay:)
+    (fail-closed: empty image → kenoEikona; nil/missing model → modelMissing BEFORE any output;
+    empty/blank-name items → mhEpistrefanProionta; negative/non-finite values → arnhtikesTimes),
+    formatVisionObsidianMarkdown (honest vision-model disclosure). Behavior-preserving refactor:
+    meal-type inference extracted to propoSimhMerida (shared by heuristic + vision paths; the
+    existing MealNutritionVisionLoggerTests pin the heuristic output byte-for-byte) and the
+    markdown body into a private formatMarkdown(snapshot:pisiLogos:) — heuristic string identical.
+  - Sources/R0lling/App/AppState.swift (+52/−0): ADDITIVE P7-T3 block — injectable
+    visionMealEstimator seam (default nil = model missing), @Published visionNutritionError typed
+    error state, and logMealFromVisionSnap(imageJPEG:source:captureTimestamp:) = estimate →
+    commit through the P7-T1 journalCaptureOutcome router (EntrySource + attachment + SHA-256
+    dedupe + rollback + honest toasts). Typed error / estimator failure → error state + toast,
+    NOTHING saved; returns true only for a committed entry.
+
+Correction iteration 1 (test-side, justified — NOT assertion weakening):
+  First isolated run: 5 executed, 1 failure — testSnapEstimateSaveRoundTripWithFakeVisionModel
+  line 133 XCTAssertEqual(entry.content, markdown). Root cause (R9): the P7-T1 importer trims
+  payload text (JournalMediaImporter.swift:180 `trimmingCharacters`); the fixture markdown ends
+  with "\n", so stored content legitimately differs by the trailing newline. Fixed the assertion
+  to compare against the documented trim (still proves verbatim content storage). Implementation
+  unchanged.
+
+ISOLATED-COPY NOTE (dispatch-sanctioned pattern):
+  The live-tree run at GREEN time failed to compile Tests/R0llingTests/BackupCorruptionRoundTripTests.swift
+  — an UNTRACKED, in-flight P7-T4 file (no git history; it compiled cleanly during the RED run
+  minutes earlier, so P7-T4 was mid-edit). NOT owned by P7-T3 (R12) → not touched. Verification
+  ran in `.iso-p7t3/` (copy of HEAD + P7-T3 diff, that one in-flight file excluded); live-tree
+  retry at final state recorded in g3-regression.log.
+
+$ (in .iso-p7t3) swift test --scratch-path .build-iso --filter VisionNotesNutritionTests
+→ EXIT=0 — Test Suite 'VisionNotesNutritionTests' passed: Executed 5 tests, with 0 failures.
+  (a) testSnapEstimateSaveRoundTripWithFakeVisionModel  PASS
+  (a) testVisionEstimateRespectsModelMealType           PASS
+  (b) testModelMissingThrowsTypedErrorAndSavesNothing   PASS
+  (c) testMalformedModelOutputThrowsTypedErrorAndSavesNothing PASS
+  (d) testSameSnapTwiceDedupesToOneEntry                PASS

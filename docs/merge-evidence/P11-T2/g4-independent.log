@@ -1,0 +1,98 @@
+# G4 Independent Check log — P11-T2 (adversarial code review)
+
+Date: 2026-12-09 · Host: macOS (darwin) · Reviewer: independent RED-TEAM sub-agent (did not write the reviewed code)
+R14 compliance: disposable ports 18801/18802/18804 ONLY (live bridge :18790 never touched — verified via lsof before/after); dummy probe tokens only; all probe processes killed (trap + exit); probe temp dirs removed.
+
+## Baseline
+
+1. `bridge/.venv/bin/python -m pytest test_bridge.py -q` (cwd bridge/) → **exit 0** — 10/10 passed in 0.45s (fresh run; existing security/wire/resilience suite green at review time).
+   Swift suite 870/870 @ 8e6fefb: INHERITED from dispatch (not re-run; review task makes no source changes — G3 n/a).
+
+## Findings probes (fresh evidence)
+
+2. `probes/p1_orphaned_ephemeral_files.py` (bridge/.venv/bin/python) → **exit 0 — F-1 CONFIRMED**
+   E2E on disposable TestServer port 18801, dummy token: expired /files request → 404, dict popped,
+   file still on disk; real GC sweep (~31s) unlinked the CONTROL file but the orphaned file persisted
+   (absent from dict → GC blind). Output: "CONFIRMED: expired-file request orphaned the WAV; GC cannot reclaim it."
+
+3. `probes/p2_auth_origin_matrix.py` → **exit 0 — all 27 expectations met**
+   /token matrix (A1-A7), /health unauth disclosure (B1-B2), WS Origin matrix (C1-C4),
+   /files traversal variants (D, 5×404), query-token off (F1→401), upload caps (G1/G2→413),
+   rate limiter 12×401→429 (E1-E3).
+   NOTE run-1 exit was masked by a grep pipe; run-2 captured directly. Run-1 had 3 probe-ordering
+   artifacts (shared 127.0.0.1 rate-limit key) — fixed by reordering + limiter reset before section E;
+   product behavior unchanged (correct in both runs).
+
+4. `probes/p1b_handler_level.py` → **exit 0 — F-1 re-attempt CONFIRMED at handler level**
+   (G4 different invocation: direct handle_file() call, no HTTP stack, no GC wait.)
+   Run-1 exit 2 (probe bug: FakeRequest missing .remote — fixed); run-2 exit 0.
+
+5. `probes/p3_g4_live_curl.sh` → **exit 0 — G4 re-attempts via real process + curl**
+   (G4 different invocation: `python bridge/server.py --port 18804` live process, dummy env token,
+   curl + real socket stack; killed via trap after.)
+   R1-R5 /token matrix (200/403×4), R6 query-token ignored (401), R7 upload 6MB → 413,
+   R8 live WS foreign Origin → 403, R9 rate limiter sequence (11×401,429,429 — 1 pre-existing slot
+   from R6, documented), R10 token absent from startup/config/error log lines,
+   R11 NOTE: F-6 CONFIRMED live — `?token=` request target logged verbatim by aiohttp access log.
+   Run-1 exit 1 was R10's over-broad expectation (token found in the ACCESS-LOG line of R6's own
+   ?token= request — that IS finding F-6); R10/R11 restructured to assert the correct contract;
+   run-2 exit 0.
+
+## G4 re-attempt summary (≥3 findings, different invocations)
+
+| Finding | Attempt 1 | Attempt 2 (different method) | Result |
+|---|---|---|---|
+| F-1 orphaned ephemeral files | p1 E2E TestServer :18801 (exit 0) | p1b handler-level direct call (exit 0) | CONFIRMED ×2 |
+| /token hardening matrix | p2 TestClient (exit 0) | p3 live process + curl :18804 (exit 0) | VERIFIED ×2 |
+| F-6 query-token log leak | p2 F1 (401, flag off) | p3 R6+R11 live access-log observation (exit 0) | CONFIRMED ×2 |
+| Rate limiter 429 | p2 E1-E3 (exit 0) | p3 R9 live curl sequence (exit 0) | VERIFIED ×2 |
+| Upload caps 413 | p2 G1/G2 (exit 0) | p3 R7 live curl 6MB (exit 0) | VERIFIED ×2 |
+
+## Cleanup verification
+
+6. `lsof -nP -iTCP:18790 -iTCP:18801 -iTCP:18802 -iTCP:18804` → only :18790 LISTEN (user's live bridge PID 935, untouched); no probe ports bound.
+7. Probe temp dirs removed (`rm -rf vision-bridge-tts-06nrv6nq vision-bridge-tts-re0f5172` → exit 0);
+   4 pre-existing dirs from earlier sessions (03:30/14:32/14:34/21:22) left untouched (not mine).
+8. `grep <dummy-token> /tmp/p11t2_p3_server.log` → token appears ONLY in the R6 access-log request line (F-6 evidence); absent from all other log lines (R10).
+
+---
+
+# RESUME-SESSION PASS (2026-12-09 ~21:13 EET) — audit of interrupted run + fresh G4 re-attempts
+
+Prior-run artifacts audited first (README/g5-review/g4/probes): probe scripts read in full and
+re-executed; key findings F-1/F-6/F-7/F-10 re-verified statically against source before reuse
+(handle_file pop-without-unlink server.py:842-845 + GC dict-only sweep :520-532; query-token
+read :552-553 + aiohttp access log; load_or_create_token O_TRUNC mode-preservation :287-291;
+SecItemAdd status ignored CaptureSettingsStore.swift:80-87). No prior work redone.
+
+## Fresh baseline + re-attempts (this session, different invocations)
+
+9. `bridge/.venv/bin/python -m pytest test_bridge.py -q` (cwd bridge/) → **exit 0** — 10/10 in 0.44s (fresh).
+10. `probes/p1b_handler_level.py` → **exit 0 — F-1 CONFIRMED fresh** (handler-level: status=404,
+    dict-popped=True, still-on-disk=True; GC blind to orphan).
+11. `probes/p2_auth_origin_matrix.py` → **exit 0 — all 27 expectations met** (A1-A7 /token matrix,
+    B1/B2 F-2 unauth /health, C1-C4 WS Origin, D 5× traversal→404, F1 query-token off→401,
+    G1/G2 upload caps→413, E1-E3 rate limiter 12×401→429 + legit-client lockout).
+    F-6 corroborated in the same run: access-log line shows `?token=[REDACTED-DUMMY]` verbatim (401).
+12. `probes/p3_g4_live_curl.sh` → **exit 0** — real `python bridge/server.py --port 18804` process
+    (dummy env token; trap-killed after): R1-R5 /token matrix, R6 query-token→401, R7 6MB→413,
+    R8 WS foreign Origin→403, R9 limiter 11×401+429×2, R10 token absent from non-access log lines,
+    R11 F-6 CONFIRMED live.
+
+G4 re-attempt summary (resume session): F-1 (p1b, exit 0) · F-2/F-3/F-6/F-11 + upload caps +
+traversal (p2, exit 0) · F-6 + /token matrix + limiter + caps (p3 live, exit 0) → ≥3 findings,
+two distinct invocation styles each (TestClient vs handler-level vs live process+curl).
+
+## Cleanup verification (resume session)
+
+13. `lsof -nP -iTCP:18802 -iTCP:18804` → no matches (exit 1); probe ports free after runs.
+14. `rm -f /tmp/p11t2_p3_server.log /tmp/p11t2_big.bin` → exit 0; no /tmp/p11t2* residuals.
+    (p3 server log contained only dummy-token access-log lines — removed after capture.)
+
+## Audit observations (cross-task, NOT mine to fix — flagged for orchestrator)
+
+15. `ps -p 5884` → orphaned disposable proxy from sibling task **P11-T4**
+    (`docs/merge-evidence/P11-T4/p11t4_logging_proxy.py … 18801`, started 16:11, PPID 1) still
+    bound to :18801. Started AFTER the prior P11-T2 cleanup check (~16:07) — no contradiction with
+    the prior log. R12: left untouched (not a P11-T2 process); this pass avoided :18801 entirely.
+    User's live bridge :18790 (PID 935) untouched throughout, verified before/after.

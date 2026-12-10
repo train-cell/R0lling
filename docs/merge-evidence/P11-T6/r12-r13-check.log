@@ -1,0 +1,27 @@
+=== R12/R13 compliance check ===
+--- Tracked-file modifications (should be NONE — report+evidence are new/untracked) ---
+tracked_mod_exit=0 (empty above = no tracked file modified)
+--- New untracked paths under docs/ (owned) ---
+?? docs/MERGE_RED_TEAM_REPORT.md
+?? docs/merge-evidence/P11-T6/
+owned_new_exit=0
+--- Any source/test/bridge modification? (should be empty) ---
+?? Apps/R0llingApp/build-sim-ci/
+?? Apps/R0llingApp/build-sim-p10t5/
+?? Apps/R0llingApp/build-sim-p10t6/
+?? Apps/R0llingApp/build-sim-p3t1/
+?? Apps/R0llingApp/build-sim-p6t1/
+?? Apps/R0llingApp/build-sim-p6t2/
+?? Apps/R0llingApp/build-sim-p6t3/
+?? Apps/R0llingApp/build-sim-p6t4/
+?? Apps/R0llingApp/build-sim-p7t1/
+?? Apps/R0llingApp/build-sim-p7t3/
+?? Apps/R0llingApp/build-sim-p9t3/
+?? Apps/R0llingApp/build-sim/
+src_check_exit=0 (empty = no source touched, R13 honored)
+--- P11-T6 evidence folder contents ---
+g3-regression.log
+g4-independent.log
+r12-r13-check.log
+README.md
+exit=0

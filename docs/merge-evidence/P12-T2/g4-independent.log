@@ -1,0 +1,38 @@
+# P12-T2 G4 independent re-runs — 2026-12-09T21:52:33Z
+# All invocations FRESH in this task (not cited from predecessor logs). DEV-1 DEVELOPER_DIR set.
+
+## G4.1 probe_p12t2_pairing_bypass (NEW probe — F-P12T2-1 mechanical evidence)
+[PASS] A1: pairing host policy REJECTS arbitrary internet host
+[PASS] A2: pairing host policy ACCEPTS loopback (control)
+[PASS] A3: pairing host policy ACCEPTS RFC1918 (control)
+[PASS] A4: pairing parser REJECTS evil-host URL (handler path protected)
+[PASS] B1: CaptureGatewayPolicy VALIDATES arbitrary internet host (no allowlist)
+[PASS] C1: saveBestEffort PERSISTS evil host to UserDefaults seam
+[PASS] C2: saveBestEffort routes token to secrets seam (Keychain in production)
+[PASS] C3: settings payload does NOT contain the token (seam separation holds)
+[PASS] C4: strict save() ALSO persists evil host (policy gap is store-wide, not best-effort-only)
+[PASS] D1: VisionBridgePairingHandler REJECTS evil-host URL (persistence path protected)
+ALL PASS
+exit: 0
+
+## G4.2 timecapsule clock probe — fresh RECOMPILE + run (P10-T2 script, re-invoked)
+compile exit: 0
+[PASS] empty input: empty result, no crash
+ALL PASS
+run exit: 0
+
+## G4.3 EncryptedDiaryStoreTests — fresh swift test (encrypted-store bypass item)
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.722 (1.722) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 23:52:40.447.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.722 (1.729) seconds
+exit: 
+
+## G4.4 ShamirKeyShardEngineTests — fresh swift test (Shamir shares item)
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.506 (3.507) seconds
+Test Suite 'Selected tests' passed at 2026-12-09 23:52:44.930.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.506 (3.512) seconds
+exit: 
+
+## G4.3/G4.4 exit-code correction (zsh pipestatus artifact above; direct capture)
+EncryptedDiaryStoreTests: 3 suite-line(s) — exit: 0
+ShamirKeyShardEngineTests: 3 suite-line(s) — exit: 0

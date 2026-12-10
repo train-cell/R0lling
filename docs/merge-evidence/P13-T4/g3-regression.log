@@ -1,0 +1,32 @@
+# P13-T4 · G3 Regression — post-redaction suite + guards
+
+Date: 2026-12-10 · Branch merge/vision-bridge @ 88ae968 (pre-redaction HEAD; redaction = uncommitted working-tree edits per R1)
+Redaction executed BEFORE these runs (docs-only batch; see redaction-filelist.txt — 192 files, all under docs/**).
+
+## Commands Run (exit codes)
+
+1. `DEVELOPER_DIR=~/Downloads/Xcode.app/Contents/Developer swift test --scratch-path .build-p13t4`
+   → exit 0. **908/908** (RollingCaptureKitTests 304 + R0llingTests 604), 0 failures.
+   Full output: `g3-swift-test.log` (this folder). Suites: 'RollingCaptureKitTests.xctest' passed,
+   'R0llingTests.xctest' passed, both bundles 'All tests' passed.
+2. `python3 verification/verify_all_subsystems.py` → exit 0
+3. `python3 verification/verify_theme_apple_meta_compliance.py` → exit 0
+4. `python3 verification/verify_assistant_chat_context.py` → exit 0
+5. `python3 verification/verify_transcript_keyword_tagging.py` → exit 0
+6. `python3 verification/verify_ui_source_contracts.py` → exit 0
+   → guards **5/5** green.
+
+## Docs-only proof (redaction did not touch compiled sources)
+
+- `git status --short | grep '^ M'` → 192 files; `grep -cv ' docs/'` on that list → **0**
+  (every modified path is under `docs/`; zero Sources/, Tests/, bridge/, verification/, scripts/ edits).
+- Redaction batch scope = `docs/**` (incl. docs/merge-evidence/**) only, per orchestrator-authorized
+  narrow amendment (DEV-15 candidate; see docs/MERGE_LEAK_GATE.md §4).
+- Synthetic fixtures untouched by design (10.0.0.x / 192.168.1.5/.99/.100 / 172.16-31 probe+test values).
+
+## Verdict
+
+G3 = **pass** — suite 908/908 + guards 5/5 green post-redaction; change surface docs-only.
+Exception (dispositioned, not a failure): one committed Mach-O probe binary
+`docs/merge-evidence/P11-T4/p11t4_g4_payload_probe` embeds build paths and cannot be mechanically
+redacted; see F-P13T4-01 in docs/MERGE_LEAK_GATE.md §5 (removal recommended pre-push).

@@ -1,0 +1,3 @@
+[symlink] created c8898f7f1b40df4badea2d55766b0b64d7b5a7692e8d09dcef6ec4528d1806e8.wav -> /etc/hosts (exists=True is_file=True)
+[symlink] handle_file -> status=200
+[symlink] RESULT: 200 — FileResponse FOLLOWS the symlink and would serve /etc/hosts content. THREAT-MODEL BOUNDED: entries are created only by _synthesize_local_tts with secrets.token_hex(32) names; temp dir is 0700 (same-user/root only). No remote attack path. Defense-in-depth note: realpath+containment check would harden. Severity: Info.

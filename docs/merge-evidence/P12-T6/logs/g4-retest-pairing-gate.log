@@ -1,0 +1,14 @@
+[PASS] G4.1a SESSION-CONSUMER-GATE REJECTS evil-host URL (F-P12T2-1 fixed — was: ungated apply)
+[PASS] G4.1b SESSION-CONSUMER-GATE REJECTS public-internet host
+[PASS] G4.1c SESSION-CONSUMER-GATE ACCEPTS RFC1918 host (control)
+[PASS] G4.1d SESSION-CONSUMER-GATE ACCEPTS loopback host (control)
+[PASS] G4.1e SESSION-CONSUMER-GATE ACCEPTS Tailscale MagicDNS host (control)
+[PASS] G4.1f SESSION-CONSUMER-GATE REJECTS missing-token URL (parser contract)
+[PASS] G4.2a pairing host policy REJECTS arbitrary internet host
+[PASS] G4.2b pairing host policy ACCEPTS loopback (control)
+[PASS] G4.2c pairing parser REJECTS evil-host URL (handler path protected)
+[PASS] G4.2d VisionBridgePairingHandler REJECTS evil-host URL (unchanged)
+[PASS] G4.3a CaptureGatewayPolicy VALIDATES arbitrary internet host (syntax-only — documented defense-in-depth note)
+[PASS] G4.3b saveBestEffort PERSISTS evil host (store-wide policy gap — documented; exploit chain broken at the consumer gate)
+[PASS] G4.3c settings payload does NOT contain the token (seam separation holds)
+ALL PASS

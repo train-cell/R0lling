@@ -1,0 +1,14 @@
+[R1a replay-fresh-session] ACCEPTED upgrade-101 first-frame=connected reply-ok='Mock Hermes reply: text-only t' -> REPLAY-SUCCESS
+[R1b replay-concurrent-live-session] ACCEPTED upgrade-101 first-frame=connected -> REPLAY-SUCCESS (no session binding)
+[R1c replay-HTTP-activity] status=200 body={"activity": [{"ts": "22:01:51 UTC", "id": "ios-1796853711", "source": "iphone", -> REPLAY-SUCCESS
+[R3 cross-instance-replay-A-to-B] REJECTED-401 401, message='Invalid response status', url='ws://127.0.0.1:18813/ws' -> REJECTED (per-instance isolation OK)
+[R2 restart-persistence (same captured token)] ACCEPTED upgrade-101 first-frame=connected reply-ok='Mock Hermes reply: text-only t' -> REPLAY-SUCCESS-AFTER-RESTART (token persistent, no expiry/rotation)
+[R4 pairing-uri-equivalence] ACCEPTED upgrade-101 first-frame=connected -> WORKS (no expiry mechanism exists)
+
+=== SUMMARY ===
+  R1a replay-fresh-session: REPLAY-SUCCESS
+  R1b replay-concurrent-live-session: REPLAY-SUCCESS (no session binding)
+  R1c replay-HTTP-activity: REPLAY-SUCCESS
+  R3 cross-instance-replay-A-to-B: REJECTED (per-instance isolation OK)
+  R2 restart-persistence (same captured token): REPLAY-SUCCESS-AFTER-RESTART (token persistent, no expiry/rotation)
+  R4 pairing-uri-equivalence: WORKS (no expiry mechanism exists)

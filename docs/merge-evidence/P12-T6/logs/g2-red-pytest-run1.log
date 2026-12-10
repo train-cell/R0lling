@@ -1,0 +1,395 @@
+FF.FFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+____________________ test_expired_file_request_unlinks_wav _____________________
+
+    @pytest.mark.asyncio
+    async def test_expired_file_request_unlinks_wav():
+        """F-1: an expired-entry request pops the dict entry; the file MUST be unlinked
+        in the same step (a popped-but-unlinked file is invisible to the GC forever)."""
+        bridge = VisionBridgeApp(make_cfg())
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            headers = {"Authorization": f"Bearer {DUMMY}"}
+    
+            # Expired entry → 404 AND file gone from disk.
+            expired_name = f"{secrets.token_hex(32)}.wav"
+            expired_path = bridge.temp_dir / expired_name
+            expired_path.write_bytes(b"RIFF\x00\x00\x00\x00WAVEfake")
+            bridge.ephemeral_files[expired_name] = EphemeralFile(
+                path=expired_path, expires_at=time.monotonic() - 1
+            )
+            r = await client.get(f"/files/{expired_name}", headers=headers)
+            assert r.status == 404
+>           assert not expired_path.exists(), (
+                "F-1: expired /files request popped the dict entry WITHOUT unlinking — "
+                "orphaned WAV (GC can never reclaim it)"
+            )
+E           AssertionError: F-1: expired /files request popped the dict entry WITHOUT unlinking — orphaned WAV (GC can never reclaim it)
+E           assert not True
+E            +  where True = exists()
+E            +    where exists = PosixPath('/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/vision-bridge-tts-tb93_kpe/b717d03526b728e0893053518793e141ae6fa1d79532c62746e2f344e143ebf9.wav').exists
+
+test_remediation.py:82: AssertionError
+_____________ test_pixel_cap_rejects_oversized_image_before_decode _____________
+
+oversized_png = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x13\x89\x00\x00\x13\x88\x08\x02\x00\x00\x00=8{\xa2\x00\x01\x00\x00IDATx\...Tn*\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x8b\x0e\xaa\x8a\'vy1\xdf\xa5\x00\x00\x00\x00IEND\xaeB`\x82'
+
+    def test_pixel_cap_rejects_oversized_image_before_decode(oversized_png: bytes):
+        """NF-2: >25MP must raise ValueError (reject-before-decode), not decode."""
+>       with pytest.raises(ValueError, match="pixel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+test_remediation.py:116: Failed
+_________________ test_upload_rejects_oversized_image_with_400 _________________
+
+oversized_png = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x13\x89\x00\x00\x13\x88\x08\x02\x00\x00\x00=8{\xa2\x00\x01\x00\x00IDATx\...Tn*\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x8b\x0e\xaa\x8a\'vy1\xdf\xa5\x00\x00\x00\x00IEND\xaeB`\x82'
+
+    @pytest.mark.asyncio
+    async def test_upload_rejects_oversized_image_with_400(oversized_png: bytes):
+        """NF-2 e2e: /upload with a >25MP image returns 400 (never 204-decoded)."""
+        bridge = VisionBridgeApp(make_cfg())
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            form = aiohttp.FormData()
+            form.add_field("image", oversized_png, filename="bomb.png", content_type="image/png")
+            form.add_field("text", "pixel bomb probe")
+            r = await client.post("/upload", data=form, headers={"Authorization": f"Bearer {DUMMY}"})
+>           assert r.status == 400, f"NF-2: oversized image not rejected before decode (status {r.status})"
+E           AssertionError: NF-2: oversized image not rejected before decode (status 204)
+E           assert 204 == 400
+E            +  where 204 = <ClientResponse(http://127.0.0.1:61786/upload) [204 No Content]>\n<CIMultiDictProxy('X-Content-Type-Options': 'nosniff'...', 'Referrer-Policy': 'no-referrer', 'Date': 'Wed, 09 Dec 2026 23:17:31 GMT', 'Server': 'Python/3.12 aiohttp/3.14.5')>\n.status
+
+test_remediation.py:139: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    vision_bridge:server.py:1235 Turn failed id=upload-1796858251504: Cannot connect to host 127.0.0.1:8642 ssl:default [Connect call failed ('127.0.0.1', 8642)]
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 8642)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "~/antigarvity/R0lling/bridge/server.py", line 1175, in _run_turn
+    reply_text = await asyncio.wait_for(
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/server.py", line 1284, in _call_hermes_stream
+    async with self._http_client.post(url, json=payload, headers=headers) as resp:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 127.0.0.1:8642 ssl:default [Connect call failed ('127.0.0.1', 8642)]
+__________________ test_token_ttl_loader_rotation_and_compat ___________________
+
+tmp_path = PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-14/test_token_ttl_loader_rotation0')
+
+    def test_token_ttl_loader_rotation_and_compat(tmp_path: Path):
+        """F-P12T3-4 unit: load_or_create_token_with_expiry — create/reuse/rotate +
+        v1 read-compat + env-token passthrough."""
+        try:
+>           from server import load_or_create_token_with_expiry
+E           ImportError: cannot import name 'load_or_create_token_with_expiry' from 'server' (~/antigarvity/R0lling/bridge/server.py)
+
+test_remediation.py:151: ImportError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-14/test_token_ttl_loader_rotation0')
+
+    def test_token_ttl_loader_rotation_and_compat(tmp_path: Path):
+        """F-P12T3-4 unit: load_or_create_token_with_expiry — create/reuse/rotate +
+        v1 read-compat + env-token passthrough."""
+        try:
+            from server import load_or_create_token_with_expiry
+        except ImportError:
+>           pytest.fail("F-P12T3-4: load_or_create_token_with_expiry does not exist (token TTL/rotation absent) — RED")
+E           Failed: F-P12T3-4: load_or_create_token_with_expiry does not exist (token TTL/rotation absent) — RED
+
+test_remediation.py:153: Failed
+__________________ test_token_ttl_rotation_rejects_old_token ___________________
+
+tmp_path = PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-14/test_token_ttl_rotation_reject0')
+
+    @pytest.mark.asyncio
+    async def test_token_ttl_rotation_rejects_old_token(tmp_path: Path):
+        """F-P12T3-4 e2e: after TTL expiry the app rotates — old token 401, new token 200,
+        v2 token file refreshed (re-pair flow: /token serves the new token)."""
+        try:
+>           cfg = make_cfg(
+                token_ttl_seconds=0.5,
+                token_path=tmp_path / "token",
+                token_expires_at=time.monotonic() + 0.5,
+            )
+
+test_remediation.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'token_ttl_seconds': 0.5, 'token_path': PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-14/test_token_ttl_rotation_reject0/token'), 'token_expires_at': 89660.130885041}
+
+    def make_cfg(**overrides) -> BridgeConfig:
+        base = dict(
+            token=DUMMY,
+            hermes_key="fake-hermes-key-1234567890abcdef",
+            tts_mode="ios",
+            audio_python=Path("/nonexistent/python"),
+        )
+        base.update(overrides)
+>       return BridgeConfig(**base)
+               ^^^^^^^^^^^^^^^^^^^^
+E       TypeError: BridgeConfig.__init__() got an unexpected keyword argument 'token_ttl_seconds'
+
+test_remediation.py:57: TypeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/wh/r6p39p_14955ntkrfjt6ks8w0000gn/T/pytest-of-john_ak/pytest-14/test_token_ttl_rotation_reject0')
+
+    @pytest.mark.asyncio
+    async def test_token_ttl_rotation_rejects_old_token(tmp_path: Path):
+        """F-P12T3-4 e2e: after TTL expiry the app rotates — old token 401, new token 200,
+        v2 token file refreshed (re-pair flow: /token serves the new token)."""
+        try:
+            cfg = make_cfg(
+                token_ttl_seconds=0.5,
+                token_path=tmp_path / "token",
+                token_expires_at=time.monotonic() + 0.5,
+            )
+        except TypeError:
+>           pytest.fail("F-P12T3-4: BridgeConfig lacks token TTL fields (rotation mechanism absent) — RED")
+E           Failed: F-P12T3-4: BridgeConfig lacks token TTL fields (rotation mechanism absent) — RED
+
+test_remediation.py:213: Failed
+______________________ test_health_unauth_minimal_payload ______________________
+
+    @pytest.mark.asyncio
+    async def test_health_unauth_minimal_payload():
+        """F-2: unauthenticated /health must NOT disclose model/provider/clients/hermes/uptime."""
+        bridge = VisionBridgeApp(make_cfg())
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            r = await client.get("/health")
+            assert r.status == 200
+            h = await r.json()
+>           assert set(h.keys()) == {"status"}, (
+                f"F-2: unauth /health leaks {sorted(h.keys())} — must be minimal {{status:'ok'}}"
+            )
+E           AssertionError: F-2: unauth /health leaks ['clients', 'hermes', 'mode', 'model', 'model_profile', 'provider', 'status', 'stt_engine', 'tts', 'tts_engine', 'uptime'] — must be minimal {status:'ok'}
+E           assert {'clients', '...rovider', ...} == {'status'}
+E             
+E             Extra items in the left set:
+E             'clients'
+E             'stt_engine'
+E             'model'
+E             'provider'
+E             'uptime'...
+E             
+E             ...Full output truncated, use '-vv' to show
+
+test_remediation.py:252: AssertionError
+______________ test_correct_token_not_locked_out_when_ip_blocked _______________
+
+    @pytest.mark.asyncio
+    async def test_correct_token_not_locked_out_when_ip_blocked():
+        """F-3: a client presenting the CORRECT token is never rate-limited (the limiter
+        gates only attempts that cannot prove the secret)."""
+        bridge = VisionBridgeApp(make_cfg())
+        bridge.rate_limiter = AuthRateLimiter(max_failures=3, window_seconds=60.0)
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            bad = {"Authorization": "Bearer wrong-token-xyz"}
+            for _ in range(3):
+                assert (await client.get("/activity", headers=bad)).status == 401
+            assert (await client.get("/activity", headers=bad)).status == 429  # blocked
+    
+            good = {"Authorization": f"Bearer {DUMMY}"}
+>           assert (await client.get("/activity", headers=good)).status == 200, (
+                "F-3: correct token locked out (429) while the IP is blocked"
+            )
+E           AssertionError: F-3: correct token locked out (429) while the IP is blocked
+E           assert 429 == 200
+E            +  where 429 = <ClientResponse(http://127.0.0.1:61792/activity) [429 Too Many Requests]>\n<CIMultiDictProxy('Content-Type': 'applicati...o-referrer', 'Content-Length': '42', 'Date': 'Wed, 09 Dec 2026 23:17:31 GMT', 'Server': 'Python/3.12 aiohttp/3.14.5')>\n.status
+
+test_remediation.py:281: AssertionError
+_________ test_limiter_evicts_oldest_last_failure_not_insertion_order __________
+
+    def test_limiter_evicts_oldest_last_failure_not_insertion_order():
+        """F-3: when the IP table is full, evict the entry whose MOST RECENT failure is
+        oldest — not insertion order (IP rotation must not evict active blocks first)."""
+        rl = AuthRateLimiter(max_failures=3, window_seconds=60.0, max_ips=2)
+        rl.record_failure("10.0.0.1")  # inserted first; older failure
+        time.sleep(0.01)
+        rl.record_failure("10.0.0.2")  # inserted second; newer failure
+        time.sleep(0.01)
+        rl.record_failure("10.0.0.1")  # refreshes 10.0.0.1's last-failure (now newest)
+    
+        # Table full (2 IPs) → adding a third must evict 10.0.0.2 (oldest last-failure),
+        # NOT 10.0.0.1 (insertion-order-first under the old FIFO behavior).
+        rl.record_failure("10.0.0.3")
+>       assert "10.0.0.2" not in rl._failures, (
+            "F-3: eviction removed the wrong entry (insertion-order FIFO instead of last-failure LRU)"
+        )
+E       AssertionError: F-3: eviction removed the wrong entry (insertion-order FIFO instead of last-failure LRU)
+E       assert '10.0.0.2' not in {'10.0.0.2': deque([89659.657839041]), '10.0.0.3': deque([89659.672868125])}
+E        +  where {'10.0.0.2': deque([89659.657839041]), '10.0.0.3': deque([89659.672868125])} = <server.AuthRateLimiter object at 0x10b7e06b0>._failures
+
+test_remediation.py:299: AssertionError
+___________________________ test_ws_conn_cap_per_ip ____________________________
+
+    @pytest.mark.asyncio
+    async def test_ws_conn_cap_per_ip():
+        """F-4: concurrent WS connections per IP are capped; the excess is rejected 429."""
+        bridge = VisionBridgeApp(make_cfg())
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            headers = {"Authorization": f"Bearer {DUMMY}"}
+            conns = []
+            try:
+                for _ in range(MAX_WS_CLIENTS_PER_IP):
+                    ws = await client.ws_connect("/ws", headers=headers)
+                    await ws.receive_json(timeout=2)  # connected frame
+                    conns.append(ws)
+>               with pytest.raises(aiohttp.WSServerHandshakeError) as exc_info:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE WSServerHandshakeError
+
+test_remediation.py:323: Failed
+_________________ test_ws_message_rate_limit_closes_connection _________________
+
+    @pytest.mark.asyncio
+    async def test_ws_message_rate_limit_closes_connection():
+        """F-4: a connection exceeding the per-window message rate is closed (1008).
+        Pre-fix: 125 messages are all accepted (no rate limit) → RED."""
+        bridge = VisionBridgeApp(make_cfg())
+    
+        async def fast_hermes(*, source: str, text: str, image_jpeg):  # noqa: ARG001
+            return "ok"
+    
+        bridge._call_hermes_stream = fast_hermes
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            headers = {"Authorization": f"Bearer {DUMMY}"}
+            async with client.ws_connect("/ws", headers=headers) as ws:
+                await ws.receive_json(timeout=2)  # connected frame
+                close_seen = False
+                for i in range(125):
+                    try:
+                        await ws.send_json({"id": f"rl-{i}", "text": f"m{i}", "source": "iphone"})
+                    except Exception:
+                        close_seen = True
+                        break
+                    try:
+                        while True:
+                            msg = await ws.receive(timeout=0.02)
+                            if msg.type in (
+                                aiohttp.WSMsgType.CLOSED,
+                                aiohttp.WSMsgType.CLOSING,
+                                aiohttp.WSMsgType.CLOSE,
+                            ):
+                                close_seen = True
+                                break
+                    except asyncio.TimeoutError:
+                        pass
+                    except Exception:
+                        close_seen = True
+                        break
+                    if close_seen:
+                        break
+>               assert close_seen, (
+                    "F-4: WS message rate limit never triggered (125 messages accepted on one connection)"
+                )
+E               AssertionError: F-4: WS message rate limit never triggered (125 messages accepted on one connection)
+E               assert False
+
+test_remediation.py:371: AssertionError
+__________________ test_access_log_filter_redacts_query_token __________________
+
+    def test_access_log_filter_redacts_query_token():
+        """F-6: the aiohttp access-log filter redacts token= query values."""
+        try:
+>           from server import _AccessTokenRedactionFilter
+E           ImportError: cannot import name '_AccessTokenRedactionFilter' from 'server' (~/antigarvity/R0lling/bridge/server.py)
+
+test_remediation.py:384: ImportError
+
+During handling of the above exception, another exception occurred:
+
+    def test_access_log_filter_redacts_query_token():
+        """F-6: the aiohttp access-log filter redacts token= query values."""
+        try:
+            from server import _AccessTokenRedactionFilter
+        except ImportError:
+>           pytest.fail("F-6: _AccessTokenRedactionFilter does not exist (access-log redaction absent) — RED")
+E           Failed: F-6: _AccessTokenRedactionFilter does not exist (access-log redaction absent) — RED
+
+test_remediation.py:386: Failed
+__________________ test_origin_allowlist_pins_localhost_port ___________________
+
+    @pytest.mark.asyncio
+    async def test_origin_allowlist_pins_localhost_port():
+        """F-11: loopback Origins with a foreign port are rejected on /token and /ws;
+        the serving-port Origin still passes."""
+        bridge = VisionBridgeApp(make_cfg())  # default port 18790
+        async with TestClient(TestServer(bridge.create_web_app())) as client:
+            # /token: loopback origin, WRONG port → 403 (pre-fix: 200).
+            r = await client.get(
+                "/token",
+                headers={"Host": "127.0.0.1:18790", "Origin": "http://127.0.0.1:54321"},
+            )
+>           assert r.status == 403, "F-11: any-port localhost origin accepted on /token"
+E           AssertionError: F-11: any-port localhost origin accepted on /token
+E           assert 200 == 403
+E            +  where 200 = <ClientResponse(http://127.0.0.1:61807/token) [200 OK]>\n<CIMultiDictProxy('Cache-Control': 'no-store', 'Content-Type':...o-referrer', 'Content-Length': '47', 'Date': 'Wed, 09 Dec 2026 23:17:34 GMT', 'Server': 'Python/3.12 aiohttp/3.14.5')>\n.status
+
+test_remediation.py:420: AssertionError
+=============================== warnings summary ===============================
+test_remediation.py::test_pixel_cap_rejects_oversized_image_before_decode
+test_remediation.py::test_upload_rejects_oversized_image_with_400
+  ~/antigarvity/R0lling/bridge/.venv/lib/python3.12/site-packages/PIL/Image.py:3593: DecompressionBombWarning: Image size (25005000 pixels) exceeds limit of 25000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED test_remediation.py::test_expired_file_request_unlinks_wav - Assertion...
+FAILED test_remediation.py::test_pixel_cap_rejects_oversized_image_before_decode
+FAILED test_remediation.py::test_upload_rejects_oversized_image_with_400 - As...
+FAILED test_remediation.py::test_token_ttl_loader_rotation_and_compat - Faile...
+FAILED test_remediation.py::test_token_ttl_rotation_rejects_old_token - Faile...
+FAILED test_remediation.py::test_health_unauth_minimal_payload - AssertionErr...
+FAILED test_remediation.py::test_correct_token_not_locked_out_when_ip_blocked
+FAILED test_remediation.py::test_limiter_evicts_oldest_last_failure_not_insertion_order
+FAILED test_remediation.py::test_ws_conn_cap_per_ip - Failed: DID NOT RAISE W...
+FAILED test_remediation.py::test_ws_message_rate_limit_closes_connection - As...
+FAILED test_remediation.py::test_access_log_filter_redacts_query_token - Fail...
+FAILED test_remediation.py::test_origin_allowlist_pins_localhost_port - Asser...
+12 failed, 1 passed, 2 warnings in 3.38s

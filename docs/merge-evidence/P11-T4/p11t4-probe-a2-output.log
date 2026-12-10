@@ -1,0 +1,10 @@
+[1] mock Hermes :18806 pid=5549; bridge :18802 pid=5550 (R14)
+[2] bridge healthy
+[3] /message marker turn → HTTP 200
+[4] /activity authed → HTTP 200
+[5] activity entry FOUND: user_text='P11T4A2SYNTHETIC activity-ring probe marker' reply_text='Mock Hermes reply: text-only turn acknowledged.' → transcript retention CONFIRMED
+[6] /activity WITHOUT token → HTTP 401 (expect 401)
+[7] terminated bridge rc=0 mock rc=0
+[8] stderr scan: dummy-token hits=0 (expect 0), marker hits=1
+      success log line (no text content expected): 2026-12-09 16:08:38,161 INFO [vision-bridge] Turn done id=p11t4a2-1 total=1ms (stt=0ms hermes=1ms tts=0ms) audio=False
+[9] VERDICT: token-in-logs=CLEAN; transcript-in-logs=CONFIRMED (Turn start)

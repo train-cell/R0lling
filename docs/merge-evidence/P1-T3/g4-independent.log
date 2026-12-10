@@ -1,0 +1,15 @@
+=== P1-T3 simulator URL-callback probe (VM-only per DEV-3) 2026-12-08T20:17:28Z ===
+--- install ---
+install exit=0
+--- launch ---
+com.personal.r0lling: 6166
+launch exit=0
+--- openurl metaWearablesAction probe ---
+openurl exit=0
+--- app alive check ---
+6166	0	UIKitApplication:com.personal.r0lling[0991][rb-legacy]
+--- MetaDAT log lines (subsystem com.personal.r0lling, last 3m) ---
+2026-12-08 22:17:45.365 E  R0llingApp[6166:1ee00] [com.personal.r0lling:MetaDAT] DAT SDK configuration failed: WearablesError(rawValue: 4397700576)
+--- crash signature scan ---
+0
+0 crash signatures

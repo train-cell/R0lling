@@ -1,0 +1,54 @@
+=== P9-T1 · G3 REGRESSION LOG ===
+Generated (local): 2026-12-08 ~23:55 EET
+Scope: Python bridge integration only (bridge/**, docs copies, .gitignore). Zero changes to
+Sources/**, Tests/**, Apps/**, Package.swift — Swift suite inputs byte-identical to the P2-T3
+proven state (463/463); Swift suite not re-run (justification below, §3).
+
+--- 1/2 · pytest bridge suite (existing 10 tests = the regression suite; G2 n/a: no behavior change) ---
+$ cd bridge && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q test_bridge.py
+..........                                                               [100%]
+10 passed in 0.46s
+PYTEST_EXIT:0
+
+Per-test confirmation (pytest -v rerun for name-level evidence):
+$ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -v test_bridge.py
+test_bridge.py::test_process_image_resizes_and_validates PASSED          [ 10%]
+test_bridge.py::test_process_image_rejects_corrupt_bytes PASSED          [ 20%]
+test_bridge.py::test_sanitize_strips_legacy_mode_wrapper PASSED          [ 30%]
+test_bridge.py::test_clean_reply_strips_think_tags PASSED                [ 40%]
+test_bridge.py::test_rate_limiter_blocks_and_evicts PASSED               [ 50%]
+test_bridge.py::test_audio_worker_resets_on_cancellation PASSED          [ 60%]
+test_bridge.py::test_clean_for_speech_strips_urls_and_markdown PASSED    [ 70%]
+test_bridge.py::test_tailscale_proxy_security_and_cswsh PASSED           [ 80%]
+test_bridge.py::test_barge_in_reconnect_and_config_validation PASSED     [ 90%]
+test_bridge.py::test_security_and_wire_contract PASSED                   [100%]
+============================== 10 passed in 0.42s ==============================
+PYTEST_V_EXIT:0
+
+RESULT: 10/10 passed (plan acceptance: "pytest 10/10"). Tests run AS-IS from the read-only
+source — zero logic changes (byte-identical copies; see README.md R7/diff evidence).
+
+--- 2/2 · python guards (5, each separately, from repo root; system python3) ---
+$ python3 verification/verify_all_subsystems.py             → EXIT:0
+  (tail: "[OK] PASS [Pillar 5: 8/8] Wearable Augmentation model examples completed." — all pillars OK)
+$ python3 verification/verify_theme_apple_meta_compliance.py → EXIT:0
+$ python3 verification/verify_assistant_chat_context.py     → EXIT:0
+  ("PASS: chat context is selected-date independent and capped by the configured newest-entry limit")
+$ python3 verification/verify_transcript_keyword_tagging.py → EXIT:0
+  ("PASS: addNote wires explicitly disclosed transcript keyword cues; no voice-prosody claim")
+$ python3 verification/verify_ui_source_contracts.py        → EXIT:0
+  ("UI source contracts passed (106 Swift files; 6 QuickAction cases; ...)")
+
+RESULT: guards 5/5 exit 0 (as expected — P9-T1 changes no Swift; .gitignore/docs/bridge
+additions cannot affect source-contract guards).
+
+--- 3 · Swift suite / iOS sim build: NOT RE-RUN (justified) ---
+P9-T1 touches ONLY bridge/**, docs/RESEARCH-AND-PLAN.md, docs/visionclaude-feasibility.md,
+UPSTREAM-LICENSE-VISIONCLAUDE.txt, .gitignore and docs/merge-evidence/P9-T1/** (R12).
+Zero changes to Sources/**, Tests/**, Apps/** or Package.swift — the Swift test suite and
+app binary inputs are byte-identical to the P2-T3 state, whose clean run proved 463/463
+green (docs/merge-evidence/P2-T3/g3-regression.log). Re-running would re-verify unchanged
+inputs; the 5 python guards above cover the repo-level static contracts.
+
+G3 SUMMARY: pytest 10/10 (exit 0); guards 5/5 exit 0; Swift suite not re-run with
+justification (zero app/package/source changes this task).

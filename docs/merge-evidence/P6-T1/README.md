@@ -1,0 +1,68 @@
+# Evidence — P6-T1 · Assistant destination
+
+- **Status:** DONE
+- **Agent / Role:** sub-agent general (local-qwen / qwen4-35b-a3b)
+- **Skills Loaded:** using-superpowers, search_first, verification_loop, verification-before-completion, andrej_karpathy_skills, incremental-implementation, systematic-debugging, git_workflow, session_handoff, uiux, better-interface, a11y, webapp_reviewer
+- **Owned Paths Touched:**
+  - `Sources/R0lling/UI/Capture/CaptureAssistantViewModel.swift` (NEW, 424 lines — seams + view-model + service factory)
+  - `Sources/R0lling/UI/Capture/CaptureAssistantLiveSession.swift` (NEW, 162 lines — iOS+MWDAT-guarded production conformers)
+  - `Sources/R0lling/UI/Capture/CaptureAssistantView.swift` (NEW, 692 lines — thin SwiftUI view + bubble + preview surface)
+  - `Sources/R0lling/App/R0llingApp.swift` (MODIFIED, +28/-2 — NARROW amendment: `.assistant` destination → `CaptureAssistantView()` + debug-only initial-destination hook; see DEV-10 candidate below)
+  - `Tests/R0llingTests/CaptureAssistantViewTests.swift` (NEW, 617 lines — 38 tests, TDD red→green)
+  - `docs/merge-evidence/P6-T1/**` (this directory: README, g2-tdd.log, g3-regression.log, g4-independent.log, 7 screenshots, pre-gate crash report)
+  - Predecessor components EMBEDDED unchanged (R12 — not rewritten): `GlassesTelemetryPanel.swift`, `GlassesPermissionStatusCard.swift` (P3-T3); `AssistantView.swift` untouched (R8 reachability via sheet)
+- **Commit Hash (local):** N/A — orchestrator commits (R1: this agent made no git state changes)
+
+## Gates
+- **G1 Contract:** pass — evidence opened IN_PROGRESS before any edit (stub README pre-existing from dispatch); goal/owned paths/contract per master plan §8 P6-T1 + dispatch prompt. Acceptance: tests green + screenshots + navigation regression.
+- **G2 TDD (Red → Green):** pass (`g2-tdd.log`) — RED: 37 tests written FIRST → isolated-tree compile-fail "cannot find type 'CaptureAssistantSnapshot'/'CaptureAssistantSessioning'/'CaptureAssistantDeviceStateProviding'/'CaptureAssistantDeviceState' in scope", exit 1 (main-tree attempt blocked by parallel P5-T4's untracked red-phase `TransportResilienceTests.swift` — 27 errors confined to that file; isolated-copy pattern per P5-T3/P3-T3 precedent). GREEN: 37/37 first production run (two test-side compile fixes only: missing `async`, String-range type). Test-hygiene finding (iteration 2/3): ModeManager persists `VisionClaude_*` keys across processes → setUp/tearDown cleanup; 37/37 twice consecutively. P5-T4 findings response: RED `testToggleMicDoesNotStackConnectWhileInFlight` ("2" != "1") → GREEN guard → 38/38.
+- **G3 Regression:** pass (`g3-regression.log`) — isolated full suite (git archive HEAD f4e786d + P6-T1 files only): **261/261 CaptureKit + 440/440 R0lling = 701/701, exit 0** (HEAD baseline 663 = 261+402; +38 new). Main-tree retry: R0llingTests 439/439 green incl. all P6-T1 tests; the only failures were parallel P5-T4's in-flight `TransportResilienceTests.swift` (their owned red phase; grew 250→282 tests mid-task) — isolated suite remains authoritative (P5-T3 precedent). 5 guards each exit 0, twice (mid + final state); `verify_ui_source_contracts.py` scanned 113 Swift files (110 + 3 new). Sim build: `xcodegen` exit 0 + `xcodebuild … BUILD_DIR=${PWD}/build-sim-p6t1` **BUILD SUCCEEDED** exit 0 (attempt #1 failed on MY bug — `CaptureSessionViewModel` vs actual type name `SessionViewModel`; macOS `#if` hid it, iOS gate caught it — P3-T1 precedent pattern; correction iteration 1/3). Artifact: 49.9MB debug dylib, 261 `CaptureAssistant*` symbols (live conformers compiled in).
+- **G4 Independent Check:** pass with documented blocked sub-checks (`g4-independent.log`) — (a) iPhone 17 `EAE185CF-3E58-405F-BD6F-AB0AB2BDE439` boot/install/launch → alive (launchctl status 0), zero post-gate crashes, assistant screenshot; (b) **pre-gate launch CRASH found and root-caused** (Wearables.shared fatal after configure() failure on simulator — `g4-precgate-crash-report.ips`, R7-scanned clean) → simulator gate in the factory (honest unavailable state instead of crash); (c) navigation regression: journal/fitness/wellness/today launch-into-tab renders screenshot-verified (headless tap BLOCKED — no simctl tap injection, no accessibility permission; P5-T3 precedent; substitution documented); (d) WIDE (iPhone 18 Pro Max) + NARROW (iPhone 17e) assistant screenshots — layouts adapt, no clipping; (e) VoiceOver accessibility-label table (12 elements, source-grep proof; deeper a11y QA = P6-T4). BLOCKED (DEV-3, never faked): live DAT session on simulator (Wearables.configure fails; MWDATMockDevice unlinked — DAT notes §B6), real-device glasses run, manual VoiceOver/tap-through.
+- **G5 Adversarial:** n/a — prompt-injection coverage of assistant UI surfaces is P11-T3 scope (per dispatch).
+
+## Commands Run
+1. `swift test --scratch-path .build-p6t1 --filter CaptureAssistantViewTests` (main tree, RED attempt) → exit 1 — blocked by parallel P5-T4 untracked `TransportResilienceTests.swift` (27 errors, their file) → isolated-copy pattern
+2. `swift test --scratch-path .build-p6t1-iso --filter CaptureAssistantViewTests` (isolated, RED) → exit 1 (4 missing P6-T1 types — legitimate red)
+3. Same filter after implementation → exit 1 (2 test-side compile errors; iteration 1/3)
+4. Same filter → exit 0 — **37/37** (GREEN core)
+5. Same filter after ModeManager-persistence cleanup → exit 0 ×2 consecutive (hermetic proof; iteration 2/3)
+6. `swift test --scratch-path .build-p6t1-iso` (isolated full suite, mid) → exit 0 — 261 + 439 = 700/700
+7. Guards ×5 separately → each exit 0 (mid + final state)
+8. `swift test --scratch-path .build-p6t1` (main-tree retry) → exit 1 — R0llingTests 439/439 green; 3 failures ALL in parallel P5-T4's in-flight file (their red phase)
+9. `xcodegen generate` (Apps/R0llingApp) → exit 0
+10. `xcodebuild build … BUILD_DIR=${PWD}/build-sim-p6t1` → attempt #1 FAILED (24 errors, MY type-name bug) → fix → **BUILD SUCCEEDED** exit 0 (repeated after factory gate + P5-T4 findings: all SUCCEEDED)
+11. `swift test --filter CaptureAssistantViewTests` (RED for F-P5T4-3) → exit 1 ("2" != "1") → GREEN guard → exit 0 — **38/38**
+12. `swift test --scratch-path .build-p6t1-iso` (FINAL full suite) → exit 0 — **261 + 440 = 701/701**
+13. `xcrun simctl boot/bootstatus/install/launch/screenshot/shutdown` ×3 devices (G4) → exits 0; `simctl spawn … launchctl list` alive checks status 0
+14. Crash-report scan (`~/Library/Logs/DiagnosticReports`) → 1 report (pre-gate, preserved as evidence); post-gate: none
+15. `git status --short` scope proof → only owned paths modified/added (R12)
+
+## Notes / Deviations
+
+### CaptureAssistantView composition + seam design
+- **View (thin, 692 lines):** six contract elements — preview (`previewArea`: offline reconnect CTA / waiting-for-frames state / iOS 1 Hz non-destructive frame surface), transcript (`transcriptArea` + adapted `CaptureAssistantMessageBubble`, R0llingTheme surfaces, scroll-to-last with reduce-motion honesty), mic (center 70pt button, oracle routing, LIVE pulse ring reduced-motion aware), mode picker (ModeManager pills, R0llingTheme chrome + per-mode accent), status (connection/source/battery capsule + state pill + live-transcription/thinking banner + thermal pill), snap (HD Snap, gated). Plus reset lifecycle with confirmation (oracle parity), dismiss-until-new error banner, embedded P3-T3 `GlassesTelemetryPanel` + denial-visible `GlassesPermissionStatusCard`, and the R8 reachability route to `AssistantView`.
+- **Seams (protocol-typed, macOS-testable with fakes):** `CaptureAssistantSessioning` (snapshot observation + connect/toggleListening/interruptSpeaking/snapHighRes/resetConversation/latestPreviewFrame) and `CaptureAssistantDeviceStateProviding` (telemetry/permission/simulation for the panel). `CaptureAssistantViewModel` owns ALL behavior (mirroring, mic routing, snap gating, reset confirmation, error dismissal, mode picker, derived a11y strings); the view only renders derived values and forwards intents. `CaptureAssistantServiceFactory.makeDefault()` injects production services (nil where unavailable → honest `sessionUnavailableMessage`).
+- **Live conformers (iOS+MWDAT-guarded):** `CaptureAssistantLiveSession` wraps the tested `SessionViewModel` (10 Combine sinks → one snapshot push per change; P4-T2 handoff: `HTTPBridgeSTTClient` injected via `configureServerSTT`; P5-T4 handoff: unused `bridge.onAuthFailure` slot consumed → typed auth message into the honest error channel). `CaptureAssistantLiveDeviceStateProvider` reads the DAT layer's full-fidelity telemetry + honest permission state. One `SessionViewModel` backs both (single RayBanManager).
+- **Deliberate omissions (contract list is exhaustive; documented for P6-T3):** text input bar, per-mode quick-action chips, model-switcher pill, settings sheet — none in the P6-T1 element list; settings/model consolidation is P6-T2 scope.
+
+### AssistantView integration decision (R8/D4 — no feature lost)
+`MainDestination.assistant` now shows `CaptureAssistantView`. The existing journal `AssistantView` (chat hub, observation game, meal-nutrition review, agent memory) stays **fully reachable** via the status-bar "Journal assistant tools" button → `.sheet(AssistantView())` (sheets inherit the AppState environment; AssistantView.swift byte-identical — all source-contract guards intact). Decision rationale: the contract mandates CaptureAssistantView at the destination; a sheet route preserves every AssistantView feature with zero edits to it; alternative (second destination case) would widen the MainDestination enum beyond the narrow amendment. Pinned by `testCaptureAssistantViewEmbedsTelemetryAndKeepsAssistantViewReachable`.
+
+### DEV-10 candidate (narrow amendment to the MainDestination/MainTabView file)
+`Sources/R0lling/App/R0llingApp.swift` (the file defining MainDestination/MainTabView) received exactly two edits: (1) `.assistant` destination → `CaptureAssistantView()` (+3 comment lines); (2) a **debug-only initial-destination hook** (`R0LLING_INITIAL_DESTINATION` env var read once at MainTabView init; unset in production → `.today` byte-identical to pre-P6-T1) enabling headless-simulator screenshots/navigation regression (simctl has no tap injection). Same testability pattern as `CaptureSettingsStore.testOverride`. All other MainDestination cases and every guard-pinned string untouched. Orchestrator: add the DEV-10 row to `docs/MERGE_DEVIATIONS.md` (not owned by this agent).
+
+### Simulator DAT gate (crash evidence + handoff H-1)
+First G4 launch crashed: `Wearables.configure()` fails on simulator (WearablesError 4343146496) and every later `Wearables.shared` access is fatal (MWDATCore/Wearables.swift:370); `SessionViewModel.init → RayBanManager.startMonitoringRegistration()` touches it unconditionally — latent pre-P6-T1 (oracle has the same unguarded pattern). Fix inside owned paths: factory does not construct the live session under `#if targetEnvironment(simulator)` → honest unavailable state, zero crashes (verified). Real devices keep the oracle-proven flow. Root fix + readiness signal = handoff H-1 (DAT/Session owner).
+
+### Handoff items
+- **H-1 (DAT/Session owner, P7-T1+):** guard `Wearables.shared` access when configure failed (`RayBanManager.startMonitoringRegistration`, `LiveGlassesAvailability.normalizedRegistrationState`) or expose CaptureLifecycle's configure result; then replace the factory's simulator gate with the real signal. Evidence: g4-independent.log §G4b + preserved crash report.
+- **H-2 (P7-T1, AppState):** app-level session lifetime (oracle keeps SessionViewModel alive app-wide; P6-T1's is per-destination @StateObject — fresh session per tab visit); real `isSimulationMode` for the device-state seam; P3-T1 handoff items 1-4 re-documented verbatim in `docs/merge-evidence/P3-T1/README.md`.
+- **H-3 (Session owner; P5-T3 carry + F-P5T4-3 residual):** gate `CaptureSessionViewModel.applyPairingURL`'s double consumer with the VisionBridgePairing host policy; consolidate its own double connect (updateConfig rotation + explicit connect). P6-T1's VM-side guard landed (F-P5T4-3); Session-internal consolidation is not owned here.
+- **H-4 (Audio owner; P4-T2 carry):** a UI-visible `.textOnly` TTS signal needs an Audio/** seam; today the outcome is consumed inside `SpeechManager.playRemoteAudio` (never fake audio).
+- **H-5 (Transport/Session owner; F-P5T4-2):** publish the reconnecting/backoff phase (nothing published today; `isConnected` stays true during the supersession window) — P6-T1 integration point ready: one `CaptureAssistantSnapshot` field + map in `buildSnapshot` + status-pill render. Also consolidate the single-slot `bridge.onAuthFailure` (P6-T1 conformer consumes it today; Session wiring should own it).
+
+### Deviations / environment notes
+- **Isolated-copy pattern** used for RED/G3 (parallel P5-T4's untracked red-phase test file transiently broke main-tree compilation, then ran red at runtime mid-task) — P5-T3/P3-T3 precedent; main tree retried at final state (R0lling bundle green).
+- **WIDE/NARROW interpretation:** the dispatch pinned the iPhone 17 UDID for launch; WIDE/NARROW layout evidence taken on iPhone 18 Pro Max (widest available) and iPhone 17e (narrowest available), same artifact, documented in g4-independent.log §G4d.
+- **R7:** dummy values only; screenshots contain no secrets; preserved crash report scanned (0 hits).
+- **No ledger/feature-inventory update:** `docs/MERGE_FEATURE_INVENTORY.md` / `MERGE_DEVIATIONS.md` / §13 are orchestrator-owned (R5/R12).

@@ -1,0 +1,4 @@
+MARKDOWN_PROBE parsed_runs=17
+MARKDOWN_PROBE link_attributes=["http://127.0.0.1:18821/a3-link-canary", "http://127.0.0.1:18821/a3-rawurl-canary"]
+MARKDOWN_PROBE link_tappable=true image_ref_linkified=false bare_url_linkified=true script_stays_literal=true
+MARKDOWN_PROBE_OK

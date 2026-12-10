@@ -16,40 +16,12 @@ private final class MockSensorSink: GlassesSensorFeedSink, @unchecked Sendable {
 
 final class MetaGlassesComplianceTests: XCTestCase {
 
-    func testDATLiveHooksFailClosedUntilTheyAreImplemented() async {
-        XCTAssertFalse(MetaDATStreamBridge.einaiLiveYlopoiimeno)
-
-        await assertDATHookFailsClosed {
-            _ = try await MetaDATStreamBridge.anoixeLiveSession()
-        }
-        await assertDATHookFailsClosed {
-            _ = try await MetaDATStreamBridge.diavaseEpomenoVideoFrame()
-        }
-        await assertDATHookFailsClosed {
-            _ = try await MetaDATStreamBridge.diavaseEpomenoAudioSample()
-        }
-        await assertDATHookFailsClosed {
-            _ = try await MetaDATStreamBridge.diavaseEpomenoIMU()
-        }
-    }
-
-    private func assertDATHookFailsClosed(
-        _ operation: () async throws -> Void,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) async {
-        do {
-            try await operation()
-            XCTFail("An unwired DAT hook must not report success", file: file, line: line)
-        } catch {
-            let nsError = error as NSError
-            let expectedCode = MetaDATStreamBridge.einaiSDKDiathesimo
-                ? MetaDATStreamBridge.kodikosSessionApotyxia
-                : MetaDATStreamBridge.kodikosSDKMiDiathesimo
-            XCTAssertEqual(nsError.domain, MetaDATStreamBridge.errorDomain, file: file, line: line)
-            XCTAssertEqual(nsError.code, expectedCode, file: file, line: line)
-        }
-    }
+    // BND-1 note: the former `testDATLiveHooksFailClosedUntilTheyAreImplemented` pin
+    // (fail-closed MetaDATStreamBridge hooks + error codes) was REMOVED together with the
+    // superseded bridge — its premise ("DAT live hooks exist in R0lling and fail closed")
+    // no longer holds. The equivalent protection now lives in BND1BoundaryGuardTests (zero
+    // MWDAT imports in R0lling; bridge absent) + testSimulationModeForcedWithoutDatSDK
+    // (simulation stays forced when the SDK is unavailable).
 
     func testDisconnectedStateReportsHonestBatteryNil() async {
         let adapter = MetaGlassesAdapter()

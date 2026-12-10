@@ -1,0 +1,11 @@
+killed g4-bridge (PID 32050)
+killed main-bridge (PID 32049)
+killed mock-hermes-18802 (PID 32046)
+killed mock-hermes-18804 (PID 32047)
+killed mock-hermes-18806 (PID 32048)
+killed ttl-bridge (PID 32093)
+--- port check (expect no listeners) ---
+ALL DISPOSABLE PORTS FREE
+--- live :18790 must still be LISTEN (PID 935) ---
+python3.1 935 john_ak    8u  IPv4 0xbb612d2b7949bb0      0t0  TCP *:18790 (LISTEN)
+KILL_EXIT=0

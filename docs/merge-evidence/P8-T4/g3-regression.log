@@ -1,0 +1,63 @@
+=== P8-T4 G3 Regression: 2026-12-09T11:10:54Z ===
+=== Command: swift test --scratch-path .build-p8t4 (DEVELOPER_DIR per DEV-1) ===
+Build complete! (0,21 sec)
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.210 (0.211) seconds
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.788 (0.790) seconds
+	 Executed 44 tests, with 0 failures (0 unexpected) in 0.362 (0.366) seconds
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.401 (1.417) seconds
+	 Executed 304 tests, with 0 failures (0 unexpected) in 1.401 (1.422) seconds
+[Bridge] WebSocket receive error: unreachable 0
+[Bridge] WebSocket receive error: unreachable 1
+[Bridge] WebSocket receive error: unreachable 2
+[Bridge] WebSocket receive error: offline drop
+[Bridge] WebSocket receive error: d1
+[Bridge] WebSocket receive error: d2
+[Bridge] WebSocket receive error: d3
+[Bridge] WebSocket receive error: old route died
+[Bridge] WebSocket receive error: drop under A
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: connection lost mid-turn
+[Bridge] WebSocket receive error: drop 0
+[Bridge] WebSocket receive error: drop 1
+[Bridge] WebSocket receive error: drop 2
+[Bridge] WebSocket receive error: drop 3
+[Bridge] WebSocket receive error: drop 4
+[Bridge] WebSocket receive error: drop
+[Bridge] WebSocket receive error: drop2
+[Bridge] WebSocket receive error: cannot reach 127.0.0.1:18799
+	 Executed 7 tests, with 0 failures (0 unexpected) in 2.547 (2.548) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.220 (1.221) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.246 (0.248) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.437 (0.437) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.053 (0.053) seconds
+	 Executed 11 tests, with 0 failures (0 unexpected) in 1.779 (1.780) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.011 (0.012) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.015 (0.016) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.218 (1.219) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.620 (0.621) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.018 (0.019) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.232 (0.232) seconds
+	 Executed 33 tests, with 0 failures (0 unexpected) in 0.172 (0.173) seconds
+	 Executed 19 tests, with 0 failures (0 unexpected) in 4.185 (4.187) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.093 (0.093) seconds
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.199 (0.200) seconds
+	 Executed 40 tests, with 0 failures (0 unexpected) in 0.114 (0.116) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.391 (0.392) seconds
+	 Executed 13 tests, with 0 failures (0 unexpected) in 4.596 (4.597) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+	 Executed 16 tests, with 0 failures (0 unexpected) in 3.525 (3.526) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.013 (0.014) seconds
+	 Executed 552 tests, with 0 failures (0 unexpected) in 21.805 (21.835) seconds
+	 Executed 552 tests, with 0 failures (0 unexpected) in 21.805 (21.840) seconds
+G3_EXIT=0
+
+=== 5 static guards (each run separately) ===
+verify_all_subsystems exit=0 :: ======================================================================
+verify_theme_apple_meta_compliance exit=0 :: ======================================================================
+verify_assistant_chat_context exit=0 :: PASS: chat context is selected-date independent and capped by the configured newest-entry limit
+verify_transcript_keyword_tagging exit=0 :: PASS: addNote wires explicitly disclosed transcript keyword cues; no voice-prosody claim
+verify_ui_source_contracts exit=0 :: UI source contracts passed (115 Swift files; 6 QuickAction cases; Today share composer/header, controls, and Obsidian watcher status).

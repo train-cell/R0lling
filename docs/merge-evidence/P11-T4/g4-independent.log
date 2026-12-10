@@ -1,0 +1,70 @@
+# P11-T4 · G4 Independent Check — 3 checks re-run FRESH with different probes
+
+Date: 2026-12-09 · Host: macOS (DEV-1 DEVELOPER_DIR for swiftc; DEV-3 VM-only respected —
+all runtime probes are host-local bridge instances, no physical device touched, nothing faked).
+R14: disposable ports :18807-:18810 with dummy tokens; live bridge :18790 (PID 935) NEVER contacted.
+R7: dummy tokens redacted in outputs; host LAN IP redacted in all P11-T4 stderr logs.
+
+## Re-run 1 — AI payload wire capture (check 6)
+Different probe vs run1 AND vs P8-T2: fresh Swift fixture set (p11t4_g4_payload_probe.swift),
+fresh loopback logging proxy on :18807 (p11t4_logging_proxy.py reused as capture sink —
+infrastructure, not the probe), fresh verifier (p11t4_g4_verify_capture.py).
+Fixtures now include a BARE CHECKSUM-VALID AFM (912345674) and the LABELED AADE public example
+(090000045) — resolving run1's fixture bug (it used checksum-INVALID 123456780 as if valid).
+
+Commands + exit codes:
+1. `xcrun swiftc -parse-as-library -sdk <macosx> -I .build-p10t2/out/Products/Debug
+   -L .build-p10t2/out/Products/Debug -lR0lling -lRollingCaptureKit
+   p11t4_g4_payload_probe.swift -o p11t4_g4_payload_probe` → exit 0 (p11t4-g4-compile.log, empty)
+2. `./p11t4_g4_payload_probe` (proxy on 127.0.0.1:18807) → exit 0 (p11t4-g4-probe-output.log:
+   PROBE_REPLY_OK; capture 681 bytes → p11t4-g4-captured-payload.json)
+3. `python3 p11t4_g4_verify_capture.py p11t4-g4-captured-payload.json` → exit 0
+   (p11t4-g4-verify-output.log): 9/9 PII classes ABSENT byte-level; [REDACTED] PRESENT;
+   non-PII prompt text + journal marker PRESENT; by-design residual (checksum-invalid bare AFM
+   123456780) SURVIVES as documented in P8-T2. RESULT: PASS.
+4. Proxy killed after run; `lsof -i :18807` → no listener.
+
+## Re-run 2 — bridge logs / transcripts (check 1)
+Different probe vs A/A2: fresh ports (:18808 bridge + :18809 mock Hermes from P10-T7,
+read-only reuse), different dummy token + marker (p11t4_g4_log_probe.py).
+
+Commands + exit codes:
+1. `bridge/.venv/bin/python p11t4_g4_log_probe.py` → exit 0 (p11t4-g4-log-output.log):
+   - wrong-token /message → 401; marker turn → 200 (success path via mock Hermes)
+   - stderr scan: dummy-token hits=0, wrong-token hits=0, startup "Token: [configured]" present
+     → token-in-logs CLEAN (3rd independent confirmation after probe A + A2)
+   - "Turn start" line CONTAINS user text (incl. synthetic email) → transcript-in-logs
+     finding REPRODUCED (3rd time: probe A, A2, G4-2)
+   - /activity authed carries user_text/reply_text (F-P11T3-2 retention context);
+     /activity WITHOUT token → 401 (auth boundary holds)
+2. Both instances SIGTERM'd rc=0; `pgrep -f "server.py --port 188"` → none remain.
+
+## Re-run 3 — temp-file posture (check 8)
+Different probe vs A: fresh port :18810, different dummy token (p11t4_g4_temp_probe.py),
+and — unlike probe A — instance-isolated verification via before/after set-diff of
+$TMPDIR/vision-bridge-tts-* (probe A's post-shutdown glob checked /tmp + /private/tmp only,
+MISSING the actual $TMPDIR location → its "NONE (rmtree cleanup verified)" was a FALSE
+NEGATIVE; see F-P11T4-2).
+
+Commands + exit codes:
+1. Run 1 (host-wide scan version) → exit 2 FAIL — CONFOUNDED: glob picked up the live
+   :18790 bridge's active dir + 4 pre-existing orphan dirs from earlier killed instances
+   (mtimes Dec 8 21:22 / Dec 9 03:30, 14:32, 14:34, 21:13 — all predate this run).
+   Preserved as p11t4-g4-temp-output-run1-confounded.log (honest record).
+2. Diagnosis (R9): stat mtimes + server.py:449-450/518 (mkdtemp+chmod 0700 / rmtree on
+   shutdown) + live-bridge PID 935 start time → run-1 FAIL was probe confounding, not a
+   product defect; G4-2/G4-3 bridges (both rc=0) left NO dirs.
+3. Fix iteration 1/3: set-diff isolation (before/after) → re-run exit 0
+   (p11t4-g4-temp-output.log): THIS instance dir mode=0o700 while running; after graceful
+   SIGTERM: NONE remaining (rmtree verified via set-diff). VERDICT: PASS.
+4. `pgrep -f "server.py --port 188"` → none remain; :18790 untouched throughout.
+
+## Summary
+| Check | Re-run method delta | Exit | Verdict |
+|---|---|---|---|
+| 6 AI payloads | fresh fixtures (valid AFMs) + fresh ports + fresh verifier | 0/0 | PASS — PII absent byte-level; run1 "LEAK" = fixture bug, resolved |
+| 1 Logs/transcripts | fresh ports/token/marker + success path | 0 | token CLEAN; transcript-in-logs REPRODUCED (F-P11T4-1) |
+| 8 Temp files | instance-isolated set-diff (vs host-wide glob) | 0 (after 1 fix iter) | PASS — 0o700 + graceful cleanup proven; probe A evidence flaw documented (F-P11T4-2) |
+
+Zero Critical/High. No source files modified (R13). All disposable instances killed; live
+bridge (:18790, PID 935) never contacted.

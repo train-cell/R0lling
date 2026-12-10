@@ -1,0 +1,13 @@
+[relay] listening 127.0.0.1:18816 -> 127.0.0.1:18811
+[relay] NOTE: victim client must be pointed at ws://127.0.0.1:18816/ws
+[relay] raw capture dumped to logs/sniff-raw-capture.bin
+[relay] captured C2S=1374B S2C=452B total=1826B
+[relay] Authorization headers observable: 1 (token preview: p12t3-dummy-...)
+[relay] WS frames decoded: C2S=1 S2C=3 (C2S unmasked via in-frame key; S2C natively cleartext)
+[relay] thinking frames: C2S=0 S2C=1 occurrence(s) in cleartext (post-decode)
+[relay] transcript frames: C2S=0 S2C=0 occurrence(s) in cleartext (post-decode)
+[relay] reply frames: C2S=0 S2C=1 occurrence(s) in cleartext (post-decode)
+[relay] chat text payload: C2S=1 S2C=2 occurrence(s) in cleartext (post-decode)
+[relay] base64 image payloads: C2S=1 S2C=0 occurrence(s) in cleartext (post-decode)
+[relay] marker CONFIRMED visible in cleartext after WS unmask (fixture text)
+[relay] VERDICT: ws:// carries Bearer + all content unencrypted — wire access == full compromise (F-14 accepted-risk quantification)

@@ -1,0 +1,35 @@
+=== G4 INDEPENDENT RE-RUN SAMPLE (5 scenarios, fresh invocations) ===
+
+--- G4.1 token expired: TransportResilienceTests scenario C (fresh swift test) ---
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.428 (0.435) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.006) seconds
+G4_1_EXIT=0
+
+--- G4.2 corrupted backup: BackupCorruptionRoundTripTests (fresh swift test) ---
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.211 (0.212) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.211 (0.212) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.211 (0.217) seconds
+G4_2_EXIT=0
+
+--- G4.3 STT failure + slow network + TTS failure: fresh recompile + run speech probe ---
+G4_3_COMPILE_EXIT=0
+[PASS] device TTS unavailable → textOnly
+[PASS] synthesis failure → deviceVoiceSpoken
+[PASS] healthy TTS → bridgeAudioPlayed
+ALL PASS
+G4_3_EXIT=0
+
+--- G4.4 clock change (time capsule): fresh recompile + run ---
+G4_4_COMPILE_EXIT=0
+[PASS] DST boundary: anniversary found, no crash
+[PASS] empty input: empty result, no crash
+ALL PASS
+G4_4_EXIT=0
+
+--- G4.5 Hermes down + bridge down/recovery + WS drop mid-utterance: fresh black-box run ---
+[PASS] bridge down→recovery: reconnect after restart
+[PASS] bridge down→recovery: post-restart session functional
+cleanup: all disposable instances stopped
+ALL PASS
+G4_5_EXIT=0

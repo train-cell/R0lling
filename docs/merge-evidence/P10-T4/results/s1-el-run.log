@@ -1,0 +1,11 @@
+s1-el [warmup 1] client=135.5ms server=134ms (discarded)
+s1-el run=1 client=140.8ms server=137ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=2 client=149.3ms server=146ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=3 client=140.3ms server=137ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=4 client=165.0ms server=162ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=5 client=216.3ms server=214ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=6 client=165.7ms server=162ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=7 client=140.7ms server=137ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=8 client=139.2ms server=135ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=9 client=141.7ms server=138ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
+s1-el run=10 client=138.0ms server=135ms ok=True text='Αυτό είναι μία ελληνική απάντηση δοκιμής ταχύτητας'
