@@ -96,7 +96,7 @@ within threshold).
   $ lsof -nP -iTCP:18801 -iTCP:18802 -sTCP:LISTEN   -> no listeners (exit 1) = FREE
   $ ps -ax -o pid,ppid,command | grep audio_worker.py -> only PID 1148 (LIVE VB worker, untouched)
   $ lsof -nP -iTCP:18790 -sTCP:LISTEN               -> live bridge still up (never touched)
-  R7 redaction: LAN IP 192.168.1.159 -> [REDACTED-IP] in bridge-p4t4.log +
+  R7 redaction: LAN IP [REDACTED-LAN-IP] -> [REDACTED-IP] in bridge-p4t4.log +
   bridge-p4t4-warm.log (1 occurrence each); post-redaction scan of the whole
   evidence dir for private IP patterns -> 0 hits. Dummy tokens only:
   "p4t4-dummy-token-not-real", "p4t4-dummy-key-not-real" (never printed in
