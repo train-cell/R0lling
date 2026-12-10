@@ -285,8 +285,8 @@ class AudioWorkerClient:
                 if not line:
                     break
                 log.info("%s", line.decode("utf-8", errors="replace").rstrip())
-        except Exception:
-            pass
+        except Exception as exc:  # malformed upstream line - never break the reader thread
+            log.debug("upstream log read stopped: %s", exc)
 
     async def call(self, payload: dict[str, Any], timeout: float = 45.0) -> dict[str, Any]:
         async with self._lock:
@@ -915,8 +915,8 @@ class VisionBridgeApp:
                             disk_free_gb = round(float(disk["free_bytes"]) / (1024 ** 3), 1)
                         if isinstance(disk.get("used_percent"), (int, float)):
                             disk_used_pct = round(float(disk["used_percent"]), 1)
-        except Exception:
-            pass
+        except Exception as exc:  # optional status field - keep probe non-fatal, stay observable
+            log.debug("disk status probe failed: %s", exc)
 
         try:
             async with self._http_client.get(
@@ -928,8 +928,8 @@ class VisionBridgeApp:
                     for item in (data.get("data") or []):
                         if isinstance(item, dict) and item.get("enabled"):
                             toolsets.append(str(item.get("name") or ""))
-        except Exception:
-            pass
+        except Exception as exc:  # optional status field - keep probe non-fatal, stay observable
+            log.debug("toolsets probe failed: %s", exc)
         try:
             async with self._http_client.get(
                 f"{base}/v1/skills", headers=headers, timeout=ClientTimeout(total=3.0)
@@ -940,8 +940,8 @@ class VisionBridgeApp:
                     items = data.get("data") or []
                     skills_count = len(items)
                     sample_skills = [str(x.get("name")) for x in items[:12] if isinstance(x, dict) and x.get("name")]
-        except Exception:
-            pass
+        except Exception as exc:  # optional status field - keep probe non-fatal, stay observable
+            log.debug("skills probe failed: %s", exc)
         try:
             async with self._http_client.get(
                 f"{base}/api/jobs", headers=headers, timeout=ClientTimeout(total=3.0)
@@ -949,8 +949,8 @@ class VisionBridgeApp:
                 if r.status == 200:
                     data = await r.json()
                     jobs_count = len(data.get("jobs") or [])
-        except Exception:
-            pass
+        except Exception as exc:  # optional status field - keep probe non-fatal, stay observable
+            log.debug("jobs probe failed: %s", exc)
 
         return web.json_response(
             {

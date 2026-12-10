@@ -34,6 +34,25 @@ compliance.
 * **[Grand Security & Local-Only Audit Report](docs/GRAND_SECURITY_AND_LOCAL_AUDIT_REPORT.md):** Formal Zero-Trust verification of 100% Local-First / Air-Gap compliance, Zero-PII observability, hardware crypto vault, and edge-case fuzzing defense.
 * **[Master Smoke Test Runner](verification/run_all_smoke_tests.py):** Unified 6-gate zero-trust quality gate runner (`python verification/run_all_smoke_tests.py`).
 
+## Security & privacy (open-source publication)
+
+This repository is intended to be **public**. The following guarantees hold for the published tree:
+
+* **No personal data:** no personal LAN IPs, hostnames, home paths, API keys, tokens or `.env`
+  files are tracked. The developer Hermes endpoint/token stay **local** (Keychain / bridge env),
+  never in the repo.
+* **Secrets:** AI-provider and Hermes tokens are stored in the **iOS Keychain** at runtime and in
+  the bridge's local token file (outside the repo); nothing secret is committed.
+* **At rest:** diary/journal stores are authenticated-encrypted (AES-GCM); hardware-vault items use
+  Secure Enclave-derived keys.
+* **Telemetry:** Zero-PII by design — structured metadata/durations only, bounded in-memory ring
+  buffer; no note content, transcripts or tokens are logged.
+* **Bridge network exposure (accepted risk F-14):** the local bridge binds `0.0.0.0` by default so
+  it can be reached from your phone on a **trusted home LAN**. The `/token` endpoint is
+  loopback/DNS-rebinding hardened and channel tokens support TTL + rotation. If you run the bridge
+  on an **untrusted network**, keep it on loopback (`--host 127.0.0.1`) or behind Tailscale/loopback
+  serve, and use a short `--token-ttl`.
+
 ## Quick start
 
 Full walkthrough (verified command-by-command in the P9-T3 documentation walkthrough):
