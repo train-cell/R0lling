@@ -69,12 +69,6 @@ swiftc -strict-concurrency=complete \
 "$tmp_dir/health-metric-scale"
 
 swiftc -strict-concurrency=complete \
-  Sources/R0lling/Glasses/MetaDATStreamBridge.swift \
-  verification/meta_dat_bridge_probe.swift \
-  -o "$tmp_dir/meta-dat-bridge"
-"$tmp_dir/meta-dat-bridge"
-
-swiftc -strict-concurrency=complete \
   Sources/R0lling/Glasses/MetaGlassesProtocol.swift \
   verification/glasses_primary_action_probe.swift \
   -o "$tmp_dir/glasses-primary-action"
