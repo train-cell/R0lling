@@ -41,7 +41,7 @@ cd "$REPO_ROOT"
 
 # DEV-1: the default CLT swift-package crashes with a dyld defect on this host
 # class; the Xcode toolchain at this known path builds green.
-XCODE_KNOWN_DEV_DIR="~/Downloads/Xcode.app/Contents/Developer"
+XCODE_KNOWN_DEV_DIR="${HOME}/Downloads/Xcode.app/Contents/Developer"
 
 STEP_NUMS=()
 STEP_NAMES=()

@@ -63,7 +63,7 @@ from pathlib import Path
 # constants
 # ---------------------------------------------------------------------------
 
-DEFAULT_VB_REPO = os.environ.get("PARITY_VB_REPO", "~/vision-bridge")
+DEFAULT_VB_REPO = os.environ.get("PARITY_VB_REPO", os.path.expanduser("~/vision-bridge"))
 
 EXCLUDED_DIR_NAMES = {
     ".build", ".git", "node_modules", "build-sim", "build", "DerivedData",
