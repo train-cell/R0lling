@@ -1,7 +1,7 @@
 // Platform guard (P2-T1 adaptation): every symbol in this file depends on the
 // Meta DAT SDK (MWDATCore + MWDATCamera, iOS-conditioned in Package.swift) and
-// UIKit. Mirrors the R0lling MetaDATStreamBridge guard pattern; on macOS the
-// file compiles to an empty translation unit and the module still builds.
+// UIKit. Per §4 these MWDAT imports stay inside RollingCaptureKit (never in Sources/R0lling).
+// On macOS the file compiles to an empty translation unit and the module still builds.
 #if canImport(MWDATCore) && canImport(MWDATCamera)
 import Foundation
 import Combine
