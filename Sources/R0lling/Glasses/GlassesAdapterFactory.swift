@@ -14,7 +14,7 @@ import RollingCaptureKit
 //     reference pattern both `.available` and `.unavailable` start the registration flow,
 //     and the live adapter's transport (RayBanManager) runs that flow inside connect —
 //     gating selection on registration would strand users in simulation and diverge from
-//     the proven bridge behavior (MetaDATStreamBridge.swift:209-223).
+//     the proven bridge-era registration behavior.
 //   - D4: simulation remains the default fallback — MetaGlassesAdapter is untouched and
 //     is returned whenever live selection is not possible or not requested.
 
