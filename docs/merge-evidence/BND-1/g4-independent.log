@@ -1,0 +1,35 @@
+# G4 Independent Check log — BND-1
+
+Independent verification of the §4 boundary remediation, NOT relying on the swift test suite.
+
+## 1. Boundary grep (fresh, independent of tests)
+$ grep -rn "import MWDAT" Sources/R0lling/
+(zero hits — CLEAN)
+$ grep -rn "MetaDATStreamBridge" Sources/R0lling/
+(zero hits — CLEAN)
+$ ls Sources/R0lling/Glasses/MetaDATStreamBridge.swift
+(file absent — bridge deleted)
+
+## 2. Portable runtime probe (independent of swift test): glasses connection cancellation
+$ bash verification/run_glasses_connection_cancellation_probe.sh
+PASS: cancelled handshake resets state and stale attempts cannot clobber a newer connection
+  (confirms the rewritten simulation-only MetaGlassesAdapter preserves A06 generation/
+   cancellation semantics against the GlassesAdapterFactory shim)
+
+## 3. The five verify_*.py guards (independent static gates)
+  verify_all_subsystems.py: PASS (exit 0)
+  verify_theme_apple_meta_compliance.py: PASS (exit 0)
+  verify_assistant_chat_context.py: PASS (exit 0)
+  verify_transcript_keyword_tagging.py: PASS (exit 0)
+  verify_ui_source_contracts.py: PASS (exit 0)
+
+## 4. Live-capability preservation (R8/D4): the live path still exists, §4-compliant
+$ grep -c "LiveMetaGlassesAdapter" Sources/R0lling/Glasses/LiveMetaGlassesAdapter.swift
+3
+$ grep -n "isLiveGlassesAvailable" Sources/R0lling/Glasses/GlassesAdapterFactory.swift | head -1
+25:    public static var isLiveGlassesAvailable: Bool {
+  (live DAT capability is preserved via LiveMetaGlassesAdapter over RollingCaptureKit's
+   LiveGlassesTransport/RayBanManager, selected by GlassesAdapterFactory — no MWDAT import
+   in R0lling; simulation remains the D4 default fallback)
+
+G4_EXIT=0 (boundary clean, runtime probe PASS, guards 5/5, live capability preserved)
