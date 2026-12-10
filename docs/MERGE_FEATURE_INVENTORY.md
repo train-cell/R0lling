@@ -98,7 +98,7 @@
 | 81 | Verification guards & probes (5 guards + subsystem verifier) | R0lling | `verification/verify_all_subsystems.py`, `verify_theme_apple_meta_compliance.py`, `verify_assistant_chat_context.py`, `verify_transcript_keyword_tagging.py`, `verify_ui_source_contracts.py` (+ probes) | R0lling/verification | P9-T2 (local CI parity), P10-T1 | VERIFIED | P0-T1: 5/5 guards exit 0 |
 | 82 | Swift package manifest & CI workflow | R0lling | `Package.swift`, `.github/workflows/swift-ci.yml` | R0lling (infra) | P9-T2 | VERIFIED | P0-T1 build |
 
-## Πίνακας — Vision Bridge features (πηγή: Vision Bridge · κατάσταση μετά το P2: 12 PORTED / 9 MISSING)
+## Πίνακας — Vision Bridge features (πηγή: Vision Bridge · τελική κατάσταση: 21 PORTED / 0 MISSING — feature parity COMPLETE at P12· βλ. Σύνολο κάτω από τον πίνακα)
 
 | # | Feature | Πηγή | Αρχεία πηγής | Owner module (μετά το merge) | Φάση/task | Status | Evidence |
 |---|---|---|---|---|---|---|---|

@@ -71,6 +71,7 @@
 | Store-level `CaptureGatewayPolicy` syntax-only (defense-in-depth note) | Low | Configuration owner: optional allowlist tightening |
 | Status-page health panel degradation (F-2 trim) — `status.html:261` | Info | Bridge UI owner: one-line `headers` fix |
 | Backup integrity key loss (device migration) → v2 bundles fail closed | Info (by design) | Documented `PRIVACY-SECURITY.md` L7· re-export after migration |
+| **Probe-harness gap (pre-existing, NOT BND-1):** `verification/run_portable_source_probes.sh` ai-privacy block can't compile `AIRouter.swift` (it imports RollingCaptureKit since P8; the standalone swiftc probe never provides that module). Never caught: CI PENDING/never-pushed (R1) + the 5 `verify_*.py` guards don't run it | Low (verification harness only; product unaffected) | Verification owner: provide the RCKT module to that probe block, or split AIRouter's routing types out of its file set. (BND-1's own probe — glasses connection cancellation — compiles + PASSES) |
 
 ### 3.2 PD-1 push-gate (R17 — ΑΠΑΓΟΡΕΥΕΤΑΙ κάθε push πριν το P13-T4)
 
