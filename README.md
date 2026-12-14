@@ -1,5 +1,11 @@
 # Rolling
 
+[![Swift](https://img.shields.io/badge/Swift-iOS_17.2%2B-F05138?style=flat-square&logo=swift&logoColor=white)](Package.swift)
+[![Local-First](https://img.shields.io/badge/Architecture-Local--First_%2F_Zero--PII-34C759?style=flat-square)](#security--privacy-open-source-publication)
+[![Meta Glasses](https://img.shields.io/badge/Capture-Meta_Ray--Ban_DAT_%2B_iPhone-0081FB?style=flat-square)](#documentation--release-notes)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![Discussions](https://img.shields.io/badge/GitHub-Discussions-6E5494?style=flat-square&logo=github)](https://github.com/train-cell/R0lling/discussions)
+
 Clip the moment. Keep the day.
 
 Rolling is an open-source personal journal and AI capture assistant for iOS. It merges two
@@ -232,6 +238,14 @@ record](docs/ADR_0001_ANDROID_WINDOWS_CLIENT_STACK.md), the [feature parity
 map](docs/CROSS_PLATFORM_FEATURE_PARITY.md), and the [Android](docs/ANDROID_CLIENT_DESIGN.md)
 and [Windows](docs/WINDOWS_CLIENT_DESIGN.md) designs; this target is not a claim that those
 clients are implemented or released.
+
+## Contributing & Community
+
+Contributions are welcome — whether it's iOS/SwiftUI features, bridge adapters, tests, or documentation!
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, test commands, and local-first privacy ground rules.
+- Open a [Bug Report or Feature Request](https://github.com/train-cell/R0lling/issues/new/choose) or join [GitHub Discussions](https://github.com/train-cell/R0lling/discussions) for Q&A and cross-platform roadmap ideas.
+- Please follow our [Code of Conduct](CODE_OF_CONDUCT.md) and report security issues privately per [SECURITY.md](SECURITY.md).
 
 ## License
 

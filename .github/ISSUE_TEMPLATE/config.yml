@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions (Q&A, ideas & local-first setups)
+    url: https://github.com/train-cell/R0lling/discussions
+    about: Ask questions, share Meta Glasses / bridge setups, or discuss roadmap ideas.
+  - name: Security Advisory
+    url: https://github.com/train-cell/R0lling/security/advisories/new
+    about: Report a security or privacy vulnerability privately.
