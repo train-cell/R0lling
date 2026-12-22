@@ -353,6 +353,20 @@ public actor LiveMetaGlassesAdapter: MetaGlassesAdapterProtocol {
     /// permission-handler surface (denial paths, Meta AI handoff UX).
     public func requestCameraPermissionAfterUserConfirmation() async throws {}
 
+    /// DAT maintenance: opens Meta AI's DAT glasses-app update screen through the real
+    /// RayBanManager (`Wearables.shared.openDATGlassesAppUpdate()`). This is the step that
+    /// unblocks `datAppOnTheGlassesUpdateRequired` before a camera stream can start
+    /// (verified in the vision-bridge device session). Returns false on non-DAT platforms.
+    public func openGlassesAppUpdateInMetaAI() async -> Bool {
+        #if canImport(MWDATCore) && canImport(MWDATCamera)
+        guard let rayBan = frameSource as? RayBanManager else { return false }
+        await rayBan.openGlassesAppUpdate()
+        return true
+        #else
+        return false
+        #endif
+    }
+
     // MARK: A07 lifecycle (background / lock / foreground)
 
     public func handleAppLifecycle(_ event: GlassesAppLifecycleEvent) async -> GlassesLifecycleOutcome {
