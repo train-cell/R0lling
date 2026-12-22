@@ -9,6 +9,7 @@ mkdir -p "$scratch_dir/Sources/R0lling" "$scratch_dir/Tests/R0llingTests"
 for source in \
   Core/Models.swift \
   Core/BoundedRegularFileReader.swift \
+  Telemetry/R0llingTelemetry.swift \
   Persistence/R0llingFileProtection.swift \
   Persistence/StorageProtocols.swift \
   Persistence/JSONFileStorageService.swift; do

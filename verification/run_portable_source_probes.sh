@@ -13,10 +13,25 @@ swiftc -emit-module -module-name ImageIO \
   "$tmp_dir/ImageIO.swift" \
   -emit-module-path "$tmp_dir/ImageIO.swiftmodule"
 
-swiftc -strict-concurrency=complete -I "$tmp_dir" \
+lib_ext="so"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  lib_ext="dylib"
+fi
+swiftc -strict-concurrency=complete -emit-module -emit-library \
+  -module-name RollingCaptureKit \
+  Sources/RollingCaptureKit/Transport/AIRoutingPolicy.swift \
+  Sources/RollingCaptureKit/Modes/VisionMode.swift \
+  Sources/RollingCaptureKit/Modes/ModePromptBuilder.swift \
+  -emit-module-path "$tmp_dir/RollingCaptureKit.swiftmodule" \
+  -o "$tmp_dir/libRollingCaptureKit.${lib_ext}"
+
+swiftc -strict-concurrency=complete -I "$tmp_dir" -L "$tmp_dir" -lRollingCaptureKit \
+  -Xlinker -rpath -Xlinker "$tmp_dir" \
   Sources/R0lling/Core/Models.swift \
+  Sources/R0lling/Telemetry/R0llingTelemetry.swift \
   Sources/R0lling/AI/AIConnectorProtocol.swift \
   Sources/R0lling/AI/AIHTTPClient.swift \
+  Sources/R0lling/AI/AIRetryPolicy.swift \
   Sources/R0lling/AI/AIErrorTaxonomy.swift \
   Sources/R0lling/AI/HermesEndpointAsfaleia.swift \
   Sources/R0lling/AI/OutboundPIIRedactor.swift \
@@ -24,11 +39,13 @@ swiftc -strict-concurrency=complete -I "$tmp_dir" \
   Sources/R0lling/AI/AIRouter.swift \
   verification/ai_privacy_flow_probe.swift \
   -o "$tmp_dir/ai-privacy-flow"
-"$tmp_dir/ai-privacy-flow"
+LD_LIBRARY_PATH="$tmp_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$tmp_dir/ai-privacy-flow"
 
 swiftc -strict-concurrency=complete \
+  Sources/R0lling/Telemetry/R0llingTelemetry.swift \
   Sources/R0lling/AI/AIConnectorProtocol.swift \
   Sources/R0lling/AI/AIHTTPClient.swift \
+  Sources/R0lling/AI/AIRetryPolicy.swift \
   Sources/R0lling/AI/AIErrorTaxonomy.swift \
   Sources/R0lling/AI/OutboundPIIRedactor.swift \
   Sources/R0lling/AI/OpenAIChatRequestBuilder.swift \
@@ -38,6 +55,7 @@ swiftc -strict-concurrency=complete \
 
 swiftc -strict-concurrency=complete \
   Sources/R0lling/Core/BoundedRegularFileReader.swift \
+  Sources/R0lling/Telemetry/R0llingTelemetry.swift \
   Sources/R0lling/Persistence/BackupRestoreEngine.swift \
   Sources/R0lling/Persistence/MediaStorageService.swift \
   verification/backup_restore_capacity_probe.swift \

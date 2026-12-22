@@ -9,6 +9,7 @@ mkdir -p "$scratch_dir/Sources/R0lling" "$scratch_dir/Tests/R0llingTests"
 for source in \
   Sources/R0lling/Core/Models.swift \
   Sources/R0lling/Core/BoundedRegularFileReader.swift \
+  Sources/R0lling/Telemetry/R0llingTelemetry.swift \
   Sources/R0lling/Core/AppErrorTaxonomy.swift \
   Sources/R0lling/AI/AIErrorTaxonomy.swift \
   Sources/R0lling/Persistence/StorageProtocols.swift \

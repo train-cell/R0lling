@@ -5,11 +5,19 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 scratch_dir="$(mktemp -d "${TMPDIR:-/tmp}/r0lling-ai-router-tests.XXXXXX")"
 trap 'rm -rf "$scratch_dir"' EXIT
 
-mkdir -p "$scratch_dir/Sources/R0lling" "$scratch_dir/Tests/R0llingTests" "$scratch_dir/ModuleShim"
+mkdir -p "$scratch_dir/Sources/RollingCaptureKit" "$scratch_dir/Sources/R0lling" "$scratch_dir/Tests/R0llingTests" "$scratch_dir/ModuleShim"
+for rck_source in \
+  Sources/RollingCaptureKit/Transport/AIRoutingPolicy.swift \
+  Sources/RollingCaptureKit/Modes/VisionMode.swift \
+  Sources/RollingCaptureKit/Modes/ModePromptBuilder.swift; do
+  cp "$repo_root/$rck_source" "$scratch_dir/Sources/RollingCaptureKit/"
+done
 for source in \
   Sources/R0lling/Core/Models.swift \
+  Sources/R0lling/Telemetry/R0llingTelemetry.swift \
   Sources/R0lling/AI/AIConnectorProtocol.swift \
   Sources/R0lling/AI/AIHTTPClient.swift \
+  Sources/R0lling/AI/AIRetryPolicy.swift \
   Sources/R0lling/AI/AIErrorTaxonomy.swift \
   Sources/R0lling/AI/OutboundPIIRedactor.swift \
   Sources/R0lling/AI/OpenAIChatRequestBuilder.swift \
@@ -76,7 +84,8 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [.library(name: "R0lling", targets: ["R0lling"])],
     targets: [
-        .target(name: "R0lling"),
+        .target(name: "RollingCaptureKit"),
+        .target(name: "R0lling", dependencies: ["RollingCaptureKit"]),
         .testTarget(name: "R0llingTests", dependencies: ["R0lling"])
     ]
 )

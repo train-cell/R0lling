@@ -7,7 +7,9 @@ trap 'rm -rf "$scratch_dir"' EXIT
 
 mkdir -p "$scratch_dir/Sources/R0lling" "$scratch_dir/Tests/R0llingTests"
 cp "$repo_root/Sources/R0lling/AI/AIHTTPClient.swift" "$scratch_dir/Sources/R0lling/"
+cp "$repo_root/Sources/R0lling/AI/AIRetryPolicy.swift" "$scratch_dir/Sources/R0lling/"
 cp "$repo_root/Sources/R0lling/AI/AIErrorTaxonomy.swift" "$scratch_dir/Sources/R0lling/"
+cp "$repo_root/Sources/R0lling/Telemetry/R0llingTelemetry.swift" "$scratch_dir/Sources/R0lling/"
 cp "$repo_root/Sources/R0lling/AI/AIConnectorProtocol.swift" "$scratch_dir/Sources/R0lling/"
 cp "$repo_root/Sources/R0lling/AI/OutboundPIIRedactor.swift" "$scratch_dir/Sources/R0lling/"
 cp "$repo_root/Sources/R0lling/AI/OpenAIChatRequestBuilder.swift" "$scratch_dir/Sources/R0lling/"

@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(Glibc)
+import Glibc
+#endif
 
 // P8-T4 (master plan §8): «timeout → retry policy» — the bounded retry policy for
 // AI HTTP calls, extracted as a PURE, deterministic value type following the

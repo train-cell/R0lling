@@ -1,5 +1,10 @@
 import Foundation
+#if canImport(Dispatch)
+import Dispatch
+#endif
+#if canImport(os)
 import os
+#endif
 
 #if canImport(OSLog)
 import OSLog

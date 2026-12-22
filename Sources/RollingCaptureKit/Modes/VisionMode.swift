@@ -1,6 +1,9 @@
+import Foundation
+#if canImport(SwiftUI)
 import SwiftUI
+#endif
 
-public struct VisionMode: Identifiable, Codable, Equatable {
+public struct VisionMode: Identifiable, Codable, Equatable, Sendable {
     public let id: String
     public let name: String
     public let icon: String          // SF Symbol name
@@ -9,6 +12,7 @@ public struct VisionMode: Identifiable, Codable, Equatable {
     public let quickActions: [String] // suggested voice/tap commands
     public let isBuiltIn: Bool
 
+    #if canImport(SwiftUI)
     public var swiftColor: Color {
         let hex = color.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         guard hex.count == 6,
@@ -20,6 +24,7 @@ public struct VisionMode: Identifiable, Codable, Equatable {
         let b = Double(value & 0xFF) / 255.0
         return Color(red: r, green: g, blue: b)
     }
+    #endif
 
     public static func == (lhs: VisionMode, rhs: VisionMode) -> Bool {
         lhs.id == rhs.id

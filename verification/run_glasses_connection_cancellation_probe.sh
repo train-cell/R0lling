@@ -49,6 +49,7 @@ SWIFT
 
 swiftc -strict-concurrency=complete \
   "$scratch_dir/RuntimeShims.swift" \
+  "$repo_root/Sources/R0lling/Telemetry/R0llingTelemetry.swift" \
   "$repo_root/Sources/R0lling/Glasses/MetaGlassesProtocol.swift" \
   "$repo_root/Sources/R0lling/Glasses/GlassesStreamLifecycle.swift" \
   "$repo_root/Sources/R0lling/Glasses/HeadGestureDetector.swift" \
